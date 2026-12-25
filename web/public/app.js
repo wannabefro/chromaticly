@@ -8,29 +8,139 @@
     });
   }
 
-  // Interactive Grade 5 Socratic Demo on Homepage
-  const demoButtons = document.querySelectorAll("[data-demo-choice]");
-  const demoFeedback = document.querySelector("[data-demo-feedback]");
-  if (demoButtons.length && demoFeedback) {
-    demoButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        demoButtons.forEach((b) => b.classList.remove("correct", "wrong"));
-        const isCorrect = btn.getAttribute("data-correct") === "true";
-        if (isCorrect) {
-          btn.classList.add("correct");
-          demoFeedback.className = "hint-box success";
-          demoFeedback.innerHTML =
-            "<strong>Correct: B♭4 (a major 2nd lower).</strong> Clarinet in B♭ sounds a major 2nd lower than written—so written C5 sounds B♭4.";
-        } else {
-          btn.classList.add("wrong");
-          demoFeedback.className = "hint-box";
-          const hint = btn.getAttribute("data-hint") || "Does a Clarinet in B♭ sound higher or lower than written?";
-          demoFeedback.innerHTML =
-            "<strong>Guided Hint:</strong> " + hint;
-        }
-        demoFeedback.hidden = false;
+  // Interactive Grade 5 Demo on Homepage (powered by abcjs real engraving + rotating question bank)
+  const abcDemo = document.querySelector("[data-abc-demo]");
+  const demoStaveEl = document.getElementById("demo-stave");
+  if (abcDemo && demoStaveEl) {
+    const questions = [
+      {
+        meta: "Section 2 • Transposition",
+        question: "In a part written for Clarinet in B♭, what pitch sounds when the player reads written C5?",
+        staveLabel: "Clarinet in B♭ (written)",
+        abc: "X:1\nM:4/4\nL:1/2\nK:C\nc2 |]",
+        choices: [
+          { label: "B♭4 (a major 2nd lower)", correct: true, success: "<strong>Correct: B♭4 (a major 2nd lower).</strong> Clarinet in B♭ sounds a major 2nd lower than written—so written C5 sounds B♭4." },
+          { label: "D5 (a major 2nd higher)", correct: false, hint: "Clarinet in B♭ sounds LOWER than written—when it reads written C, it sounds concert B♭." },
+          { label: "C5 (concert pitch)", correct: false, hint: "Only non-transposing instruments like flute or oboe sound at concert pitch." }
+        ]
+      },
+      {
+        meta: "Section 3 • Key Signatures",
+        question: "Which major key—and its relative minor—uses this key signature of four flats?",
+        staveLabel: "4 Flats (B♭, E♭, A♭, D♭)",
+        abc: "X:1\nM:4/4\nL:1/2\nK:Ab\nA2 c2 |]",
+        choices: [
+          { label: "A♭ major / F minor", correct: true, success: "<strong>Correct: A♭ major / F minor.</strong> Look at the penultimate flat (A♭) to find the major key, then count down 3 semitones to F minor." },
+          { label: "E♭ major / C minor", correct: false, hint: "E♭ major only has 3 flats (B♭, E♭, A♭). Here there are 4 flats." },
+          { label: "D♭ major / B♭ minor", correct: false, hint: "D♭ major has 5 flats. The second-to-last flat here is A♭." }
+        ]
+      },
+      {
+        meta: "Section 2 • Alto Clef",
+        question: "In alto clef (used by the viola), what note is shown on the third line?",
+        staveLabel: "Alto Clef (C Clef)",
+        abc: "X:1\nM:4/4\nL:1/2\nK:C clef=alto\nC2 |]",
+        choices: [
+          { label: "Middle C (C4)", correct: true, success: "<strong>Correct: Middle C (C4).</strong> The centre of the alto clef points directly to the middle line, which is Middle C." },
+          { label: "B4 (as in treble clef)", correct: false, hint: "In alto clef, the middle line is NOT B4—the clef's centre marks Middle C." },
+          { label: "D3 (as in bass clef)", correct: false, hint: "The alto C clef centres on Middle C (C4), not bass clef D3." }
+        ]
+      },
+      {
+        meta: "Section 4 • Intervals",
+        question: "What is the exact interval from C4 up to A♭4?",
+        staveLabel: "Harmonic Interval",
+        abc: "X:1\nM:4/4\nL:1/1\nK:C\n[C_A] |]",
+        choices: [
+          { label: "Minor 6th", correct: true, success: "<strong>Correct: Minor 6th.</strong> C to A♮ is a major 6th; lowering the upper note by a semitone to A♭ makes it a minor 6th." },
+          { label: "Major 6th", correct: false, hint: "In C major, the 6th degree is A♮. Because this note is A♭, it is one semitone smaller." },
+          { label: "Augmented 5th", correct: false, hint: "Count the letter names C-D-E-F-G-A: that's 6 letters, so it must be a type of 6th." }
+        ]
+      },
+      {
+        meta: "Section 1 • Irregular Time",
+        question: "What is the time-signature category of this 5/4 bar?",
+        staveLabel: "Irregular Time Signature",
+        abc: "X:1\nM:5/4\nL:1/4\nK:C\nC D E F G |]",
+        choices: [
+          { label: "Simple quintuple time", correct: true, success: "<strong>Correct: Simple quintuple time.</strong> 5/4 has five undotted crotchet (quarter-note) beats per bar—making it quintuple simple time." },
+          { label: "Compound duple time", correct: false, hint: "Compound duple time (like 6/8) has two dotted beats per bar, not five." },
+          { label: "Simple quadruple time", correct: false, hint: "Quadruple time (like 4/4) has four beats per bar—count the five crotchets here." }
+        ]
+      }
+    ];
+
+    let currentIdx = Math.floor(Math.random() * questions.length);
+    const metaEl = abcDemo.querySelector("[data-demo-meta]");
+    const qEl = abcDemo.querySelector("[data-demo-question]");
+    const staveLabelEl = abcDemo.querySelector("[data-demo-stave-label]");
+    const choicesWrap = abcDemo.querySelector("[data-demo-choices]");
+    const feedbackEl = abcDemo.querySelector("[data-demo-feedback]");
+    const nextBtn = abcDemo.querySelector("[data-demo-next]");
+
+    const renderQuestion = (idx) => {
+      const q = questions[idx];
+      if (metaEl) metaEl.textContent = q.meta;
+      if (qEl) qEl.textContent = q.question;
+      if (staveLabelEl) staveLabelEl.textContent = q.staveLabel;
+      if (feedbackEl) {
+        feedbackEl.hidden = true;
+        feedbackEl.innerHTML = "";
+      }
+
+      if (choicesWrap) {
+        choicesWrap.innerHTML = "";
+        q.choices.forEach((choice) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.textContent = choice.label;
+          btn.addEventListener("click", () => {
+            choicesWrap.querySelectorAll("button").forEach((b) => b.classList.remove("correct", "wrong"));
+            if (choice.correct) {
+              btn.classList.add("correct");
+              feedbackEl.className = "hint-box success";
+              feedbackEl.innerHTML = choice.success;
+            } else {
+              btn.classList.add("wrong");
+              feedbackEl.className = "hint-box";
+              feedbackEl.innerHTML = "<strong>Guided Hint:</strong> " + choice.hint;
+            }
+            feedbackEl.hidden = false;
+          });
+          choicesWrap.appendChild(btn);
+        });
+      }
+
+      if (window.ABCJS) {
+        demoStaveEl.innerHTML = "";
+        window.ABCJS.renderAbc("demo-stave", q.abc, {
+          responsive: "resize",
+          staffwidth: 320,
+          paddingtop: 6,
+          paddingbottom: 6,
+          paddingleft: 4,
+          paddingright: 4,
+          foregroundColor: "#18181B"
+        });
+      }
+    };
+
+    const bootAbc = () => {
+      if (window.ABCJS) {
+        renderQuestion(currentIdx);
+      } else {
+        setTimeout(bootAbc, 50);
+      }
+    };
+    bootAbc();
+
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        currentIdx = (currentIdx + 1) % questions.length;
+        renderQuestion(currentIdx);
       });
-    });
+    }
   }
 
   // UCAS Music Tariff Calculator (Grade 6-8 Theory + Practical)
