@@ -49,36 +49,56 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           </div>
         </div>
 
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
-            <span class="eyebrow amber" style="margin:0;">Try a Guided Hint</span>
-            <span class="mono" style="font-size:0.8rem; color:var(--ink-muted);">ABRSM Grade 5 • Practice</span>
+        <div class="card" style="padding: 1.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+            <span class="eyebrow amber" style="margin:0;">Interactive Question</span>
+            <span style="font-size:0.82rem; color:var(--ink-muted); font-weight:500;">ABRSM Grade 5 • Transposition</span>
           </div>
+
+          <p style="font-size:1.02rem; color:var(--ink); font-weight:600; line-height:1.4; margin-bottom:0.9rem;">
+            In a part written for Clarinet in B♭, what pitch sounds when the player reads written C5?
+          </p>
+
           <div class="stave-card">
-            <p style="font-size:0.92rem; color:var(--ink); font-weight:600; margin-bottom:0.5rem;">
-              In this excerpt written for Clarinet in B♭, what is the sounding pitch of written C5?
-            </p>
-            <svg viewBox="0 0 320 96" width="100%" height="96" role="img" aria-label="Treble clef stave showing C5">
-              <g stroke="#27272A" stroke-width="1.2">
-                <line x1="12" y1="24" x2="308" y2="24"/>
-                <line x1="12" y1="36" x2="308" y2="36"/>
-                <line x1="12" y1="48" x2="308" y2="48"/>
-                <line x1="12" y1="60" x2="308" y2="60"/>
-                <line x1="12" y1="72" x2="308" y2="72"/>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+              <span style="font-size:0.78rem; font-weight:600; color:var(--ink-muted); letter-spacing:0.02em; text-transform:uppercase;">Clarinet in B♭ (written)</span>
+              <span style="font-size:0.78rem; color:var(--amber); font-weight:600;">● Written C5</span>
+            </div>
+            <svg viewBox="0 0 340 104" width="100%" height="104" role="img" aria-label="Treble clef stave showing written C5 in 4/4 time">
+              <!-- Stave lines -->
+              <g stroke="#3F3F46" stroke-width="1.2">
+                <line x1="10" y1="26" x2="330" y2="26"/>
+                <line x1="10" y1="38" x2="330" y2="38"/>
+                <line x1="10" y1="50" x2="330" y2="50"/>
+                <line x1="10" y1="62" x2="330" y2="62"/>
+                <line x1="10" y1="74" x2="330" y2="74"/>
               </g>
-              <text x="22" y="64" font-size="48" font-family="Georgia, serif" fill="#18181B">𝄞</text>
-              <text x="64" y="54" font-size="22" font-weight="700" font-family="Georgia, serif" fill="#18181B">4</text>
-              <text x="64" y="72" font-size="22" font-weight="700" font-family="Georgia, serif" fill="#18181B">4</text>
-              <!-- C5 (third space) with amber diagnostic highlight -->
-              <circle cx="155" cy="42" r="14" fill="none" stroke="#B45309" stroke-width="2" stroke-dasharray="3 2"/>
-              <ellipse cx="155" cy="42" rx="7.5" ry="5.5" transform="rotate(-18 155 42)" fill="#18181B"/>
-              <line x1="148" y1="42" x2="148" y2="74" stroke="#18181B" stroke-width="1.6"/>
-              <text x="180" y="46" font-size="12" fill="#52525B">Written C5 (Clarinet in B♭)</text>
+              <!-- Opening & closing barlines -->
+              <line x1="10" y1="26" x2="10" y2="74" stroke="#18181B" stroke-width="1.8"/>
+              <line x1="325" y1="26" x2="325" y2="74" stroke="#18181B" stroke-width="1.4"/>
+              <line x1="330" y1="26" x2="330" y2="74" stroke="#18181B" stroke-width="3"/>
+
+              <!-- Crisp vector Treble Clef -->
+              <path d="M36 84c-4.5 0-8-3-8-7 0-3.5 2.7-6 6-6 2.8 0 4.8 1.9 4.8 4.4 0 2.3-1.6 4.1-3.8 4.4 1.2 1.2 3.1 1.6 4.9.8 2.8-1.2 3.9-4.7 3.2-9.2l-5.6-34.5c-2.6 2.4-6.3 6.1-6.3 12.2 0 5.6 4.1 10.1 9.6 10.1 4.2 0 7.6-2.9 7.6-6.9 0-3.7-2.6-6.3-5.9-6.3-2.5 0-4.4 1.5-5 3.6-.8-4.7 2.4-8.8 6.8-8.8 5.2 0 9.1 4.4 9.1 10.2 0 6.8-5.1 12.1-12.1 12.1-7.8 0-13.5-6.1-13.5-14.2 0-8.6 6.4-14.7 13.7-20.9l-1.4-8.6c-.7-4.5.8-8.8 4.1-11.2 2.4-1.8 5.2-1 6.3 1.7 1.3 3.4-.3 8.9-4.3 13.5l1.6 9.9 5.5 34.1c1 6.4-1.2 11.7-5.8 13.6-2 .8-4.2 1-5.8.7z" fill="#18181B"/>
+
+              <!-- 4/4 Time Signature -->
+              <g fill="#18181B" font-family="Source Serif 4, Georgia, serif" font-weight="700" font-size="25" text-anchor="middle">
+                <text x="72" y="47">4</text>
+                <text x="72" y="71">4</text>
+              </g>
+
+              <!-- Highlight ring + C5 minim (third space y=44) -->
+              <circle cx="176" cy="44" r="15" fill="rgba(180, 83, 9, 0.08)" stroke="#B45309" stroke-width="1.8" stroke-dasharray="3 2.5"/>
+              <ellipse cx="176" cy="44" rx="7.8" ry="5.4" transform="rotate(-18 176 44)" fill="none" stroke="#18181B" stroke-width="2.2"/>
+              <line x1="169" y1="45" x2="169" y2="82" stroke="#18181B" stroke-width="1.8"/>
             </svg>
           </div>
-          <button class="choice-btn" type="button" data-demo-choice data-correct="true">B♭4 (a major 2nd lower)</button>
-          <button class="choice-btn" type="button" data-demo-choice data-correct="false" data-hint="Clarinet in B♭ sounds LOWER than written—when it plays written C, it sounds concert B♭.">D5 (a major 2nd higher)</button>
-          <button class="choice-btn" type="button" data-demo-choice data-correct="false" data-hint="Only non-transposing instruments like flute or oboe sound at concert pitch.">C5 (concert pitch)</button>
+
+          <div class="demo-choices">
+            <button class="choice-btn" type="button" data-demo-choice data-correct="true">B♭4 (a major 2nd lower)</button>
+            <button class="choice-btn" type="button" data-demo-choice data-correct="false" data-hint="Clarinet in B♭ sounds LOWER than written—when it reads written C, it sounds concert B♭.">D5 (a major 2nd higher)</button>
+            <button class="choice-btn" type="button" data-demo-choice data-correct="false" data-hint="Only non-transposing instruments like flute or oboe sound at concert pitch.">C5 (concert pitch)</button>
+          </div>
           <div class="hint-box" data-demo-feedback hidden></div>
         </div>
       </div>
