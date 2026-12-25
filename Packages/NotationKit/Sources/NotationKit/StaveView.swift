@@ -168,7 +168,7 @@ public struct StaveView: View {
             if let keySig = score.keySignature, !keyPositions.isEmpty {
                 let isSharps = keySig.accidentalsCount > 0
                 let accGlyph = isSharps ? SMuFLGlyph.accidentalSharp : SMuFLGlyph.accidentalFlat
-                let accStepX = staffSpacing * 1.05
+                let accStepX = staffSpacing * 1.16
 
                 for (idx, pos) in keyPositions.enumerated() {
                     let y = bottomLineY - CGFloat(pos) * halfStep
@@ -194,13 +194,14 @@ public struct StaveView: View {
                 let numGlyphs = SMuFLGlyph.timeSignatureGlyphs(for: ts.numerator)
                 let denGlyphs = SMuFLGlyph.timeSignatureGlyphs(for: ts.denominator)
                 let tsCenterX = cursorX + staffSpacing * 0.6
+                let tsFont = BravuraFontLoader.font(size: smuflSize * 0.92)
                 context.draw(
-                    Text(numGlyphs).font(BravuraFontLoader.font(size: smuflSize)).foregroundStyle(inkColor),
+                    Text(numGlyphs).font(tsFont).foregroundStyle(inkColor),
                     at: CGPoint(x: tsCenterX, y: topLineY + staffSpacing),
                     anchor: .center
                 )
                 context.draw(
-                    Text(denGlyphs).font(BravuraFontLoader.font(size: smuflSize)).foregroundStyle(inkColor),
+                    Text(denGlyphs).font(tsFont).foregroundStyle(inkColor),
                     at: CGPoint(x: tsCenterX, y: topLineY + staffSpacing * 3),
                     anchor: .center
                 )
@@ -209,14 +210,40 @@ public struct StaveView: View {
 
             // 5. Notes / Intervals / Chords
             guard !score.notes.isEmpty else { return }
-            let noteAreaStart = cursorX + staffSpacing * 0.5
-            let availableWidth = max(40, rightMargin - noteAreaStart - staffSpacing * 1.4)
+            let noteAreaStart = cursorX + staffSpacing * 0.65
+            let hasClosingBarline = score.timeSignature != nil
+            let availableWidth = max(40, rightMargin - noteAreaStart - staffSpacing * (hasClosingBarline ? 1.8 : 1.4))
             let stepX = availableWidth / CGFloat(max(1, score.notes.count))
             let resolvedAccidentals = StaveLayout.resolvedAccidentals(for: score)
             let noteheadWidth = staffSpacing * 1.18
+            let beamGroups = StaveLayout.beamGroups(for: score)
+            var noteToBeamGroup: [Int: Range<Int>] = [:]
+            for group in beamGroups {
+                for noteIdx in group {
+                    noteToBeamGroup[noteIdx] = group
+                }
+            }
+            var stemTipsByGroup: [Range<Int>: [(x: CGFloat, y: CGFloat, stemDown: Bool)]] = [:]
+            let stemLength = staffSpacing * 3.25
+            let stemOffsetX = noteheadWidth * 0.46
+
+            // Precompute beam stem directions (farthest note from middle line pos 4 decides the group).
+            var groupStemDown: [Range<Int>: Bool] = [:]
+            for group in beamGroups {
+                let positions = group.compactMap { score.notes[$0].pitches.first.map { score.clef.staffPosition(for: $0) } }
+                let maxDist = positions.max { abs($0 - 4) < abs($1 - 4) } ?? 4
+                groupStemDown[group] = maxDist >= 4
+            }
+
+            // Reserve extra left offset for notes with printed accidentals so they don't crowd the prior stem.
+            let noteXs: [CGFloat] = score.notes.indices.map { idx in
+                let baseX = noteAreaStart + stepX * (CGFloat(idx) + 0.45)
+                let hasAcc = idx < resolvedAccidentals.count && resolvedAccidentals[idx].contains { $0 != nil }
+                return hasAcc && idx > 0 ? baseX + staffSpacing * 0.28 : baseX
+            }
 
             for (idx, note) in score.notes.enumerated() {
-                let noteX = noteAreaStart + stepX * (CGFloat(idx) + 0.45)
+                let noteX = noteXs[idx]
 
                 if note.isRest {
                     let restGlyph: String = if note.duration >= 4.0 {
@@ -230,7 +257,7 @@ public struct StaveView: View {
                     }
                     let restY = note.duration >= 4.0
                         ? topLineY + staffSpacing
-                        : (note.duration >= 2.0 ? topLineY + staffSpacing * 2 : topLineY + staffSpacing * 2)
+                        : topLineY + staffSpacing * 2
                     context.draw(
                         Text(restGlyph).font(BravuraFontLoader.font(size: smuflSize)).foregroundStyle(inkColor),
                         at: CGPoint(x: noteX, y: restY),
@@ -248,6 +275,7 @@ public struct StaveView: View {
                     || abs(note.duration - 1.5) < 0.05
                     || abs(note.duration - 0.75) < 0.05
                 let isEighth = note.duration < 0.9
+                let beamGroup = noteToBeamGroup[idx]
 
                 let noteheadGlyph: String = if isWholeNote {
                     SMuFLGlyph.noteheadWhole
@@ -257,7 +285,7 @@ public struct StaveView: View {
                     SMuFLGlyph.noteheadBlack
                 }
 
-                let stemDown = maxPos >= 4
+                let stemDown = beamGroup.flatMap { groupStemDown[$0] } ?? (maxPos >= 4)
                 let headOffsets = StaveLayout.noteheadHorizontalOffsets(positions: positions, stemDown: stemDown)
                 let noteAccs = idx < resolvedAccidentals.count ? resolvedAccidentals[idx] : []
                 let accColumns = StaveLayout.accidentalColumns(positions: positions, accidentals: noteAccs)
@@ -297,7 +325,7 @@ public struct StaveView: View {
 
                 // Draw accidentals, noteheads, and augmentation dots
                 let hasLeftShiftedHead = headOffsets.contains { $0 < 0 }
-                let accidentalBaseX = noteX - noteheadWidth * (hasLeftShiftedHead ? 2.15 : 1.25)
+                let accidentalBaseX = noteX - noteheadWidth * (hasLeftShiftedHead ? 2.15 : 1.32)
 
                 for pIdx in positions.indices {
                     let pos = positions[pIdx]
@@ -306,7 +334,7 @@ public struct StaveView: View {
 
                     if pIdx < noteAccs.count, let acc = noteAccs[pIdx] {
                         let col = pIdx < accColumns.count ? accColumns[pIdx] : 0
-                        let accX = accidentalBaseX - CGFloat(col) * (staffSpacing * 1.05)
+                        let accX = accidentalBaseX - CGFloat(col) * (staffSpacing * 1.08)
                         context.draw(
                             Text(SMuFLGlyph.glyph(for: acc))
                                 .font(BravuraFontLoader.font(size: smuflSize))
@@ -342,41 +370,80 @@ public struct StaveView: View {
                 if !isWholeNote {
                     let topY = bottomLineY - CGFloat(maxPos) * halfStep
                     let bottomY = bottomLineY - CGFloat(minPos) * halfStep
-                    let stemLength = staffSpacing * 3.25
-                    let stemOffsetX = noteheadWidth * 0.46
-                    var stem = Path()
-                    if stemDown {
-                        let stemX = noteX - stemOffsetX
-                        let endY = bottomY + stemLength
-                        stem.move(to: CGPoint(x: stemX, y: topY))
-                        stem.addLine(to: CGPoint(x: stemX, y: endY))
-                        context.stroke(stem, with: .color(inkColor), lineWidth: 1.3)
-                        if isEighth {
-                            context.draw(
-                                Text(SMuFLGlyph.flag8thDown)
-                                    .font(BravuraFontLoader.font(size: smuflSize))
-                                    .foregroundStyle(inkColor),
-                                at: CGPoint(x: stemX + staffSpacing * 0.55, y: endY - staffSpacing * 1.4),
-                                anchor: .center
-                            )
-                        }
+                    if let beamGroup {
+                        let stemX = stemDown ? noteX - stemOffsetX : noteX + stemOffsetX
+                        let baseY = stemDown ? bottomY + stemLength : topY - stemLength
+                        stemTipsByGroup[beamGroup, default: []].append((x: stemX, y: baseY, stemDown: stemDown))
                     } else {
-                        let stemX = noteX + stemOffsetX
-                        let endY = topY - stemLength
-                        stem.move(to: CGPoint(x: stemX, y: bottomY))
-                        stem.addLine(to: CGPoint(x: stemX, y: endY))
-                        context.stroke(stem, with: .color(inkColor), lineWidth: 1.3)
-                        if isEighth {
-                            context.draw(
-                                Text(SMuFLGlyph.flag8thUp)
-                                    .font(BravuraFontLoader.font(size: smuflSize))
-                                    .foregroundStyle(inkColor),
-                                at: CGPoint(x: stemX + staffSpacing * 0.45, y: endY + staffSpacing * 1.4),
-                                anchor: .center
-                            )
+                        var stem = Path()
+                        if stemDown {
+                            let stemX = noteX - stemOffsetX
+                            let endY = bottomY + stemLength
+                            stem.move(to: CGPoint(x: stemX, y: topY))
+                            stem.addLine(to: CGPoint(x: stemX, y: endY))
+                            context.stroke(stem, with: .color(inkColor), lineWidth: 1.3)
+                            if isEighth {
+                                context.draw(
+                                    Text(SMuFLGlyph.flag8thDown)
+                                        .font(BravuraFontLoader.font(size: smuflSize))
+                                        .foregroundStyle(inkColor),
+                                    at: CGPoint(x: stemX, y: endY),
+                                    anchor: .leading
+                                )
+                            }
+                        } else {
+                            let stemX = noteX + stemOffsetX
+                            let endY = topY - stemLength
+                            stem.move(to: CGPoint(x: stemX, y: bottomY))
+                            stem.addLine(to: CGPoint(x: stemX, y: endY))
+                            context.stroke(stem, with: .color(inkColor), lineWidth: 1.3)
+                            if isEighth {
+                                context.draw(
+                                    Text(SMuFLGlyph.flag8thUp)
+                                        .font(BravuraFontLoader.font(size: smuflSize))
+                                        .foregroundStyle(inkColor),
+                                    at: CGPoint(x: stemX, y: endY),
+                                    anchor: .leading
+                                )
+                            }
                         }
                     }
                 }
+            }
+
+            // Draw stems + crisp horizontal/gently-sloped beams for grouped quavers
+            for group in beamGroups {
+                guard let tips = stemTipsByGroup[group], tips.count >= 2 else { continue }
+                let stemDown = groupStemDown[group] ?? false
+                let beamThickness = max(3.6, staffSpacing * 0.42)
+                let beamY: CGFloat = stemDown
+                    ? (tips.map(\.y).max() ?? bottomLineY)
+                    : (tips.map(\.y).min() ?? topLineY)
+
+                for (offset, noteIdx) in group.enumerated() where offset < tips.count {
+                    let tip = tips[offset]
+                    let pos = score.clef.staffPosition(for: score.notes[noteIdx].pitches[0])
+                    let headY = bottomLineY - CGFloat(pos) * halfStep
+                    var stem = Path()
+                    stem.move(to: CGPoint(x: tip.x, y: headY))
+                    stem.addLine(to: CGPoint(x: tip.x, y: beamY))
+                    context.stroke(stem, with: .color(inkColor), lineWidth: 1.3)
+                }
+
+                guard let firstTip = tips.first, let lastTip = tips.last else { continue }
+                var beam = Path()
+                let yOffset = stemDown ? -beamThickness / 2.0 : beamThickness / 2.0
+                beam.move(to: CGPoint(x: firstTip.x - 0.65, y: beamY + yOffset))
+                beam.addLine(to: CGPoint(x: lastTip.x + 0.65, y: beamY + yOffset))
+                context.stroke(beam, with: .color(inkColor), lineWidth: beamThickness)
+            }
+
+            // Closing barline when displaying a measured bar with a time signature
+            if hasClosingBarline {
+                var barline = Path()
+                barline.move(to: CGPoint(x: rightMargin, y: topLineY))
+                barline.addLine(to: CGPoint(x: rightMargin, y: bottomLineY))
+                context.stroke(barline, with: .color(inkColor.opacity(0.9)), lineWidth: 1.4)
             }
 
             // 6. Optional translucent cobalt ghost preview note (for tactile piano/note input)
@@ -430,9 +497,6 @@ public struct StaveView: View {
     }
 
     private var accessibilityDescription: String {
-        let clefPart = "\(score.clef.title) clef"
-        let keyPart = score.keySignature.map { ", \($0.displayName) key signature" } ?? ""
-        let timePart = score.timeSignature.map { ", \($0.display) time signature" } ?? ""
-        return "\(clefPart)\(keyPart)\(timePart)"
+        StaveLayout.accessibilityDescription(for: score)
     }
 }

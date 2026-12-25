@@ -129,4 +129,47 @@ public enum StaveLayout {
         }
         return columns
     }
+
+    /// Groups consecutive single-pitch non-rest quavers into beat-sized beam groups.
+    /// Uses groups of 3 in compound metres (6/8, 9/8, 12/8) and pairs of 2 otherwise.
+    public static func beamGroups(for score: StaveScore) -> [Range<Int>] {
+        let isCompound = score.timeSignature.map {
+            ($0.numerator == 6 || $0.numerator == 9 || $0.numerator == 12) && $0.denominator == 8
+        } ?? false
+        let maxGroupSize = isCompound ? 3 : 2
+        let isBeamable: (StaveNote) -> Bool = { note in
+            !note.isRest && note.pitches.count == 1 && note.duration > 0.35 && note.duration < 0.9
+        }
+
+        var groups: [Range<Int>] = []
+        var i = 0
+        while i < score.notes.count {
+            guard isBeamable(score.notes[i]) else {
+                i += 1
+                continue
+            }
+            var end = i + 1
+            while end < score.notes.count && isBeamable(score.notes[end]) && (end - i) < maxGroupSize {
+                end += 1
+            }
+            if end - i >= 2 {
+                groups.append(i..<end)
+            }
+            i = end
+        }
+        return groups
+    }
+
+    /// Accessible description of what is visually engraved on the stave without spoiling key names.
+    public static func accessibilityDescription(for score: StaveScore) -> String {
+        let clefPart = "\(score.clef.title) clef"
+        let keyPart: String = score.keySignature.map { key in
+            let n = abs(key.accidentalsCount)
+            if n == 0 { return ", no sharps or flats" }
+            let word = key.accidentalsCount > 0 ? (n == 1 ? "sharp" : "sharps") : (n == 1 ? "flat" : "flats")
+            return ", \(n) \(word)"
+        } ?? ""
+        let timePart = score.timeSignature.map { ", \($0.display) time signature" } ?? ""
+        return "\(clefPart)\(keyPart)\(timePart)"
+    }
 }

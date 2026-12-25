@@ -51,4 +51,38 @@ struct NotationKitTests {
         let cols = StaveLayout.accidentalColumns(positions: positions, accidentals: resolved[0])
         #expect(cols[0] != cols[1])
     }
+
+    @Test("beamGroups pairs quavers in simple time, groups threes in compound time, and breaks on rests")
+    func quaverBeamGroups() {
+        let q = StaveNote(pitches: [Pitch(letter: .c, octave: 5)], duration: 0.5)
+        let crotchet = StaveNote(pitches: [Pitch(letter: .g, octave: 4)], duration: 1.0)
+        let rest = StaveNote(pitches: [], duration: 0.5, isRest: true)
+
+        let simple = StaveScore(clef: .treble, timeSignature: TimeSignature(3, 4), notes: [q, q, q, q, crotchet])
+        #expect(StaveLayout.beamGroups(for: simple) == [0..<2, 2..<4])
+
+        let compound = StaveScore(clef: .treble, timeSignature: TimeSignature(6, 8), notes: [q, q, q, q, q, q])
+        #expect(StaveLayout.beamGroups(for: compound) == [0..<3, 3..<6])
+
+        let broken = StaveScore(clef: .treble, timeSignature: TimeSignature(4, 4), notes: [q, rest, q, q, crotchet, q])
+        #expect(StaveLayout.beamGroups(for: broken) == [2..<4])
+    }
+
+    @Test("Stave accessibility description describes accidentals without spoiling key names")
+    func accessibilityDoesNotSpoilKey() {
+        let aMajor = KeySignature(tonic: .a, mode: .major, accidentalsCount: 3)
+        let fSharpMajor = KeySignature(tonic: .f, tonicAccidental: .sharp, mode: .major, accidentalsCount: 6)
+        let cMajor = KeySignature(tonic: .c, mode: .major, accidentalsCount: 0)
+
+        let descA = StaveLayout.accessibilityDescription(for: StaveScore(clef: .tenor, keySignature: aMajor, notes: []))
+        #expect(descA == "Tenor clef, 3 sharps")
+        #expect(!descA.contains("A major"))
+
+        let descF = StaveLayout.accessibilityDescription(for: StaveScore(clef: .bass, keySignature: fSharpMajor, notes: []))
+        #expect(descF == "Bass clef, 6 sharps")
+        #expect(!descF.contains("F♯ major"))
+
+        let descC = StaveLayout.accessibilityDescription(for: StaveScore(clef: .treble, keySignature: cMajor, notes: []))
+        #expect(descC == "Treble clef, no sharps or flats")
+    }
 }
