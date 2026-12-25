@@ -84,6 +84,7 @@ public struct ActiveDrillView: View {
                                     .font(.caption)
                                 Text(reason)
                                     .font(.caption.weight(.semibold))
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                             .foregroundStyle(question.isFoundationRepair ? ChromaticlyColor.amberAttention : ChromaticlyColor.cobaltAccent)
                             .padding(.horizontal, 12)
@@ -120,6 +121,7 @@ public struct ActiveDrillView: View {
                         }
                     }
                 }
+                .id(question.id)
             }
             .padding(.horizontal, ChromaticlySpacing.screenPadding)
             .padding(.vertical, 12)
@@ -169,6 +171,7 @@ public struct ActiveDrillView: View {
                     .font(.headline)
                     .foregroundStyle(ChromaticlyColor.inkPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 if let stave = question.stave {
                     let isWrong = selectedIndex != nil && selectedIndex != question.correctIndex
@@ -328,6 +331,7 @@ public struct ActiveDrillView: View {
                                     : ChromaticlyColor.inkPrimary
                             )
                             .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 4)
                         if isRevealed && isSelected && !isCorrect {
                             Image(systemName: "xmark")

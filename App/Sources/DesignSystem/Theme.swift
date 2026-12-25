@@ -67,18 +67,18 @@ public struct DuoAdaptiveSplitView<Primary: View, Secondary: View>: View {
         if #available(iOS 27.1, *) {
             ArrangementView {
                 primary
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
             } secondary: {
                 secondary
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
             }
             .arrangementViewStyle(.split)
         } else {
             HStack(alignment: .top, spacing: ChromaticlySpacing.sectionGap) {
                 primary
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
                 secondary
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
             }
         }
     }

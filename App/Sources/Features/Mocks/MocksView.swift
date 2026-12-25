@@ -166,6 +166,7 @@ public struct MockExamRunnerView: View {
                             .foregroundStyle(ChromaticlyColor.inkSecondary)
                         Text(q.prompt)
                             .font(.headline)
+                            .fixedSize(horizontal: false, vertical: true)
                         if let stave = q.stave {
                             StaveView(score: stave)
                                 .frame(height: 150)
@@ -182,6 +183,8 @@ public struct MockExamRunnerView: View {
                             HStack {
                                 Text(opt)
                                     .font(.subheadline.weight(.medium))
+                                    .multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
                                 Spacer()
                                 if selected {
                                     Image(systemName: "checkmark.circle.fill")
