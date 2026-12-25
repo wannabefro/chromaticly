@@ -63,13 +63,23 @@ struct MusicTheoryCoreTests {
 
     @Test("All 7 Grade 5 sections generate valid, non-duplicate options across syllabus sub-topics")
     func fullSyllabusGeneratorCoverage() {
+        let validIntervalQualities = ["Major", "Minor", "Perfect", "Augmented", "Diminished"]
         for section in Grade5Section.dashboardOrder {
-            for seed in UInt64(1)...UInt64(12) {
+            for seed in UInt64(1)...UInt64(80) {
                 let q = Grade5QuestionGenerator.generate(section: section, seed: seed)
                 #expect(!q.prompt.isEmpty)
                 #expect(q.options.count >= 4)
                 #expect(q.correctIndex >= 0 && q.correctIndex < q.options.count)
                 #expect(Set(q.options).count == q.options.count)
+                if section == .intervals {
+                    let firstWord = q.correctAnswer.split(separator: " ").first.map(String.init) ?? ""
+                    #expect(validIntervalQualities.contains(firstWord))
+                }
+                if let stave = q.stave {
+                    for note in stave.notes {
+                        #expect(note.duration > 0)
+                    }
+                }
             }
         }
     }

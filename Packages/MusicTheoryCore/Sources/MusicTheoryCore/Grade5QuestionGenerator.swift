@@ -177,24 +177,21 @@ public enum Grade5QuestionGenerator {
                 "C𝄪 (C double-sharp)",
                 ["C♯", "C♮", "D♮"],
                 KeySignature(tonic: .d, tonicAccidental: .sharp, mode: .minor, accidentalsCount: 6),
-                [StaveNote(pitches: [Pitch(letter: .c, accidental: .doubleSharp, octave: 5)], duration: 4.0, printedAccidental: .doubleSharp)]
+                [StaveNote(pitches: [Pitch(letter: .d, accidental: .sharp, octave: 4)], duration: 4.0)]
             ),
             (
                 "In F♯ melodic minor ascending, which two notes are raised compared with the key signature?",
                 "D♯ and E♯",
                 ["D♮ and E♮", "D♯ and E♮", "C𝄪 and D♯"],
                 KeySignature(tonic: .f, tonicAccidental: .sharp, mode: .minor, accidentalsCount: 3),
-                [
-                    StaveNote(pitches: [Pitch(letter: .d, accidental: .sharp, octave: 4)], duration: 2.0, printedAccidental: .sharp),
-                    StaveNote(pitches: [Pitch(letter: .e, accidental: .sharp, octave: 4)], duration: 2.0, printedAccidental: .sharp),
-                ]
+                [StaveNote(pitches: [Pitch(letter: .f, accidental: .sharp, octave: 4)], duration: 4.0)]
             ),
             (
                 "In E♭ harmonic minor, what is the raised 7th degree?",
                 "D♮",
                 ["D♭", "D♯", "C♮"],
                 KeySignature(tonic: .e, tonicAccidental: .flat, mode: .minor, accidentalsCount: -6),
-                [StaveNote(pitches: [Pitch(letter: .d, accidental: .natural, octave: 5)], duration: 4.0, printedAccidental: .natural)]
+                [StaveNote(pitches: [Pitch(letter: .e, accidental: .flat, octave: 4)], duration: 4.0)]
             ),
             (
                 "In C minor melodic descending, how are the 7th and 6th degrees written?",
@@ -522,7 +519,7 @@ public enum Grade5QuestionGenerator {
         let cases: [(Clef, Pitch, String, [String])] = [
             (.tenor, Pitch(letter: .c, octave: 4), "Treble clef, one ledger line below the stave", ["Treble clef, 3rd space", "Bass clef, 2nd space", "Alto clef, 4th line"]),
             (.alto, Pitch(letter: .c, octave: 4), "Bass clef, one ledger line above the stave", ["Bass clef, 2nd space", "Treble clef, 3rd space", "Tenor clef, 3rd line"]),
-            (.treble, Pitch(letter: .g, octave: 4), "Alto clef, top space (above 4th line)", ["Alto clef, 2nd line", "Bass clef, 4th line", "Tenor clef, 2nd line"]),
+            (.treble, Pitch(letter: .g, octave: 4), "Alto clef, top line (5th line)", ["Alto clef, 2nd line", "Bass clef, 4th line", "Tenor clef, 2nd line"]),
         ]
         let chosen = rng.pick(cases)
         let (options, correctIndex) = shuffleOptions(correct: chosen.2, distractors: chosen.3, rng: &rng)
@@ -688,10 +685,10 @@ public enum Grade5QuestionGenerator {
         rng: inout SeededRNG,
         reason: String?
     ) -> ExerciseQuestion {
-        let cases: [(TimeSignature, String, String, [String])] = [
-            (TimeSignature(5, 8), "A bar of 5/8 contains one dotted crotchet. Which single rest completes the bar?", "Crotchet rest (2 quavers)", ["Quaver rest", "Dotted crotchet rest", "Minim rest"]),
-            (TimeSignature(7, 8), "A bar of 7/8 contains a minim. Which rest value is needed to complete the bar?", "Dotted crotchet rest (3 quavers)", ["Crotchet rest", "Quaver rest", "Minim rest"]),
-            (TimeSignature(3, 2), "A bar of 3/2 contains a dotted minim. Which rest completes the bar?", "Dotted minim rest", ["Minim rest", "Semibreve rest", "Crotchet rest"]),
+        let cases: [(TimeSignature, String, String, [String], Double)] = [
+            (TimeSignature(5, 8), "A bar of 5/8 contains one dotted crotchet. Which single rest completes the bar?", "Crotchet rest (2 quavers)", ["Quaver rest", "Dotted crotchet rest", "Minim rest"], 1.5),
+            (TimeSignature(7, 8), "A bar of 7/8 contains a minim. Which rest value is needed to complete the bar?", "Dotted crotchet rest (3 quavers)", ["Crotchet rest", "Quaver rest", "Minim rest"], 2.0),
+            (TimeSignature(3, 2), "A bar of 3/2 contains a dotted minim. Which rest completes the bar?", "Dotted minim rest", ["Minim rest", "Semibreve rest", "Crotchet rest"], 3.0),
         ]
         let chosen = rng.pick(cases)
         let (options, correctIndex) = shuffleOptions(correct: chosen.2, distractors: chosen.3, rng: &rng)
@@ -712,7 +709,7 @@ public enum Grade5QuestionGenerator {
             section: .rhythm,
             atomID: "rhythm:bar_completion",
             prompt: chosen.1,
-            stave: StaveScore(clef: .treble, timeSignature: chosen.0, notes: [StaveNote(pitches: [Pitch(letter: .g, octave: 4)], duration: 1.5)]),
+            stave: StaveScore(clef: .treble, timeSignature: chosen.0, notes: [StaveNote(pitches: [Pitch(letter: .g, octave: 4)], duration: chosen.4)]),
             options: options,
             correctIndex: correctIndex,
             confusableGroupID: "rest_completion",
@@ -737,21 +734,36 @@ public enum Grade5QuestionGenerator {
         let lowerAcc: Accidental = rng.pick([.natural, .flat, .sharp])
         let lower = Pitch(letter: lowerLetter, accidental: lowerAcc, octave: baseOctave)
 
-        // Generate simple (2nd..7th) or compound (9th..14th) intervals algorithmically
+        // Generate simple (2nd..7th) or compound (9th..14th) intervals with valid Grade 5 qualities
         let maxStepSpan = foundation ? 6 : 13
         let stepSpan = 1 + Int(rng.next() % UInt64(maxStepSpan))
         let upperRaw = lower.diatonicStep + stepSpan
         let upperLetter = NoteLetter.from(diatonicIndex: upperRaw)
         let upperOctave = upperRaw / 7
-        let upperAcc: Accidental = rng.pick([.natural, .flat, .sharp])
-        let upper = Pitch(letter: upperLetter, accidental: upperAcc, octave: upperOctave)
+        var upperAcc: Accidental = rng.pick([.natural, .flat, .sharp])
+        var upper = Pitch(letter: upperLetter, accidental: upperAcc, octave: upperOctave)
+        var expected = TheoryCalculator.intervalName(from: lower, to: upper)
 
-        let expected = TheoryCalculator.intervalName(from: lower, to: upper)
+        let validQualities: Set<String> = ["Major", "Minor", "Perfect", "Augmented", "Diminished"]
+        if let firstWord = expected.split(separator: " ").first.map(String.init),
+           !validQualities.contains(firstWord) || upper.midiNumber <= lower.midiNumber {
+            // Fall back to natural upper accidental or natural lower+upper to guarantee standard Grade 5 quality
+            upperAcc = .natural
+            upper = Pitch(letter: upperLetter, accidental: .natural, octave: upperOctave)
+            expected = TheoryCalculator.intervalName(from: lower, to: upper)
+            if let fw = expected.split(separator: " ").first.map(String.init),
+               !validQualities.contains(fw) || upper.midiNumber <= lower.midiNumber {
+                upper = Pitch(letter: upperLetter, accidental: lower.accidental, octave: upperOctave)
+                expected = TheoryCalculator.intervalName(from: lower, to: upper)
+            }
+        }
+
         let numberPart = expected.split(separator: " ").last.map(String.init) ?? "4th"
         let qualities = ["Major", "Minor", "Perfect", "Augmented", "Diminished"]
         var distractors: [String] = []
+        let isPerfectFamily = ["4th", "5th", "octave", "11th", "12th", "15th"].contains(numberPart)
         for q in qualities where "\(q) \(numberPart)" != expected && distractors.count < 3 {
-            if ["4th", "5th", "8th", "11th", "12th", "15th"].contains(numberPart) {
+            if isPerfectFamily {
                 if ["Perfect", "Augmented", "Diminished"].contains(q) {
                     distractors.append("\(q) \(numberPart)")
                 }
