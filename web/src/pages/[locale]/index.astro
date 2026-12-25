@@ -1,0 +1,140 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { NON_DEFAULT_LOCALES, UI, localePath, type Locale } from "../../i18n/ui";
+
+export function getStaticPaths() {
+  return NON_DEFAULT_LOCALES.map((locale) => ({ params: { locale } }));
+}
+
+const { locale } = Astro.params as { locale: Locale };
+const t = UI[locale];
+const h = t.home;
+---
+<BaseLayout
+  title={h.title}
+  description={h.description}
+  canonicalPath="/"
+  appArgument={`https://chromaticly.com/${locale}/`}
+  locale={locale}
+>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">{h.eyebrow}</span>
+        <h1>{h.h1}</h1>
+        <p class="lead">{h.lead}</p>
+        <div class="cta-row">
+          <div class="app-store-badge-wrap">
+            <a class="app-store-badge" href="https://apps.apple.com/app/id6740000000" rel="noopener">
+              <svg width="20" height="24" viewBox="0 0 20 24" fill="currentColor" aria-hidden="true">
+                <path d="M16.52 12.7c-.03-2.95 2.41-4.37 2.52-4.44-1.37-2-3.51-2.27-4.27-2.3-1.82-.19-3.55 1.07-4.47 1.07-.93 0-2.36-1.05-3.88-1.02-1.99.03-3.83 1.16-4.86 2.94-2.08 3.6-.53 8.94 1.49 11.86.99 1.43 2.17 3.04 3.72 2.98 1.49-.06 2.06-.96 3.86-.96 1.8 0 2.31.96 3.88.93 1.61-.03 2.62-1.46 3.6-2.9 1.14-1.66 1.61-3.27 1.64-3.35-.04-.02-3.19-1.22-3.23-4.81zM13.59 4.13c.82-1 1.38-2.39 1.23-3.78-1.19.05-2.63.79-3.48 1.79-.76.88-1.43 2.29-1.25 3.64 1.32.1 2.68-.66 3.5-1.65z"/>
+              </svg>
+              <span>
+                <span class="small">{t.appStore.small}</span>
+                <span class="big">{t.appStore.big}</span>
+              </span>
+            </a>
+          </div>
+          <a class="btn btn-secondary" href={localePath(locale, "/grade-5-guide.html")}>{h.ctaGuide}</a>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 1.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+          <span class="eyebrow amber" style="margin:0;">{h.demoTag}</span>
+          <span style="font-size:0.82rem; color:var(--ink-muted); font-weight:500;">{h.demoMeta}</span>
+        </div>
+
+        <p style="font-size:1.02rem; color:var(--ink); font-weight:600; line-height:1.4; margin-bottom:0.9rem;">
+          {h.demoQuestion}
+        </p>
+
+        <div class="stave-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+            <span style="font-size:0.78rem; font-weight:600; color:var(--ink-muted); letter-spacing:0.02em; text-transform:uppercase;">{h.demoStaveLabel}</span>
+            <span style="font-size:0.78rem; color:var(--amber); font-weight:600;">{h.demoNoteLabel}</span>
+          </div>
+          <svg viewBox="0 0 340 104" width="100%" height="104" role="img" aria-label="Treble clef stave showing written C5 in 4/4 time">
+            <g stroke="#3F3F46" stroke-width="1.2">
+              <line x1="10" y1="26" x2="330" y2="26"/>
+              <line x1="10" y1="38" x2="330" y2="38"/>
+              <line x1="10" y1="50" x2="330" y2="50"/>
+              <line x1="10" y1="62" x2="330" y2="62"/>
+              <line x1="10" y1="74" x2="330" y2="74"/>
+            </g>
+            <line x1="10" y1="26" x2="10" y2="74" stroke="#18181B" stroke-width="1.8"/>
+            <line x1="325" y1="26" x2="325" y2="74" stroke="#18181B" stroke-width="1.4"/>
+            <line x1="330" y1="26" x2="330" y2="74" stroke="#18181B" stroke-width="3"/>
+            <path d="M36 84c-4.5 0-8-3-8-7 0-3.5 2.7-6 6-6 2.8 0 4.8 1.9 4.8 4.4 0 2.3-1.6 4.1-3.8 4.4 1.2 1.2 3.1 1.6 4.9.8 2.8-1.2 3.9-4.7 3.2-9.2l-5.6-34.5c-2.6 2.4-6.3 6.1-6.3 12.2 0 5.6 4.1 10.1 9.6 10.1 4.2 0 7.6-2.9 7.6-6.9 0-3.7-2.6-6.3-5.9-6.3-2.5 0-4.4 1.5-5 3.6-.8-4.7 2.4-8.8 6.8-8.8 5.2 0 9.1 4.4 9.1 10.2 0 6.8-5.1 12.1-12.1 12.1-7.8 0-13.5-6.1-13.5-14.2 0-8.6 6.4-14.7 13.7-20.9l-1.4-8.6c-.7-4.5.8-8.8 4.1-11.2 2.4-1.8 5.2-1 6.3 1.7 1.3 3.4-.3 8.9-4.3 13.5l1.6 9.9 5.5 34.1c1 6.4-1.2 11.7-5.8 13.6-2 .8-4.2 1-5.8.7z" fill="#18181B"/>
+            <g fill="#18181B" font-family="Source Serif 4, Georgia, serif" font-weight="700" font-size="25" text-anchor="middle">
+              <text x="72" y="47">4</text>
+              <text x="72" y="71">4</text>
+            </g>
+            <circle cx="176" cy="44" r="15" fill="rgba(180, 83, 9, 0.08)" stroke="#B45309" stroke-width="1.8" stroke-dasharray="3 2.5"/>
+            <ellipse cx="176" cy="44" rx="7.8" ry="5.4" transform="rotate(-18 176 44)" fill="none" stroke="#18181B" stroke-width="2.2"/>
+            <line x1="169" y1="45" x2="169" y2="82" stroke="#18181B" stroke-width="1.8"/>
+          </svg>
+        </div>
+
+        <div class="demo-choices">
+          {h.demoChoices.map((c) => (
+            <button
+              class="choice-btn"
+              type="button"
+              data-demo-choice
+              data-correct={c.correct ? "true" : "false"}
+              data-hint={c.hint ?? ""}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+        <div class="hint-box" data-demo-feedback hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>{h.valueH2}</h2>
+      <p class="lead">{h.valueLead}</p>
+      <div class="grid-3" style="margin-top:1.75rem;">
+        {h.cards.map((card) => (
+          <div class="card">
+            <div class="stat-value">{card.title.split(" ")[0]}</div>
+            <h3>{card.title}</h3>
+            <p>{card.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>{h.pillarsH2}</h2>
+      <div class="grid-3" style="margin-top:1.75rem;">
+        {h.pillars.map((p, idx) => (
+          <div class="card">
+            <span class={`eyebrow ${idx === 1 ? "forest" : idx === 2 ? "amber" : ""}`}>{p.badge}</span>
+            <h3>{p.title}</h3>
+            <p>{p.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1.5rem;">
+      <div>
+        <h2>{h.bottomH2}</h2>
+        <p style="margin-bottom:0;">{h.bottomBody}</p>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
+        <a class="btn btn-primary" href={localePath(locale, "/grade-5-guide.html")}>{h.bottomCta}</a>
+        <a class="btn btn-secondary" href={localePath(locale, "/pricing.html")}>{t.nav.pricing}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

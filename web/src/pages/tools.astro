@@ -1,9 +1,10 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { GLOSSARY_ENTRIES } from "../data/glossary";
 ---
 <BaseLayout
-  title="Free ABRSM Grade 5 Music Theory Tools — Key Signatures, Transposition, UCAS & Terms | Chromaticly"
-  description="Free interactive Grade 5 music theory tools: Key Signature & Relative Minor Finder, Clarinet/Horn/Trumpet Transposition Calculator, UCAS Music Points Calculator, and searchable Italian/German/French terms & UK/US note-value glossary."
+  title="Free ABRSM Music Theory Tools — Key Signatures, Transposition, UCAS & Terms | Chromaticly"
+  description="Free interactive music theory tools: Key Signature & Relative Minor Finder, Clarinet/Horn/Trumpet Transposition Calculator, UCAS Music Points Calculator, and searchable ABRSM Grades 1–5 terms, signs & UK/US note-value glossary."
   canonicalPath="/tools.html"
   appArgument="https://chromaticly.com/"
   activeNav="tools"
@@ -197,70 +198,31 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     <div class="container">
       <div class="card">
         <span class="eyebrow">Instant Reference</span>
-        <h2>ABRSM Grade 5 Terms &amp; UK/US Note-Value Glossary</h2>
-        <p>Search 40+ high-frequency Grade 5 Italian, German, and French performance directions alongside UK/US note names. Switch UK/US terminology anytime inside Chromaticly.</p>
+        <h2>ABRSM Terms, Signs &amp; UK/US Note-Value Glossary</h2>
+        <p>Search all 139 official Grades 1–5 Italian, German, and French performance directions, musical signs, and UK/US note names. Switch UK/US terminology anytime inside Chromaticly.</p>
 
         <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin:1rem 0 0.75rem;" data-glossary-filters>
-          <button class="btn btn-secondary" type="button" data-cat="all" style="padding:0.45rem 0.9rem; font-size:0.85rem;">All</button>
+          <button class="btn btn-primary" type="button" data-cat="all" style="padding:0.45rem 0.9rem; font-size:0.85rem;">All ({GLOSSARY_ENTRIES.length})</button>
           <button class="btn btn-secondary" type="button" data-cat="note" style="padding:0.45rem 0.9rem; font-size:0.85rem;">UK / US Note Values</button>
-          <button class="btn btn-secondary" type="button" data-cat="italian" style="padding:0.45rem 0.9rem; font-size:0.85rem;">Italian Terms</button>
-          <button class="btn btn-secondary" type="button" data-cat="german" style="padding:0.45rem 0.9rem; font-size:0.85rem;">German Terms</button>
-          <button class="btn btn-secondary" type="button" data-cat="french" style="padding:0.45rem 0.9rem; font-size:0.85rem;">French Terms</button>
+          <button class="btn btn-secondary" type="button" data-cat="italian" style="padding:0.45rem 0.9rem; font-size:0.85rem;">Italian</button>
+          <button class="btn btn-secondary" type="button" data-cat="german" style="padding:0.45rem 0.9rem; font-size:0.85rem;">German</button>
+          <button class="btn btn-secondary" type="button" data-cat="french" style="padding:0.45rem 0.9rem; font-size:0.85rem;">French</button>
+          <button class="btn btn-secondary" type="button" data-cat="sign" style="padding:0.45rem 0.9rem; font-size:0.85rem;">Musical Signs</button>
         </div>
 
-        <input type="search" data-glossary-search placeholder="Filter by term, UK name, US name, or meaning (e.g. crotchet, morendo, langsam, Vite)..." style="margin:0.5rem 0 1rem;" />
+        <input type="search" data-glossary-search placeholder="Filter by term, UK name, US name, or meaning (e.g. crotchet, adagio, morendo, langsam, vite)..." style="margin:0.5rem 0 1rem;" />
         <table>
           <thead>
             <tr><th>Term / UK Name</th><th>Category / US Equivalent</th><th>Meaning / Beats (in 4/4)</th></tr>
           </thead>
           <tbody>
-            <tr data-glossary-row data-cat="note"><td><strong>Breve</strong></td><td>Double whole note</td><td>8 beats</td></tr>
-            <tr data-glossary-row data-cat="note"><td><strong>Semibreve</strong></td><td>Whole note</td><td>4 beats</td></tr>
-            <tr data-glossary-row data-cat="note"><td><strong>Minim</strong></td><td>Half note</td><td>2 beats</td></tr>
-            <tr data-glossary-row data-cat="note"><td><strong>Crotchet</strong></td><td>Quarter note</td><td>1 beat</td></tr>
-            <tr data-glossary-row data-cat="note"><td><strong>Quaver</strong></td><td>Eighth note</td><td>1/2 beat</td></tr>
-            <tr data-glossary-row data-cat="note"><td><strong>Semiquaver</strong></td><td>Sixteenth note</td><td>1/4 beat</td></tr>
-            <tr data-glossary-row data-cat="note"><td><strong>Demisemiquaver</strong></td><td>Thirty-second note</td><td>1/8 beat</td></tr>
-
-            <tr data-glossary-row data-cat="italian"><td><strong>attacca</strong></td><td>Italian (Grade 5)</td><td>Go straight on to the next section</td></tr>
-            <tr data-glossary-row data-cat="italian"><td><strong>dolente</strong></td><td>Italian (Grade 5)</td><td>Sad, mournful</td></tr>
-            <tr data-glossary-row data-cat="italian"><td><strong>morendo</strong></td><td>Italian (Grade 5)</td><td>Dying away</td></tr>
-            <tr data-glossary-row data-cat="italian"><td><strong>perdendosi</strong></td><td>Italian (Grade 5)</td><td>Dying away</td></tr>
-            <tr data-glossary-row data-cat="italian"><td><strong>smorzando</strong></td><td>Italian (Grade 5)</td><td>Dying away in tone and speed</td></tr>
-            <tr data-glossary-row data-cat="italian"><td><strong>con sordino / con sordini</strong></td><td>Italian (Grade 5)</td><td>With a mute / mutes</td></tr>
-            <tr data-glossary-row data-cat="italian"><td><strong>senza sordino</strong></td><td>Italian (Grade 5)</td><td>Without mute</td></tr>
-            <tr data-glossary-row data-cat="italian"><td><strong>stringendo</strong></td><td>Italian (Grade 5)</td><td>Gradually getting faster</td></tr>
-            <tr data-glossary-row data-cat="italian"><td><strong>largamente</strong></td><td>Italian (Grade 5)</td><td>Broadly</td></tr>
-            <tr data-glossary-row data-cat="italian"><td><strong>teneramente</strong></td><td>Italian (Grade 5)</td><td>Tenderly</td></tr>
-            <tr data-glossary-row data-cat="italian"><td><strong>sonoro</strong></td><td>Italian (Grade 5)</td><td>Resonant, with rich tone</td></tr>
-            <tr data-glossary-row data-cat="italian"><td><strong>sotto voce</strong></td><td>Italian (Grade 5)</td><td>In an undertone (quietly)</td></tr>
-            <tr data-glossary-row data-cat="italian"><td><strong>quasi</strong></td><td>Italian (Grade 5)</td><td>As if, resembling</td></tr>
-            <tr data-glossary-row data-cat="italian"><td><strong>rinforzando (rf, rfz)</strong></td><td>Italian (Grade 5)</td><td>Reinforcing (sudden accent)</td></tr>
-            <tr data-glossary-row data-cat="italian"><td><strong>col legno</strong></td><td>Italian (Grade 5)</td><td>With the wood of the bow</td></tr>
-            <tr data-glossary-row data-cat="italian"><td><strong>sul ponticello</strong></td><td>Italian (Grade 5)</td><td>Play near the bridge</td></tr>
-            <tr data-glossary-row data-cat="italian"><td><strong>sul tasto</strong></td><td>Italian (Grade 5)</td><td>Play over the fingerboard</td></tr>
-
-            <tr data-glossary-row data-cat="german"><td><strong>langsam</strong></td><td>German (Grade 5)</td><td>Slow</td></tr>
-            <tr data-glossary-row data-cat="german"><td><strong>schnell</strong></td><td>German (Grade 5)</td><td>Fast</td></tr>
-            <tr data-glossary-row data-cat="german"><td><strong>rasch</strong></td><td>German (Grade 5)</td><td>Quick</td></tr>
-            <tr data-glossary-row data-cat="german"><td><strong>lebhaft</strong></td><td>German (Grade 5)</td><td>Lively</td></tr>
-            <tr data-glossary-row data-cat="german"><td><strong>ruhig</strong></td><td>German (Grade 5)</td><td>Peaceful</td></tr>
-            <tr data-glossary-row data-cat="german"><td><strong>mäßig</strong></td><td>German (Grade 5)</td><td>At a moderate speed</td></tr>
-            <tr data-glossary-row data-cat="german"><td><strong>traurig</strong></td><td>German (Grade 5)</td><td>Sad</td></tr>
-            <tr data-glossary-row data-cat="german"><td><strong>zart</strong></td><td>German (Grade 5)</td><td>Tender, delicate</td></tr>
-            <tr data-glossary-row data-cat="german"><td><strong>mit Dämpfer</strong></td><td>German (Grade 5)</td><td>With a mute</td></tr>
-            <tr data-glossary-row data-cat="german"><td><strong>ohne Dämpfer</strong></td><td>German (Grade 5)</td><td>Without a mute</td></tr>
-
-            <tr data-glossary-row data-cat="french"><td><strong>lent</strong></td><td>French (Grade 5)</td><td>Slow</td></tr>
-            <tr data-glossary-row data-cat="french"><td><strong>modéré</strong></td><td>French (Grade 5)</td><td>At a moderate speed</td></tr>
-            <tr data-glossary-row data-cat="french"><td><strong>vite</strong></td><td>French (Grade 5)</td><td>Quick</td></tr>
-            <tr data-glossary-row data-cat="french"><td><strong>animé</strong></td><td>French (Grade 5)</td><td>Animated, lively</td></tr>
-            <tr data-glossary-row data-cat="french"><td><strong>calme</strong></td><td>French (Grade 5)</td><td>Calm</td></tr>
-            <tr data-glossary-row data-cat="french"><td><strong>doux / douce</strong></td><td>French (Grade 5)</td><td>Sweet</td></tr>
-            <tr data-glossary-row data-cat="french"><td><strong>légèrement</strong></td><td>French (Grade 5)</td><td>Lightly</td></tr>
-            <tr data-glossary-row data-cat="french"><td><strong>retenu</strong></td><td>French (Grade 5)</td><td>Held back</td></tr>
-            <tr data-glossary-row data-cat="french"><td><strong>céder</strong></td><td>French (Grade 5)</td><td>Yield, relax the speed</td></tr>
-            <tr data-glossary-row data-cat="french"><td><strong>avec sourdine</strong></td><td>French (Grade 5)</td><td>With a mute</td></tr>
+            {GLOSSARY_ENTRIES.map((item) => (
+              <tr data-glossary-row data-cat={item.cat}>
+                <td><strong>{item.term}</strong></td>
+                <td>{item.label}</td>
+                <td>{item.meaning}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>

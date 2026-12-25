@@ -1,10 +1,14 @@
 ---
+import { UI, LOCALE_LABELS, localePath, type Locale } from "../i18n/ui";
+
 interface Props {
   title: string;
   description: string;
   canonicalPath: string;
   appArgument?: string;
   activeNav?: string;
+  locale?: Locale;
+  localizedPage?: boolean;
 }
 
 const {
@@ -12,20 +16,36 @@ const {
   description,
   canonicalPath,
   appArgument = "https://chromaticly.com/",
-  activeNav = ""
+  activeNav = "",
+  locale = "en",
+  localizedPage = true,
 } = Astro.props;
 
-const canonicalUrl = `https://chromaticly.com${canonicalPath}`;
+const t = UI[locale];
+const htmlLang = LOCALE_LABELS[locale].htmlLang;
+const fullCanonical = `https://chromaticly.com${localePath(locale, canonicalPath)}`;
+const allLocales: Locale[] = ["en", "fr", "de", "es", "ja"];
 ---
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang={htmlLang}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content={description} />
   <meta name="apple-itunes-app" content={`app-id=6740000000, app-argument=${appArgument}`} />
-  <link rel="canonical" href={canonicalUrl} />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Chromaticly" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={fullCanonical} />
+  <link rel="canonical" href={fullCanonical} />
+  {localizedPage && allLocales.map((loc) => (
+    <link rel="alternate" hreflang={LOCALE_LABELS[loc].htmlLang} href={`https://chromaticly.com${localePath(loc, canonicalPath)}`} />
+  ))}
+  {localizedPage && (
+    <link rel="alternate" hreflang="x-default" href={`https://chromaticly.com${localePath("en", canonicalPath)}`} />
+  )}
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -37,16 +57,16 @@ const canonicalUrl = `https://chromaticly.com${canonicalPath}`;
 <body>
   <header class="site-header">
     <div class="container nav-inner">
-      <a class="brand" href="/"><img src="/icon-192.png" alt="" width="32" height="32" style="border-radius:8px;" /> Chromaticly</a>
+      <a class="brand" href={localePath(locale, "/")}><img src="/icon-192.png" alt="" width="32" height="32" style="border-radius:8px;" /> Chromaticly</a>
       <button class="mobile-toggle" type="button" data-nav-toggle aria-label="Toggle navigation">Menu</button>
       <nav class="nav-links" data-nav-links>
-        <a class={activeNav === "how-it-works" ? "active" : ""} href="/how-it-works.html">How It Works</a>
-        <a class={activeNav === "pricing" ? "active" : ""} href="/pricing.html">Pricing</a>
-        <a class={activeNav === "teachers" ? "active" : ""} href="/teachers.html">Teachers &amp; Schools</a>
-        <a class={activeNav === "parents-safety" ? "active" : ""} href="/parents-safety.html">Parents &amp; Safety</a>
-        <a class={activeNav === "grade-5-guide" ? "active" : ""} href="/grade-5-guide.html">Grade 5 Guide</a>
-        <a class={activeNav === "tools" ? "active" : ""} href="/tools.html">Free Tools</a>
-        <a class="nav-cta" href="https://apps.apple.com/app/chromaticly" rel="noopener">Get on App Store</a>
+        <a href={localePath(locale, "/how-it-works.html")} class={activeNav === "how-it-works" ? "active" : ""}>{t.nav.howItWorks}</a>
+        <a href={localePath(locale, "/grade-5-guide.html")} class={activeNav === "grade-5-guide" ? "active" : ""}>{t.nav.grade5Guide}</a>
+        <a href={localePath(locale, "/pricing.html")} class={activeNav === "pricing" ? "active" : ""}>{t.nav.pricing}</a>
+        <a href={localePath(locale, "/teachers.html")} class={activeNav === "teachers" ? "active" : ""}>{t.nav.teachers}</a>
+        <a href={localePath(locale, "/parents-safety.html")} class={activeNav === "parents-safety" ? "active" : ""}>{t.nav.parentsSafety}</a>
+        <a href={localePath(locale, "/tools.html")} class={activeNav === "tools" ? "active" : ""}>{t.nav.tools}</a>
+        <a class="nav-cta" href="https://apps.apple.com/app/id6740000000" rel="noopener">{t.nav.download}</a>
       </nav>
     </div>
   </header>
@@ -59,35 +79,49 @@ const canonicalUrl = `https://chromaticly.com${canonicalPath}`;
     <div class="container">
       <div class="footer-grid">
         <div>
-          <a class="brand" href="/"><img src="/icon-192.png" alt="" width="32" height="32" style="border-radius:8px;" /> Chromaticly</a>
-          <p style="margin-top:0.65rem;">Calm, accurate ABRSM Grade 5 Music Theory preparation for iPhone and iPad.</p>
+          <a class="brand" href={localePath(locale, "/")}><img src="/icon-192.png" alt="" width="32" height="32" style="border-radius:8px;" /> Chromaticly</a>
+          <p style="margin-top:0.65rem;">{t.footer.tagline}</p>
+          {localizedPage && (
+            <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.85rem; font-size:0.82rem;">
+              {allLocales.map((loc) => (
+                <a
+                  href={localePath(loc, canonicalPath)}
+                  style={loc === locale
+                    ? "font-weight:700; color:var(--cobalt); text-decoration:underline;"
+                    : "color:var(--ink-muted);"}
+                >
+                  {LOCALE_LABELS[loc].name}
+                </a>
+              ))}
+            </div>
+          )}
         </div>
         <div class="footer-col">
-          <h4>Product</h4>
-          <a href="/how-it-works.html">How It Works</a>
-          <a href="/pricing.html">Pricing</a>
-          <a href="/teachers.html">Teachers &amp; Schools</a>
-          <a href="/parents-safety.html">Parents &amp; Child Safety</a>
+          <h4>{t.footer.product}</h4>
+          <a href={localePath(locale, "/how-it-works.html")}>{t.nav.howItWorks}</a>
+          <a href={localePath(locale, "/pricing.html")}>{t.nav.pricing}</a>
+          <a href={localePath(locale, "/grade-5-guide.html")}>{t.nav.grade5Guide}</a>
+          <a href={localePath(locale, "/tools.html")}>{t.nav.tools}</a>
         </div>
         <div class="footer-col">
-          <h4>Free Guides &amp; Tools</h4>
-          <a href="/grade-5-guide.html">Grade 5 Pass Mark Guide</a>
-          <a href="/tools.html">UCAS Points Calculator</a>
-          <a href="/tools.html#glossary">UK/US Terms Glossary</a>
+          <h4>{t.footer.forFamilies}</h4>
+          <a href={localePath(locale, "/parents-safety.html")}>{t.nav.parentsSafety}</a>
+          <a href={localePath(locale, "/teachers.html")}>{t.nav.teachers}</a>
+          <a href={localePath(locale, "/support.html")}>{t.footer.support}</a>
         </div>
         <div class="footer-col">
-          <h4>Support &amp; Legal</h4>
-          <a href="/support.html">Support &amp; FAQ</a>
-          <a href="/privacy.html">Privacy Policy</a>
-          <a href="/cookies.html">Cookie Policy</a>
-          <a href="/llms.txt">llms.txt</a>
+          <h4>{t.footer.legal}</h4>
+          <a href="/privacy.html">{t.footer.privacy}</a>
+          <a href="/cookies.html">{t.footer.cookies}</a>
+          <a href="mailto:support@chromaticly.com">support@chromaticly.com</a>
         </div>
       </div>
       <div class="disclaimer">
-        "ABRSM" and "Associated Board of the Royal Schools of Music" are registered trademarks. Chromaticly is an independent educational app and is not affiliated with, endorsed by, or sponsored by ABRSM.
+        {t.footer.disclaimer}
       </div>
     </div>
   </footer>
-  <script src="/app.js" is:inline></script>
+
+  <script src="/app.js" defer></script>
 </body>
 </html>

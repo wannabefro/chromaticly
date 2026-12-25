@@ -1,0 +1,36 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { NON_DEFAULT_LOCALES, UI, localePath, type Locale } from "../../i18n/ui";
+
+export function getStaticPaths() {
+  return NON_DEFAULT_LOCALES.map((locale) => ({ params: { locale } }));
+}
+
+const { locale } = Astro.params as { locale: Locale };
+const g = UI[locale].guide;
+---
+<BaseLayout
+  title={g.title}
+  description={g.description}
+  canonicalPath="/grade-5-guide.html"
+  activeNav="grade-5-guide"
+  locale={locale}
+>
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow">{g.eyebrow}</span>
+      <h1>{g.h1}</h1>
+      <p class="lead">{g.lead}</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href={localePath(locale, "/tools.html")}>{g.cta}</a>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container grid-3">
+      <div class="card"><div class="stat-value">75</div><h3>Total Marks</h3><p>Pass 50 • Merit 60 • Distinction 65</p></div>
+      <div class="card"><div class="stat-value">2h</div><h3>Online Exam</h3><p>7 objective sections</p></div>
+      <div class="card"><div class="stat-value">6–8</div><h3>Gateway</h3><p>Required before Grades 6–8 practical</p></div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,65 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { NON_DEFAULT_LOCALES, UI, type Locale } from "../../i18n/ui";
+
+export function getStaticPaths() {
+  return NON_DEFAULT_LOCALES.map((locale) => ({ params: { locale } }));
+}
+
+const { locale } = Astro.params as { locale: Locale };
+const p = UI[locale].pricing;
+---
+<BaseLayout
+  title={p.title}
+  description={p.description}
+  canonicalPath="/pricing.html"
+  activeNav="pricing"
+  locale={locale}
+>
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow">{p.eyebrow}</span>
+      <h1>{p.h1}</h1>
+      <p class="lead">{p.lead}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container grid-3">
+      <div class="card">
+        <h3>{p.freeTitle}</h3>
+        <div class="stat-value">{p.freePrice}</div>
+        <p>{p.freeSub}</p>
+        <ul>
+          {p.freeItems.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>{p.sprintTitle}</h3>
+        <div class="stat-value">{p.sprintPrice}</div>
+        <p>{p.sprintSub}</p>
+        <ul>
+          {p.sprintItems.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+
+      <div class="card" style="border-color: var(--cobalt); background: #F8FAFF;">
+        <span class="eyebrow">{p.lifeBadge}</span>
+        <h3>{p.lifeTitle}</h3>
+        <div class="stat-value" style="color:var(--cobalt);">{p.lifePrice}</div>
+        <p>{p.lifeSub}</p>
+        <ul>
+          {p.lifeItems.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </div>
+
+    <div class="container" style="margin-top:2rem;">
+      <div class="card" style="background:var(--surface-alt);">
+        <h3>{p.soonTitle}</h3>
+        <p style="margin-bottom:0;">{p.soonBody}</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,36 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { NON_DEFAULT_LOCALES, UI, type Locale } from "../../i18n/ui";
+
+export function getStaticPaths() {
+  return NON_DEFAULT_LOCALES.map((locale) => ({ params: { locale } }));
+}
+
+const { locale } = Astro.params as { locale: Locale };
+const t = UI[locale].teachers;
+---
+<BaseLayout
+  title={t.title}
+  description={t.description}
+  canonicalPath="/teachers.html"
+  activeNav="teachers"
+  locale={locale}
+>
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow">{t.eyebrow}</span>
+      <h1>{t.h1}</h1>
+      <p class="lead">{t.lead}</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container grid-3">
+      {t.cards.map((c) => (
+        <div class="card">
+          <h3>{c.title}</h3>
+          <p>{c.body}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

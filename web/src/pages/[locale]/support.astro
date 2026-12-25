@@ -1,0 +1,33 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { NON_DEFAULT_LOCALES, UI, type Locale } from "../../i18n/ui";
+
+export function getStaticPaths() {
+  return NON_DEFAULT_LOCALES.map((locale) => ({ params: { locale } }));
+}
+
+const { locale } = Astro.params as { locale: Locale };
+const s = UI[locale].support;
+---
+<BaseLayout
+  title={s.title}
+  description={s.description}
+  canonicalPath="/support.html"
+  locale={locale}
+>
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow">{s.eyebrow}</span>
+      <h1>{s.h1}</h1>
+      <p class="lead">{s.lead}</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="card">
+        <h3>{s.contactTitle}</h3>
+        <p style="margin-bottom:0;">{s.contactBody}</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

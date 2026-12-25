@@ -1,0 +1,160 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { NON_DEFAULT_LOCALES, UI, type Locale } from "../../i18n/ui";
+import { GLOSSARY_ENTRIES } from "../../data/glossary";
+
+export function getStaticPaths() {
+  return NON_DEFAULT_LOCALES.map((locale) => ({ params: { locale } }));
+}
+
+const { locale } = Astro.params as { locale: Locale };
+const t = UI[locale].tools;
+---
+<BaseLayout
+  title={t.title}
+  description={t.description}
+  canonicalPath="/tools.html"
+  activeNav="tools"
+  locale={locale}
+>
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow">{t.eyebrow}</span>
+      <h1>{t.h1}</h1>
+      <p class="lead">{t.lead}</p>
+      <div class="cta-row" style="margin-top:1.25rem;">
+        <a class="btn btn-secondary" href="#key-signatures">{t.jumpKeySig}</a>
+        <a class="btn btn-secondary" href="#transposition">{t.jumpTranspose}</a>
+        <a class="btn btn-secondary" href="#ucas">{t.jumpUcas}</a>
+        <a class="btn btn-secondary" href="#glossary">{t.jumpGlossary}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="key-signatures">
+    <div class="container">
+      <div class="card">
+        <h2>{t.jumpKeySig}</h2>
+        <div class="grid-2" style="margin-top:1.15rem;" data-keysig-tool>
+          <div>
+            <select id="keysig-select" style="margin-top:0.45rem;">
+              <option value="0">0 ♯/♭ — C Major / A Minor</option>
+              <option value="1s">1 ♯ — G Major / E Minor</option>
+              <option value="2s">2 ♯ — D Major / B Minor</option>
+              <option value="3s">3 ♯ — A Major / F♯ Minor</option>
+              <option value="4s">4 ♯ — E Major / C♯ Minor</option>
+              <option value="5s">5 ♯ — B Major / G♯ Minor</option>
+              <option value="6s">6 ♯ — F♯ Major / D♯ Minor</option>
+              <option value="1f">1 ♭ — F Major / D Minor</option>
+              <option value="2f">2 ♭ — B♭ Major / G Minor</option>
+              <option value="3f" selected>3 ♭ — E♭ Major / C Minor</option>
+              <option value="4f">4 ♭ — A♭ Major / F Minor</option>
+              <option value="5f">5 ♭ — D♭ Major / B♭ Minor</option>
+              <option value="6f">6 ♭ — G♭ Major / E♭ Minor</option>
+            </select>
+          </div>
+          <div class="card" style="background:var(--surface-alt); padding:1.25rem;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.85rem;">
+              <div><div id="ks-major" style="font-family:'Source Serif 4', Georgia, serif; font-size:1.35rem; font-weight:700;">E♭ Major</div></div>
+              <div><div id="ks-minor" style="font-family:'Source Serif 4', Georgia, serif; font-size:1.35rem; font-weight:700; color:var(--cobalt);">C Minor</div></div>
+              <div style="grid-column:1 / -1;"><div id="ks-accidentals" style="font-weight:600;">B♭, E♭, A♭</div></div>
+              <div style="grid-column:1 / -1;"><div id="ks-tip" style="font-size:0.92rem; color:var(--ink-muted);"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="transposition">
+    <div class="container">
+      <div class="card">
+        <h2>{t.jumpTranspose}</h2>
+        <div class="grid-2" style="margin-top:1.15rem;" data-transpose-tool>
+          <div style="display:flex; flex-direction:column; gap:0.85rem;">
+            <select id="tr-instrument">
+              <option value="bb" selected>Clarinet / Trumpet in B♭</option>
+              <option value="a">Clarinet in A</option>
+              <option value="f">French Horn / Cor Anglais in F</option>
+              <option value="eb">Alto Saxophone in E♭</option>
+            </select>
+            <select id="tr-direction">
+              <option value="to-sounding" selected>Written → Sounding</option>
+              <option value="to-written">Sounding → Written</option>
+            </select>
+            <select id="tr-note">
+              <option value="C" selected>C</option><option value="C#">C♯</option><option value="Db">D♭</option>
+              <option value="D">D</option><option value="Eb">E♭</option><option value="E">E</option>
+              <option value="F">F</option><option value="F#">F♯</option><option value="G">G</option>
+              <option value="Ab">A♭</option><option value="A">A</option><option value="Bb">B♭</option><option value="B">B</option>
+            </select>
+          </div>
+          <div class="card" style="background:var(--amber-soft); border-color:#FDE68A; padding:1.35rem;">
+            <div id="tr-result" style="font-family:'Source Serif 4', Georgia, serif; font-size:2.1rem; font-weight:700;">B♭</div>
+            <p id="tr-explanation" style="color:#78350F; font-size:0.95rem; margin:0;"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="ucas">
+    <div class="container">
+      <div class="card">
+        <h2>{t.jumpUcas}</h2>
+        <form data-ucas-form class="grid-2" style="margin-top:1.15rem;">
+          <div>
+            <select id="ucas-practical-grade" style="margin-bottom:0.75rem;">
+              <option value="none">0 pts</option><option value="6">Grade 6</option><option value="7">Grade 7</option><option value="8" selected>Grade 8</option>
+            </select>
+            <select id="ucas-practical-result">
+              <option value="Pass">Pass</option><option value="Merit">Merit</option><option value="Distinction" selected>Distinction</option>
+            </select>
+          </div>
+          <div>
+            <select id="ucas-theory-grade" style="margin-bottom:0.75rem;">
+              <option value="none">0 pts</option><option value="6">Grade 6</option><option value="7">Grade 7</option><option value="8" selected>Grade 8</option>
+            </select>
+            <select id="ucas-theory-result">
+              <option value="Pass">Pass</option><option value="Merit">Merit</option><option value="Distinction" selected>Distinction</option>
+            </select>
+          </div>
+        </form>
+        <div class="grid-3" style="margin-top:1.25rem;">
+          <div class="card" style="background:var(--surface-alt);"><div class="stat-value" id="ucas-practical-pts">30</div></div>
+          <div class="card" style="background:var(--surface-alt);"><div class="stat-value" id="ucas-theory-pts">10</div></div>
+          <div class="card" style="background:var(--cobalt-soft); border-color:var(--cobalt);"><div class="stat-value" id="ucas-total-pts" style="color:var(--cobalt);">40</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="glossary">
+    <div class="container">
+      <div class="card">
+        <h2>{t.glossaryH2}</h2>
+        <p>{t.glossaryLead}</p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin:1rem 0 0.75rem;" data-glossary-filters>
+          <button class="btn btn-primary" type="button" data-cat="all" style="padding:0.45rem 0.9rem; font-size:0.85rem;">{t.filterAll} ({GLOSSARY_ENTRIES.length})</button>
+          <button class="btn btn-secondary" type="button" data-cat="note" style="padding:0.45rem 0.9rem; font-size:0.85rem;">{t.filterNote}</button>
+          <button class="btn btn-secondary" type="button" data-cat="italian" style="padding:0.45rem 0.9rem; font-size:0.85rem;">{t.filterItalian}</button>
+          <button class="btn btn-secondary" type="button" data-cat="german" style="padding:0.45rem 0.9rem; font-size:0.85rem;">{t.filterGerman}</button>
+          <button class="btn btn-secondary" type="button" data-cat="french" style="padding:0.45rem 0.9rem; font-size:0.85rem;">{t.filterFrench}</button>
+          <button class="btn btn-secondary" type="button" data-cat="sign" style="padding:0.45rem 0.9rem; font-size:0.85rem;">{t.filterSign}</button>
+        </div>
+        <input type="search" data-glossary-search placeholder={t.searchPlaceholder} style="margin:0.5rem 0 1rem;" />
+        <table>
+          <tbody>
+            {GLOSSARY_ENTRIES.map((item) => (
+              <tr data-glossary-row data-cat={item.cat}>
+                <td><strong>{item.term}</strong></td>
+                <td>{item.label}</td>
+                <td>{item.meaning}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
