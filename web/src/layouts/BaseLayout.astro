@@ -66,6 +66,19 @@ const allLocales: Locale[] = ["en", "fr", "de", "es", "ja"];
         <a href={localePath(locale, "/teachers.html")} class={activeNav === "teachers" ? "active" : ""}>{t.nav.teachers}</a>
         <a href={localePath(locale, "/parents-safety.html")} class={activeNav === "parents-safety" ? "active" : ""}>{t.nav.parentsSafety}</a>
         <a href={localePath(locale, "/tools.html")} class={activeNav === "tools" ? "active" : ""}>{t.nav.tools}</a>
+        {localizedPage && (
+          <div class="lang-switch" aria-label="Language">
+            {allLocales.map((loc) => (
+              <a
+                href={localePath(loc, canonicalPath)}
+                class={loc === locale ? "active" : ""}
+                hreflang={LOCALE_LABELS[loc].htmlLang}
+              >
+                {LOCALE_LABELS[loc].code}
+              </a>
+            ))}
+          </div>
+        )}
         <a class="nav-cta" href="https://apps.apple.com/app/id6740000000" rel="noopener">{t.nav.download}</a>
       </nav>
     </div>

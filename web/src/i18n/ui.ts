@@ -13,7 +13,7 @@ export const LOCALE_LABELS: Record<Locale, { code: string; name: string; htmlLan
 export function localePath(locale: Locale, path: string): string {
   const clean = path.startsWith("/") ? path : `/${path}`;
   if (locale === "en") return clean;
-  if (clean === "/") return `/${locale}/`;
+  if (clean === "/") return `/${locale}.html`;
   return `/${locale}${clean}`;
 }
 
@@ -163,6 +163,14 @@ export interface SiteStrings {
     h1: string;
     lead: string;
     cta: string;
+    stats: {
+      totalMarks: string;
+      passLine: string;
+      onlineExam: string;
+      sevenSections: string;
+      gateway: string;
+      gatewayNote: string;
+    };
   };
   support: {
     title: string;
@@ -322,6 +330,14 @@ export const UI: Record<Locale, SiteStrings> = {
       h1: "The Parent & Student Guide to ABRSM Grade 5 Theory",
       lead: "Grade 5 Music Theory is required before entering any ABRSM Grades 6–8 practical exam. Here is the exact 75-mark format, pass boundaries, and a 5-question readiness check.",
       cta: "Open Free Tools",
+      stats: {
+        totalMarks: "Total Marks",
+        passLine: "Pass 50 • Merit 60 • Distinction 65",
+        onlineExam: "Online Exam",
+        sevenSections: "7 objective sections",
+        gateway: "Gateway",
+        gatewayNote: "Required before Grades 6–8 practical",
+      },
     },
     support: {
       title: "Support — Chromaticly",
@@ -478,6 +494,14 @@ export const UI: Record<Locale, SiteStrings> = {
       h1: "Guide de l'examen ABRSM Grade 5 Theory",
       lead: "Le Grade 5 de solfège est requis avant de passer les examens pratiques Grades 6–8. Découvrez le barème sur 75 points et testez-vous.",
       cta: "Ouvrir les outils gratuits",
+      stats: {
+        totalMarks: "Note totale",
+        passLine: "Pass 50 • Merit 60 • Distinction 65",
+        onlineExam: "Examen en ligne",
+        sevenSections: "7 sections objectives",
+        gateway: "Passerelle",
+        gatewayNote: "Requis avant les examens pratiques Grades 6–8",
+      },
     },
     support: {
       title: "Support — Chromaticly",
@@ -634,6 +658,14 @@ export const UI: Record<Locale, SiteStrings> = {
       h1: "Leitfaden zur ABRSM Grade 5 Musiktheorie",
       lead: "Grade 5 ist Pflicht vor den praktischen Prüfungen 6–8. Hier findest du das 75-Punkte-Format und einen 5-Fragen-Test.",
       cta: "Gratis-Tools öffnen",
+      stats: {
+        totalMarks: "Gesamtpunktzahl",
+        passLine: "Pass 50 • Merit 60 • Distinction 65",
+        onlineExam: "Online-Prüfung",
+        sevenSections: "7 objektive Bereiche",
+        gateway: "Voraussetzung",
+        gatewayNote: "Erforderlich vor praktischen Prüfungen Grades 6–8",
+      },
     },
     support: {
       title: "Support — Chromaticly",
@@ -790,6 +822,14 @@ export const UI: Record<Locale, SiteStrings> = {
       h1: "Guía para familias y alumnos: ABRSM Grade 5",
       lead: "El Grado 5 es obligatorio para los exámenes prácticos 6–8. Consulta el formato de 75 puntos y haz la prueba rápida.",
       cta: "Abrir herramientas gratis",
+      stats: {
+        totalMarks: "Puntuación total",
+        passLine: "Pass 50 • Merit 60 • Distinction 65",
+        onlineExam: "Examen online",
+        sevenSections: "7 secciones objetivas",
+        gateway: "Requisito previo",
+        gatewayNote: "Necesario antes de los grados prácticos 6–8",
+      },
     },
     support: {
       title: "Soporte — Chromaticly",
@@ -946,6 +986,14 @@ export const UI: Record<Locale, SiteStrings> = {
       h1: "ABRSM Grade 5 音楽理論 受験ガイド",
       lead: "Grade 5理論は実技Grade 6〜8受験の前提条件です。75点満点の構成と5問のチェックテストを確認しましょう。",
       cta: "無料ツールを開く",
+      stats: {
+        totalMarks: "満点",
+        passLine: "合格 50 • 優良 60 • 優秀 65",
+        onlineExam: "オンライン試験",
+        sevenSections: "7つの選択式セクション",
+        gateway: "必須ステップ",
+        gatewayNote: "実技Grade 6〜8受験の前提条件",
+      },
     },
     support: {
       title: "サポート — Chromaticly",

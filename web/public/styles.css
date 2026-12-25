@@ -156,6 +156,30 @@ a:hover {
   font-size: 0.88rem;
 }
 
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+
+.lang-switch a {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.22rem 0.45rem;
+  border-radius: var(--radius-pill);
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+
+.lang-switch a.active {
+  background: var(--cobalt-soft);
+  color: var(--cobalt);
+}
+
 /* Hero & Sections */
 .hero {
   padding: 4.25rem 0 3.5rem;

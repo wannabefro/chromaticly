@@ -1,17 +1,23 @@
 # Chromaticly
 
-> Chromaticly is a native iPhone & iPad music theory mastery app built specifically for the ABRSM Grade 5 Online Music Theory exam (75-mark paper), combining rule-verified music theory, crisp full-size sheet music notation, smart revision scheduling, and child-safe on-device hints.
+> Chromaticly is a native iPhone & iPad music theory mastery app built for ABRSM Music Theory Grades 1–5 (including the 75-mark Grade 5 Online exam), combining rule-verified music theory, crisp full-size sheet music notation, smart revision scheduling, and child-safe on-device hints. Available in English, Français, Deutsch, Español, and 日本語.
 
 ## Core Product & Pages
-- [Homepage — Grade 5 Music Theory for iPhone & iPad](https://chromaticly.com/): Overview of the Grade 5 prerequisite, crisp mobile sheet music, interactive guided hint demo, and App Store download.
+- [Homepage — ABRSM Grades 1–5 Music Theory for iPhone & iPad](https://chromaticly.com/): Overview of Grades 1–5 mastery, crisp mobile sheet music, interactive guided hint demo, and App Store download.
 - [How It Works — Accurate Music Theory & Smart Revision](https://chromaticly.com/how-it-works.html): Rule-verified music theory accuracy, smart memory scheduling, and full offline/under-13 Child Account support.
-- [Pricing — Free Starter, Grade 5 Pass & Family Sharing](https://chromaticly.com/pricing.html): Transparent pricing (£14.99 3-Month Exam Sprint, £24.99 Lifetime Pass with Family Sharing, zero ads, zero lives/energy limits).
-- [For Teachers & Schools — Apple School Manager](https://chromaticly.com/teachers.html): Multiseat volume purchasing, Grade 1–8 syllabus alignment checklists, sample Teacher Readiness Report, and UK GDPR / DPIA pack.
+- [Pricing — Free Starter, Grades 1–5 Pass & Family Sharing](https://chromaticly.com/pricing.html): Transparent pricing (£14.99 3-Month Exam Sprint, £24.99 Lifetime Pass with Family Sharing, zero ads, zero lives/energy limits).
+- [For Teachers & Schools — Apple School Manager](https://chromaticly.com/teachers.html): Multiseat volume purchasing, Grades 1–5 syllabus alignment, UK/US terminology toggle, and UK GDPR / DPIA pack.
 - [Parents & Child Safety Hub](https://chromaticly.com/parents-safety.html): UK ICO Children's Code compliance, zero cross-app tracking, zero server retention, calm weekly mastery targets, and Screen Time / Ask to Buy support.
 
 ## Free Web Tools & Guides
 - [ABRSM Grade 5 Pass Mark & Exam Guide](https://chromaticly.com/grade-5-guide.html): Complete 75-mark format breakdown (50 Pass / 60 Merit / 65 Distinction), 7 sections, and 5-question Grade 5 Readiness Check.
-- [Free Music Theory Tools](https://chromaticly.com/tools.html): UCAS Music Tariff Points Calculator (Grades 6–8 Theory & Practical) and interactive UK/US Note-Value & Italian Terms Glossary.
+- [Free Music Theory Tools](https://chromaticly.com/tools.html): Key Signature Finder, Transposing Instruments Calculator, UCAS Music Tariff Points Calculator (Grades 6–8 Theory & Practical), and interactive UK/US Note-Value & Italian/German/French Terms Glossary.
+
+## Localized Editions
+- [Français](https://chromaticly.com/fr.html)
+- [Deutsch](https://chromaticly.com/de.html)
+- [Español](https://chromaticly.com/es.html)
+- [日本語](https://chromaticly.com/ja.html)
 
 ## Support & Legal
 - [Support & FAQ](https://chromaticly.com/support.html): Restoring purchases, Family Sharing setup, UK/US terminology toggle, and iOS 26.0+ requirements.
