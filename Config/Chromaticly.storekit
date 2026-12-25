@@ -1,24 +1,20 @@
 {
-  "appPolicies" : {
-    "eula" : "",
-    "policies" : [
-      {
-        "locale" : "en_GB",
-        "policyText" : ""
-      }
-    ]
-  },
   "identifier" : "C4A9E2B1",
   "nonRenewingSubscriptions" : [
     {
       "displayPrice" : "14.99",
       "familyShareable" : false,
-      "internalID" : "SPRINT3M01",
+      "internalID" : "6852226669",
       "localizations" : [
         {
-          "description" : "3 months of full Grades 1–5 lessons, labs, and timed mock exams with no auto-renewal.",
+          "description" : "3 months of full Grades 1–5 lessons, labs, and mocks.",
           "displayName" : "3-Month Exam Sprint",
           "locale" : "en_GB"
+        },
+        {
+          "description" : "3 months of full Grades 1–5 lessons, labs, and mocks.",
+          "displayName" : "3-Month Exam Sprint",
+          "locale" : "en_US"
         }
       ],
       "productID" : "com.chromaticly.app.sprint_3m",
@@ -30,12 +26,17 @@
     {
       "displayPrice" : "24.99",
       "familyShareable" : true,
-      "internalID" : "LIFETIME01",
+      "internalID" : "6852225998",
       "localizations" : [
         {
-          "description" : "One-time unlock for all Grades 1–5 topics, labs, and 75-mark mock exams with Family Sharing.",
+          "description" : "Unlock all Grades 1–5 topics, labs, and mock exams.",
           "displayName" : "Grades 1–5 Lifetime Pass",
           "locale" : "en_GB"
+        },
+        {
+          "description" : "Unlock all Grades 1–5 topics, labs, and mock exams.",
+          "displayName" : "Grades 1–5 Lifetime Pass",
+          "locale" : "en_US"
         }
       ],
       "productID" : "com.chromaticly.app.lifetime",
@@ -44,11 +45,16 @@
     }
   ],
   "settings" : {
-    "_applicationInternalID" : "6740000000",
+    "_applicationInternalID" : "6789273733",
+    "_askToBuyEnabled" : false,
+    "_billingGracePeriodEnabled" : false,
+    "_billingIssuesEnabled" : false,
     "_developerTeamID" : "FLLTUK7A7C",
+    "_disableDialogs" : false,
     "_failTransactionsEnabled" : false,
     "_locale" : "en_GB",
     "_storefront" : "GBR",
+    "_timeRate" : 0,
     "_storeKitErrors" : [
       {
         "current" : null,
