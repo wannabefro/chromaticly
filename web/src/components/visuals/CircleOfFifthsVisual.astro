@@ -66,8 +66,22 @@ function wedgePath(r1: number, r2: number, a1: number, a2: number) {
             >
               <path d={wedgePath(rMid, rOuter, a1, a2)} fill={fillOuter} stroke="#E2DFD7" stroke-width="1.5" class="cof-outer" />
               <path d={wedgePath(rInner, rMid, a1, a2)} fill="#FAF9F6" stroke="#E2DFD7" stroke-width="1.5" class="cof-inner" />
-              <text x={majorPos.x} y={majorPos.y + 1} text-anchor="middle" dominant-baseline="middle" class="cof-label-major" font-size={k.type === "enh" ? "11.5" : "14.5"}>{k.major}</text>
-              <text x={minorPos.x} y={minorPos.y + 1} text-anchor="middle" dominant-baseline="middle" class="cof-label-minor" font-size={k.type === "enh" ? "9.5" : "11.5"}>{k.minor}</text>
+              <text x={majorPos.x} y={majorPos.y + 1} text-anchor="middle" dominant-baseline="middle" class="cof-label-major" font-size={k.type === "enh" ? "11" : "14.5"}>
+                {k.type === "enh" ? (
+                  <>
+                    <tspan x={majorPos.x} dy="-5.5">F♯</tspan>
+                    <tspan x={majorPos.x} dy="11.5">G♭</tspan>
+                  </>
+                ) : k.major}
+              </text>
+              <text x={minorPos.x} y={minorPos.y + 1} text-anchor="middle" dominant-baseline="middle" class="cof-label-minor" font-size={k.type === "enh" ? "9" : "11.5"}>
+                {k.type === "enh" ? (
+                  <>
+                    <tspan x={minorPos.x} dy="-4.5">D♯m</tspan>
+                    <tspan x={minorPos.x} dy="10">E♭m</tspan>
+                  </>
+                ) : k.minor}
+              </text>
             </g>
           );
         })}

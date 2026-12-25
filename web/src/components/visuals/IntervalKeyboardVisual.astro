@@ -77,8 +77,8 @@ const COMPOUND = [
     ))}
   </div>
 
-  <div class="kbd-scroll" style="margin-top:1rem;">
-    <svg viewBox="0 0 540 128" class="kbd-svg wide" role="img" aria-label="2-octave interactive interval keyboard from C4 to C6">
+  <div class="kbd-scroll" style="margin-top:0.85rem;">
+    <svg viewBox="0 -32 540 160" class="kbd-svg wide" role="img" aria-label="2-octave interactive interval keyboard from C4 to C6">
       {OCTAVES.map((oct) => WHITE_OFFSETS.map((k) => {
         const semi = oct * 12 + k.semi;
         const x = oct * 252 + k.dx;
@@ -105,7 +105,7 @@ const COMPOUND = [
           </g>
         );
       }))}
-      <path d="M 18 16 Q 90 -8 162 16" fill="none" stroke="#1E4FD6" stroke-width="2.5" stroke-dasharray="4 3" opacity="0.65" data-iv-arc />
+      <path d="M 18 -3 Q 90 -24 162 -3" fill="none" stroke="#1E4FD6" stroke-width="2.5" stroke-dasharray="5 3" opacity="0.85" data-iv-arc />
     </svg>
   </div>
 </div>

@@ -298,7 +298,7 @@
       });
       const x2 = keyCenters[iv.semi] || 162;
       const midX = (18 + x2) / 2;
-      ivW.querySelector("[data-iv-arc]").setAttribute("d", `M 18 16 Q ${midX} ${-6 - Math.min(iv.semi, 18) * 0.5} ${x2} 16`);
+      ivW.querySelector("[data-iv-arc]").setAttribute("d", `M 18 -3 Q ${midX} ${-16 - Math.min(iv.semi, 24) * 0.65} ${x2} -3`);
     };
     ivW.querySelectorAll("[data-iv-btn]").forEach((btn) => {
       btn.addEventListener("click", () => {
