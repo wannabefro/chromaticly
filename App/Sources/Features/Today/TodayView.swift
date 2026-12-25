@@ -134,7 +134,7 @@ public struct TodayView: View {
                 Button {
                     showProgressSheet = true
                 } label: {
-                    ReadinessArcGauge(
+                    MetronomeReadinessDial(
                         score: summary.projectedTotal,
                         total: summary.maxTotal,
                         stageLabel: summary.calmStageTitle
@@ -337,70 +337,5 @@ public struct TodayView: View {
             return "\(summary.marksToNextBand) to \(next)"
         }
         return "Distinction ready"
-    }
-}
-
-private struct ReadinessArcGauge: View {
-    let score: Int
-    let total: Int
-    let stageLabel: String
-
-    private let thresholds: [(marks: Int, label: String)] = [
-        (50, "50"),
-        (60, "60"),
-        (65, "65"),
-    ]
-
-    var body: some View {
-        let safeTotal = Double(max(1, total))
-        let progress = min(1.0, max(0.0, Double(score) / safeTotal))
-        let radius: CGFloat = 90
-
-        ZStack(alignment: .top) {
-            ZStack {
-                Circle()
-                    .trim(from: 0.0, to: 0.5)
-                    .stroke(ChromaticlyColor.hairline, style: StrokeStyle(lineWidth: 14, lineCap: .round))
-                    .rotationEffect(.degrees(180))
-
-                if progress > 0 {
-                    Circle()
-                        .trim(from: 0.0, to: 0.5 * progress)
-                        .stroke(ChromaticlyColor.cobaltAccent, style: StrokeStyle(lineWidth: 14, lineCap: .round))
-                        .rotationEffect(.degrees(180))
-                }
-
-                ForEach(thresholds, id: \.marks) { mark in
-                    let angle = Angle.degrees(180.0 + (Double(mark.marks) / safeTotal) * 180.0)
-                    let rad = angle.radians
-                    Circle()
-                        .fill(score >= mark.marks ? Color.white : ChromaticlyColor.inkSecondary.opacity(0.55))
-                        .frame(width: 4, height: 4)
-                        .offset(x: cos(rad) * radius, y: sin(rad) * radius)
-
-                    Text(mark.label)
-                        .font(.system(size: 10, weight: .semibold).monospacedDigit())
-                        .foregroundStyle(ChromaticlyColor.inkSecondary)
-                        .offset(x: cos(rad) * (radius + 20), y: sin(rad) * (radius + 20))
-                }
-            }
-            .frame(width: radius * 2, height: radius * 2)
-            .offset(y: 24)
-
-            VStack(spacing: 4) {
-                Text("\(score) / \(total)")
-                    .font(.system(size: 34, weight: .bold).monospacedDigit())
-                    .foregroundStyle(ChromaticlyColor.inkPrimary)
-                Text(stageLabel.uppercased())
-                    .font(.caption2.weight(.bold))
-                    .tracking(0.8)
-                    .foregroundStyle(ChromaticlyColor.cobaltAccent)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 3)
-                    .background(ChromaticlyColor.cobaltAccent.opacity(0.11), in: Capsule())
-            }
-            .padding(.top, radius - 14)
-        }
-        .frame(width: 260, height: radius + 48, alignment: .top)
     }
 }

@@ -209,7 +209,7 @@ public struct ManuscriptStaffLines: View {
     }
 }
 
-/// Engraved Bravura clef medallion for onboarding, headers, and conservatory cards.
+/// Chromaticly brand app-icon squircle for the G clef, or an optically-centered SMuFL medallion for other clefs.
 public struct ClefMedallion: View {
     public let glyph: String
     public let size: CGFloat
@@ -217,30 +217,56 @@ public struct ClefMedallion: View {
     public init(glyph: String = SMuFLGlyph.gClef, size: CGFloat = 68) {
         self.glyph = glyph
         self.size = size
-        BravuraFontLoader.ensureRegistered()
+        if glyph != SMuFLGlyph.gClef {
+            BravuraFontLoader.ensureRegistered()
+        }
     }
 
     public var body: some View {
-        ZStack {
-            Circle()
-                .fill(ChromaticlyColor.cardWhite)
+        if glyph == SMuFLGlyph.gClef {
+            let cornerRadius = size * 0.225
+            let rimWidth = max(0.75, size * 0.018)
+            Image("ChromaticlyBrandIcon")
+                .resizable()
+                .interpolation(.high)
+                .aspectRatio(contentMode: .fill)
                 .frame(width: size, height: size)
+                .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
                 .overlay(
-                    Circle()
-                        .strokeBorder(ChromaticlyColor.cobaltAccent.opacity(0.18), lineWidth: 1.5)
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .strokeBorder(
+                            LinearGradient(
+                                colors: [Color.white.opacity(0.32), Color.white.opacity(0.06)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            lineWidth: rimWidth
+                        )
                 )
-                .shadow(color: ChromaticlyColor.cobaltAccent.opacity(0.10), radius: 12, x: 0, y: 6)
-
-            ManuscriptStaffLines(opacity: 0.14, lineSpacing: size * 0.10)
-                .frame(width: size * 0.72, height: size * 0.55)
-                .clipShape(Circle())
-
-            Text(glyph)
-                .font(BravuraFontLoader.font(size: size * 0.44))
-                .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                .shadow(color: Color.black.opacity(0.14), radius: size * 0.14, x: 0, y: size * 0.07)
                 .accessibilityHidden(true)
+        } else {
+            ZStack {
+                Circle()
+                    .fill(ChromaticlyColor.cardWhite)
+                    .frame(width: size, height: size)
+                    .overlay(
+                        Circle()
+                            .strokeBorder(ChromaticlyColor.cobaltAccent.opacity(0.18), lineWidth: 1.5)
+                    )
+                    .shadow(color: ChromaticlyColor.cobaltAccent.opacity(0.10), radius: 12, x: 0, y: 6)
+
+                ManuscriptStaffLines(opacity: 0.14, lineSpacing: size * 0.10)
+                    .frame(width: size * 0.72, height: size * 0.55)
+                    .clipShape(Circle())
+
+                Text(glyph)
+                    .font(BravuraFontLoader.font(size: size * 0.44))
+                    .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                    .accessibilityHidden(true)
+            }
+            .frame(width: size, height: size)
         }
-        .frame(width: size, height: size)
     }
 }
 

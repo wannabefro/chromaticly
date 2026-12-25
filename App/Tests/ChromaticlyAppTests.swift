@@ -148,6 +148,23 @@ struct ChromaticlyAppTests {
         }
     }
 
+    @Test("ChromaticlyBrandIcon imageset declares Light and Dark assets")
+    func brandIconVariantsComplete() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let iconDir = root.appendingPathComponent("Resources/Assets.xcassets/ChromaticlyBrandIcon.imageset")
+        let contentsURL = iconDir.appendingPathComponent("Contents.json")
+        let data = try Data(contentsOf: contentsURL)
+        let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let images = json?["images"] as? [[String: Any]] ?? []
+        #expect(images.count == 2)
+
+        for name in ["ChromaticlyBrandIcon-Light.png", "ChromaticlyBrandIcon-Dark.png"] {
+            #expect(FileManager.default.fileExists(atPath: iconDir.appendingPathComponent(name).path))
+        }
+    }
+
     @Test("EntitlementPolicy enforces exact free vs Pass boundaries")
     func entitlementPolicyBoundaries() {
         #expect(EntitlementPolicy.canAccessTodaySession(sessionsCompletedToday: 0, isUnlocked: false) == true)
