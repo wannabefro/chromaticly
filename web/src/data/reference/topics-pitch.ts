@@ -28,6 +28,7 @@ export const PITCH_TOPICS: ReferenceTopic[] = [
         tables: [
           {
             caption: "Key Signatures from 0 to 6 Sharps and Flats",
+            display: "key-ladder",
             headers: ["Accidentals", "Major Key", "Relative Minor", "Order of Sharps / Flats", "Grade", "Harmonic Minor 7th"],
             rows: [
               ["0", "C major", "A minor", "None", "G1 / G2", "G → G♯"],
@@ -92,6 +93,7 @@ export const PITCH_TOPICS: ReferenceTopic[] = [
         tables: [
           {
             caption: "Key Signature Accidentals in Treble, Bass, Alto & Tenor Clefs",
+            display: "cards",
             headers: ["Clef", "Sharp Pattern Note", "Flat Pattern Note"],
             rows: [
               ["Treble", "Starts on top line (F5); drops to G4/D5/A4/E5 for 3–6 sharps.", "Starts on middle line (B4) and zig-zags up/down."],
@@ -200,6 +202,7 @@ export const PITCH_TOPICS: ReferenceTopic[] = [
         tables: [
           {
             caption: "Essential ABRSM Scale Patterns",
+            display: "formula-cards",
             headers: ["Scale Type", "Direction", "Interval Pattern", "Key Alteration"],
             rows: [
               ["Major", "Ascending & Descending", "T – T – S – T – T – T – S", "Matches key signature (no extra accidentals)"],
@@ -232,6 +235,7 @@ export const PITCH_TOPICS: ReferenceTopic[] = [
         tables: [
           {
             caption: "Scale Degree Numbers, Technical Names & Examples",
+            display: "compact-grid",
             headers: ["Degree", "Technical Name", "In C Major", "In A Minor (Harmonic)", "Role"],
             rows: [
               ["1st", "Tonic", "C", "A", "Home note; tonal centre"],
@@ -344,6 +348,7 @@ export const PITCH_TOPICS: ReferenceTopic[] = [
         tables: [
           {
             caption: "Treble, Bass, Alto & Tenor Clef Reference",
+            display: "specimen",
             headers: ["Clef", "Symbol Type", "Anchor Line", "Middle C (C4) Position", "Lines (Bottom → Top)", "Spaces (Bottom → Top)", "Main Instruments"],
             rows: [
               ["Treble", "G clef", "2nd line = G4", "1st ledger line below stave", "E4 G4 B4 D5 F5", "F4 A4 C5 E5", "Violin, flute, oboe, clarinet, trumpet, right-hand piano"],
@@ -404,6 +409,7 @@ export const PITCH_TOPICS: ReferenceTopic[] = [
         tables: [
           {
             caption: "Double Sharps, Double Flats & Common Enharmonic Equivalents",
+            display: "specimen",
             headers: ["Symbol", "Name", "Effect", "Cancelling Rule", "Enharmonic Example"],
             rows: [
               ["𝄪", "Double sharp", "Raises pitch by 2 semitones", "Use a single sharp (♯) to lower by 1 semitone, or ♮ to cancel completely", "F𝄪 = G♮; C𝄪 = D♮"],
@@ -499,6 +505,7 @@ export const PITCH_TOPICS: ReferenceTopic[] = [
         tables: [
           {
             caption: "Common Orchestral Transposing Instruments",
+            display: "compact-grid",
             headers: ["Instrument", "Family", "Written C Sounds As", "Written → Sounding", "Sounding → Written", "Key Sig Shift (to Written)"],
             rows: [
               ["Clarinet in B♭", "Woodwind", "B♭", "Down major 2nd (2 st)", "Up major 2nd (2 st)", "Add 2 sharps / remove 2 flats"],

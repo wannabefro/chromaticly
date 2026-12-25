@@ -1,5 +1,18 @@
+export type ReferenceBlockStyle =
+  | "cards"
+  | "key-ladder"
+  | "formula-cards"
+  | "specimen"
+  | "ladder"
+  | "pairs"
+  | "metre-families"
+  | "harmony-keys"
+  | "family-groups"
+  | "compact-grid";
+
 export interface ReferenceTable {
   caption?: string;
+  display?: ReferenceBlockStyle;
   headers: string[];
   rows: string[][];
 }

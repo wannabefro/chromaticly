@@ -64,15 +64,13 @@ function renderRichText(text: string): string {
       <div class="card">
         <h2>{guide.grade === 1 ? "Grade 1 Core Scope" : `What’s New at Grade ${guide.grade} (Cumulative)`}</h2>
         <p>{guide.grade === 1 ? "Grade 1 establishes the foundational theory skills used across every higher grade." : `ABRSM Music Theory syllabuses are cumulative: Grade ${guide.grade} tests everything listed below plus all material from Grades 1–${guide.grade - 1}.`}</p>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Area</th><th>{guide.grade === 1 ? "Included at Grade 1" : `Added at Grade ${guide.grade}`}</th></tr></thead>
-            <tbody>
-              {guide.scopeRows.map((row) => (
-                <tr><td><strong>{row.area}</strong></td><td>{row.added}</td></tr>
-              ))}
-            </tbody>
-          </table>
+        <div class="bento-scope-grid">
+          {guide.scopeRows.map((row) => (
+            <div class="bento-scope-card">
+              <div class="bento-scope-label">{row.area}</div>
+              <p class="bento-scope-val">{row.added}</p>
+            </div>
+          ))}
         </div>
       </div>
     </div>
@@ -142,19 +140,17 @@ function renderRichText(text: string): string {
       <div class="card">
         <h2>New Terms &amp; Signs Introduced at Grade {guide.grade} ({newTerms.length})</h2>
         <p>For the full cumulative searchable list with Flashcard Mode, open the <a href="/reference/italian-french-german-terms">Italian, French &amp; German Terms Dictionary</a>.</p>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Term / Sign</th><th>Language / Type</th><th>Meaning</th></tr></thead>
-            <tbody>
-              {newTerms.map((item) => (
-                <tr>
-                  <td><strong>{item.term}</strong></td>
-                  <td>{item.label}</td>
-                  <td>{item.meaning}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div class="term-card-grid">
+          {newTerms.map((item) => (
+            <article class={`term-card cat-${item.cat}`}>
+              <div class="term-card-top">
+                <span class={`term-lang-pill cat-${item.cat}`}>{item.label}</span>
+                <span class="grade-badge">G{guide.grade}</span>
+              </div>
+              <h3 class="term-card-title">{item.term}</h3>
+              <p class="term-card-meaning">{item.meaning}</p>
+            </article>
+          ))}
         </div>
       </div>
     </div>

@@ -26,6 +26,7 @@ export const TERMS_CONTEXT_TOPICS: ReferenceTopic[] = [
         tables: [
           {
             caption: "Ornaments Tested in Grades 4 and 5",
+            display: "cards",
             headers: ["Ornament", "Written-Out Pattern (on C)", "Key Visual Cue", "Timing Character"],
             rows: [
               ["Trill (tr)", "C–D–C–D–C–D…", "Letters 'tr' (often with wavy line)", "Rapid alternation with the note above"],
@@ -45,6 +46,7 @@ export const TERMS_CONTEXT_TOPICS: ReferenceTopic[] = [
         tables: [
           {
             caption: "Key Musical Signs Appearing in Exam Excerpts",
+            display: "specimen",
             headers: ["Sign", "Name", "Meaning", "Grade"],
             rows: [
               ["< / >", "Crescendo / diminuendo hairpin", "Gradually get louder / quieter", "G1"],
@@ -150,6 +152,7 @@ export const TERMS_CONTEXT_TOPICS: ReferenceTopic[] = [
         tables: [
           {
             caption: "All Key ABRSM Grades 4–5 Instruments",
+            display: "family-groups",
             headers: ["Instrument", "Family", "Sound Production / Reed", "Standard Clef(s)", "Transposing?"],
             rows: [
               ["Violin", "Strings", "Bowed or plucked string", "Treble", "No (concert)"],
@@ -176,6 +179,7 @@ export const TERMS_CONTEXT_TOPICS: ReferenceTopic[] = [
         tables: [
           {
             caption: "Pairs of Playing Directions to Memorise",
+            display: "pairs",
             headers: ["Direction", "Cancels With", "Instruments", "Meaning"],
             rows: [
               ["pizzicato (pizz.)", "arco", "Strings", "Pluck the string / resume bowing"],
@@ -193,6 +197,7 @@ export const TERMS_CONTEXT_TOPICS: ReferenceTopic[] = [
         tables: [
           {
             caption: "Standard Vocal Ranges (Highest to Lowest)",
+            display: "cards",
             headers: ["Voice Group", "Voice Types (High → Low)", "SATB Short-Score Position", "Stem Direction"],
             rows: [
               ["Higher voices", "Soprano → Mezzo-soprano → Contralto (Alto)", "Treble stave (Soprano top, Alto bottom)", "Soprano UP / Alto DOWN"],

@@ -26,6 +26,7 @@ export const RHYTHM_HARMONY_TOPICS: ReferenceTopic[] = [
         tables: [
           {
             caption: "Complete Note & Rest Value Table (Grades 1–5)",
+            display: "specimen",
             headers: ["UK Name", "US Name", "Crotchet Beats (in 4/4)", "Grade", "Key Rule / Rest Placement"],
             rows: [
               ["Breve", "Double whole note", "8 beats", "G4", "Box filling the entire 3rd space between lines 3 and 4"],
@@ -46,6 +47,7 @@ export const RHYTHM_HARMONY_TOPICS: ReferenceTopic[] = [
         tables: [
           {
             caption: "All Core ABRSM Grades 1–5 Time Signatures",
+            display: "metre-families",
             headers: ["Time Signature", "Category", "Beats per Bar", "Beat Unit", "Grade"],
             rows: [
               ["2/4, 3/4, 4/4 (C)", "Simple duple / triple / quadruple", "2, 3, or 4", "Crotchet (♩)", "G1"],
@@ -174,6 +176,7 @@ export const RHYTHM_HARMONY_TOPICS: ReferenceTopic[] = [
         tables: [
           {
             caption: "Simple Intervals from Unison to Octave",
+            display: "compact-grid",
             headers: ["Semitones", "Interval Name", "Example from C4", "Family"],
             rows: [
               ["0", "Perfect unison (1st)", "C4 → C4", "Perfect"],
@@ -207,6 +210,7 @@ export const RHYTHM_HARMONY_TOPICS: ReferenceTopic[] = [
         tables: [
           {
             caption: "How Semitone Changes Alter Interval Quality",
+            display: "ladder",
             headers: ["Family", "Numbers", "Order from Smallest to Largest"],
             rows: [
               ["Perfect family", "1st, 4th, 5th, 8th", "Diminished (−1 st) ← Perfect → Augmented (+1 st)"],
@@ -224,6 +228,7 @@ export const RHYTHM_HARMONY_TOPICS: ReferenceTopic[] = [
         tables: [
           {
             caption: "Simple ↔ Compound Interval Conversion (+7 Rule)",
+            display: "pairs",
             headers: ["Simple Interval", "Compound Name (Preferred)", "Equivalent Number"],
             rows: [
               ["2nd", "Compound 2nd", "9th (2 + 7)"],
@@ -335,6 +340,7 @@ export const RHYTHM_HARMONY_TOPICS: ReferenceTopic[] = [
         tables: [
           {
             caption: "Chords I, II, IV, and V in C, G, D, and F Major",
+            display: "harmony-keys",
             headers: ["Key", "I (Tonic)", "II (Supertonic)", "IV (Subdominant)", "V (Dominant)"],
             rows: [
               ["C major", "C – E – G", "D – F – A", "F – A – C", "G – B – D"],
@@ -352,6 +358,7 @@ export const RHYTHM_HARMONY_TOPICS: ReferenceTopic[] = [
         tables: [
           {
             caption: "Root Position, First Inversion & Second Inversion",
+            display: "cards",
             headers: ["Position", "ABRSM Symbol", "Lowest (Bass) Note", "Example in C Major (Chord I)", "Common Exam Usage"],
             rows: [
               ["Root position", "a (e.g. Ia, Va)", "Root of the triad", "C in bass (C–E–G)", "Default ending chord; strongest stability"],
@@ -377,6 +384,7 @@ export const RHYTHM_HARMONY_TOPICS: ReferenceTopic[] = [
         tables: [
           {
             caption: "The Three ABRSM Grade 5 Cadences",
+            display: "cards",
             headers: ["Cadence", "Progression", "Musical Feel", "Typical Approach"],
             rows: [
               ["Perfect", "V → I (Va → Ia)", "Finished full stop (strongest resolution)", "Often preceded by Ic, IV, or IIb (e.g., Ic–V–I)"],

@@ -10,6 +10,7 @@ import TranspositionVisual from "../../components/visuals/TranspositionVisual.as
 import OrnamentContoursVisual from "../../components/visuals/OrnamentContoursVisual.astro";
 import OrchestraSatbVisual from "../../components/visuals/OrchestraSatbVisual.astro";
 import ReferenceMiniQuiz from "../../components/visuals/ReferenceMiniQuiz.astro";
+import VisualDataBlock from "../../components/visuals/VisualDataBlock.astro";
 import { REFERENCE_TOPICS, type ReferenceTopic } from "../../data/reference";
 
 export function getStaticPaths() {
@@ -77,29 +78,7 @@ const toc = [
           )}
 
           {section.tables?.map((tbl) => (
-            <div style="margin-top:1.15rem;">
-              {tbl.caption && (
-                <p style="font-size:0.86rem; font-weight:600; color:var(--ink); margin-bottom:0.4rem;">{tbl.caption}</p>
-              )}
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      {tbl.headers.map((h) => <th>{h}</th>)}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {tbl.rows.map((row) => (
-                      <tr>
-                        {row.map((cell, ci) => (
-                          <td>{ci === 0 ? <strong>{cell}</strong> : cell}</td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <VisualDataBlock table={tbl} />
           ))}
 
           {section.staves && section.staves.length > 0 && (

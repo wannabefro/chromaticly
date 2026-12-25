@@ -438,6 +438,14 @@
     const getVisibleDeck = () => {
       const rows = [...document.querySelectorAll("[data-glossary-row]")].filter((r) => r.style.display !== "none");
       return rows.map((r) => {
+        if (r.hasAttribute("data-term")) {
+          return {
+            term: r.getAttribute("data-term") || "",
+            label: r.getAttribute("data-label") || "",
+            grade: `G${r.getAttribute("data-grade") || ""}`,
+            meaning: r.getAttribute("data-meaning") || "",
+          };
+        }
         const tds = r.querySelectorAll("td");
         return {
           term: tds[0]?.textContent?.trim() || "",

@@ -1,0 +1,331 @@
+---
+import type { ReferenceTable } from "../../data/reference/types";
+
+interface Props {
+  table: ReferenceTable;
+}
+
+const { table } = Astro.props;
+const mode = table.display ?? "cards";
+
+// Key ladder partition (row[0] = "0" | "1♯".."6♯" | "1♭".."6♭")
+const zeroKey = mode === "key-ladder" ? table.rows.find((r) => r[0] === "0") : undefined;
+const sharpKeys = mode === "key-ladder" ? table.rows.filter((r) => r[0].includes("♯")) : [];
+const flatKeys = mode === "key-ladder" ? table.rows.filter((r) => r[0].includes("♭")) : [];
+
+// Family groups partition (row[1] = family name)
+const familyBuckets = new Map<string, string[][]>();
+if (mode === "family-groups") {
+  for (const row of table.rows) {
+    const key = row[1].toLowerCase().includes("string")
+      ? "Strings"
+      : row[1].toLowerCase().includes("woodwind")
+      ? "Woodwind"
+      : row[1].toLowerCase().includes("brass")
+      ? "Brass"
+      : "Percussion";
+    if (!familyBuckets.has(key)) familyBuckets.set(key, []);
+    familyBuckets.get(key)!.push(row);
+  }
+}
+
+// Metre families partition (row[1] = category)
+const metreBuckets = mode === "metre-families"
+  ? [
+      { key: "Simple", tone: "cobalt", rows: table.rows.filter((r) => r[1].toLowerCase().includes("simple")) },
+      { key: "Compound", tone: "sage", rows: table.rows.filter((r) => r[1].toLowerCase().includes("compound")) },
+      { key: "Irregular", tone: "amber", rows: table.rows.filter((r) => r[1].toLowerCase().includes("irregular")) },
+    ]
+  : [];
+
+const familyTone = (name: string) =>
+  name === "Strings" ? "amber" : name === "Woodwind" ? "sage" : name === "Brass" ? "cobalt" : "ink";
+
+function parseLadder(text: string): { label: string; dir: string }[] {
+  const parts = text.split(/\s*([←→])\s*/);
+  const out: { label: string; dir: string }[] = [];
+  for (let i = 0; i < parts.length; i += 2) {
+    out.push({ label: parts[i].trim(), dir: parts[i + 1] ?? "" });
+  }
+  return out;
+}
+
+function parseFormula(text: string): string[] {
+  if (!text.includes("–") && !text.includes("-")) return [text];
+  if (text.includes("notes")) return [text];
+  return text.replace(/\(from bottom up\)/i, "").split(/\s*–\s*/).map((s) => s.trim()).filter(Boolean);
+}
+
+const isSingleGlyph = (val: string) => val.length <= 7 && !val.includes(",");
+---
+<div class="vblock" style="margin-top:1.15rem;">
+  {table.caption && <div class="vblock-caption">{table.caption}</div>}
+
+  {mode === "key-ladder" && (
+    <div class="key-ladder-wrap">
+      {zeroKey && (
+        <div class="key-crown-card">
+          <span class="key-acc-pill neutral">0 ♯ / 0 ♭</span>
+          <div class="key-crown-main">
+            <strong>{zeroKey[1]}</strong>
+            <span class="key-rel">/ {zeroKey[2]}</span>
+          </div>
+          <div class="key-crown-meta">
+            <span class="grade-badge">{zeroKey[4]}</span>
+            <span class="key-7th">Harmonic 7th: <strong>{zeroKey[5]}</strong></span>
+          </div>
+        </div>
+      )}
+      <div class="key-ladder-grid">
+        <div class="key-ladder-col">
+          <div class="key-col-head cobalt">♯ Sharp Keys (1♯ → 6♯)</div>
+          {sharpKeys.map((r) => (
+            <div class="key-step-card sharp">
+              <div class="key-step-top">
+                <span class="key-acc-pill cobalt">{r[0]}</span>
+                <div class="key-names">
+                  <strong>{r[1]}</strong>
+                  <span>{r[2]}</span>
+                </div>
+                <span class="grade-badge">{r[4]}</span>
+              </div>
+              <div class="key-step-bottom">
+                <span class="key-order">{r[3]}</span>
+                <span class="key-7th">7th: <strong>{r[5]}</strong></span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div class="key-ladder-col">
+          <div class="key-col-head amber">♭ Flat Keys (1♭ → 6♭)</div>
+          {flatKeys.map((r) => (
+            <div class="key-step-card flat">
+              <div class="key-step-top">
+                <span class="key-acc-pill amber">{r[0]}</span>
+                <div class="key-names">
+                  <strong>{r[1]}</strong>
+                  <span>{r[2]}</span>
+                </div>
+                <span class="grade-badge">{r[4]}</span>
+              </div>
+              <div class="key-step-bottom">
+                <span class="key-order">{r[3]}</span>
+                <span class="key-7th">7th: <strong>{r[5]}</strong></span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )}
+
+  {mode === "formula-cards" && (
+    <div class="formula-card-grid">
+      {table.rows.map((r) => {
+        const tokens = parseFormula(r[2]);
+        const isChromatic = r[0].toLowerCase().includes("chromatic");
+        return (
+          <div class={`formula-card${isChromatic ? " full-span" : ""}`}>
+            <div class="formula-head">
+              <strong>{r[0]}</strong>
+              <span class="grade-badge">{r[1]}</span>
+            </div>
+            <div class="formula-tokens">
+              {tokens.map((tok) => (
+                <span class={`step-pill${tok === "S" ? " is-semi" : tok.includes("T+S") ? " is-amber" : ""}`}>
+                  {tok}
+                </span>
+              ))}
+            </div>
+            <p class="formula-note">{r[3]}</p>
+          </div>
+        );
+      })}
+    </div>
+  )}
+
+  {mode === "specimen" && (
+    <div class="specimen-grid">
+      {table.rows.map((r) => (
+        <div class="specimen-card">
+          <div class="specimen-head">
+            <span class={`specimen-glyph${isSingleGlyph(r[0]) ? " is-big" : ""}`}>{r[0]}</span>
+            {table.headers.length >= 4 && r[3]?.match(/^G\d/) && <span class="grade-badge">{r[3]}</span>}
+          </div>
+          {table.headers.length >= 2 && <div class="specimen-title">{r[1]}</div>}
+          <dl class="vblock-dl">
+            {r.slice(2).map((cell, ci) => {
+              const header = table.headers[ci + 2];
+              if (cell.match(/^G\d/) && ci === 1) return null;
+              return (
+                <div>
+                  <dt>{header}</dt>
+                  <dd>{cell}</dd>
+                </div>
+              );
+            })}
+          </dl>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {mode === "ladder" && (
+    <div class="ladder-grid">
+      {table.rows.map((r) => {
+        const nodes = parseLadder(r[2]);
+        return (
+          <div class="ladder-card">
+            <div class="ladder-head">
+              <strong>{r[0]}</strong>
+              <span class="grade-badge">{r[1]}</span>
+            </div>
+            <div class="ladder-chain">
+              {nodes.map((n) => (
+                <>
+                  <span class={`ladder-node${n.label.includes("Perfect") || n.label.includes("Major") ? " is-core" : n.label.includes("Aug") || n.label.includes("Dim") ? " is-alt" : ""}`}>
+                    {n.label}
+                  </span>
+                  {n.dir && <span class="ladder-arrow" aria-hidden="true">{n.dir}</span>}
+                </>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  )}
+
+  {mode === "pairs" && (
+    <div class="pair-chip-grid">
+      {table.rows.map((r) => (
+        <div class="pair-chip-card">
+          <div class="pair-top">
+            <span class="pair-a">{r[0]}</span>
+            <span class="pair-arrow" aria-hidden="true">⇄</span>
+            <span class="pair-b">{r[1]}</span>
+          </div>
+          {r.length >= 3 && (
+            <div class="pair-meta">
+              {r.slice(2).map((val, ci) => (
+                <span><strong>{table.headers[ci + 2]}:</strong> {val}</span>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  )}
+
+  {mode === "metre-families" && (
+    <div class="metre-family-grid">
+      {metreBuckets.map((bucket) => (
+        <div class={`metre-family-card tone-${bucket.tone}`}>
+          <div class="metre-family-head">
+            <strong>{bucket.key} Metres</strong>
+            <span class="grade-badge">{bucket.rows.length} groups</span>
+          </div>
+          <div class="metre-items">
+            {bucket.rows.map((r) => (
+              <div class="metre-item">
+                <div class="metre-sig">{r[0]}</div>
+                <div class="metre-info">
+                  <div><strong>{r[2]} beats</strong> • {r[3]}</div>
+                  <span class="grade-badge">{r[4]}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {mode === "harmony-keys" && (
+    <div class="harmony-key-grid">
+      {table.rows.map((r) => (
+        <div class="harmony-key-card">
+          <div class="harmony-key-title">{r[0]}</div>
+          <div class="harmony-chords">
+            {r.slice(1).map((triad, ci) => (
+              <div class="harmony-chord-pill">
+                <span class="hc-roman">{table.headers[ci + 1].split(" ")[0]}</span>
+                <div>
+                  <strong>{triad}</strong>
+                  <small>{table.headers[ci + 1].replace(/^\S+\s*/, "")}</small>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {mode === "family-groups" && (
+    <div class="family-group-grid">
+      {[...familyBuckets.entries()].map(([fam, rows]) => (
+        <div class={`family-group-card tone-${familyTone(fam)}`}>
+          <div class="family-group-head">
+            <strong>{fam}</strong>
+            <span class="grade-badge">{rows.length} {rows.length === 1 ? "instrument" : "instruments"}</span>
+          </div>
+          <div class="family-inst-list">
+            {rows.map((r) => (
+              <div class="family-inst-row">
+                <div class="fi-top">
+                  <strong>{r[0]}</strong>
+                  <span class="fi-trans">{r[4]}</span>
+                </div>
+                <div class="fi-meta">
+                  <span>{r[2]}</span>
+                  <span class="fi-clef">{r[3]}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {mode === "compact-grid" && (
+    <div class="compact-card-grid">
+      {table.rows.map((r) => (
+        <div class="compact-card">
+          <div class="compact-card-top">
+            <span class="compact-badge">{r[0]}</span>
+            <strong class="compact-title">{r[1]}</strong>
+          </div>
+          <dl class="vblock-dl compact">
+            {r.slice(2).map((cell, ci) => (
+              <div>
+                <dt>{table.headers[ci + 2]}</dt>
+                <dd>{cell}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {mode === "cards" && (
+    <div class="vblock-card-grid">
+      {table.rows.map((r) => (
+        <div class="vblock-card">
+          <div class="vblock-card-title">{r[0]}</div>
+          <dl class="vblock-dl">
+            {r.slice(1).map((cell, ci) => (
+              <div>
+                <dt>{table.headers[ci + 1]}</dt>
+                <dd>{cell}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </div>
+  )}
+</div>

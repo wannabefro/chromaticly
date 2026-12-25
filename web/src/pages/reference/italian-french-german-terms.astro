@@ -86,7 +86,7 @@ const extraJsonLd = [
             <p style="margin:0;">Filter all {GLOSSARY_ENTRIES.length} entries by language, grade, or search—flashcards sync automatically with your active filter.</p>
           </div>
           <div class="ukus-toggle" data-view-toggle role="group" aria-label="Study view">
-            <button class="chip-btn is-active" type="button" data-view-mode="table">Table View</button>
+            <button class="chip-btn is-active" type="button" data-view-mode="table">Card Grid</button>
             <button class="chip-btn" type="button" data-view-mode="cards">Flashcard Mode</button>
           </div>
         </div>
@@ -133,22 +133,25 @@ const extraJsonLd = [
           </div>
         </div>
 
-        <div class="table-wrap" data-dict-table-wrap>
-          <table>
-            <thead>
-              <tr><th>Term / Sign / UK Name</th><th>Language / Category</th><th>Grade</th><th>Meaning</th></tr>
-            </thead>
-            <tbody>
-              {GLOSSARY_ENTRIES.map((item) => (
-                <tr data-glossary-row data-cat={item.cat} data-grade={String(item.grade)}>
-                  <td><strong>{item.term}</strong></td>
-                  <td>{item.label}</td>
-                  <td><span class="grade-badge">G{item.grade}</span></td>
-                  <td>{item.meaning}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div class="term-card-grid" data-dict-table-wrap>
+          {GLOSSARY_ENTRIES.map((item) => (
+            <article
+              class={`term-card cat-${item.cat}`}
+              data-glossary-row
+              data-cat={item.cat}
+              data-grade={String(item.grade)}
+              data-term={item.term}
+              data-label={item.label}
+              data-meaning={item.meaning}
+            >
+              <div class="term-card-top">
+                <span class={`term-lang-pill cat-${item.cat}`}>{item.label}</span>
+                <span class="grade-badge">G{item.grade}</span>
+              </div>
+              <h3 class="term-card-title">{item.term}</h3>
+              <p class="term-card-meaning">{item.meaning}</p>
+            </article>
+          ))}
         </div>
       </div>
     </div>
@@ -159,30 +162,26 @@ const extraJsonLd = [
       <div class="card">
         <span class="eyebrow">Grade 4 Addition</span>
         <h2>All 6 French Terms</h2>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>French Term</th><th>Meaning</th></tr></thead>
-            <tbody>
-              {frenchTerms.map((item) => (
-                <tr><td><strong>{item.term}</strong></td><td>{item.meaning}</td></tr>
-              ))}
-            </tbody>
-          </table>
+        <div class="bilingual-grid">
+          {frenchTerms.map((item) => (
+            <div class="bilingual-card cobalt">
+              <strong>{item.term}</strong>
+              <span>{item.meaning}</span>
+            </div>
+          ))}
         </div>
       </div>
 
       <div class="card">
         <span class="eyebrow amber">Grade 5 Addition</span>
         <h2>All 6 German Terms</h2>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>German Term</th><th>Meaning</th></tr></thead>
-            <tbody>
-              {germanTerms.map((item) => (
-                <tr><td><strong>{item.term}</strong></td><td>{item.meaning}</td></tr>
-              ))}
-            </tbody>
-          </table>
+        <div class="bilingual-grid">
+          {germanTerms.map((item) => (
+            <div class="bilingual-card amber">
+              <strong>{item.term}</strong>
+              <span>{item.meaning}</span>
+            </div>
+          ))}
         </div>
       </div>
     </div>
@@ -194,19 +193,16 @@ const extraJsonLd = [
         <span class="eyebrow amber">Exam Traps</span>
         <h2>Commonly Confused Musical Terms</h2>
         <p>Many multiple-choice questions group near-synonym terms together. Compare these exact distinctions before exam day:</p>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Confusable Group</th><th>Exact Distinction</th><th>Grades</th></tr></thead>
-            <tbody>
-              {CONFUSABLE_TERM_GROUPS.map((grp) => (
-                <tr>
-                  <td><strong>{grp.terms}</strong></td>
-                  <td>{grp.difference}</td>
-                  <td><span class="grade-badge">{grp.grades}</span></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div class="trap-card-grid">
+          {CONFUSABLE_TERM_GROUPS.map((grp) => (
+            <div class="trap-card">
+              <div class="trap-card-top">
+                <strong>{grp.terms}</strong>
+                <span class="grade-badge amber">{grp.grades}</span>
+              </div>
+              <p>{grp.difference}</p>
+            </div>
+          ))}
         </div>
       </div>
     </div>
