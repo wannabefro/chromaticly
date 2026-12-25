@@ -5,11 +5,13 @@ import SwiftUI
 
 /// Screen 4: Pure Conservatory Reference (zero Settings clutter).
 public struct LibraryView: View {
+    @Environment(AppState.self) private var appState
     @State private var searchText = ""
     @State private var selectedLanguage: String = "All"
     @State private var selectedKeyIndex: Int = 9 // E♭ major / C minor
     @State private var useGbEnharmonic = false
     @State private var previewClef: Clef = .treble
+    @State private var showPaywall = false
 
     private let languages = ["All", "Italian", "French", "German"]
 
@@ -115,6 +117,12 @@ public struct LibraryView: View {
             }
             .background(ChromaticlyColor.alabasterCanvas)
             .searchable(text: $searchText, prompt: "Search terms, keys, clefs")
+            .sheet(isPresented: $showPaywall) {
+                Grade5PaywallView()
+                    .presentationDetents([.large])
+                    .presentationSizing(.page)
+                    .presentationDragIndicator(.visible)
+            }
         }
     }
 
@@ -228,24 +236,34 @@ public struct LibraryView: View {
     }
 
     private var quickRefRow: some View {
-        HStack(spacing: 12) {
+        let canTranspose = EntitlementPolicy.canAccessLab(.transpose, isUnlocked: appState.isGrade5Unlocked)
+        return HStack(spacing: 12) {
             NavigationLink {
                 ClefExplorerView()
             } label: {
-                quickCard(title: "4 Clefs", subtitle: "Treble · Bass · C", lab: .clefs)
+                quickCard(title: "4 Clefs", subtitle: "Treble · Bass · C", lab: .clefs, isLocked: false)
             }
             .buttonStyle(.plain)
 
-            NavigationLink {
-                TranspositionLabView()
-            } label: {
-                quickCard(title: "Transpose", subtitle: "B♭ · A · F", lab: .transpose)
+            if canTranspose {
+                NavigationLink {
+                    TranspositionLabView()
+                } label: {
+                    quickCard(title: "Transpose", subtitle: "B♭ · A · F", lab: .transpose, isLocked: false)
+                }
+                .buttonStyle(.plain)
+            } else {
+                Button {
+                    showPaywall = true
+                } label: {
+                    quickCard(title: "Transpose", subtitle: "B♭ · A · F", lab: .transpose, isLocked: true)
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
         }
     }
 
-    private func quickCard(title: String, subtitle: String, lab: TactileLabKind) -> some View {
+    private func quickCard(title: String, subtitle: String, lab: TactileLabKind, isLocked: Bool) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             LabIconView(lab: lab, size: 20)
             Text(title)
@@ -257,6 +275,15 @@ public struct LibraryView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .topTrailing) {
+            if isLocked {
+                Image(systemName: "lock.fill")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(ChromaticlyColor.inkSecondary)
+                    .padding(12)
+                    .accessibilityLabel("Locked")
+            }
+        }
         .background(ChromaticlyColor.cardWhite, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(ChromaticlyColor.hairline, lineWidth: 1))
     }

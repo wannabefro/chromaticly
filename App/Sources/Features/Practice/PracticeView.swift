@@ -13,6 +13,7 @@ public struct PracticeView: View {
     @State private var showTranspositionLab = false
     @State private var showMeterPad = false
     @State private var showAllLessons = false
+    @State private var showPaywall = false
 
     public init() {}
 
@@ -54,6 +55,12 @@ public struct PracticeView: View {
                     seedOffset: req.seedOffset
                 )
             }
+            .sheet(isPresented: $showPaywall) {
+                Grade5PaywallView()
+                    .presentationDetents([.large])
+                    .presentationSizing(.page)
+                    .presentationDragIndicator(.visible)
+            }
         }
     }
 
@@ -66,7 +73,14 @@ public struct PracticeView: View {
     }
 
     private func labTile(title: String, lab: TactileLabKind, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+        let unlocked = EntitlementPolicy.canAccessLab(lab, isUnlocked: appState.isGrade5Unlocked)
+        return Button {
+            if unlocked {
+                action()
+            } else {
+                showPaywall = true
+            }
+        } label: {
             VStack(spacing: 8) {
                 LabIconView(lab: lab, size: 22)
                 Text(title)
@@ -74,6 +88,15 @@ public struct PracticeView: View {
                     .foregroundStyle(ChromaticlyColor.inkPrimary)
             }
             .frame(maxWidth: .infinity, minHeight: 82)
+            .overlay(alignment: .topTrailing) {
+                if !unlocked {
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(ChromaticlyColor.inkSecondary)
+                        .padding(8)
+                        .accessibilityLabel("Locked")
+                }
+            }
             .background(ChromaticlyColor.cardWhite, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(ChromaticlyColor.hairline, lineWidth: 1))
         }
@@ -83,6 +106,7 @@ public struct PracticeView: View {
     private var sectionDrillsList: some View {
         let summary = appState.readiness
         let weakest = summary.sections.contains { $0.state == .building } ? summary.weakestSection : nil
+        let canDrill = EntitlementPolicy.canAccessSectionDrill(isUnlocked: appState.isGrade5Unlocked)
 
         return VStack(alignment: .leading, spacing: 10) {
             Text("Drill by section")
@@ -102,7 +126,11 @@ public struct PracticeView: View {
                         let progress = Double(counts.done) / Double(max(1, counts.total))
 
                         Button {
-                            drillRequest = DrillRequest(section: item.section, title: item.section.title)
+                            if canDrill {
+                                drillRequest = DrillRequest(section: item.section, title: item.section.title)
+                            } else {
+                                showPaywall = true
+                            }
                         } label: {
                             HStack(spacing: 12) {
                                 MiniProgressRing(progress: progress, tint: tint) {
@@ -119,7 +147,11 @@ public struct PracticeView: View {
                                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                                 }
                                 Spacer()
-                                if weakest == item.section {
+                                if !canDrill {
+                                    Image(systemName: "lock.fill")
+                                        .font(.caption2.weight(.semibold))
+                                        .foregroundStyle(ChromaticlyColor.inkSecondary.opacity(0.7))
+                                } else if weakest == item.section {
                                     Text("Focus")
                                         .font(.caption2.weight(.bold))
                                         .foregroundStyle(ChromaticlyColor.amberAttention)
@@ -158,8 +190,13 @@ public struct PracticeView: View {
                         if idx > 0 { Divider() }
                         let prog = appState.lessonProgress(for: lesson)
                         let isDone = prog.done >= prog.total
+                        let canOpen = EntitlementPolicy.canAccessGuide(at: idx, isUnlocked: appState.isGrade5Unlocked)
                         Button {
-                            selectedLesson = lesson
+                            if canOpen {
+                                selectedLesson = lesson
+                            } else {
+                                showPaywall = true
+                            }
                         } label: {
                             HStack(spacing: 10) {
                                 VStack(alignment: .leading, spacing: 2) {
@@ -173,7 +210,11 @@ public struct PracticeView: View {
                                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                                 }
                                 Spacer()
-                                if isDone {
+                                if !canOpen {
+                                    Image(systemName: "lock.fill")
+                                        .font(.caption2.weight(.semibold))
+                                        .foregroundStyle(ChromaticlyColor.inkSecondary.opacity(0.7))
+                                } else if isDone {
                                     Image(systemName: ChromaticlyIcon.masteryCheck)
                                         .foregroundStyle(ChromaticlyColor.sageMastery)
                                 } else if prog.done > 0 {

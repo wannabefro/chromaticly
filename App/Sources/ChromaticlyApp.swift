@@ -51,10 +51,13 @@ struct ChromaticlyApp: App {
                     appState.selectedTab = tab
                 }
                 appState.syncNotifications()
+                appState.startEntitlementListener()
+                Task { await appState.refreshEntitlement() }
             }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active {
                     appState.syncNotifications()
+                    Task { await appState.refreshEntitlement() }
                 }
             }
         }

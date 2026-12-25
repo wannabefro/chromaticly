@@ -73,9 +73,10 @@ public final class AppState {
             }
         }
     }
-    public var isGrade5Unlocked: Bool = false
+    public private(set) var isGrade5Unlocked: Bool = false
 
     private let scheduler = StudyScheduler()
+    private var entitlementStreamTask: Task<Void, Never>?
 
     public init() {
         let savedGrade = UserDefaults.standard.integer(forKey: "chromaticly.targetGrade")
@@ -136,6 +137,32 @@ public final class AppState {
         if sessionHistory.contains(where: { cal.isDateInToday($0.completedAt) }) { return true }
         if let lastMockDate, cal.isDateInToday(lastMockDate) { return true }
         return false
+    }
+
+    public var sessionsCompletedTodayCount: Int {
+        let cal = Calendar.current
+        return sessionHistory.filter { cal.isDateInToday($0.completedAt) }.count
+    }
+
+    public var completedMiniMockCount: Int {
+        mockResults.filter { $0.totalMarks < 75 }.count
+    }
+
+    public func refreshEntitlement() async {
+        if let active = await RevenueCatService.fetchEntitlementActive() {
+            isGrade5Unlocked = active
+        }
+    }
+
+    public func applyVerifiedEntitlement(_ active: Bool) {
+        isGrade5Unlocked = active
+    }
+
+    public func startEntitlementListener() {
+        guard entitlementStreamTask == nil else { return }
+        entitlementStreamTask = RevenueCatService.observeEntitlementUpdates { [weak self] active in
+            self?.isGrade5Unlocked = active
+        }
     }
 
     public var dueCardCount: Int {

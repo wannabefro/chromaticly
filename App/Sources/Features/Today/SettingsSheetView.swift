@@ -10,6 +10,8 @@ public struct SettingsSheetView: View {
     @Environment(AppState.self) private var appState
     @State private var showPaywall = false
     @State private var notificationStatus: UNAuthorizationStatus = .notDetermined
+    @State private var isRestoring = false
+    @State private var restoreFeedback: String?
 
     public init() {}
 
@@ -92,17 +94,47 @@ public struct SettingsSheetView: View {
                     Toggle("Ear training mode", isOn: $state.audiationLockEnabled)
                 }
 
-                Section("Access") {
-                    Button {
-                        showPaywall = true
-                    } label: {
+                Section {
+                    if appState.isGrade5Unlocked {
                         HStack {
-                            Text(appState.isGrade5Unlocked ? "Grades 1–5 Pass active" : "Unlock Grades 1–5 Pass")
+                            Text("Grades 1–5 Pass active")
                                 .foregroundStyle(ChromaticlyColor.inkPrimary)
                             Spacer()
-                            Image(systemName: appState.isGrade5Unlocked ? ChromaticlyIcon.unlockedSeal : ChromaticlyIcon.chevronRight)
-                                .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                            Image(systemName: ChromaticlyIcon.unlockedSeal)
+                                .foregroundStyle(ChromaticlyColor.sageMastery)
                         }
+                    } else {
+                        Button {
+                            showPaywall = true
+                        } label: {
+                            HStack {
+                                Text("Unlock Grades 1–5 Pass")
+                                    .foregroundStyle(ChromaticlyColor.inkPrimary)
+                                Spacer()
+                                Image(systemName: ChromaticlyIcon.chevronRight)
+                                    .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                            }
+                        }
+                        Button {
+                            Task { await restorePurchases() }
+                        } label: {
+                            HStack {
+                                Text("Restore purchases")
+                                    .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                                Spacer()
+                                if isRestoring {
+                                    ProgressView()
+                                        .controlSize(.small)
+                                }
+                            }
+                        }
+                        .disabled(isRestoring)
+                    }
+                } header: {
+                    Text("Access")
+                } footer: {
+                    if let restoreFeedback {
+                        Text(restoreFeedback)
                     }
                 }
 
@@ -113,6 +145,9 @@ public struct SettingsSheetView: View {
                     Text("Zero ads. Zero tracking. Progress stays on your device.")
                         .font(.caption)
                         .foregroundStyle(ChromaticlyColor.inkSecondary)
+                    Link("Privacy Policy", destination: RevenueCatConfig.privacyPolicyURL)
+                    Link("Terms", destination: RevenueCatConfig.termsURL)
+                    Link("Support", destination: RevenueCatConfig.supportURL)
                 }
             }
             .scrollContentBackground(.hidden)
@@ -134,6 +169,25 @@ public struct SettingsSheetView: View {
                     .presentationSizing(.page)
                     .presentationDragIndicator(.visible)
             }
+        }
+    }
+
+    private func restorePurchases() async {
+        isRestoring = true
+        restoreFeedback = nil
+        defer { isRestoring = false }
+        switch await RevenueCatService.restore() {
+        case .unlocked:
+            appState.applyVerifiedEntitlement(true)
+            restoreFeedback = "Grades 1–5 Pass restored."
+        case .noActiveEntitlement:
+            restoreFeedback = "No active Grades 1–5 Pass found on this Apple Account."
+        case .notConfigured:
+            restoreFeedback = "Store purchases aren't configured in this build yet."
+        case .failed(let message):
+            restoreFeedback = message
+        case .cancelled, .pendingApproval:
+            break
         }
     }
 }

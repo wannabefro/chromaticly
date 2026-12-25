@@ -10,6 +10,7 @@ public struct TodayView: View {
     @State private var sectionDrill: Grade5Section?
     @State private var showProgressSheet = false
     @State private var showSettings = false
+    @State private var showPaywall = false
 
     public init() {}
 
@@ -57,6 +58,12 @@ public struct TodayView: View {
             }
             .sheet(isPresented: $showSettings) {
                 SettingsSheetView()
+                    .presentationDetents([.large])
+                    .presentationSizing(.page)
+                    .presentationDragIndicator(.visible)
+            }
+            .sheet(isPresented: $showPaywall) {
+                Grade5PaywallView()
                     .presentationDetents([.large])
                     .presentationSizing(.page)
                     .presentationDragIndicator(.visible)
@@ -159,15 +166,38 @@ public struct TodayView: View {
                         .padding(.top, 2)
                 }
 
+                let canStartSession = EntitlementPolicy.canAccessTodaySession(
+                    sessionsCompletedToday: appState.sessionsCompletedTodayCount,
+                    isUnlocked: appState.isGrade5Unlocked
+                )
+
                 Button {
-                    activeReviewPlan = previewPlan
+                    if canStartSession {
+                        activeReviewPlan = previewPlan
+                    } else {
+                        showPaywall = true
+                    }
                 } label: {
                     HStack(spacing: 6) {
-                        Text(summary.projectedTotal == 0 ? "Start 8-question session" : "Start smart session")
-                        Image(systemName: ChromaticlyIcon.arrowRight)
+                        if !canStartSession {
+                            Image(systemName: "lock.fill")
+                        }
+                        Text(canStartSession
+                             ? (summary.projectedTotal == 0 ? "Start 8-question session" : "Start smart session")
+                             : "Unlock unlimited practice")
+                        if canStartSession {
+                            Image(systemName: ChromaticlyIcon.arrowRight)
+                        }
                     }
                 }
                 .buttonStyle(ChromaticlyPrimaryButtonStyle())
+
+                if !canStartSession {
+                    Text("1 free daily session used · Unlock Grades 1–5 Pass for unlimited practice")
+                        .font(.caption)
+                        .foregroundStyle(ChromaticlyColor.inkSecondary)
+                        .multilineTextAlignment(.center)
+                }
 
                 Button {
                     showProgressSheet = true
@@ -222,6 +252,7 @@ public struct TodayView: View {
     }
 
     private func sectionRow(_ item: SectionReadiness) -> some View {
+        let canDrill = EntitlementPolicy.canAccessSectionDrill(isUnlocked: appState.isGrade5Unlocked)
         let tint: Color = switch item.state {
         case .floorMet: ChromaticlyColor.sageMastery
         case .building: ChromaticlyColor.amberAttention
@@ -229,7 +260,11 @@ public struct TodayView: View {
         }
 
         return Button {
-            sectionDrill = item.section
+            if canDrill {
+                sectionDrill = item.section
+            } else {
+                showPaywall = true
+            }
         } label: {
             HStack(spacing: 12) {
                 SectionGlyphBadge(section: item.section, tint: tint)
@@ -255,7 +290,7 @@ public struct TodayView: View {
                                 .font(.caption.monospacedDigit().weight(.semibold))
                                 .foregroundStyle(ChromaticlyColor.amberAttention)
                         case .notStarted:
-                            Text("Start")
+                            Text(canDrill ? "Start" : "Pass")
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(ChromaticlyColor.inkSecondary)
                                 .padding(.horizontal, 8)
@@ -285,9 +320,9 @@ public struct TodayView: View {
                     .frame(height: 5)
                 }
 
-                Image(systemName: ChromaticlyIcon.chevronRight)
+                Image(systemName: canDrill ? ChromaticlyIcon.chevronRight : "lock.fill")
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(ChromaticlyColor.inkSecondary.opacity(0.5))
+                    .foregroundStyle(ChromaticlyColor.inkSecondary.opacity(canDrill ? 0.5 : 0.7))
             }
             .contentShape(Rectangle())
         }

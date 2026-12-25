@@ -1,0 +1,107 @@
+{
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
+      {
+        "locale" : "en_GB",
+        "policyText" : ""
+      }
+    ]
+  },
+  "identifier" : "C4A9E2B1",
+  "nonRenewingSubscriptions" : [
+    {
+      "displayPrice" : "14.99",
+      "familyShareable" : false,
+      "internalID" : "SPRINT3M01",
+      "localizations" : [
+        {
+          "description" : "3 months of full Grades 1–5 lessons, labs, and timed mock exams with no auto-renewal.",
+          "displayName" : "3-Month Exam Sprint",
+          "locale" : "en_GB"
+        }
+      ],
+      "productID" : "com.chromaticly.app.sprint_3m",
+      "referenceName" : "3-Month Exam Sprint",
+      "type" : "NonRenewingSubscription"
+    }
+  ],
+  "products" : [
+    {
+      "displayPrice" : "24.99",
+      "familyShareable" : true,
+      "internalID" : "LIFETIME01",
+      "localizations" : [
+        {
+          "description" : "One-time unlock for all Grades 1–5 topics, labs, and 75-mark mock exams with Family Sharing.",
+          "displayName" : "Grades 1–5 Lifetime Pass",
+          "locale" : "en_GB"
+        }
+      ],
+      "productID" : "com.chromaticly.app.lifetime",
+      "referenceName" : "Grades 1-5 Lifetime Pass",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "6740000000",
+    "_developerTeamID" : "FLLTUK7A7C",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_GB",
+    "_storefront" : "GBR",
+    "_storeKitErrors" : [
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Load Products"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Purchase"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Verification"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Store Sync"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Subscription Status"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Transaction"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Manage Subscriptions Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Refund Request Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Offer Code Redeem Sheet"
+      }
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

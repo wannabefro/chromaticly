@@ -27,6 +27,7 @@ public struct MocksView: View {
     @Environment(AppState.self) private var appState
     @State private var mode: MockMode = .mini
     @State private var activePaper: MockExamPaper?
+    @State private var showPaywall = false
 
     private enum MockMode: CaseIterable {
         case mini
@@ -61,20 +62,36 @@ public struct MocksView: View {
             }
             .background(ChromaticlyColor.alabasterCanvas)
             .fullScreenCover(item: $activePaper) { paper in
-                MockExamRunnerView(paper: paper) { result, answers in
-                    for q in paper.questions {
-                        let wasCorrect = answers[q.id] == q.correctIndex
-                        appState.recordAnswer(question: q, wasCorrect: wasCorrect, usedHint: false)
+                MockExamRunnerView(
+                    paper: paper,
+                    onGraded: { result, answers in
+                        for q in paper.questions {
+                            let wasCorrect = answers[q.id] == q.correctIndex
+                            appState.recordAnswer(question: q, wasCorrect: wasCorrect, usedHint: false)
+                        }
+                        appState.recordMockResult(result)
+                    },
+                    onFinish: { _, _ in
+                        activePaper = nil
                     }
-                    appState.recordMockResult(result)
-                    activePaper = nil
-                }
+                )
+            }
+            .sheet(isPresented: $showPaywall) {
+                Grade5PaywallView()
+                    .presentationDetents([.large])
+                    .presentationSizing(.page)
+                    .presentationDragIndicator(.visible)
             }
         }
     }
 
     private var launchCard: some View {
-        AlabasterCard {
+        let canLaunch = EntitlementPolicy.canAccessMockPaper(
+            isFullPaper: mode == .full,
+            completedMiniCount: appState.completedMiniMockCount,
+            isUnlocked: appState.isGrade5Unlocked
+        )
+        return AlabasterCard {
             VStack(alignment: .leading, spacing: 14) {
                 Picker("Length", selection: $mode) {
                     ForEach(MockMode.allCases, id: \.self) { m in
@@ -94,10 +111,33 @@ public struct MocksView: View {
                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                 }
 
-                Button(mode == .mini ? "Begin mini paper" : "Begin 75-mark paper") {
-                    activePaper = buildPaper()
+                Button {
+                    if canLaunch {
+                        activePaper = buildPaper()
+                    } else {
+                        showPaywall = true
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        if !canLaunch {
+                            Image(systemName: "lock.fill")
+                        }
+                        Text(canLaunch
+                             ? (mode == .mini ? "Begin mini paper" : "Begin 75-mark paper")
+                             : "Unlock Grades 1–5 Pass")
+                    }
                 }
                 .buttonStyle(ChromaticlyPrimaryButtonStyle())
+
+                if !canLaunch && mode == .mini {
+                    Text("Your free mini paper is complete. Unlock Grades 1–5 Pass for unlimited mocks.")
+                        .font(.caption)
+                        .foregroundStyle(ChromaticlyColor.inkSecondary)
+                } else if !canLaunch && mode == .full {
+                    Text("Full 75-mark timed mock papers are included with the Grades 1–5 Pass.")
+                        .font(.caption)
+                        .foregroundStyle(ChromaticlyColor.inkSecondary)
+                }
             }
         }
     }
@@ -198,6 +238,7 @@ public struct MocksView: View {
 public struct MockExamRunnerView: View {
     @Environment(\.dismiss) private var dismiss
     let paper: MockExamPaper
+    let onGraded: ((MockExamResult, [String: Int]) -> Void)?
     let onFinish: (MockExamResult, [String: Int]) -> Void
 
     @State private var index = 0
@@ -205,14 +246,20 @@ public struct MockExamRunnerView: View {
     @State private var flaggedIDs: Set<String> = []
     @State private var remainingSeconds: Int
     @State private var result: MockExamResult?
+    @State private var hasRecordedResult = false
     @State private var reflectionTags: [String: MistakeReflectionTag] = [:]
     @State private var activity: Activity<MockExamActivityAttributes>?
     @State private var showExitConfirm = false
     @State private var showSubmitConfirm = false
     @State private var showNavigator = false
 
-    public init(paper: MockExamPaper, onFinish: @escaping (MockExamResult, [String: Int]) -> Void) {
+    public init(
+        paper: MockExamPaper,
+        onGraded: ((MockExamResult, [String: Int]) -> Void)? = nil,
+        onFinish: @escaping (MockExamResult, [String: Int]) -> Void
+    ) {
         self.paper = paper
+        self.onGraded = onGraded
         self.onFinish = onFinish
         self._remainingSeconds = State(initialValue: paper.durationSeconds)
     }
@@ -508,7 +555,12 @@ public struct MockExamRunnerView: View {
 
     private func submitPaper() {
         endLiveActivity()
-        result = MockExamPaper.grade(paper: paper, answers: answers)
+        let graded = MockExamPaper.grade(paper: paper, answers: answers)
+        result = graded
+        if !hasRecordedResult {
+            hasRecordedResult = true
+            onGraded?(graded, answers)
+        }
     }
 
     private func formattedTime(_ secs: Int) -> String {

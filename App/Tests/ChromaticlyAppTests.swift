@@ -147,4 +147,50 @@ struct ChromaticlyAppTests {
             #expect(FileManager.default.fileExists(atPath: iconDir.appendingPathComponent(name).path))
         }
     }
+
+    @Test("EntitlementPolicy enforces exact free vs Pass boundaries")
+    func entitlementPolicyBoundaries() {
+        #expect(EntitlementPolicy.canAccessTodaySession(sessionsCompletedToday: 0, isUnlocked: false) == true)
+        #expect(EntitlementPolicy.canAccessTodaySession(sessionsCompletedToday: 1, isUnlocked: false) == false)
+        #expect(EntitlementPolicy.canAccessTodaySession(sessionsCompletedToday: 1, isUnlocked: true) == true)
+        #expect(EntitlementPolicy.canAccessTodaySession(sessionsCompletedToday: 5, isUnlocked: true) == true)
+
+        #expect(EntitlementPolicy.canAccessLab(.clefs, isUnlocked: false) == true)
+        #expect(EntitlementPolicy.canAccessLab(.transpose, isUnlocked: false) == false)
+        #expect(EntitlementPolicy.canAccessLab(.meter, isUnlocked: false) == false)
+        #expect(EntitlementPolicy.canAccessLab(.transpose, isUnlocked: true) == true)
+        #expect(EntitlementPolicy.canAccessLab(.meter, isUnlocked: true) == true)
+
+        #expect(EntitlementPolicy.canAccessSectionDrill(isUnlocked: false) == false)
+        #expect(EntitlementPolicy.canAccessSectionDrill(isUnlocked: true) == true)
+
+        #expect(EntitlementPolicy.canAccessGuide(at: -1, isUnlocked: false) == false)
+        #expect(EntitlementPolicy.canAccessGuide(at: 0, isUnlocked: false) == true)
+        #expect(EntitlementPolicy.canAccessGuide(at: 1, isUnlocked: false) == true)
+        #expect(EntitlementPolicy.canAccessGuide(at: 2, isUnlocked: false) == false)
+        #expect(EntitlementPolicy.canAccessGuide(at: 2, isUnlocked: true) == true)
+
+        #expect(EntitlementPolicy.canAccessMockPaper(isFullPaper: false, completedMiniCount: 0, isUnlocked: false) == true)
+        #expect(EntitlementPolicy.canAccessMockPaper(isFullPaper: false, completedMiniCount: 1, isUnlocked: false) == false)
+        #expect(EntitlementPolicy.canAccessMockPaper(isFullPaper: true, completedMiniCount: 0, isUnlocked: false) == false)
+        #expect(EntitlementPolicy.canAccessMockPaper(isFullPaper: true, completedMiniCount: 0, isUnlocked: true) == true)
+        #expect(EntitlementPolicy.canAccessMockPaper(isFullPaper: false, completedMiniCount: 3, isUnlocked: true) == true)
+    }
+
+    @Test("RevenueCatConfig rejects empty and placeholder API keys")
+    func revenueCatKeySanitization() {
+        #expect(RevenueCatConfig.sanitizedAPIKey(nil) == nil)
+        #expect(RevenueCatConfig.sanitizedAPIKey("") == nil)
+        #expect(RevenueCatConfig.sanitizedAPIKey("   \n ") == nil)
+        #expect(RevenueCatConfig.sanitizedAPIKey("$(REVENUECAT_API_KEY)") == nil)
+        #expect(RevenueCatConfig.sanitizedAPIKey("appl_YOUR_PUBLIC_SDK_KEY_HERE") == nil)
+        #expect(RevenueCatConfig.sanitizedAPIKey("  appl_TestKey123  ") == "appl_TestKey123")
+    }
+
+    @Test("AppState fails closed for isGrade5Unlocked on init")
+    @MainActor
+    func appStateFailsClosed() {
+        let state = AppState()
+        #expect(state.isGrade5Unlocked == false)
+    }
 }

@@ -192,6 +192,16 @@ public struct ActiveDrillView: View {
     private func topStepHeader(for question: ExerciseQuestion) -> some View {
         HStack(spacing: 10) {
             Button {
+                if sessionRecord == nil && !stepOutcomes.isEmpty {
+                    let before = initialReadiness ?? appState.readiness
+                    let after = appState.readiness
+                    sessionRecord = appState.recordSession(
+                        correctCount: firstTryCorrectCount,
+                        totalCount: stepOutcomes.count,
+                        before: before,
+                        after: after
+                    )
+                }
                 dismiss()
             } label: {
                 Image(systemName: ChromaticlyIcon.dismiss)
