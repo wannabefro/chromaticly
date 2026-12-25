@@ -396,7 +396,7 @@ public struct SectionGlyphBadge: View {
                     .font(BravuraFontLoader.font(size: 16))
                     .foregroundStyle(tint)
             case .rhythm:
-                Image(systemName: "metronome.fill")
+                Image(systemName: ChromaticlyIcon.labMeter)
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(tint)
             case .intervals:

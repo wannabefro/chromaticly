@@ -85,7 +85,7 @@ public struct TodayView: View {
                     Text(appState.targetGrade.title)
                         .font(.system(.title2, design: .serif, weight: .bold))
                         .foregroundStyle(ChromaticlyColor.inkPrimary)
-                    Image(systemName: "chevron.down")
+                    Image(systemName: ChromaticlyIcon.chevronDown)
                         .font(.caption.weight(.bold))
                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                 }
@@ -105,7 +105,7 @@ public struct TodayView: View {
             Button {
                 showSettings = true
             } label: {
-                Image(systemName: "gearshape")
+                Image(systemName: ChromaticlyIcon.settings)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(ChromaticlyColor.inkPrimary)
                     .frame(width: 44, height: 44)
@@ -164,7 +164,7 @@ public struct TodayView: View {
                 } label: {
                     HStack(spacing: 6) {
                         Text(summary.projectedTotal == 0 ? "Start 8-min session" : "Continue session")
-                        Image(systemName: "arrow.right")
+                        Image(systemName: ChromaticlyIcon.arrowRight)
                     }
                 }
                 .buttonStyle(ChromaticlyPrimaryButtonStyle())
@@ -246,8 +246,8 @@ public struct TodayView: View {
                                 Text(item.compactFractionText)
                                     .font(.caption.monospacedDigit().weight(.semibold))
                                     .foregroundStyle(ChromaticlyColor.inkPrimary)
-                                Image(systemName: "checkmark")
-                                    .font(.system(size: 10, weight: .bold))
+                                Image(systemName: ChromaticlyIcon.masteryCheck)
+                                    .font(.caption)
                                     .foregroundStyle(ChromaticlyColor.sageMastery)
                             }
                         case .building:
@@ -285,7 +285,7 @@ public struct TodayView: View {
                     .frame(height: 5)
                 }
 
-                Image(systemName: "chevron.right")
+                Image(systemName: ChromaticlyIcon.chevronRight)
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(ChromaticlyColor.inkSecondary.opacity(0.5))
             }

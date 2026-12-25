@@ -7,7 +7,10 @@ import StudyEngine
 @Observable
 public final class AppState {
     public var targetGrade: ExamGrade {
-        didSet { UserDefaults.standard.set(targetGrade.rawValue, forKey: "chromaticly.targetGrade") }
+        didSet {
+            UserDefaults.standard.set(targetGrade.rawValue, forKey: "chromaticly.targetGrade")
+            syncNotifications()
+        }
     }
     public var hasCompletedOnboarding: Bool {
         didSet { UserDefaults.standard.set(hasCompletedOnboarding, forKey: "chromaticly.onboarded") }
@@ -19,6 +22,7 @@ public final class AppState {
             } else {
                 UserDefaults.standard.removeObject(forKey: "chromaticly.examDate")
             }
+            syncNotifications()
         }
     }
     public var terminology: TerminologyStandard {
@@ -27,6 +31,31 @@ public final class AppState {
     public var audiationLockEnabled: Bool {
         didSet { UserDefaults.standard.set(audiationLockEnabled, forKey: "chromaticly.audiationLock") }
     }
+    public var remindersEnabled: Bool {
+        didSet {
+            UserDefaults.standard.set(remindersEnabled, forKey: "chromaticly.remindersEnabled")
+            syncNotifications()
+        }
+    }
+    public var examMilestonesEnabled: Bool {
+        didSet {
+            UserDefaults.standard.set(examMilestonesEnabled, forKey: "chromaticly.examMilestonesEnabled")
+            syncNotifications()
+        }
+    }
+    public var reminderHour: Int {
+        didSet {
+            UserDefaults.standard.set(reminderHour, forKey: "chromaticly.reminderHour")
+            syncNotifications()
+        }
+    }
+    public var reminderMinute: Int {
+        didSet {
+            UserDefaults.standard.set(reminderMinute, forKey: "chromaticly.reminderMinute")
+            syncNotifications()
+        }
+    }
+    public var selectedTab: AppTab = .today
     public var weeklySessionsCompleted: Int {
         didSet { UserDefaults.standard.set(weeklySessionsCompleted, forKey: "chromaticly.weeklySessions") }
     }
@@ -35,6 +64,15 @@ public final class AppState {
     public var cardStates: [StudyCardState]
     public var sessionHistory: [StudySessionRecord]
     public var mockResults: [MockExamResult]
+    public var lastMockDate: Date? {
+        didSet {
+            if let lastMockDate {
+                UserDefaults.standard.set(lastMockDate.timeIntervalSince1970, forKey: "chromaticly.lastMockDate")
+            } else {
+                UserDefaults.standard.removeObject(forKey: "chromaticly.lastMockDate")
+            }
+        }
+    }
     public var isGrade5Unlocked: Bool = false
 
     private let scheduler = StudyScheduler()
@@ -48,6 +86,18 @@ public final class AppState {
         let termRaw = UserDefaults.standard.string(forKey: "chromaticly.terminology") ?? "uk"
         self.terminology = TerminologyStandard(rawValue: termRaw) ?? .uk
         self.audiationLockEnabled = UserDefaults.standard.bool(forKey: "chromaticly.audiationLock")
+        self.remindersEnabled = UserDefaults.standard.bool(forKey: "chromaticly.remindersEnabled")
+        if UserDefaults.standard.object(forKey: "chromaticly.examMilestonesEnabled") != nil {
+            self.examMilestonesEnabled = UserDefaults.standard.bool(forKey: "chromaticly.examMilestonesEnabled")
+        } else {
+            self.examMilestonesEnabled = true
+        }
+        if UserDefaults.standard.object(forKey: "chromaticly.reminderHour") != nil {
+            self.reminderHour = UserDefaults.standard.integer(forKey: "chromaticly.reminderHour")
+        } else {
+            self.reminderHour = 18
+        }
+        self.reminderMinute = UserDefaults.standard.integer(forKey: "chromaticly.reminderMinute")
         self.weeklySessionsCompleted = UserDefaults.standard.integer(forKey: "chromaticly.weeklySessions")
 
         if let data = UserDefaults.standard.data(forKey: "chromaticly.cardStates"),
@@ -70,6 +120,8 @@ public final class AppState {
         } else {
             self.mockResults = []
         }
+        let mockTS = UserDefaults.standard.double(forKey: "chromaticly.lastMockDate")
+        self.lastMockDate = mockTS > 0 ? Date(timeIntervalSince1970: mockTS) : nil
     }
 
     public var daysUntilExam: Int? {
@@ -77,6 +129,35 @@ public final class AppState {
         let cal = Calendar.current
         let days = cal.dateComponents([.day], from: cal.startOfDay(for: Date()), to: cal.startOfDay(for: examDate)).day
         return days.map { max(0, $0) }
+    }
+
+    public var practicedToday: Bool {
+        let cal = Calendar.current
+        if sessionHistory.contains(where: { cal.isDateInToday($0.completedAt) }) { return true }
+        if let lastMockDate, cal.isDateInToday(lastMockDate) { return true }
+        return false
+    }
+
+    public var dueCardCount: Int {
+        let now = Date()
+        return cardStates.filter { $0.card.due <= now }.count
+    }
+
+    public var reminderTime: Date {
+        get {
+            Calendar.current.date(bySettingHour: reminderHour, minute: reminderMinute, second: 0, of: Date()) ?? Date()
+        }
+        set {
+            let comps = Calendar.current.dateComponents([.hour, .minute], from: newValue)
+            reminderHour = comps.hour ?? 18
+            reminderMinute = comps.minute ?? 0
+        }
+    }
+
+    public func syncNotifications() {
+        Task { @MainActor in
+            await StudyNotificationManager.shared.syncSchedule(for: self)
+        }
     }
 
     public var readiness: Grade5ReadinessSummary {
@@ -142,6 +223,7 @@ public final class AppState {
         }
         completeSession()
         persistHistory()
+        syncNotifications()
         return record
     }
 
@@ -153,6 +235,8 @@ public final class AppState {
         if let data = try? JSONEncoder().encode(mockResults) {
             UserDefaults.standard.set(data, forKey: "chromaticly.mockResults")
         }
+        lastMockDate = Date()
+        syncNotifications()
     }
 
     public var weeklyMarksDelta: Int {

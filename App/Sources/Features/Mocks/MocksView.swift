@@ -63,7 +63,7 @@ public struct MocksView: View {
     }
 
     private var launchCard: some View {
-        AlabasterCard(showStaffWatermark: true) {
+        AlabasterCard {
             VStack(alignment: .leading, spacing: 14) {
                 Picker("Length", selection: $mode) {
                     ForEach(MockMode.allCases, id: \.self) { m in
@@ -240,7 +240,7 @@ public struct MockExamRunnerView: View {
                         HStack(spacing: 4) {
                             Text("Q\(index + 1)/\(paper.totalMarks)")
                                 .font(.subheadline.monospacedDigit().weight(.semibold))
-                            Image(systemName: "square.grid.2x2").font(.caption2)
+                            Image(systemName: ChromaticlyIcon.questionGrid).font(.caption2)
                         }
                         .foregroundStyle(ChromaticlyColor.inkPrimary)
                         .padding(.horizontal, 10)
@@ -279,7 +279,7 @@ public struct MockExamRunnerView: View {
                                     .fixedSize(horizontal: false, vertical: true)
                                 Spacer()
                                 if selected {
-                                    Image(systemName: "checkmark.circle.fill")
+                                    Image(systemName: ChromaticlyIcon.masteryCheck)
                                         .foregroundStyle(ChromaticlyColor.cobaltAccent)
                                 }
                             }

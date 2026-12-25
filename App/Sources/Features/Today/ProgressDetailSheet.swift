@@ -28,7 +28,7 @@ public struct ProgressDetailSheet: View {
                     calmRhythmCard
 
                     ShareLink(item: shareSummary(summary: summary, floorsMet: floorsMet)) {
-                        Label("Share with teacher", systemImage: "square.and.arrow.up")
+                        Label("Share with teacher", systemImage: ChromaticlyIcon.share)
                     }
                     .buttonStyle(ChromaticlySecondaryButtonStyle())
                 }

@@ -27,10 +27,12 @@ public struct ChromaticlyShortcuts: AppShortcutsProvider {
 
 @main
 struct ChromaticlyApp: App {
+    @Environment(\.scenePhase) private var scenePhase
     @State private var appState = AppState()
 
     init() {
         RevenueCatConfig.configureIfAvailable()
+        StudyNotificationManager.shared.configure()
     }
 
     var body: some Scene {
@@ -44,25 +46,39 @@ struct ChromaticlyApp: App {
             }
             .environment(appState)
             .tint(ChromaticlyColor.cobaltAccent)
+            .onAppear {
+                StudyNotificationManager.shared.onRouteToTab = { tab in
+                    appState.selectedTab = tab
+                }
+                appState.syncNotifications()
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active {
+                    appState.syncNotifications()
+                }
+            }
         }
     }
 }
 
 public struct MainTabShell: View {
+    @Environment(AppState.self) private var appState
+
     public init() {}
 
     public var body: some View {
-        TabView {
-            Tab("Today", systemImage: "calendar") {
+        @Bindable var state = appState
+        TabView(selection: $state.selectedTab) {
+            Tab("Today", systemImage: ChromaticlyIcon.tabToday, value: AppTab.today) {
                 TodayView()
             }
-            Tab("Learn", systemImage: "book") {
+            Tab("Learn", systemImage: ChromaticlyIcon.tabLearn, value: AppTab.learn) {
                 PracticeView()
             }
-            Tab("Mocks", systemImage: "list.clipboard") {
+            Tab("Mocks", systemImage: ChromaticlyIcon.tabMocks, value: AppTab.mocks) {
                 MocksView()
             }
-            Tab("Reference", systemImage: "books.vertical") {
+            Tab("Reference", systemImage: ChromaticlyIcon.tabReference, value: AppTab.reference) {
                 LibraryView()
             }
         }

@@ -14,7 +14,7 @@ struct SocraticRetryBanner: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
-                Image(systemName: "sparkles")
+                Image(systemName: ChromaticlyIcon.hintActive)
                     .font(.caption.bold())
                     .foregroundStyle(ChromaticlyColor.amberAttention)
                 Text("Take a closer look")
@@ -56,7 +56,7 @@ struct DockedPayoffDrawer: View {
         let tint = isSuccess ? ChromaticlyColor.sageMastery : ChromaticlyColor.cobaltAccent
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Image(systemName: isSuccess ? "checkmark.circle.fill" : "lightbulb.circle.fill")
+                Image(systemName: isSuccess ? ChromaticlyIcon.masteryCheck : ChromaticlyIcon.hintActive)
                     .font(.title3)
                     .foregroundStyle(tint)
                 Text(answerText)
@@ -67,7 +67,7 @@ struct DockedPayoffDrawer: View {
                     Button {
                         AudioTheoryPlayer.shared.play(score: stave)
                     } label: {
-                        Label("Hear", systemImage: "waveform")
+                        Label("Hear", systemImage: ChromaticlyIcon.audioPlay)
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(ChromaticlyColor.cobaltAccent)
                             .padding(.horizontal, 12)

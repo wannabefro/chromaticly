@@ -7,6 +7,7 @@ public struct OnboardingView: View {
     @State private var step = 0
     @State private var hasExamDate = true
     @State private var chosenDate = Calendar.current.date(byAdding: .day, value: 28, to: Date()) ?? Date()
+    @State private var wantsReminders = false
     @State private var runDiagnostic = false
 
     public init() {}
@@ -136,7 +137,7 @@ public struct OnboardingView: View {
             Button {
                 withAnimation(.snappy) { step = 0 }
             } label: {
-                Label("Welcome", systemImage: "chevron.left")
+                Label("Welcome", systemImage: ChromaticlyIcon.chevronLeft)
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(ChromaticlyColor.cobaltAccent)
             }
@@ -174,6 +175,8 @@ public struct OnboardingView: View {
                         Text("UK (crotchet, minim)").tag(TerminologyStandard.uk)
                         Text("US (quarter, half)").tag(TerminologyStandard.us)
                     }
+                    Divider()
+                    Toggle("Calm daily reminders (6:00 PM)", isOn: $wantsReminders)
                 }
             }
 
@@ -213,12 +216,24 @@ public struct OnboardingView: View {
             VStack(spacing: 10) {
                 Button("Check my starting score (2 mins)") {
                     appState.examDate = hasExamDate ? chosenDate : nil
+                    if wantsReminders {
+                        Task {
+                            let granted = await StudyNotificationManager.shared.requestAuthorization()
+                            appState.remindersEnabled = granted
+                        }
+                    }
                     runDiagnostic = true
                 }
                 .buttonStyle(ChromaticlyPrimaryButtonStyle())
 
                 Button("Skip for now") {
                     appState.examDate = hasExamDate ? chosenDate : nil
+                    if wantsReminders {
+                        Task {
+                            let granted = await StudyNotificationManager.shared.requestAuthorization()
+                            appState.remindersEnabled = granted
+                        }
+                    }
                     appState.hasCompletedOnboarding = true
                 }
                 .font(.subheadline.weight(.medium))
@@ -230,7 +245,7 @@ public struct OnboardingView: View {
 
     private func highlight(_ text: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "checkmark.circle.fill")
+            Image(systemName: ChromaticlyIcon.masteryCheck)
                 .foregroundStyle(ChromaticlyColor.sageMastery)
                 .padding(.top, 2)
             Text(text)

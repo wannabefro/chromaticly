@@ -38,7 +38,7 @@ public struct MicroLessonView: View {
                     } else {
                         AlabasterCard {
                             VStack(alignment: .leading, spacing: 12) {
-                                Label("Exam tip", systemImage: "lightbulb.fill")
+                                Label("Exam tip", systemImage: ChromaticlyIcon.hintActive)
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(ChromaticlyColor.amberAttention)
                                 Text(lesson.teach.smartTip)

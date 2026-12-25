@@ -1,11 +1,15 @@
 import MusicTheoryCore
 import SwiftUI
+import UIKit
+import UserNotifications
 
 /// Clean Settings modal presented from the top-right gear button on Today.
 public struct SettingsSheetView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @Environment(AppState.self) private var appState
     @State private var showPaywall = false
+    @State private var notificationStatus: UNAuthorizationStatus = .notDetermined
 
     public init() {}
 
@@ -34,6 +38,52 @@ public struct SettingsSheetView: View {
                     }
                 }
 
+                Section {
+                    Toggle(isOn: Binding(
+                        get: { appState.remindersEnabled },
+                        set: { enable in
+                            if enable {
+                                Task {
+                                    let granted = await StudyNotificationManager.shared.requestAuthorization()
+                                    notificationStatus = await StudyNotificationManager.shared.authorizationStatus()
+                                    appState.remindersEnabled = granted
+                                }
+                            } else {
+                                appState.remindersEnabled = false
+                            }
+                        }
+                    )) {
+                        Label(
+                            "Study reminders",
+                            systemImage: appState.remindersEnabled ? ChromaticlyIcon.remindersActive : ChromaticlyIcon.reminders
+                        )
+                    }
+
+                    if appState.remindersEnabled {
+                        DatePicker("Reminder time", selection: $state.reminderTime, displayedComponents: .hourAndMinute)
+                        if appState.examDate != nil {
+                            Toggle("Exam countdown milestones", isOn: $state.examMilestonesEnabled)
+                        }
+                    } else if notificationStatus == .denied {
+                        HStack {
+                            Text("Notifications are off in iOS Settings.")
+                                .font(.caption)
+                                .foregroundStyle(ChromaticlyColor.inkSecondary)
+                            Spacer()
+                            Button("Open Settings") {
+                                if let url = URL(string: UIApplication.openSettingsURLString) {
+                                    openURL(url)
+                                }
+                            }
+                            .font(.caption.weight(.semibold))
+                        }
+                    }
+                } header: {
+                    Text("Reminders")
+                } footer: {
+                    Text("Calm reminders only — skipped automatically on days you've already practised.")
+                }
+
                 Section("Study") {
                     Picker("Terms", selection: $state.terminology) {
                         Text("UK (crotchet, bar)").tag(TerminologyStandard.uk)
@@ -50,7 +100,7 @@ public struct SettingsSheetView: View {
                             Text(appState.isGrade5Unlocked ? "Grades 1–5 Pass active" : "Unlock Grades 1–5 Pass")
                                 .foregroundStyle(ChromaticlyColor.inkPrimary)
                             Spacer()
-                            Image(systemName: appState.isGrade5Unlocked ? "checkmark.seal.fill" : "chevron.right")
+                            Image(systemName: appState.isGrade5Unlocked ? ChromaticlyIcon.unlockedSeal : ChromaticlyIcon.chevronRight)
                                 .foregroundStyle(ChromaticlyColor.cobaltAccent)
                         }
                     }
@@ -74,6 +124,9 @@ public struct SettingsSheetView: View {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
                 }
+            }
+            .task {
+                notificationStatus = await StudyNotificationManager.shared.authorizationStatus()
             }
             .sheet(isPresented: $showPaywall) {
                 Grade5PaywallView()

@@ -58,18 +58,16 @@ public struct PracticeView: View {
 
     private var tactileLabsRow: some View {
         HStack(spacing: 10) {
-            labTile(title: "Clefs", icon: "slider.vertical.3") { showClefExplorer = true }
-            labTile(title: "Transpose", icon: "arrow.left.arrow.right") { showTranspositionLab = true }
-            labTile(title: "Meter", icon: "metronome") { showMeterPad = true }
+            labTile(title: "Clefs", lab: .clefs) { showClefExplorer = true }
+            labTile(title: "Transpose", lab: .transpose) { showTranspositionLab = true }
+            labTile(title: "Meter", lab: .meter) { showMeterPad = true }
         }
     }
 
-    private func labTile(title: String, icon: String, action: @escaping () -> Void) -> some View {
+    private func labTile(title: String, lab: TactileLabKind, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 8) {
-                Image(systemName: icon)
-                    .font(.title3)
-                    .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                LabIconView(lab: lab, size: 22)
                 Text(title)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(ChromaticlyColor.inkPrimary)
@@ -128,10 +126,10 @@ public struct PracticeView: View {
                                         .padding(.vertical, 3)
                                         .background(ChromaticlyColor.amberAttention.opacity(0.14), in: Capsule())
                                 } else if item.state == .floorMet {
-                                    Image(systemName: "checkmark.circle.fill")
+                                    Image(systemName: ChromaticlyIcon.masteryCheck)
                                         .foregroundStyle(ChromaticlyColor.sageMastery)
                                 } else {
-                                    Image(systemName: "chevron.right")
+                                    Image(systemName: ChromaticlyIcon.chevronRight)
                                         .font(.caption2.weight(.semibold))
                                         .foregroundStyle(ChromaticlyColor.inkSecondary.opacity(0.5))
                                 }
@@ -175,7 +173,7 @@ public struct PracticeView: View {
                                 }
                                 Spacer()
                                 if isDone {
-                                    Image(systemName: "checkmark.circle.fill")
+                                    Image(systemName: ChromaticlyIcon.masteryCheck)
                                         .foregroundStyle(ChromaticlyColor.sageMastery)
                                 } else if prog.done > 0 {
                                     Text("\(prog.done)/\(prog.total)")
@@ -185,7 +183,7 @@ public struct PracticeView: View {
                                         .padding(.vertical, 3)
                                         .background(ChromaticlyColor.cobaltAccent.opacity(0.10), in: Capsule())
                                 } else {
-                                    Image(systemName: "chevron.right")
+                                    Image(systemName: ChromaticlyIcon.chevronRight)
                                         .font(.caption2.weight(.semibold))
                                         .foregroundStyle(ChromaticlyColor.inkSecondary.opacity(0.5))
                                 }
@@ -205,7 +203,7 @@ public struct PracticeView: View {
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(ChromaticlyColor.cobaltAccent)
                                 Spacer()
-                                Image(systemName: showAllLessons ? "chevron.up" : "chevron.down")
+                                Image(systemName: showAllLessons ? ChromaticlyIcon.chevronUp : ChromaticlyIcon.chevronDown)
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(ChromaticlyColor.cobaltAccent)
                             }
@@ -295,7 +293,7 @@ public struct ClefExplorerView: View {
                 Button {
                     AudioTheoryPlayer.shared.playSinglePitch(.middleC)
                 } label: {
-                    Label("Play C4", systemImage: "speaker.wave.2.fill")
+                    Label("Play C4", systemImage: ChromaticlyIcon.audioPlay)
                 }
             }
         }
@@ -535,7 +533,7 @@ public struct IrregularMeterPadView: View {
                             AudioTheoryPlayer.shared.playIrregularPulse(grouping: grouping)
                             Task { await animatePulse() }
                         } label: {
-                            Label("Feel pulse", systemImage: "iphone.radiowaves.left.and.right")
+                            Label("Feel pulse", systemImage: ChromaticlyIcon.hapticPulse)
                         }
                         .buttonStyle(ChromaticlyPrimaryButtonStyle())
                     }

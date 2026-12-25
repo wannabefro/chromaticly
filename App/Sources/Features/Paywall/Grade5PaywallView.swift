@@ -178,7 +178,7 @@ public struct Grade5PaywallView: View {
                             .font(.caption2)
                             .foregroundStyle(ChromaticlyColor.inkSecondary)
                     }
-                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    Image(systemName: isSelected ? ChromaticlyIcon.masteryCheck : ChromaticlyIcon.optionUnselected)
                         .foregroundStyle(isSelected ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.hairline)
                         .padding(.leading, 4)
                 }
@@ -200,7 +200,7 @@ public struct Grade5PaywallView: View {
 
     private func featureRow(_ text: String) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: "checkmark.circle.fill")
+            Image(systemName: ChromaticlyIcon.masteryCheck)
                 .foregroundStyle(ChromaticlyColor.sageMastery)
             Text(text)
                 .font(.subheadline)

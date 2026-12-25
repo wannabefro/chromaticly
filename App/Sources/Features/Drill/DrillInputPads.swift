@@ -70,10 +70,10 @@ struct CleanChoicePad: View {
                     .minimumScaleFactor(0.9)
                 Spacer(minLength: 4)
                 if isSolved {
-                    Image(systemName: "checkmark.circle.fill")
+                    Image(systemName: ChromaticlyIcon.masteryCheck)
                         .foregroundStyle(ChromaticlyColor.sageMastery)
                 } else if isEliminated {
-                    Image(systemName: "xmark")
+                    Image(systemName: ChromaticlyIcon.dismiss)
                         .font(.caption.bold())
                         .foregroundStyle(ChromaticlyColor.coralError.opacity(0.85))
                 }
@@ -257,10 +257,10 @@ struct BeatGroupingPad: View {
                             .font(.subheadline.monospacedDigit().bold())
                             .foregroundStyle(isEliminated ? ChromaticlyColor.coralError : ChromaticlyColor.inkPrimary)
                         if isSolved {
-                            Image(systemName: "checkmark.circle.fill")
+                            Image(systemName: ChromaticlyIcon.masteryCheck)
                                 .foregroundStyle(ChromaticlyColor.sageMastery)
                         } else if isEliminated {
-                            Image(systemName: "xmark")
+                            Image(systemName: ChromaticlyIcon.dismiss)
                                 .font(.caption.bold())
                                 .foregroundStyle(ChromaticlyColor.coralError)
                         }

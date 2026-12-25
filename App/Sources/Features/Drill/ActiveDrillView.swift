@@ -190,7 +190,7 @@ public struct ActiveDrillView: View {
             Button {
                 dismiss()
             } label: {
-                Image(systemName: "xmark")
+                Image(systemName: ChromaticlyIcon.dismiss)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(ChromaticlyColor.inkPrimary)
                     .frame(width: 44, height: 44)
@@ -211,7 +211,7 @@ public struct ActiveDrillView: View {
             Button {
                 triggerHint(for: question)
             } label: {
-                Image(systemName: usedHint ? "lightbulb.fill" : "lightbulb")
+                Image(systemName: usedHint ? ChromaticlyIcon.hintActive : ChromaticlyIcon.hint)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(usedHint ? ChromaticlyColor.amberAttention : ChromaticlyColor.inkPrimary)
                     .frame(width: 44, height: 44)
@@ -258,7 +258,7 @@ public struct ActiveDrillView: View {
                             AudioTheoryPlayer.shared.play(score: stave)
                         } label: {
                             HStack(spacing: 6) {
-                                Image(systemName: audiationLocked ? "ear" : "waveform")
+                                Image(systemName: audiationLocked ? ChromaticlyIcon.audioLocked : ChromaticlyIcon.audioPlay)
                                 Text(audiationLocked ? "Hear after" : "Hear on \(stave.instrumentProgram)")
                             }
                             .font(.caption.weight(.semibold))

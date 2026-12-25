@@ -133,24 +133,22 @@ public struct LibraryView: View {
             NavigationLink {
                 ClefExplorerView()
             } label: {
-                quickCard(title: "4 Clefs", subtitle: "Treble · Bass · C", icon: "slider.vertical.3")
+                quickCard(title: "4 Clefs", subtitle: "Treble · Bass · C", lab: .clefs)
             }
             .buttonStyle(.plain)
 
             NavigationLink {
                 TranspositionLabView()
             } label: {
-                quickCard(title: "Transpose", subtitle: "B♭ · A · F", icon: "arrow.left.arrow.right")
+                quickCard(title: "Transpose", subtitle: "B♭ · A · F", lab: .transpose)
             }
             .buttonStyle(.plain)
         }
     }
 
-    private func quickCard(title: String, subtitle: String, icon: String) -> some View {
+    private func quickCard(title: String, subtitle: String, lab: TactileLabKind) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Image(systemName: icon)
-                .font(.headline)
-                .foregroundStyle(ChromaticlyColor.cobaltAccent)
+            LabIconView(lab: lab, size: 20)
             Text(title)
                 .font(.subheadline.bold())
                 .foregroundStyle(ChromaticlyColor.inkPrimary)
