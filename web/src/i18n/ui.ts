@@ -187,7 +187,7 @@ export const UI: Record<Locale, SiteStrings> = {
       download: "Download iOS",
     },
     footer: {
-      tagline: "Calm, accurate ABRSM Grade 5 Music Theory preparation for iPhone and iPad.",
+      tagline: "Calm, accurate ABRSM Grades 1–5 Music Theory preparation for iPhone and iPad.",
       product: "Product",
       forFamilies: "For Families & Schools",
       legal: "Legal & Support",
@@ -195,7 +195,7 @@ export const UI: Record<Locale, SiteStrings> = {
       cookies: "Cookie Policy",
       support: "Support",
       disclaimer:
-        "Independent preparation tool. Chromaticly is not affiliated with, endorsed by, or sponsored by the Associated Board of the Royal Schools of Music (ABRSM). All syllabus topics are structured to support candidates preparing for the official ABRSM Grade 5 Online Music Theory examination.",
+        "Independent preparation tool. Chromaticly is not affiliated with, endorsed by, or sponsored by the Associated Board of the Royal Schools of Music (ABRSM). All syllabus topics are structured to support candidates preparing for official ABRSM Grades 1–5 Music Theory examinations.",
     },
     appStore: { small: "Download on the", big: "App Store" },
     home: {
