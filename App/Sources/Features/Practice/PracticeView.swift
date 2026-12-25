@@ -144,7 +144,8 @@ public struct PracticeView: View {
                         Button {
                             drillRequest = DrillRequest(section: section, title: section.title)
                         } label: {
-                            HStack {
+                            HStack(spacing: 12) {
+                                SectionGlyphBadge(section: section)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(section.title)
                                         .font(.subheadline.weight(.semibold))

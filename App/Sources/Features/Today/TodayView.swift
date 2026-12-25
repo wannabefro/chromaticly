@@ -44,18 +44,19 @@ public struct TodayView: View {
     }
 
     private var headerRow: some View {
-        HStack(alignment: .center) {
+        HStack(alignment: .center, spacing: 12) {
+            ClefMedallion(glyph: SMuFLGlyph.gClef, size: 44)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Chromaticly")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(ChromaticlyColor.inkSecondary)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(ChromaticlyColor.cobaltAccent)
                 Text("Grade 5 Readiness")
-                    .font(.title.bold())
+                    .font(.title2.bold())
                     .foregroundStyle(ChromaticlyColor.inkPrimary)
             }
             Spacer()
             if let days = appState.daysUntilExam {
-                Text("Exam in \(days) days")
+                Label("\(days)d left", systemImage: "calendar")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(ChromaticlyColor.cobaltAccent)
                     .padding(.horizontal, 12)
@@ -67,14 +68,15 @@ public struct TodayView: View {
 
     private var readinessHeroCard: some View {
         let summary = appState.readiness
-        return AlabasterCard {
+        return AlabasterCard(showStaffWatermark: true) {
             VStack(spacing: 16) {
                 ReadinessArcGauge(
                     score: summary.projectedTotal,
-                    total: summary.maxTotal
+                    total: summary.maxTotal,
+                    bandLabel: summary.projectedTotal == 0 ? "Calibrating" : summary.band.rawValue
                 )
 
-                VStack(spacing: 4) {
+                VStack(spacing: 6) {
                     Text(bandSubtitle(for: summary))
                         .font(.subheadline)
                         .foregroundStyle(ChromaticlyColor.inkSecondary)
@@ -90,7 +92,7 @@ public struct TodayView: View {
                             .font(.caption)
                             .foregroundStyle(ChromaticlyColor.inkSecondary)
                     }
-                    .padding(.top, 4)
+                    .padding(.top, 2)
                 }
 
                 Button {
@@ -100,13 +102,8 @@ public struct TodayView: View {
                         Text(summary.projectedTotal == 0 ? "Start 8-minute smart session" : "Continue smart review")
                         Image(systemName: "arrow.right")
                     }
-                    .font(.headline)
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .frame(minHeight: 50)
-                    .background(ChromaticlyColor.cobaltAccent, in: Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(ChromaticlyPrimaryButtonStyle())
             }
         }
     }
@@ -121,34 +118,43 @@ public struct TodayView: View {
             AlabasterCard {
                 VStack(spacing: 14) {
                     ForEach(summary.sections) { item in
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack {
-                                Text(item.section.title)
-                                    .font(.subheadline.weight(.medium))
-                                    .foregroundStyle(ChromaticlyColor.inkPrimary)
-                                Spacer()
-                                Text(item.fractionText)
-                                    .font(.subheadline.monospacedDigit().weight(.semibold))
-                                    .foregroundStyle(ChromaticlyColor.inkPrimary)
-                            }
-                            GeometryReader { geo in
-                                let fraction = CGFloat(item.projectedMarks) / CGFloat(max(1, item.maxMarks))
-                                let barColor: Color = if item.section == .keysAndScales {
-                                    ChromaticlyColor.cobaltAccent
-                                } else if item.isBelowFloor {
-                                    ChromaticlyColor.amberAttention
-                                } else {
-                                    ChromaticlyColor.sageMastery
+                        let barColor: Color = if item.section == .keysAndScales {
+                            ChromaticlyColor.cobaltAccent
+                        } else if item.isBelowFloor {
+                            ChromaticlyColor.amberAttention
+                        } else {
+                            ChromaticlyColor.sageMastery
+                        }
+                        HStack(spacing: 12) {
+                            SectionGlyphBadge(section: item.section, tint: barColor)
+
+                            VStack(alignment: .leading, spacing: 6) {
+                                HStack {
+                                    Text(item.section.title)
+                                        .font(.subheadline.weight(.medium))
+                                        .foregroundStyle(ChromaticlyColor.inkPrimary)
+                                    Spacer()
+                                    Text(item.fractionText)
+                                        .font(.subheadline.monospacedDigit().weight(.semibold))
+                                        .foregroundStyle(ChromaticlyColor.inkPrimary)
                                 }
-                                ZStack(alignment: .leading) {
-                                    Capsule()
-                                        .fill(ChromaticlyColor.hairline)
-                                    Capsule()
-                                        .fill(barColor)
-                                        .frame(width: max(6, geo.size.width * fraction))
+                                GeometryReader { geo in
+                                    let fraction = CGFloat(item.projectedMarks) / CGFloat(max(1, item.maxMarks))
+                                    let floorFraction = CGFloat(item.masteryFloor) / CGFloat(max(1, item.maxMarks))
+                                    ZStack(alignment: .leading) {
+                                        Capsule()
+                                            .fill(ChromaticlyColor.hairline)
+                                        Capsule()
+                                            .fill(barColor)
+                                            .frame(width: max(6, geo.size.width * fraction))
+                                        Rectangle()
+                                            .fill(ChromaticlyColor.inkSecondary.opacity(0.35))
+                                            .frame(width: 1.5, height: 10)
+                                            .offset(x: geo.size.width * floorFraction)
+                                    }
                                 }
+                                .frame(height: 6)
                             }
-                            .frame(height: 6)
                         }
                     }
                 }
@@ -171,6 +177,7 @@ public struct TodayView: View {
 private struct ReadinessArcGauge: View {
     let score: Int
     let total: Int
+    let bandLabel: String
 
     var body: some View {
         let progress = min(1.0, max(0.0, Double(score) / Double(max(1, total))))
@@ -185,14 +192,21 @@ private struct ReadinessArcGauge: View {
                 .stroke(ChromaticlyColor.cobaltAccent, style: StrokeStyle(lineWidth: 14, lineCap: .round))
                 .rotationEffect(.degrees(180))
 
-            VStack(spacing: 2) {
+            VStack(spacing: 4) {
                 Text("\(score) / \(total)")
                     .font(.system(size: 34, weight: .bold, design: .default).monospacedDigit())
                     .foregroundStyle(ChromaticlyColor.inkPrimary)
+                Text(bandLabel.uppercased())
+                    .font(.caption2.weight(.bold))
+                    .tracking(0.8)
+                    .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 3)
+                    .background(ChromaticlyColor.cobaltAccent.opacity(0.09), in: Capsule())
             }
             .offset(y: 12)
         }
-        .frame(width: 200, height: 115)
+        .frame(width: 210, height: 124)
         .padding(.top, 8)
     }
 }

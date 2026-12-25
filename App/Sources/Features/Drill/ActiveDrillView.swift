@@ -113,17 +113,10 @@ public struct ActiveDrillView: View {
                             socraticCard(coaching, question: question, selectedIdx: sel)
                         }
                         if selectedIndex != nil {
-                            Button {
+                            Button(currentIndex + 1 == questions.count ? "Finish session" : "Continue") {
                                 advance()
-                            } label: {
-                                Text(currentIndex + 1 == questions.count ? "Finish session" : "Continue")
-                                    .font(.headline)
-                                    .foregroundStyle(.white)
-                                    .frame(maxWidth: .infinity)
-                                    .frame(minHeight: 50)
-                                    .background(ChromaticlyColor.cobaltAccent, in: Capsule())
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(ChromaticlyPrimaryButtonStyle())
                         }
                     }
                 }
@@ -282,6 +275,7 @@ public struct ActiveDrillView: View {
 
     private func optionsGrid(for question: ExerciseQuestion) -> some View {
         let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+        let optionLetters = ["A", "B", "C", "D"]
         return LazyVGrid(columns: columns, spacing: 12) {
             ForEach(Array(question.options.enumerated()), id: \.offset) { idx, option in
                 let isSelected = selectedIndex == idx
@@ -306,10 +300,26 @@ public struct ActiveDrillView: View {
                     ChromaticlyColor.cardWhite
                 }
 
+                let letterBadgeBg: Color = if isRevealed && isCorrect {
+                    ChromaticlyColor.sageMastery
+                } else if isRevealed && isSelected && !isCorrect {
+                    ChromaticlyColor.coralError
+                } else {
+                    ChromaticlyColor.alabasterMuted
+                }
+                let letterBadgeFg: Color = (isRevealed && (isCorrect || isSelected)) ? .white : ChromaticlyColor.inkSecondary
+
                 Button {
                     submitAnswer(idx, for: question)
                 } label: {
-                    HStack {
+                    HStack(spacing: 10) {
+                        if idx < optionLetters.count {
+                            Text(optionLetters[idx])
+                                .font(.caption.bold())
+                                .foregroundStyle(letterBadgeFg)
+                                .frame(width: 24, height: 24)
+                                .background(letterBadgeBg, in: Circle())
+                        }
                         Text(option)
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(
@@ -330,7 +340,7 @@ public struct ActiveDrillView: View {
                         }
                     }
                     .padding(14)
-                    .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+                    .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
                     .background(fillColor, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -377,9 +387,7 @@ public struct ActiveDrillView: View {
     private var sessionCompleteView: some View {
         VStack(spacing: 20) {
             Spacer()
-            Image(systemName: "checkmark.seal.fill")
-                .font(.system(size: 52))
-                .foregroundStyle(ChromaticlyColor.sageMastery)
+            ClefMedallion(glyph: SMuFLGlyph.gClef, size: 78)
             Text("Review complete")
                 .font(.title2.bold())
                 .foregroundStyle(ChromaticlyColor.inkPrimary)
@@ -387,18 +395,11 @@ public struct ActiveDrillView: View {
                 .font(.subheadline)
                 .foregroundStyle(ChromaticlyColor.inkSecondary)
                 .multilineTextAlignment(.center)
-            Button {
+            Button("Back to Today") {
                 appState.completeSession()
                 dismiss()
-            } label: {
-                Text("Back to Today")
-                    .font(.headline)
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .frame(minHeight: 50)
-                    .background(ChromaticlyColor.cobaltAccent, in: Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(ChromaticlyPrimaryButtonStyle())
             .padding(.horizontal, 24)
             Spacer()
         }

@@ -1,4 +1,5 @@
 import MusicTheoryCore
+import NotationKit
 import SwiftUI
 
 public struct OnboardingView: View {
@@ -36,13 +37,23 @@ public struct OnboardingView: View {
     }
 
     private var welcomeStep: some View {
-        VStack(spacing: 24) {
+        VStack(spacing: 22) {
             Spacer()
-            Image(systemName: "music.quarternote.3")
-                .font(.system(size: 56))
-                .foregroundStyle(ChromaticlyColor.cobaltAccent)
+            ZStack {
+                ManuscriptStaffLines(opacity: 0.08, lineSpacing: 11)
+                    .frame(height: 84)
+                ClefMedallion(glyph: SMuFLGlyph.gClef, size: 84)
+            }
 
             VStack(spacing: 10) {
+                Text("ABRSM GRADE 5 · 75 MARKS")
+                    .font(.caption.weight(.bold))
+                    .tracking(1.2)
+                    .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 5)
+                    .background(ChromaticlyColor.cobaltAccent.opacity(0.08), in: Capsule())
+
                 Text("Chromaticly")
                     .font(.largeTitle.bold())
                     .foregroundStyle(ChromaticlyColor.inkPrimary)
@@ -52,8 +63,8 @@ public struct OnboardingView: View {
                     .multilineTextAlignment(.center)
             }
 
-            AlabasterCard {
-                VStack(alignment: .leading, spacing: 10) {
+            AlabasterCard(showStaffWatermark: true) {
+                VStack(alignment: .leading, spacing: 12) {
                     highlight("Hear intervals, chords, and melodies played aloud")
                     highlight("Step-by-step hints that show what you missed on the stave")
                     highlight("Smart pacing toward your exam date — zero ads or tracking")
@@ -62,17 +73,10 @@ public struct OnboardingView: View {
 
             Spacer()
 
-            Button {
+            Button("Get Started") {
                 step = 1
-            } label: {
-                Text("Get Started")
-                    .font(.headline)
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .frame(minHeight: 52)
-                    .background(ChromaticlyColor.cobaltAccent, in: Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(ChromaticlyPrimaryButtonStyle())
 
             Text("Aligned to ABRSM Grade 5 Music Theory. Independent app, not affiliated with ABRSM.")
                 .font(.caption2)
@@ -103,18 +107,11 @@ public struct OnboardingView: View {
                     }
                 }
 
-                Button {
+                Button("Check my starting score (2 mins)") {
                     appState.examDate = hasExamDate ? chosenDate : nil
                     runDiagnostic = true
-                } label: {
-                    Text("Check my starting score (2 mins)")
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity)
-                        .frame(minHeight: 52)
-                        .background(ChromaticlyColor.cobaltAccent, in: Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(ChromaticlyPrimaryButtonStyle())
 
                 Button("Skip for now") {
                     appState.examDate = hasExamDate ? chosenDate : nil

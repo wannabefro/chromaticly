@@ -1,9 +1,13 @@
+import MusicTheoryCore
+import NotationKit
 import SwiftUI
 
 /// Authoritative design tokens matching the Chromaticly Visual Workflow.
 public enum ChromaticlyColor {
     /// Warm Alabaster canvas (#F7F6F3)
     public static let alabasterCanvas = Color(red: 0.969, green: 0.965, blue: 0.953)
+    /// Soft stone tint for nested pills and badges
+    public static let alabasterMuted = Color(red: 0.941, green: 0.935, blue: 0.918)
     /// Pure white opaque card (#FFFFFF)
     public static let cardWhite = Color.white
     /// Deep Cobalt Blue primary accent (#1E4FD6)
@@ -81,9 +85,11 @@ public struct DuoAdaptiveSplitView<Primary: View, Secondary: View>: View {
 }
 
 public struct AlabasterCard<Content: View>: View {
+    private let showStaffWatermark: Bool
     private let content: Content
 
-    public init(@ViewBuilder content: () -> Content) {
+    public init(showStaffWatermark: Bool = false, @ViewBuilder content: () -> Content) {
+        self.showStaffWatermark = showStaffWatermark
         self.content = content()
     }
 
@@ -91,10 +97,156 @@ public struct AlabasterCard<Content: View>: View {
         content
             .padding(ChromaticlySpacing.cardPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(ChromaticlyColor.cardWhite, in: RoundedRectangle(cornerRadius: ChromaticlySpacing.cardRadius, style: .continuous))
+            .background {
+                ZStack {
+                    ChromaticlyColor.cardWhite
+                    if showStaffWatermark {
+                        ManuscriptStaffLines(opacity: 0.045, lineSpacing: 8)
+                    }
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: ChromaticlySpacing.cardRadius, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: ChromaticlySpacing.cardRadius, style: .continuous)
                     .strokeBorder(ChromaticlyColor.hairline, lineWidth: 1)
             )
+            .shadow(color: Color.black.opacity(0.03), radius: 10, x: 0, y: 4)
+    }
+}
+
+/// Whisper-quiet 5-line musical manuscript backdrop.
+public struct ManuscriptStaffLines: View {
+    public let opacity: Double
+    public let lineSpacing: CGFloat
+
+    public init(opacity: Double = 0.06, lineSpacing: CGFloat = 9) {
+        self.opacity = opacity
+        self.lineSpacing = lineSpacing
+    }
+
+    public var body: some View {
+        Canvas { context, size in
+            let totalHeight = lineSpacing * 4
+            let topY = (size.height - totalHeight) / 2.0
+            for idx in 0..<5 {
+                let y = topY + CGFloat(idx) * lineSpacing
+                var path = Path()
+                path.move(to: CGPoint(x: 0, y: y))
+                path.addLine(to: CGPoint(x: size.width, y: y))
+                context.stroke(path, with: .color(ChromaticlyColor.cobaltAccent.opacity(opacity)), lineWidth: 1)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// Engraved Bravura clef medallion for onboarding, headers, and conservatory cards.
+public struct ClefMedallion: View {
+    public let glyph: String
+    public let size: CGFloat
+
+    public init(glyph: String = SMuFLGlyph.gClef, size: CGFloat = 68) {
+        self.glyph = glyph
+        self.size = size
+        BravuraFontLoader.ensureRegistered()
+    }
+
+    public var body: some View {
+        ZStack {
+            Circle()
+                .fill(ChromaticlyColor.cardWhite)
+                .frame(width: size, height: size)
+                .overlay(
+                    Circle()
+                        .strokeBorder(ChromaticlyColor.cobaltAccent.opacity(0.18), lineWidth: 1.5)
+                )
+                .shadow(color: ChromaticlyColor.cobaltAccent.opacity(0.10), radius: 12, x: 0, y: 6)
+
+            ManuscriptStaffLines(opacity: 0.14, lineSpacing: size * 0.10)
+                .frame(width: size * 0.72, height: size * 0.55)
+                .clipShape(Circle())
+
+            Text(glyph)
+                .font(BravuraFontLoader.font(size: size * 0.44))
+                .foregroundStyle(ChromaticlyColor.cobaltAccent)
+        }
+    }
+}
+
+/// Tactile primary pill button style with subtle press compression and cobalt elevation.
+public struct ChromaticlyPrimaryButtonStyle: ButtonStyle {
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline)
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity)
+            .frame(minHeight: 52)
+            .background(
+                ChromaticlyColor.cobaltAccent
+                    .opacity(configuration.isPressed ? 0.88 : 1.0),
+                in: Capsule()
+            )
+            .shadow(
+                color: ChromaticlyColor.cobaltAccent.opacity(configuration.isPressed ? 0.08 : 0.22),
+                radius: configuration.isPressed ? 4 : 10,
+                x: 0,
+                y: configuration.isPressed ? 2 : 5
+            )
+            .scaleEffect(configuration.isPressed ? 0.985 : 1.0)
+            .animation(.spring(response: 0.25, dampingFraction: 0.8), value: configuration.isPressed)
+    }
+}
+
+/// Musical badge icon per Grade 5 exam section.
+public struct SectionGlyphBadge: View {
+    public let section: Grade5Section
+    public let tint: Color
+
+    public init(section: Grade5Section, tint: Color = ChromaticlyColor.cobaltAccent) {
+        self.section = section
+        self.tint = tint
+        BravuraFontLoader.ensureRegistered()
+    }
+
+    public var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .fill(tint.opacity(0.10))
+                .frame(width: 32, height: 32)
+
+            switch section {
+            case .keysAndScales:
+                Text(SMuFLGlyph.accidentalSharp)
+                    .font(BravuraFontLoader.font(size: 22))
+                    .foregroundStyle(tint)
+            case .pitchAndTransposition:
+                Text(SMuFLGlyph.cClef)
+                    .font(BravuraFontLoader.font(size: 16))
+                    .foregroundStyle(tint)
+            case .rhythm:
+                Image(systemName: "metronome.fill")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(tint)
+            case .intervals:
+                Image(systemName: "arrow.up.and.down")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(tint)
+            case .chordsAndCadences:
+                Image(systemName: "square.stack.3d.up.fill")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(tint)
+            case .termsAndSigns:
+                Text("tr")
+                    .font(.system(size: 14, weight: .bold, design: .serif))
+                    .italic()
+                    .foregroundStyle(tint)
+            case .musicInContext:
+                Image(systemName: "doc.text.fill")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(tint)
+            }
+        }
     }
 }

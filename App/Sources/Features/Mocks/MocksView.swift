@@ -37,26 +37,27 @@ public struct MocksView: View {
                         .foregroundStyle(ChromaticlyColor.inkPrimary)
 
                     DuoAdaptiveSplitView {
-                        AlabasterCard {
+                        AlabasterCard(showStaffWatermark: true) {
                             VStack(alignment: .leading, spacing: 12) {
+                                Text("75 MARKS · 2 HOURS · 7 SECTIONS")
+                                    .font(.caption2.weight(.bold))
+                                    .tracking(1.1)
+                                    .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 4)
+                                    .background(ChromaticlyColor.cobaltAccent.opacity(0.08), in: Capsule())
+
                                 Text("ABRSM Grade 5 Mock Paper")
-                                    .font(.headline)
+                                    .font(.title3.bold())
                                     .foregroundStyle(ChromaticlyColor.inkPrimary)
-                                Text("75 marks · 2 hours · 7 objective sections. No hints, no AI coaching, and no timer pauses — just like exam day.")
+                                Text("Full exam conditions: no hints, no coaching, and no timer pauses — just like exam day.")
                                     .font(.subheadline)
                                     .foregroundStyle(ChromaticlyColor.inkSecondary)
 
-                                Button {
+                                Button("Begin 75-mark paper") {
                                     activePaper = MockExamPaper.build(seed: UInt64(Date().timeIntervalSince1970))
-                                } label: {
-                                    Text("Begin 75-mark paper")
-                                        .font(.headline)
-                                        .foregroundStyle(.white)
-                                        .frame(maxWidth: .infinity)
-                                        .frame(minHeight: 50)
-                                        .background(ChromaticlyColor.cobaltAccent, in: Capsule())
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(ChromaticlyPrimaryButtonStyle())
                             }
                         }
                     } secondary: {
