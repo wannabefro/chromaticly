@@ -1,0 +1,117 @@
+---
+const KEYS = [
+  { id: "0",  angle: 0,   major: "C",  minor: "Am",  acc: "0 ♯ / 0 ♭", order: "None", grade: "G1 / G2", leading: "G → G♯", triad: "C – E – G", freqs: [261.63, 329.63, 392.00], type: "nat" },
+  { id: "1s", angle: 30,  major: "G",  minor: "Em",  acc: "1♯", order: "F♯", grade: "G1 / G2", leading: "D → D♯", triad: "G – B – D", freqs: [392.00, 493.88, 587.33], type: "sharp" },
+  { id: "2s", angle: 60,  major: "D",  minor: "Bm",  acc: "2♯", order: "F♯, C♯", grade: "G1 / G3", leading: "A → A♯", triad: "D – F♯ – A", freqs: [293.66, 369.99, 440.00], type: "sharp" },
+  { id: "3s", angle: 90,  major: "A",  minor: "F♯m", acc: "3♯", order: "F♯, C♯, G♯", grade: "G2 / G3", leading: "E → E♯", triad: "A – C♯ – E", freqs: [220.00, 277.18, 329.63], type: "sharp" },
+  { id: "4s", angle: 120, major: "E",  minor: "C♯m", acc: "4♯", order: "F♯, C♯, G♯, D♯", grade: "G3", leading: "B → B♯", triad: "E – G♯ – B", freqs: [329.63, 415.30, 493.88], type: "sharp" },
+  { id: "5s", angle: 150, major: "B",  minor: "G♯m", acc: "5♯", order: "F♯, C♯, G♯, D♯, A♯", grade: "G4", leading: "F♯ → F𝄪", triad: "B – D♯ – F♯", freqs: [246.94, 311.13, 369.99], type: "sharp" },
+  { id: "6s", angle: 180, major: "F♯/G♭", minor: "D♯m/E♭m", acc: "6♯ / 6♭", order: "6♯: F♯–E♯ • 6♭: B♭–C♭", grade: "G5", leading: "C♯→C𝄪 / D♭→D♮", triad: "F♯ – A♯ – C♯", freqs: [369.99, 466.16, 554.37], type: "enh" },
+  { id: "5f", angle: 210, major: "D♭", minor: "B♭m", acc: "5♭", order: "B♭, E♭, A♭, D♭, G♭", grade: "G4", leading: "A♭ → A♮", triad: "D♭ – F – A♭", freqs: [277.18, 349.23, 415.30], type: "flat" },
+  { id: "4f", angle: 240, major: "A♭", minor: "Fm",  acc: "4♭", order: "B♭, E♭, A♭, D♭", grade: "G3", leading: "E♭ → E♮", triad: "A♭ – C – E♭", freqs: [207.65, 261.63, 311.13], type: "flat" },
+  { id: "3f", angle: 270, major: "E♭", minor: "Cm",  acc: "3♭", order: "B♭, E♭, A♭", grade: "G2 / G3", leading: "B♭ → B♮", triad: "E♭ – G – B♭", freqs: [311.13, 392.00, 466.16], type: "flat" },
+  { id: "2f", angle: 300, major: "B♭", minor: "Gm",  acc: "2♭", order: "B♭, E♭", grade: "G2 / G3", leading: "F → F♯", triad: "B♭ – D – F", freqs: [233.08, 293.66, 349.23], type: "flat" },
+  { id: "1f", angle: 330, major: "F",  minor: "Dm",  acc: "1♭", order: "B♭", grade: "G1 / G2", leading: "C → C♯", triad: "F – A – C", freqs: [349.23, 440.00, 523.25], type: "flat" },
+];
+
+const cx = 190;
+const cy = 190;
+const rOuter = 172;
+const rMid = 114;
+const rInner = 64;
+
+function polar(r: number, deg: number) {
+  const rad = ((deg - 90) * Math.PI) / 180;
+  return { x: +(cx + r * Math.cos(rad)).toFixed(2), y: +(cy + r * Math.sin(rad)).toFixed(2) };
+}
+
+function wedgePath(r1: number, r2: number, a1: number, a2: number) {
+  const p1 = polar(r2, a1);
+  const p2 = polar(r2, a2);
+  const p3 = polar(r1, a2);
+  const p4 = polar(r1, a1);
+  return `M ${p1.x} ${p1.y} A ${r2} ${r2} 0 0 1 ${p2.x} ${p2.y} L ${p3.x} ${p3.y} A ${r1} ${r1} 0 0 0 ${p4.x} ${p4.y} Z`;
+}
+---
+<div class="visual-stage" data-cof-widget>
+  <div class="visual-stage-head">
+    <div>
+      <span class="eyebrow" style="margin-bottom:0.35rem;">Interactive Visual Explorer</span>
+      <h3 style="margin:0;">Circle of Fifths — Click Any Key</h3>
+    </div>
+    <span class="visual-legend">
+      <span><i class="legend-dot cobalt"></i> Sharps</span>
+      <span><i class="legend-dot amber"></i> Flats</span>
+    </span>
+  </div>
+
+  <div class="cof-grid">
+    <div class="cof-svg-wrap">
+      <svg viewBox="0 0 380 380" class="cof-svg" role="img" aria-label="Interactive Circle of Fifths">
+        {KEYS.map((k, idx) => {
+          const a1 = k.angle - 15;
+          const a2 = k.angle + 15;
+          const majorPos = polar((rOuter + rMid) / 2, k.angle);
+          const minorPos = polar((rMid + rInner) / 2, k.angle);
+          const active = idx === 0;
+          const fillOuter = k.type === "sharp" ? "#EEF3FE" : k.type === "flat" ? "#FEF7EC" : k.type === "enh" ? "#F1EFEA" : "#FFFFFF";
+          return (
+            <g
+              class={`cof-wedge${active ? " is-active" : ""}`}
+              data-cof-wedge
+              data-key-json={JSON.stringify(k)}
+              tabindex="0"
+              role="button"
+              aria-label={`${k.major} major / ${k.minor} relative minor (${k.acc})`}
+            >
+              <path d={wedgePath(rMid, rOuter, a1, a2)} fill={fillOuter} stroke="#E2DFD7" stroke-width="1.5" class="cof-outer" />
+              <path d={wedgePath(rInner, rMid, a1, a2)} fill="#FAF9F6" stroke="#E2DFD7" stroke-width="1.5" class="cof-inner" />
+              <text x={majorPos.x} y={majorPos.y + 1} text-anchor="middle" dominant-baseline="middle" class="cof-label-major" font-size={k.type === "enh" ? "11.5" : "14.5"}>{k.major}</text>
+              <text x={minorPos.x} y={minorPos.y + 1} text-anchor="middle" dominant-baseline="middle" class="cof-label-minor" font-size={k.type === "enh" ? "9.5" : "11.5"}>{k.minor}</text>
+            </g>
+          );
+        })}
+        <circle cx={cx} cy={cy} r={rInner - 4} fill="#FFFFFF" stroke="#E2DFD7" stroke-width="1.5" />
+        <text x={cx} y={cy - 10} text-anchor="middle" class="cof-center-big" data-cof-center-acc>0 ♯ / 0 ♭</text>
+        <text x={cx} y={cy + 12} text-anchor="middle" class="cof-center-sub" data-cof-center-grade>G1 / G2</text>
+      </svg>
+    </div>
+
+    <div class="cof-detail">
+      <div class="cof-detail-top">
+        <div>
+          <div class="detail-kicker">Selected Key Pair</div>
+          <div class="detail-title" data-cof-major>C Major</div>
+          <div class="detail-sub" data-cof-minor>Relative minor: A minor</div>
+        </div>
+        <span class="grade-badge" data-cof-grade>G1 / G2</span>
+      </div>
+
+      <div class="cof-kv-grid">
+        <div class="cof-kv">
+          <div class="kv-label">Signature</div>
+          <div class="kv-val" data-cof-acc>0 ♯ / 0 ♭</div>
+        </div>
+        <div class="cof-kv">
+          <div class="kv-label">Tonic Triad</div>
+          <div class="kv-val" data-cof-triad>C – E – G</div>
+        </div>
+        <div class="cof-kv" style="grid-column:1 / -1;">
+          <div class="kv-label">Order of Accidentals</div>
+          <div class="kv-val" data-cof-order>None</div>
+        </div>
+        <div class="cof-kv" style="grid-column:1 / -1;">
+          <div class="kv-label">Harmonic Minor Raised 7th</div>
+          <div class="kv-val" style="color:var(--amber);" data-cof-leading>G → G♯</div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-top:1rem;">
+        <button class="audio-btn" type="button" data-cof-play>
+          <span aria-hidden="true">♪</span> Hear Tonic Triad
+        </button>
+        <a class="btn btn-secondary" href="/tools#key-signatures" style="padding:0.55rem 0.95rem; font-size:0.86rem;">Open Stave Finder →</a>
+      </div>
+    </div>
+  </div>
+</div>

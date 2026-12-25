@@ -1,0 +1,77 @@
+---
+const FAMILIES = [
+  { key: "strings", label: "Strings", color: "#A65F07", bg: "#FEF7EC", sound: "Bowed (arco) or plucked (pizzicato) strings", members: "Violin (treble), Viola (alto), Cello (bass/tenor), Double bass (bass, 8ve lower), Harp (grand stave)" },
+  { key: "woodwind", label: "Woodwind", color: "#2E6F4E", bg: "#EEF7F2", sound: "Edge-blown (no reed), single reed, or double reed", members: "Flute (no reed), Oboe (double), Clarinet in B♭/A (single), Bassoon (double, bass/tenor)" },
+  { key: "brass", label: "Brass", color: "#1E4FD6", bg: "#EEF3FE", sound: "Vibrating lips in cupped or funnel mouthpiece", members: "Trumpet in B♭ (cup), French Horn in F (funnel), Trombone (cup slide, bass/tenor), Tuba (deep cup)" },
+  { key: "percussion", label: "Percussion", color: "#18181B", bg: "#EFECE6", sound: "Struck membranes (skins), bars, or metal", members: "Timpani (tuned stretched skin, bass clef), side drum, cymbals, triangle, xylophone" },
+];
+---
+<div class="visual-stage" data-orch-widget>
+  <div class="visual-stage-head">
+    <div>
+      <span class="eyebrow" style="margin-bottom:0.35rem;">Interactive Concert-Hall Map</span>
+      <h3 style="margin:0;">Tap an Orchestral Family</h3>
+    </div>
+  </div>
+
+  <div class="orch-grid">
+    <div class="orch-svg-wrap">
+      <svg viewBox="0 0 380 220" class="orch-svg" role="img" aria-label="Interactive orchestral seating semicircle">
+        <path d="M 30 200 A 160 160 0 0 1 350 200 L 298 200 A 108 108 0 0 0 82 200 Z" fill="#EFECE6" stroke="#18181B" stroke-width="1.5" class="orch-zone" data-orch-zone="percussion" tabindex="0" role="button" aria-label="Percussion section" />
+        <text x="190" y="66" text-anchor="middle" class="orch-lbl">PERCUSSION &amp; TIMPANI</text>
+
+        <path d="M 82 200 A 108 108 0 0 1 298 200 L 260 200 A 70 70 0 0 0 120 200 Z" fill="#EEF3FE" stroke="#1E4FD6" stroke-width="1.5" class="orch-zone" data-orch-zone="brass" tabindex="0" role="button" aria-label="Brass section" />
+        <text x="190" y="114" text-anchor="middle" class="orch-lbl cobalt">BRASS</text>
+
+        <path d="M 120 200 A 70 70 0 0 1 260 200 L 228 200 A 38 38 0 0 0 152 200 Z" fill="#EEF7F2" stroke="#2E6F4E" stroke-width="1.5" class="orch-zone" data-orch-zone="woodwind" tabindex="0" role="button" aria-label="Woodwind section" />
+        <text x="190" y="152" text-anchor="middle" class="orch-lbl sage">WOODWIND</text>
+
+        <path d="M 152 200 A 38 38 0 0 1 228 200 Z" fill="#FEF7EC" stroke="#A65F07" stroke-width="1.8" class="orch-zone is-active" data-orch-zone="strings" tabindex="0" role="button" aria-label="Strings section" />
+        <text x="190" y="188" text-anchor="middle" class="orch-lbl amber" font-size="9.5">STRINGS</text>
+      </svg>
+    </div>
+
+    <div class="orch-detail-panel" data-orch-panel data-families-json={JSON.stringify(FAMILIES)}>
+      <span class="eyebrow amber" data-orch-badge style="margin-bottom:0.4rem;">Strings</span>
+      <h4 style="margin:0 0 0.35rem; font-family:'Source Serif 4', Georgia, serif; font-size:1.25rem;" data-orch-sound>Bowed (arco) or plucked (pizzicato) strings</h4>
+      <p style="font-size:0.92rem; margin:0;" data-orch-members>Violin (treble), Viola (alto), Cello (bass/tenor), Double bass (bass, 8ve lower), Harp (grand stave)</p>
+    </div>
+  </div>
+
+  <div style="margin-top:1.35rem; padding-top:1.25rem; border-top:1px solid var(--border);">
+    <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-muted); margin-bottom:0.65rem;">
+      SATB Short-Score Stem Direction Diagram (Grade 5)
+    </div>
+    <div class="ref-stave-box" style="padding:1rem;">
+      <svg viewBox="0 0 460 155" style="width:100%; max-width:520px; display:block; margin:0 auto;" role="img" aria-label="SATB short-score grand stave stem rules">
+        <!-- Treble lines -->
+        {[20, 30, 40, 50, 60].map((y) => <line x1="54" y1={y} x2="430" y2={y} stroke="#18181B" stroke-width="1" opacity="0.65" />)}
+        <!-- Bass lines -->
+        {[92, 102, 112, 122, 132].map((y) => <line x1="54" y1={y} x2="430" y2={y} stroke="#18181B" stroke-width="1" opacity="0.65" />)}
+        <line x1="54" y1="20" x2="54" y2="132" stroke="#18181B" stroke-width="2" />
+        <text x="64" y="54" font-size="38" fill="#18181B" font-family="Bravura, Apple Symbols, serif">𝄞</text>
+        <text x="64" y="122" font-size="32" fill="#18181B" font-family="Bravura, Apple Symbols, serif">𝄢</text>
+
+        <!-- Soprano (stem up) -->
+        <ellipse cx="165" cy="30" rx="7" ry="5" fill="#1E4FD6" />
+        <line x1="171.5" y1="30" x2="171.5" y2="6" stroke="#1E4FD6" stroke-width="2" />
+        <text x="184" y="22" font-size="11.5" font-weight="700" fill="#1E4FD6">Soprano — stems UP</text>
+
+        <!-- Alto (stem down) -->
+        <ellipse cx="165" cy="50" rx="7" ry="5" fill="#2E6F4E" />
+        <line x1="158.5" y1="50" x2="158.5" y2="76" stroke="#2E6F4E" stroke-width="2" />
+        <text x="184" y="68" font-size="11.5" font-weight="700" fill="#2E6F4E">Alto — stems DOWN</text>
+
+        <!-- Tenor (stem up) -->
+        <ellipse cx="165" cy="97" rx="7" ry="5" fill="#A65F07" />
+        <line x1="171.5" y1="97" x2="171.5" y2="76" stroke="#A65F07" stroke-width="2" />
+        <text x="184" y="96" font-size="11.5" font-weight="700" fill="#A65F07">Tenor — stems UP</text>
+
+        <!-- Bass (stem down) -->
+        <ellipse cx="165" cy="122" rx="7" ry="5" fill="#18181B" />
+        <line x1="158.5" y1="122" x2="158.5" y2="148" stroke="#18181B" stroke-width="2" />
+        <text x="184" y="142" font-size="11.5" font-weight="700" fill="#18181B">Bass — stems DOWN</text>
+      </svg>
+    </div>
+  </div>
+</div>

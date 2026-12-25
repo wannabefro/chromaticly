@@ -1,0 +1,74 @@
+---
+const ROWS = [
+  { uk: "Breve", us: "Double whole", beats: "8", count: 1, color: "stone" },
+  { uk: "Semibreve", us: "Whole note", beats: "4", count: 2, color: "cobalt" },
+  { uk: "Minim", us: "Half note", beats: "2", count: 4, color: "sage" },
+  { uk: "Crotchet", us: "Quarter note", beats: "1", count: 8, color: "cobalt" },
+  { uk: "Quaver", us: "Eighth note", beats: "½", count: 16, color: "amber" },
+  { uk: "Semiquaver", us: "Sixteenth", beats: "¼", count: 16, compact: true, color: "sage" },
+];
+const METRES = [
+  { id: "4-4", label: "4/4 (Simple)", groups: [1, 1, 1, 1], pattern: [2, 0, 1, 0], desc: "Four crotchet beats — strong, weak, medium, weak." },
+  { id: "6-8", label: "6/8 (Compound)", groups: [3, 3], pattern: [2, 0, 0, 1, 0, 0], desc: "Two dotted-crotchet beats (grouped 3 + 3 quavers)." },
+  { id: "5-8-a", label: "5/8 (3+2)", groups: [3, 2], pattern: [2, 0, 0, 1, 0], desc: "Irregular quintuple — felt LONG (3) then SHORT (2)." },
+  { id: "5-8-b", label: "5/8 (2+3)", groups: [2, 3], pattern: [2, 0, 1, 0, 0], desc: "Irregular quintuple — felt SHORT (2) then LONG (3)." },
+  { id: "7-8", label: "7/8 (3+2+2)", groups: [3, 2, 2], pattern: [2, 0, 0, 1, 0, 1, 0], desc: "Irregular septuple — asymmetric 3 + 2 + 2 grouping." },
+];
+---
+<div class="visual-stage" data-rhythm-widget>
+  <div class="visual-stage-head">
+    <div>
+      <span class="eyebrow forest" style="margin-bottom:0.35rem;">Interactive Visual Explorer</span>
+      <h3 style="margin:0;">Proportional Note-Value Pyramid</h3>
+    </div>
+    <div class="ukus-toggle" data-ukus-toggle role="group" aria-label="Terminology">
+      <button class="chip-btn is-active" type="button" data-term-mode="uk">UK Terms</button>
+      <button class="chip-btn" type="button" data-term-mode="us">US Terms</button>
+    </div>
+  </div>
+
+  <div class="pyramid-wrap">
+    {ROWS.map((row) => (
+      <div class="pyramid-row">
+        <div class="pyramid-label">
+          <strong data-uk={row.uk} data-us={row.us}>{row.uk}</strong>
+          <span>{row.beats} {row.beats === "1" ? "beat" : "beats"}</span>
+        </div>
+        <div class="pyramid-bars" style={`grid-template-columns: repeat(${row.count}, minmax(0, 1fr));`}>
+          {Array.from({ length: row.count }).map(() => (
+            <span class={`pyr-block tone-${row.color}${row.compact ? " compact" : ""}`}></span>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div style="margin-top:1.6rem; padding-top:1.35rem; border-top:1px solid var(--border);">
+    <div class="visual-stage-head" style="margin-bottom:0.75rem;">
+      <div>
+        <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-muted);">
+          Interactive Metre Pulse Player
+        </div>
+        <p class="visual-caption" style="margin:0.2rem 0 0;" data-metre-desc>{METRES[0].desc}</p>
+      </div>
+      <button class="audio-btn" type="button" data-pulse-play>
+        <span aria-hidden="true">♪</span> Play Pulse
+      </button>
+    </div>
+
+    <div class="pill-row" style="margin-top:0.5rem;" data-metre-tabs>
+      {METRES.map((m, i) => (
+        <button
+          class={`chip-btn${i === 0 ? " is-active" : ""}`}
+          type="button"
+          data-metre-btn
+          data-metre-json={JSON.stringify(m)}
+        >
+          {m.label}
+        </button>
+      ))}
+    </div>
+
+    <div class="pulse-bar" data-pulse-dots></div>
+  </div>
+</div>

@@ -14,6 +14,8 @@ interface Props {
   canonicalPath: string;
   eyebrow: string;
   eyebrowTone?: "cobalt" | "amber" | "forest";
+  heroImage?: string;
+  heroAlt?: string;
   lead: string;
   quickAnswer: string;
   educationalLevel: string;
@@ -32,6 +34,8 @@ const {
   canonicalPath,
   eyebrow,
   eyebrowTone = "cobalt",
+  heroImage = "/images/reference/chromaticly-ref-hub-hero.webp",
+  heroAlt = "",
   lead,
   quickAnswer,
   educationalLevel,
@@ -44,6 +48,7 @@ const {
 } = Astro.props;
 
 const fullUrl = `https://chromaticly.com${canonicalPath}`;
+const fullImageUrl = `https://chromaticly.com${heroImage}`;
 const eyebrowClass = eyebrowTone === "cobalt" ? "eyebrow" : `eyebrow ${eyebrowTone}`;
 
 const jsonLd: Record<string, unknown>[] = [
@@ -62,6 +67,7 @@ const jsonLd: Record<string, unknown>[] = [
     headline: title,
     name: title,
     description,
+    image: fullImageUrl,
     educationalLevel,
     learningResourceType: "Reference Guide",
     inLanguage: "en-GB",
@@ -101,9 +107,10 @@ if (faqs.length > 0) {
   canonicalPath={canonicalPath}
   activeNav="reference"
   localizedPage={false}
+  ogImage="https://chromaticly.com/images/reference/chromaticly-og-reference.png"
   jsonLd={jsonLd}
 >
-  <section class="hero" style="padding-bottom:2.75rem;">
+  <section class="hero" style="padding-bottom:2.5rem;">
     <div class="container">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
         <a href="/">Home</a>
@@ -112,13 +119,29 @@ if (faqs.length > 0) {
         <span aria-hidden="true">/</span>
         <span>{title}</span>
       </nav>
-      <span class={eyebrowClass}>{eyebrow}</span>
-      <h1>{title}</h1>
-      <p class="lead">{lead}</p>
 
-      <div class="quick-answer">
-        <div class="quick-answer-label">Quick Answer</div>
-        <p>{quickAnswer}</p>
+      <div class="ref-hero-grid">
+        <div>
+          <span class={eyebrowClass}>{eyebrow}</span>
+          <h1>{title}</h1>
+          <p class="lead">{lead}</p>
+
+          <div class="quick-answer">
+            <div class="quick-answer-label">Quick Answer</div>
+            <p>{quickAnswer}</p>
+          </div>
+        </div>
+
+        <figure class="ref-hero-art">
+          <img
+            src={heroImage}
+            alt={heroAlt || `Editorial illustration for ${title}`}
+            width="1200"
+            height="675"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </figure>
       </div>
 
       {toc.length > 0 && (
@@ -198,4 +221,5 @@ if (faqs.length > 0) {
   {hasStaves && (
     <script src="https://cdn.jsdelivr.net/npm/abcjs@6.4.3/dist/abcjs-basic-min.js" defer></script>
   )}
+  <script src="/reference-interactive.js" defer></script>
 </BaseLayout>

@@ -10,6 +10,9 @@ export const PITCH_TOPICS: ReferenceTopic[] = [
     eyebrow: "Keys & Scales • Grades 1–5",
     strand: "Keys & Scales",
     grades: "Grades 1–5",
+    heroImage: "/images/reference/chromaticly-ref-key-signatures.webp",
+    visualKind: "circle-of-fifths",
+    featureTag: "Interactive Circle of Fifths",
     lead: "Every major and relative minor key signature tested across ABRSM Grades 1–5 Music Theory, from C major (0 accidentals) to F♯ and G♭ major (6 accidentals).",
     quickAnswer:
       "Sharps follow the fixed order F♯, C♯, G♯, D♯, A♯, E♯ and flats follow the exact reverse: B♭, E♭, A♭, D♭, G♭, C♭. For sharp keys, the major tonic is one semitone above the last sharp; for flat keys, the major tonic is the penultimate flat. Every relative minor sits a minor 3rd (3 semitones) below its major key.",
@@ -112,6 +115,32 @@ export const PITCH_TOPICS: ReferenceTopic[] = [
         ],
       },
     ],
+    miniQuiz: [
+      {
+        question: "Which minor key shares the key signature of 5 sharps (B major)?",
+        choices: [
+          { label: "G♯ minor", correct: true, explain: "Count 3 semitones down from B: B → B♭ → A → G♯. Both share F♯, C♯, G♯, D♯, A♯." },
+          { label: "F♯ minor", correct: false, explain: "F♯ minor has 3 sharps (relative to A major), not 5 sharps." },
+          { label: "D♯ minor", correct: false, explain: "D♯ minor has 6 sharps (relative to F♯ major)." },
+        ],
+      },
+      {
+        question: "What is the raised 7th degree in G♯ harmonic minor?",
+        choices: [
+          { label: "F𝄪 (F double sharp)", correct: true, explain: "G♯ minor already has F♯ in its key signature, so raising it a semitone requires F𝄪." },
+          { label: "F♯", correct: false, explain: "F♯ is already in the key signature—it is the natural 7th, not raised." },
+          { label: "G♮", correct: false, explain: "A leading note must be spelled with the letter F (one letter below G), so F𝄪 is required." },
+        ],
+      },
+      {
+        question: "If a key signature has 4 flats (B♭, E♭, A♭, D♭), what is the major key?",
+        choices: [
+          { label: "A♭ major", correct: true, explain: "Look at the penultimate (second-to-last) flat: A♭." },
+          { label: "D♭ major", correct: false, explain: "D♭ is the last flat—D♭ major actually has 5 flats." },
+          { label: "E♭ major", correct: false, explain: "E♭ major has only 3 flats (B♭, E♭, A♭)." },
+        ],
+      },
+    ],
     pitfalls: [
       "Forgetting enharmonic keys: F♯ major (6♯) and G♭ major (6♭) sound identical, and D♯ minor (6♯) matches E♭ minor (6♭)—count the exact symbols before choosing.",
       "Writing E♯ or B♯ wrongly as F or C in harmonic minor keys (e.g., A major's relative F♯ minor has raised 7th E♯, not F♮).",
@@ -156,6 +185,9 @@ export const PITCH_TOPICS: ReferenceTopic[] = [
     eyebrow: "Keys & Scales • Grades 1–5",
     strand: "Keys & Scales",
     grades: "Grades 1–5",
+    heroImage: "/images/reference/chromaticly-ref-scales.webp",
+    visualKind: "scales",
+    featureTag: "Playable Scale Explorer",
     lead: "Build any major, harmonic minor, melodic minor, or chromatic scale accurately—and memorise all seven technical degree names from Tonic to Leading Note.",
     quickAnswer:
       "A major scale follows T–T–S–T–T–T–S. Harmonic minor raises the 7th degree both ascending and descending (T–S–T–T–S–3S–S). Melodic minor raises both the 6th and 7th degrees ascending, then reverts to the natural minor (key signature only) descending. A chromatic scale uses 12 consecutive semitones with no key signature.",
@@ -227,6 +259,32 @@ export const PITCH_TOPICS: ReferenceTopic[] = [
         ],
       },
     ],
+    miniQuiz: [
+      {
+        question: "Which degrees are raised in an ascending melodic minor scale?",
+        choices: [
+          { label: "6th and 7th degrees", correct: true, explain: "Ascending melodic minor raises both the 6th and 7th degrees; descending reverts to the natural minor." },
+          { label: "7th degree only", correct: false, explain: "Raising only the 7th degree describes the harmonic minor scale." },
+          { label: "3rd and 7th degrees", correct: false, explain: "The 3rd degree stays minor—raising it would turn the scale major." },
+        ],
+      },
+      {
+        question: "What is the technical name of the 4th degree of any scale?",
+        choices: [
+          { label: "Subdominant", correct: true, explain: "Subdominant sits a 5th below the tonic, mirroring the dominant a 5th above." },
+          { label: "Submediant", correct: false, explain: "Submediant is the 6th degree, not the 4th." },
+          { label: "Supertonic", correct: false, explain: "Supertonic is the 2nd degree (one step above tonic)." },
+        ],
+      },
+      {
+        question: "How many notes are in a one-octave chromatic scale (including both tonics)?",
+        choices: [
+          { label: "13 notes (12 semitone steps)", correct: true, explain: "Twelve semitone steps link 13 consecutive notes from tonic to upper tonic." },
+          { label: "12 notes", correct: false, explain: "There are 12 semitone steps, so including both starting and ending tonics makes 13 notes." },
+          { label: "8 notes", correct: false, explain: "An 8-note span is a diatonic scale (major or minor), not chromatic." },
+        ],
+      },
+    ],
     pitfalls: [
       "Forgetting to cancel raised 6th and 7th degrees when descending in melodic minor (remember to write naturals, flats, or single sharps as needed).",
       "Confusing mediant (3rd) with submediant (6th), or supertonic (2nd) with subdominant (4th).",
@@ -271,6 +329,9 @@ export const PITCH_TOPICS: ReferenceTopic[] = [
     eyebrow: "Pitch & Clefs • Grades 1–5",
     strand: "Pitch",
     grades: "Grades 1–5",
+    heroImage: "/images/reference/chromaticly-ref-clefs.webp",
+    visualKind: "clefs",
+    featureTag: "4-Clef Middle C Map",
     lead: "All four clefs required for ABRSM Grade 5 Music Theory—with Middle C (C4) engraved across every stave, instrument assignments, and quick reading landmarks.",
     quickAnswer:
       "Treble (G) clef fixes G4 on the 2nd line; Bass (F) clef fixes F3 on the 4th line; Alto (C) clef fixes Middle C (C4) on the 3rd (middle) line; Tenor (C) clef fixes Middle C (C4) on the 4th line. The alto clef is used primarily by the viola, while the tenor clef is used for upper-register cello, bassoon, and trombone parts.",
@@ -353,6 +414,32 @@ export const PITCH_TOPICS: ReferenceTopic[] = [
         ],
       },
     ],
+    miniQuiz: [
+      {
+        question: "In the tenor clef, which line is Middle C (C4)?",
+        choices: [
+          { label: "4th line from the bottom", correct: true, explain: "The tenor C-clef centres on the 4th line, placing C4 one line higher than in alto clef." },
+          { label: "3rd (middle) line", correct: false, explain: "The 3rd line is Middle C in the alto clef, used by the viola." },
+          { label: "2nd line from the bottom", correct: false, explain: "The 2nd line is G4 in treble clef (not C4 in tenor clef)." },
+        ],
+      },
+      {
+        question: "Which note is enharmonically equivalent to F𝄪 (F double sharp)?",
+        choices: [
+          { label: "G♮", correct: true, explain: "Raising F by two semitones lands on the exact same pitch as G♮." },
+          { label: "F♯", correct: false, explain: "F♯ is only one semitone above F♮." },
+          { label: "A♭", correct: false, explain: "A♭ is three semitones above F♮ (enharmonic with G♯)." },
+        ],
+      },
+      {
+        question: "Which orchestral instrument reads alto clef as its main everyday clef?",
+        choices: [
+          { label: "Viola", correct: true, explain: "The viola lives in alto clef; cello, bassoon, and trombone read bass clef and visit tenor clef for high notes." },
+          { label: "Cello", correct: false, explain: "Cello reads bass clef most of the time and switches to tenor clef for high passages." },
+          { label: "Oboe", correct: false, explain: "Oboe reads treble clef." },
+        ],
+      },
+    ],
     pitfalls: [
       "Reading tenor clef as if it were alto clef: check whether the C-clef centre points to line 3 (alto) or line 4 (tenor) before reading a single note.",
       "Forgetting the octave shift when converting between treble and bass clefs—C5 (3rd space treble) is an octave ABOVE C4, not the same note as C4.",
@@ -397,6 +484,9 @@ export const PITCH_TOPICS: ReferenceTopic[] = [
     eyebrowTone: "amber",
     strand: "Pitch & Transposition",
     grades: "Grade 5",
+    heroImage: "/images/reference/chromaticly-ref-transposing.webp",
+    visualKind: "transposition",
+    featureTag: "Interactive Transposer",
     lead: "Never get 'up vs down' backwards again: master the golden rule, key-signature shifts, and exact intervals for every orchestral transposing instrument.",
     quickAnswer:
       "A transposing instrument sounds the note of its name when it plays written C. Clarinet/Trumpet in B♭ sounds a major 2nd lower (write a major 2nd higher); Clarinet in A sounds a minor 3rd lower (write a minor 3rd higher); Horn/Cor Anglais in F sounds a perfect 5th lower (write a perfect 5th higher).",
@@ -456,6 +546,32 @@ export const PITCH_TOPICS: ReferenceTopic[] = [
           answer: "Key signature changes from 1 flat (F major) to no sharps/flats (C major); every note moves up a perfect 5th.",
         },
         tip: "Golden rule: 'Sounds lower → write higher.' Remember: a B♭ clarinet sounds a tone lower than written, so the player needs notes written a tone higher to hit concert pitch.",
+      },
+    ],
+    miniQuiz: [
+      {
+        question: "A French horn in F reads written G5. What concert pitch actually sounds?",
+        choices: [
+          { label: "C5 (a perfect 5th lower)", correct: true, explain: "Horn in F sounds a perfect 5th lower than written: G5 down a P5 is C5." },
+          { label: "D6 (a perfect 5th higher)", correct: false, explain: "Horn in F sounds LOWER than written, not higher." },
+          { label: "F5 (a major 2nd lower)", correct: false, explain: "A major 2nd lower describes B♭ instruments (clarinet/trumpet), not horn in F." },
+        ],
+      },
+      {
+        question: "To write a concert D major melody for Clarinet in A, which key signature do you use?",
+        choices: [
+          { label: "F major (1 flat)", correct: true, explain: "Clarinet in A sounds a minor 3rd lower, so write a minor 3rd higher: D major → F major (+3 flats / −3 sharps)." },
+          { label: "B major (5 sharps)", correct: false, explain: "That transposes down a minor 3rd instead of up." },
+          { label: "E major (4 sharps)", correct: false, explain: "E major is a major 2nd higher (for a B♭ clarinet, not A clarinet)." },
+        ],
+      },
+      {
+        question: "Which woodwind instrument sounds one octave higher than written?",
+        choices: [
+          { label: "Piccolo", correct: true, explain: "Piccolo sounds an octave higher than written; double bass sounds an octave lower." },
+          { label: "Flute", correct: false, explain: "Standard concert flute sounds at written pitch." },
+          { label: "Cor anglais", correct: false, explain: "Cor anglais in F sounds a perfect 5th lower than written." },
+        ],
       },
     ],
     pitfalls: [

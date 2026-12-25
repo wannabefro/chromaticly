@@ -11,6 +11,9 @@ export const TERMS_CONTEXT_TOPICS: ReferenceTopic[] = [
     eyebrowTone: "amber",
     strand: "Terms & Signs",
     grades: "Grades 1–5",
+    heroImage: "/images/reference/chromaticly-ref-ornaments.webp",
+    visualKind: "ornaments",
+    featureTag: "Playable Ornament Curves",
     lead: "Recognise every ornament symbol—and match written-out Grade 5 ornament figures back to the correct sign—alongside articulation, repeat, and score directions.",
     quickAnswer:
       "ABRSM Grades 4–5 test six ornaments: trill (tr, rapid alternation with the note above), turn (above–main–below–main), upper mordent (single flick up and back), lower mordent (single flick down and back), acciaccatura (slashed grace note crushed very quickly), and appoggiatura (unslashed grace note leaning on the beat).",
@@ -62,6 +65,32 @@ export const TERMS_CONTEXT_TOPICS: ReferenceTopic[] = [
         ],
       },
     ],
+    miniQuiz: [
+      {
+        question: "A written-out figure reads C–B–C quickly before settling on C. Which ornament symbol matches?",
+        choices: [
+          { label: "Lower mordent (slashed zig-zag)", correct: true, explain: "Single quick flick DOWN to the note below and back = lower mordent." },
+          { label: "Upper mordent", correct: false, explain: "An upper mordent flicks UP (C–D–C), not down." },
+          { label: "Turn", correct: false, explain: "A turn curls both ways around the note (D–C–B–C)." },
+        ],
+      },
+      {
+        question: "Which grace note has a diagonal slash drawn through its stem?",
+        choices: [
+          { label: "Acciaccatura", correct: true, explain: "The slashed acciaccatura is crushed in as quickly as possible before the main note." },
+          { label: "Appoggiatura", correct: false, explain: "An appoggiatura has no slash and leans on the beat." },
+          { label: "Portato", correct: false, explain: "Portato is an articulation mark (dots under a slur), not a grace note." },
+        ],
+      },
+      {
+        question: "What does a tenuto line (—) placed over a note instruct?",
+        choices: [
+          { label: "Hold the note for its full value", correct: true, explain: "Tenuto (ten.) tells the player to sustain the note fully (often with gentle weight)." },
+          { label: "Play very short and detached", correct: false, explain: "Very short and detached is staccatissimo (wedge mark)." },
+          { label: "Hold longer than written", correct: false, explain: "That is a pause (fermata)." },
+        ],
+      },
+    ],
     pitfalls: [
       "Mixing up upper and lower mordents: the lower mordent has the vertical line cutting straight through the zig-zag.",
       "Confusing acciaccatura (slashed stem, crushed in quickly) with appoggiatura (no slash, leans on the beat).",
@@ -106,6 +135,9 @@ export const TERMS_CONTEXT_TOPICS: ReferenceTopic[] = [
     eyebrow: "Instruments & Voices • Grades 4–5",
     strand: "Instruments & Voices",
     grades: "Grades 4–5",
+    heroImage: "/images/reference/chromaticly-ref-instruments.webp",
+    visualKind: "orchestra-satb",
+    featureTag: "Interactive Seating & SATB",
     lead: "Everything tested about orchestral instruments, reeds, clefs, string/brass playing directions, vocal ranges from soprano to bass, and SATB short-score voicing.",
     quickAnswer:
       "Orchestral instruments divide into Strings (bowed/plucked), Woodwind (edge-blown, single reed, or double reed), Brass (lips buzzing into cupped or funnel mouthpiece), and Percussion (struck—timpani uses a stretched skin). In SATB short score, treble stave holds Soprano (stems up) and Alto (stems down); bass stave holds Tenor (stems up) and Bass (stems down).",
@@ -169,6 +201,32 @@ export const TERMS_CONTEXT_TOPICS: ReferenceTopic[] = [
           },
         ],
         tip: "Stave first, then stem: treble stave = Soprano or Alto; bass stave = Tenor or Bass. On either stave, the higher voice always stems UP and the lower voice stems DOWN.",
+      },
+    ],
+    miniQuiz: [
+      {
+        question: "Which woodwind instrument has NO reed at all?",
+        choices: [
+          { label: "Flute", correct: true, explain: "The flute sounds by blowing air across an open embouchure hole." },
+          { label: "Clarinet", correct: false, explain: "Clarinet uses a single reed." },
+          { label: "Oboe", correct: false, explain: "Oboe uses a double reed." },
+        ],
+      },
+      {
+        question: "In SATB short score, which voice appears on the treble stave with stems pointing DOWN?",
+        choices: [
+          { label: "Alto", correct: true, explain: "Treble stave carries Soprano (stems UP) and Alto (stems DOWN)." },
+          { label: "Tenor", correct: false, explain: "Tenor sits on the bass stave with stems pointing UP." },
+          { label: "Soprano", correct: false, explain: "Soprano sits on the treble stave with stems pointing UP." },
+        ],
+      },
+      {
+        question: "Which brass instrument plays with a funnel-shaped mouthpiece and transposes in F?",
+        choices: [
+          { label: "French horn", correct: true, explain: "French horn uses a funnel mouthpiece and sounds a perfect 5th lower than written." },
+          { label: "Trumpet", correct: false, explain: "Trumpet uses a cupped mouthpiece and transposes in B♭." },
+          { label: "Trombone", correct: false, explain: "Trombone uses a cupped mouthpiece and reads concert pitch." },
+        ],
       },
     ],
     pitfalls: [

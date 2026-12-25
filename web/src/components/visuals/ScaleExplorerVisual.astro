@@ -1,0 +1,82 @@
+---
+const WHITE_KEYS = [
+  { note: "C", semi: 0, x: 0 },
+  { note: "D", semi: 2, x: 46 },
+  { note: "E", semi: 4, x: 92 },
+  { note: "F", semi: 5, x: 138 },
+  { note: "G", semi: 7, x: 184 },
+  { note: "A", semi: 9, x: 230 },
+  { note: "B", semi: 11, x: 276 },
+  { note: "C′", semi: 12, x: 322 },
+];
+const BLACK_KEYS = [
+  { note: "C♯", semi: 1, x: 31 },
+  { note: "D♯", semi: 3, x: 77 },
+  { note: "F♯", semi: 6, x: 169 },
+  { note: "G♯", semi: 8, x: 215 },
+  { note: "A♯", semi: 10, x: 261 },
+];
+const DEGREES = [
+  { n: "1", name: "Tonic", role: "Home centre", color: "cobalt", h: 38 },
+  { n: "2", name: "Supertonic", role: "Step above tonic", color: "stone", h: 48 },
+  { n: "3", name: "Mediant", role: "Midway 1 ↔ 5", color: "stone", h: 58 },
+  { n: "4", name: "Subdominant", role: "−5th below tonic", color: "sage", h: 68 },
+  { n: "5", name: "Dominant", role: "+5th above tonic", color: "cobalt", h: 80 },
+  { n: "6", name: "Submediant", role: "Midway 1 ↔ 4 down", color: "stone", h: 90 },
+  { n: "7", name: "Leading note", role: "Pulls up to tonic", color: "amber", h: 102 },
+];
+---
+<div class="visual-stage" data-scale-widget>
+  <div class="visual-stage-head">
+    <div>
+      <span class="eyebrow" style="margin-bottom:0.35rem;">Interactive Visual Explorer</span>
+      <h3 style="margin:0;">Scale Formula Keyboard &amp; Audio</h3>
+    </div>
+    <button class="audio-btn" type="button" data-scale-play>
+      <span aria-hidden="true">♪</span> Play Scale
+    </button>
+  </div>
+
+  <div class="pill-row" style="margin-top:0.75rem;" data-scale-tabs>
+    <button class="chip-btn is-active" type="button" data-scale-mode="major">Major (C)</button>
+    <button class="chip-btn" type="button" data-scale-mode="natural">Natural Minor (A)</button>
+    <button class="chip-btn" type="button" data-scale-mode="harmonic">Harmonic Minor (A)</button>
+    <button class="chip-btn" type="button" data-scale-mode="melodic-asc">Melodic Minor Asc (A)</button>
+  </div>
+
+  <div class="scale-formula-row" data-scale-steps></div>
+
+  <div class="kbd-scroll">
+    <svg viewBox="0 0 368 128" class="kbd-svg" role="img" aria-label="1-octave interactive scale keyboard">
+      {WHITE_KEYS.map((k) => (
+        <g data-kbd-key={String(k.semi)} class="kbd-key-white">
+          <rect x={k.x} y="0" width="46" height="124" rx="5" fill="#FFFFFF" stroke="#D8D4CA" stroke-width="1.5" />
+          <circle cx={k.x + 23} cy="96" r="10" class="kbd-dot" opacity="0" />
+          <text x={k.x + 23} y="116" text-anchor="middle" class="kbd-note-label">{k.note}</text>
+        </g>
+      ))}
+      {BLACK_KEYS.map((k) => (
+        <g data-kbd-key={String(k.semi)} class="kbd-key-black">
+          <rect x={k.x} y="0" width="30" height="74" rx="4" fill="#18181B" stroke="#18181B" stroke-width="1" />
+          <circle cx={k.x + 15} cy="56" r="8" class="kbd-dot" opacity="0" />
+        </g>
+      ))}
+    </svg>
+  </div>
+  <p class="visual-caption" data-scale-note>Major scale: T – T – S – T – T – T – S. Semitones sit between degrees 3–4 and 7–8.</p>
+
+  <div style="margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid var(--border);">
+    <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-muted); margin-bottom:0.7rem;">
+      7-Step Degree Symmetry Staircase (Grade 4+)
+    </div>
+    <div class="degree-staircase">
+      {DEGREES.map((d) => (
+        <div class={`degree-step tone-${d.color}`} style={`min-height:${d.h}px;`}>
+          <span class="degree-num">{d.n}</span>
+          <strong>{d.name}</strong>
+          <small>{d.role}</small>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>

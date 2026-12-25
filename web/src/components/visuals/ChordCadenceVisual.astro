@@ -1,0 +1,64 @@
+---
+const INVERSIONS = [
+  { code: "a", title: "Root Position", bass: "Root in bass", stack: ["G (5th)", "E (3rd)", "C (Root)"], activeIdx: 2, note: "Strongest, most settled sound. Default final chord." },
+  { code: "b", title: "1st Inversion", bass: "3rd in bass", stack: ["C (Root)", "G (5th)", "E (3rd)"], activeIdx: 2, note: "Lighter, smoother bass motion (e.g. Ib or IIb → V)." },
+  { code: "c", title: "2nd Inversion", bass: "5th in bass", stack: ["E (3rd)", "C (Root)", "G (5th)"], activeIdx: 2, note: "Unstable — famously used in the cadential Ic → Va → Ia." },
+];
+const CADENCES = [
+  { name: "Perfect Cadence", prog: "V → I (G → C)", feel: "Finished full stop", tone: "cobalt", chords: [[196.00, 293.66, 392.00, 493.88], [261.63, 329.63, 392.00, 523.25]] },
+  { name: "Plagal Cadence", prog: "IV → I (F → C)", feel: "Warm 'Amen' close", tone: "sage", chords: [[174.61, 261.63, 349.23, 440.00], [261.63, 329.63, 392.00, 523.25]] },
+  { name: "Imperfect Cadence", prog: "I → V (C → G)", feel: "Unfinished comma", tone: "amber", chords: [[261.63, 329.63, 392.00, 523.25], [196.00, 293.66, 392.00, 493.88]] },
+  { name: "Cadential 6/4 → 5/3", prog: "Ic → Va → Ia", feel: "Classic Grade 5 close", tone: "cobalt", chords: [[196.00, 261.63, 329.63, 523.25], [196.00, 293.66, 392.00, 493.88], [261.63, 329.63, 392.00, 523.25]] },
+];
+---
+<div class="visual-stage" data-chord-widget>
+  <div class="visual-stage-head">
+    <div>
+      <span class="eyebrow forest" style="margin-bottom:0.35rem;">Interactive Harmony Lab</span>
+      <h3 style="margin:0;">Triad Inversions (a, b, c) — Bass Note Highlighted</h3>
+    </div>
+  </div>
+
+  <div class="grid-3" style="margin-top:0.85rem;">
+    {INVERSIONS.map((inv) => (
+      <div class="inv-card">
+        <div class="inv-head">
+          <span class="inv-badge">{inv.code}</span>
+          <div>
+            <strong>{inv.title}</strong>
+            <small>{inv.bass}</small>
+          </div>
+        </div>
+        <div class="inv-stack">
+          {inv.stack.map((s, idx) => (
+            <div class={`inv-slab${idx === inv.activeIdx ? " is-bass" : ""}`}>
+              <span>{s}</span>
+              {idx === inv.activeIdx && <em>BASS</em>}
+            </div>
+          ))}
+        </div>
+        <p class="inv-note">{inv.note}</p>
+      </div>
+    ))}
+  </div>
+
+  <div style="margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid var(--border);">
+    <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-muted); margin-bottom:0.7rem;">
+      Hear the Cadences (in C Major)
+    </div>
+    <div class="grid-2" style="gap:0.85rem;">
+      {CADENCES.map((c) => (
+        <div class={`cadence-card tone-${c.tone}`}>
+          <div>
+            <strong>{c.name}</strong>
+            <div class="cadence-prog">{c.prog}</div>
+            <small>{c.feel}</small>
+          </div>
+          <button class="audio-btn" type="button" data-cadence-play data-chords-json={JSON.stringify(c.chords)}>
+            <span aria-hidden="true">♪</span> Play
+          </button>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>

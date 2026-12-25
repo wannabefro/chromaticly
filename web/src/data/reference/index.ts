@@ -16,7 +16,9 @@ export const TERMS_GUIDE_META = {
   title: "Italian, French & German Musical Terms Dictionary (139 Entries)",
   strand: "Terms & Signs",
   grades: "Grades 1–5",
-  cardSummary: "Search and filter all 101 Italian, 6 French, 6 German terms, 19 signs, and 7 UK/US note values by grade—plus confusable exam traps.",
+  heroImage: "/images/reference/chromaticly-ref-terms.webp",
+  featureTag: "Flashcards & Filters",
+  cardSummary: "Search and filter all 101 Italian, 6 French, 6 German terms, 19 signs, and 7 UK/US note values by grade—plus flashcard study mode and exam traps.",
 };
 
 export { GRADE_GUIDES };

@@ -9,6 +9,7 @@ interface Props {
   activeNav?: string;
   locale?: Locale;
   localizedPage?: boolean;
+  ogImage?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
@@ -20,8 +21,11 @@ const {
   activeNav = "",
   locale = "en",
   localizedPage = true,
+  ogImage = "https://chromaticly.com/icon-192.png",
   jsonLd,
 } = Astro.props;
+
+const isWideOg = ogImage.includes("og-reference") || ogImage.includes("/images/reference/");
 
 const t = UI[locale];
 const htmlLang = LOCALE_LABELS[locale].htmlLang;
@@ -50,11 +54,11 @@ const ogLocaleMap: Record<Locale, string> = {
   <meta property="og:description" content={description} />
   <meta property="og:url" content={fullCanonical} />
   <meta property="og:locale" content={ogLocaleMap[locale]} />
-  <meta property="og:image" content="https://chromaticly.com/icon-192.png" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content={ogImage} />
+  <meta name="twitter:card" content={isWideOg ? "summary_large_image" : "summary"} />
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
-  <meta name="twitter:image" content="https://chromaticly.com/icon-192.png" />
+  <meta name="twitter:image" content={ogImage} />
   <link rel="canonical" href={fullCanonical} />
   {localizedPage && allLocales.map((loc) => (
     <link rel="alternate" hreflang={LOCALE_LABELS[loc].htmlLang} href={`https://chromaticly.com${localePath(loc, canonicalPath)}`} />

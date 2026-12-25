@@ -14,9 +14,18 @@ const { guide } = Astro.props as { guide: GradeSyllabusGuide };
 const newTerms = GLOSSARY_ENTRIES.filter((e) => e.grade === guide.grade && e.cat !== "note");
 const toc = [
   { id: "scope", label: "Syllabus Scope" },
-  { id: "topics", label: `Topic Checklist (${guide.lessonCount})` },
+  { id: "topics", label: `Lesson Handbook (${guide.lessonCount})` },
   { id: "new-terms", label: `New Terms (${newTerms.length})` },
 ];
+
+function renderRichText(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.+?)\*/g, "<em>$1</em>");
+}
 ---
 <ReferenceShell
   title={guide.title}
@@ -25,6 +34,7 @@ const toc = [
   canonicalPath={`/reference/${guide.slug}`}
   eyebrow={guide.eyebrow}
   eyebrowTone={guide.eyebrowTone}
+  heroImage="/images/reference/chromaticly-ref-grades.webp"
   lead={guide.lead}
   quickAnswer={guide.quickAnswer}
   educationalLevel={`ABRSM Music Theory Grade ${guide.grade}`}
@@ -33,7 +43,23 @@ const toc = [
   faqs={guide.faqs}
   related={guide.related}
 >
-  <section class="section" id="scope">
+  <section class="section" style="padding-top:1.75rem; padding-bottom:1.75rem;">
+    <div class="container">
+      <div class="grade-stepper" aria-label="Switch ABRSM Grade">
+        {GRADE_GUIDES.map((g) => (
+          <a
+            href={`/reference/${g.slug}`}
+            class={`grade-step-link${g.grade === guide.grade ? " is-active" : ""}`}
+          >
+            <strong>Grade {g.grade}</strong>
+            <span>{g.lessonCount} lessons</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="scope" style="padding-top:2.25rem;">
     <div class="container">
       <div class="card">
         <h2>{guide.grade === 1 ? "Grade 1 Core Scope" : `What’s New at Grade ${guide.grade} (Cumulative)`}</h2>
@@ -54,33 +80,55 @@ const toc = [
 
   <section class="section section-stone" id="topics">
     <div class="container">
-      <h2>Complete Grade {guide.grade} Topic Checklist ({guide.lessonCount} Lessons)</h2>
-      <p class="lead">Structured by exam strand with clear learning objectives and practical exam tips.</p>
+      <h2>Complete Grade {guide.grade} Lesson Handbook ({guide.lessonCount} Lessons)</h2>
+      <p class="lead">Tap any lesson card to read its full explanation, objectives, exam tip, and conservatory fact.</p>
 
-      <div style="display:flex; flex-direction:column; gap:1.25rem; margin-top:1.5rem;">
+      <div style="display:flex; flex-direction:column; gap:1.35rem; margin-top:1.5rem;">
         {guide.strandGroups.map((group) => (
           <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.95rem;">
               <h3 style="margin:0;">{group.strandLabel}</h3>
-              <span class="grade-badge">{group.lessons.length} {group.lessons.length === 1 ? "topic" : "topics"}</span>
+              <span class="grade-badge">{group.lessons.length} {group.lessons.length === 1 ? "lesson" : "lessons"}</span>
             </div>
-            <div class="grid-2">
-              {group.lessons.map((lesson) => (
-                <div style="padding:0.95rem 1.05rem; border:1px solid var(--border); border-radius:12px; background:#FAF9F6;">
-                  <div style="font-weight:700; color:var(--ink); margin-bottom:0.4rem;">{lesson.title}</div>
-                  {lesson.objectives.length > 0 && (
-                    <ul style="margin:0.25rem 0 0.55rem; padding-left:1.15rem; font-size:0.88rem;">
-                      {lesson.objectives.map((obj) => (
-                        <li style="margin-bottom:0.25rem;">{obj}</li>
-                      ))}
-                    </ul>
-                  )}
-                  {lesson.smartTip && (
-                    <div style="font-size:0.84rem; color:var(--cobalt); font-weight:500;">
-                      <strong>Tip:</strong> {lesson.smartTip}
+            <div style="display:flex; flex-direction:column; gap:0.75rem;">
+              {group.lessons.map((lesson, idx) => (
+                <details class="lesson-accordion" open={idx === 0}>
+                  <summary>
+                    <span><strong>{lesson.title}</strong></span>
+                    <span class="lesson-sum-meta">{lesson.objectives.length} objectives</span>
+                  </summary>
+                  <div class="lesson-accordion-body">
+                    {lesson.conceptBody && (
+                      <div class="lesson-prose">
+                        {lesson.conceptBody.split(/\n\n+/).map((para) => (
+                          <p set:html={renderRichText(para)} />
+                        ))}
+                      </div>
+                    )}
+                    {lesson.objectives.length > 0 && (
+                      <div class="lesson-subbox">
+                        <div class="lesson-sublabel">What You Need to Know</div>
+                        <ul>
+                          {lesson.objectives.map((obj) => (
+                            <li>{obj}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    <div class="lesson-notes-row">
+                      {lesson.smartTip && (
+                        <div class="lesson-tip">
+                          <strong>Smart Tip:</strong> <span set:html={renderRichText(lesson.smartTip)} />
+                        </div>
+                      )}
+                      {lesson.didYouKnow && (
+                        <div class="lesson-fact">
+                          <strong>Did You Know?</strong> <span set:html={renderRichText(lesson.didYouKnow)} />
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
+                  </div>
+                </details>
               ))}
             </div>
           </div>
@@ -93,7 +141,7 @@ const toc = [
     <div class="container">
       <div class="card">
         <h2>New Terms &amp; Signs Introduced at Grade {guide.grade} ({newTerms.length})</h2>
-        <p>For the full cumulative searchable list across all five grades, open the <a href="/reference/italian-french-german-terms">Italian, French &amp; German Terms Dictionary</a>.</p>
+        <p>For the full cumulative searchable list with Flashcard Mode, open the <a href="/reference/italian-french-german-terms">Italian, French &amp; German Terms Dictionary</a>.</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Term / Sign</th><th>Language / Type</th><th>Meaning</th></tr></thead>

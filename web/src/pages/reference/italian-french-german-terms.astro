@@ -49,15 +49,16 @@ const extraJsonLd = [
 ---
 <ReferenceShell
   title="Italian, French & German Musical Terms Dictionary (139 Entries)"
-  metaTitle="ABRSM Grades 1–5 Musical Terms Dictionary: Italian, French & German | Chromaticly"
-  description="Search and filter all 139 ABRSM Grades 1–5 Italian, French, and German terms, musical signs, and UK/US note values by language or grade—plus commonly confused exam traps."
+  metaTitle="ABRSM Grades 1–5 Musical Terms Dictionary & Flashcards | Chromaticly"
+  description="Search, filter, and practise with flashcards across all 139 ABRSM Grades 1–5 Italian, French, and German terms, musical signs, and UK/US note values—plus commonly confused exam traps."
   canonicalPath="/reference/italian-french-german-terms"
   eyebrow="Terms & Signs • Complete Cumulative List"
-  lead="Every Italian, French, and German performance direction, musical sign, and UK/US note name across Grades 1–5—searchable and filterable by language and grade."
-  quickAnswer={`The full cumulative ABRSM Grades 1–5 list contains ${italianCount} Italian terms, ${frenchTerms.length} French terms (Grade 4), ${germanTerms.length} German terms (Grade 5), ${signCount} musical signs, and ${noteCount} UK/US note-value pairs. Filter below by language, grade, or keyword.`}
+  heroImage="/images/reference/chromaticly-ref-terms.webp"
+  lead="Every Italian, French, and German performance direction, musical sign, and UK/US note name across Grades 1–5—searchable in table view or interactive Flashcard Study Mode."
+  quickAnswer={`The full cumulative ABRSM Grades 1–5 list contains ${italianCount} Italian terms, ${frenchTerms.length} French terms (Grade 4), ${germanTerms.length} German terms (Grade 5), ${signCount} musical signs, and ${noteCount} UK/US note-value pairs. Filter below by language, grade, or keyword—then switch to Flashcards to test yourself.`}
   educationalLevel="ABRSM Music Theory Grades 1–5"
   toc={[
-    { id: "full-dictionary", label: "Full Dictionary (139)" },
+    { id: "full-dictionary", label: "Dictionary & Flashcards (139)" },
     { id: "french-german", label: "French & German Quick Lists" },
     { id: "confusable-terms", label: "Commonly Confused Terms" },
   ]}
@@ -79,10 +80,18 @@ const extraJsonLd = [
   <section class="section" id="full-dictionary">
     <div class="container">
       <div class="card">
-        <h2>Interactive Terms, Signs &amp; Note Values Dictionary</h2>
-        <p>Filter all {GLOSSARY_ENTRIES.length} entries by category/language, grade introduced, or instant search.</p>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.85rem;">
+          <div>
+            <h2 style="margin-bottom:0.25rem;">Interactive Dictionary &amp; Flashcards</h2>
+            <p style="margin:0;">Filter all {GLOSSARY_ENTRIES.length} entries by language, grade, or search—flashcards sync automatically with your active filter.</p>
+          </div>
+          <div class="ukus-toggle" data-view-toggle role="group" aria-label="Study view">
+            <button class="chip-btn is-active" type="button" data-view-mode="table">Table View</button>
+            <button class="chip-btn" type="button" data-view-mode="cards">Flashcard Mode</button>
+          </div>
+        </div>
 
-        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin:1rem 0 0.6rem;" data-glossary-filters>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin:1.1rem 0 0.6rem;" data-glossary-filters>
           <button class="btn btn-primary" type="button" data-cat="all" style="padding:0.42rem 0.85rem; font-size:0.84rem;">All ({GLOSSARY_ENTRIES.length})</button>
           <button class="btn btn-secondary" type="button" data-cat="italian" style="padding:0.42rem 0.85rem; font-size:0.84rem;">Italian ({italianCount})</button>
           <button class="btn btn-secondary" type="button" data-cat="french" style="padding:0.42rem 0.85rem; font-size:0.84rem;">French ({frenchTerms.length})</button>
@@ -103,7 +112,28 @@ const extraJsonLd = [
         <input type="search" data-glossary-search placeholder="Search term, meaning, language, or US note name (e.g. langsam, vite, morendo, tenuto, quarter)..." />
         <p class="glossary-meta" data-glossary-count>Showing {GLOSSARY_ENTRIES.length} of {GLOSSARY_ENTRIES.length} terms</p>
 
-        <div class="table-wrap">
+        <div class="flashcard-stage" data-flashcard-stage hidden>
+          <button type="button" class="flashcard" data-fc-card aria-label="Flip flashcard to reveal meaning">
+            <span class="fc-front">
+              <span class="grade-badge" data-fc-meta>Italian • G1</span>
+              <span class="fc-term" data-fc-term>fortissimo (ff)</span>
+              <span class="fc-hint">Tap card to reveal meaning</span>
+            </span>
+            <span class="fc-back">
+              <span class="grade-badge sage">Meaning</span>
+              <span class="fc-meaning" data-fc-meaning>very loud</span>
+              <span class="fc-hint">Tap card to flip back</span>
+            </span>
+          </button>
+          <div class="fc-controls">
+            <button class="btn btn-secondary" type="button" data-fc-prev style="padding:0.5rem 1rem; font-size:0.88rem;">← Previous</button>
+            <span class="mono" style="font-size:0.9rem; font-weight:700;" data-fc-counter>1 / {GLOSSARY_ENTRIES.length}</span>
+            <button class="btn btn-secondary" type="button" data-fc-shuffle style="padding:0.5rem 1rem; font-size:0.88rem;">Shuffle</button>
+            <button class="btn btn-primary" type="button" data-fc-next style="padding:0.5rem 1rem; font-size:0.88rem;">Next →</button>
+          </div>
+        </div>
+
+        <div class="table-wrap" data-dict-table-wrap>
           <table>
             <thead>
               <tr><th>Term / Sign / UK Name</th><th>Language / Category</th><th>Grade</th><th>Meaning</th></tr>

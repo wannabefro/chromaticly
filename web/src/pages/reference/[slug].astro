@@ -1,5 +1,15 @@
 ---
 import ReferenceShell from "../../components/ReferenceShell.astro";
+import CircleOfFifthsVisual from "../../components/visuals/CircleOfFifthsVisual.astro";
+import ScaleExplorerVisual from "../../components/visuals/ScaleExplorerVisual.astro";
+import ClefAlignmentVisual from "../../components/visuals/ClefAlignmentVisual.astro";
+import RhythmPyramidVisual from "../../components/visuals/RhythmPyramidVisual.astro";
+import IntervalKeyboardVisual from "../../components/visuals/IntervalKeyboardVisual.astro";
+import ChordCadenceVisual from "../../components/visuals/ChordCadenceVisual.astro";
+import TranspositionVisual from "../../components/visuals/TranspositionVisual.astro";
+import OrnamentContoursVisual from "../../components/visuals/OrnamentContoursVisual.astro";
+import OrchestraSatbVisual from "../../components/visuals/OrchestraSatbVisual.astro";
+import ReferenceMiniQuiz from "../../components/visuals/ReferenceMiniQuiz.astro";
 import { REFERENCE_TOPICS, type ReferenceTopic } from "../../data/reference";
 
 export function getStaticPaths() {
@@ -11,7 +21,11 @@ export function getStaticPaths() {
 
 const { topic } = Astro.props as { topic: ReferenceTopic };
 const hasStaves = topic.sections.some((s) => (s.staves?.length ?? 0) > 0);
-const toc = topic.sections.map((s) => ({ id: s.id, label: s.heading }));
+const toc = [
+  { id: "visual-explorer", label: topic.featureTag },
+  ...topic.sections.map((s) => ({ id: s.id, label: s.heading })),
+  ...(topic.miniQuiz.length > 0 ? [{ id: "practice-check", label: "Practice Check" }] : []),
+];
 ---
 <ReferenceShell
   title={topic.title}
@@ -20,6 +34,7 @@ const toc = topic.sections.map((s) => ({ id: s.id, label: s.heading }));
   canonicalPath={`/reference/${topic.slug}`}
   eyebrow={topic.eyebrow}
   eyebrowTone={topic.eyebrowTone}
+  heroImage={topic.heroImage}
   lead={topic.lead}
   quickAnswer={topic.quickAnswer}
   educationalLevel={topic.educationalLevel}
@@ -29,8 +44,22 @@ const toc = topic.sections.map((s) => ({ id: s.id, label: s.heading }));
   related={topic.related}
   hasStaves={hasStaves}
 >
+  <section class="section" id="visual-explorer" style="padding-top:2.5rem; padding-bottom:2.5rem;">
+    <div class="container">
+      {topic.visualKind === "circle-of-fifths" && <CircleOfFifthsVisual />}
+      {topic.visualKind === "scales" && <ScaleExplorerVisual />}
+      {topic.visualKind === "clefs" && <ClefAlignmentVisual />}
+      {topic.visualKind === "rhythm" && <RhythmPyramidVisual />}
+      {topic.visualKind === "intervals" && <IntervalKeyboardVisual />}
+      {topic.visualKind === "chords" && <ChordCadenceVisual />}
+      {topic.visualKind === "transposition" && <TranspositionVisual />}
+      {topic.visualKind === "ornaments" && <OrnamentContoursVisual />}
+      {topic.visualKind === "orchestra-satb" && <OrchestraSatbVisual />}
+    </div>
+  </section>
+
   {topic.sections.map((section, idx) => (
-    <section class={`section${idx % 2 === 1 ? " section-stone" : ""}`} id={section.id}>
+    <section class={`section${idx % 2 === 0 ? " section-stone" : ""}`} id={section.id}>
       <div class="container">
         <div class="card">
           <h2>{section.heading}</h2>
@@ -111,4 +140,6 @@ const toc = topic.sections.map((s) => ({ id: s.id, label: s.heading }));
       </div>
     </section>
   ))}
+
+  <ReferenceMiniQuiz items={topic.miniQuiz} topicTitle={topic.strand} />
 </ReferenceShell>

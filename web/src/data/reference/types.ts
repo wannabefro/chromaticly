@@ -37,6 +37,26 @@ export interface RelatedLink {
   meta: string;
 }
 
+export interface ReferenceQuizItem {
+  question: string;
+  choices: {
+    label: string;
+    correct: boolean;
+    explain: string;
+  }[];
+}
+
+export type ReferenceVisualKind =
+  | "circle-of-fifths"
+  | "scales"
+  | "clefs"
+  | "transposition"
+  | "rhythm"
+  | "intervals"
+  | "chords"
+  | "ornaments"
+  | "orchestra-satb";
+
 export interface ReferenceTopic {
   slug: string;
   title: string;
@@ -46,11 +66,15 @@ export interface ReferenceTopic {
   eyebrowTone?: "cobalt" | "amber" | "forest";
   strand: string;
   grades: string;
+  heroImage: string;
+  visualKind: ReferenceVisualKind;
+  featureTag: string;
   lead: string;
   quickAnswer: string;
   cardSummary: string;
   educationalLevel: string;
   sections: ReferenceSection[];
+  miniQuiz: ReferenceQuizItem[];
   pitfalls: string[];
   faqs: ReferenceFaq[];
   related: RelatedLink[];
@@ -67,6 +91,9 @@ export interface GradeLessonSummary {
   strand: string;
   objectives: string[];
   smartTip: string;
+  conceptTitle: string;
+  conceptBody: string;
+  didYouKnow: string;
 }
 
 export interface GradeStrandGroup {

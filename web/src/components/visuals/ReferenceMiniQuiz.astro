@@ -1,0 +1,47 @@
+---
+import type { ReferenceQuizItem } from "../../data/reference/types";
+
+interface Props {
+  items: ReferenceQuizItem[];
+  topicTitle: string;
+}
+
+const { items, topicTitle } = Astro.props;
+---
+{items.length > 0 && (
+  <section class="section section-stone" id="practice-check">
+    <div class="container" data-ref-quiz data-total={String(items.length)}>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
+        <div>
+          <span class="eyebrow forest" style="margin-bottom:0.4rem;">Quick Practice Check</span>
+          <h2 style="margin:0;">Test yourself: {topicTitle}</h2>
+        </div>
+        <div class="card mono" style="padding:0.55rem 1rem; font-weight:700;" data-rq-score>Score: 0 / {items.length}</div>
+      </div>
+
+      <div class="grid-3">
+        {items.map((item, idx) => (
+          <div class="card" style="display:flex; flex-direction:column; padding:1.35rem;" data-rq-q={String(idx)}>
+            <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--cobalt); margin-bottom:0.35rem;">
+              Question {idx + 1}
+            </div>
+            <p style="font-weight:600; color:var(--ink); font-size:0.96rem; line-height:1.45; margin-bottom:0.9rem;">{item.question}</p>
+            <div class="demo-choices">
+              {item.choices.map((c) => (
+                <button
+                  class="choice-btn"
+                  type="button"
+                  style="padding:0.65rem 0.85rem; font-size:0.88rem;"
+                  data-rq-choice
+                  data-correct={c.correct ? "true" : "false"}
+                  data-explain={c.explain}
+                >{c.label}</button>
+              ))}
+            </div>
+            <div class="hint-box" data-rq-feedback hidden style="margin-top:0.8rem; font-size:0.86rem;"></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+)}

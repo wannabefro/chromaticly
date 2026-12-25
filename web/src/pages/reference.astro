@@ -15,8 +15,9 @@ const jsonLd = [
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: "ABRSM Grades 1–5 Music Theory Reference Library",
-    description: "Free music theory reference charts, syllable-by-syllable Grade 1–5 syllabus guides, key signatures, intervals, clefs, chords, cadences, transposing instruments, and 139 searchable Italian, French, and German terms.",
+    description: "Free visual music theory reference library with interactive Circle of Fifths, playable keyboards, engraved staves, 139 terms & flashcards, and Grades 1–5 syllabus guides.",
     url: "https://chromaticly.com/reference",
+    image: "https://chromaticly.com/images/reference/chromaticly-og-reference.png",
     inLanguage: "en-GB",
     isPartOf: { "@type": "WebSite", name: "Chromaticly", url: "https://chromaticly.com/" },
   },
@@ -29,6 +30,8 @@ const topicCards = [
     strand: t.strand,
     grades: t.grades,
     summary: t.cardSummary,
+    heroImage: t.heroImage,
+    featureTag: t.featureTag,
   })),
   {
     href: TERMS_GUIDE_META.href,
@@ -36,15 +39,18 @@ const topicCards = [
     strand: TERMS_GUIDE_META.strand,
     grades: TERMS_GUIDE_META.grades,
     summary: TERMS_GUIDE_META.cardSummary,
+    heroImage: TERMS_GUIDE_META.heroImage,
+    featureTag: TERMS_GUIDE_META.featureTag,
   },
 ];
 ---
 <BaseLayout
-  title="Music Theory Reference Library — ABRSM Grades 1–5 Guides & Charts | Chromaticly"
-  description="Complete free ABRSM Grades 1–5 Music Theory reference library: key signatures chart, scales, clefs, transposing instruments, time signatures, intervals, chords, cadences, ornaments, instruments, 139 terms, and Grades 1–5 syllabus checklists."
+  title="Music Theory Reference Library — ABRSM Grades 1–5 Visual Guides | Chromaticly"
+  description="Complete free ABRSM Grades 1–5 Music Theory visual reference library: interactive Circle of Fifths, playable scale and interval keyboards, 4-clef maps, rhythm pulse player, playable cadences, 139 terms with flashcards, and full Grades 1–5 syllabus guides."
   canonicalPath="/reference"
   activeNav="reference"
   localizedPage={false}
+  ogImage="https://chromaticly.com/images/reference/chromaticly-og-reference.png"
   jsonLd={jsonLd}
 >
   <section class="hero">
@@ -54,36 +60,65 @@ const topicCards = [
         <span aria-hidden="true">/</span>
         <span>Reference Library</span>
       </nav>
-      <span class="eyebrow">Free Study Reference • Aligned to ABRSM Grades 1–5</span>
-      <h1>Music Theory Reference Library</h1>
-      <p class="lead">
-        Clear, exam-accurate charts, engraved sheet music examples, and grade-by-grade syllabus checklists covering every topic from first treble-clef notes to the 75-mark Grade 5 Online paper.
-      </p>
-      <div class="quick-answer">
-        <div class="quick-answer-label">What’s Inside</div>
-        <p>10 deep topic reference guides, 5 cumulative syllabus checklists (Grades 1–5), all 139 official Italian, French, and German terms and signs, plus links to our interactive calculators and 5-question readiness check.</p>
-      </div>
-      <div class="toc-bar">
-        <a class="ref-pill" href="#topic-guides">10 Topic Guides</a>
-        <a class="ref-pill" href="#grade-syllabuses">Grades 1–5 Syllabuses</a>
-        <a class="ref-pill" href="#interactive-tools">Interactive Tools</a>
+      <div class="ref-hero-grid">
+        <div>
+          <span class="eyebrow">Free Study Reference • Aligned to ABRSM Grades 1–5</span>
+          <h1>Visual Music Theory Reference Library</h1>
+          <p class="lead">
+            Explore interactive charts, playable audio labs, engraved sheet music, and full lesson-by-lesson syllabus guides covering every concept from first notes to the 75-mark Grade 5 exam.
+          </p>
+          <div class="quick-answer">
+            <div class="quick-answer-label">What’s Inside</div>
+            <p>10 interactive visual topic guides with built-in audio and 3-question checks, 5 cumulative Grades 1–5 syllabus handbooks (103 full lesson concepts), and 139 searchable terms with Flashcard Mode.</p>
+          </div>
+          <div class="toc-bar">
+            <a class="ref-pill" href="#topic-guides">10 Visual Topic Guides</a>
+            <a class="ref-pill" href="#grade-syllabuses">Grades 1–5 Syllabuses</a>
+            <a class="ref-pill" href="#interactive-tools">Calculators &amp; Quiz</a>
+          </div>
+        </div>
+        <figure class="ref-hero-art">
+          <img
+            src="/images/reference/chromaticly-ref-hub-hero.webp"
+            alt="Editorial conservatory illustration of grand piano keys, brass compass circle, and cobalt sculptural scroll"
+            width="1200"
+            height="675"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </figure>
       </div>
     </div>
   </section>
 
   <section class="section" id="topic-guides">
     <div class="container">
-      <h2>Topic Reference Guides</h2>
-      <p class="lead">Fast lookup tables, worked examples, engraved stave notation, common exam pitfalls, and FAQs for every core theory topic.</p>
+      <h2>Interactive Topic Reference Guides</h2>
+      <p class="lead">Click any guide for an interactive visual explorer, playable Web Audio examples, crisp reference tables, exam pitfalls, and a 3-question Practice Check.</p>
       <div class="grid-2" style="margin-top:1.5rem;">
         {topicCards.map((card) => (
-          <a class="card ref-card-link" href={card.href}>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-              <span style="font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--cobalt);">{card.strand}</span>
-              <span class="grade-badge">{card.grades}</span>
+          <a class="card ref-card-link ref-hub-card" href={card.href}>
+            <div class="ref-hub-card-media">
+              <img
+                src={card.heroImage}
+                alt=""
+                width="1200"
+                height="675"
+                loading="lazy"
+                decoding="async"
+              />
             </div>
-            <h3>{card.title}</h3>
-            <p style="font-size:0.93rem; margin:0;">{card.summary}</p>
+            <div class="ref-hub-card-body">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                <span style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--cobalt);">{card.strand}</span>
+                <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                  <span class="grade-badge sage">{card.featureTag}</span>
+                  <span class="grade-badge">{card.grades}</span>
+                </div>
+              </div>
+              <h3>{card.title}</h3>
+              <p style="font-size:0.92rem; margin:0;">{card.summary}</p>
+            </div>
           </a>
         ))}
       </div>
@@ -92,18 +127,32 @@ const topicCards = [
 
   <section class="section section-stone" id="grade-syllabuses">
     <div class="container">
-      <h2>Grade-by-Grade Syllabus Guides (Cumulative)</h2>
-      <p class="lead">See exactly what is introduced at each grade from Grade 1 to Grade 5—complete with lesson-by-lesson objectives, smart tips, and new term counts.</p>
+      <div class="ref-grades-banner">
+        <div>
+          <span class="eyebrow forest" style="margin-bottom:0.55rem;">103 Full Lesson Explanations</span>
+          <h2>Grade-by-Grade Syllabus Handbooks</h2>
+          <p class="lead" style="margin-bottom:0;">See exactly what is introduced at each grade from Grade 1 to Grade 5—complete with expandable lesson concept explanations, smart tips, and "Did You Know" facts.</p>
+        </div>
+        <img
+          src="/images/reference/chromaticly-ref-grades.webp"
+          alt="Five ascending conservatory terraces rising from warm stone to a deep cobalt glass pavilion"
+          width="1200"
+          height="675"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+
       <div class="grid-3" style="margin-top:1.5rem;">
         {GRADE_GUIDES.map((g) => (
           <a class="card ref-card-link" href={`/reference/${g.slug}`}>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
               <span class="grade-badge sage">Grade {g.grade}</span>
-              <span style="font-size:0.8rem; color:var(--ink-muted); font-weight:600;">{g.lessonCount} topics • {g.newTermsCount} new terms</span>
+              <span style="font-size:0.8rem; color:var(--ink-muted); font-weight:600;">{g.lessonCount} lessons • {g.newTermsCount} new terms</span>
             </div>
             <h3>ABRSM Grade {g.grade} Syllabus</h3>
             <p style="font-size:0.9rem; margin:0;">{g.highlights}</p>
-            <div style="font-size:0.82rem; color:var(--ink-muted); margin-top:auto; padding-top:0.5rem; border-top:1px solid var(--border);">
+            <div style="font-size:0.82rem; color:var(--ink-muted); margin-top:auto; padding-top:0.55rem; border-top:1px solid var(--border);">
               <strong>Keys:</strong> {g.maxAccidentals}<br />
               <strong>Clefs:</strong> {g.clefsSummary}
             </div>
@@ -115,20 +164,20 @@ const topicCards = [
 
   <section class="section" id="interactive-tools">
     <div class="container">
-      <h2>Interactive Tools &amp; Practice</h2>
+      <h2>Interactive Calculators &amp; Exam Check</h2>
       <div class="grid-3" style="margin-top:1.25rem;">
         <a class="card ref-card-link" href="/tools#key-signatures">
-          <span class="grade-badge">Calculator</span>
+          <span class="grade-badge" style="align-self:flex-start;">Calculator</span>
           <h3>Key Signature Finder</h3>
           <p style="font-size:0.92rem; margin:0;">Pick any major/minor key from 0–6 accidentals with live engraved stave display.</p>
         </a>
         <a class="card ref-card-link" href="/tools#transposition">
-          <span class="grade-badge amber">Calculator</span>
+          <span class="grade-badge amber" style="align-self:flex-start;">Calculator</span>
           <h3>Transposition Converter</h3>
           <p style="font-size:0.92rem; margin:0;">Convert written ↔ concert pitch for B♭, A, F, and E♭ transposing instruments.</p>
         </a>
         <a class="card ref-card-link" href="/grade-5-guide">
-          <span class="grade-badge sage">Quiz</span>
+          <span class="grade-badge sage" style="align-self:flex-start;">Quiz</span>
           <h3>5-Question Readiness Check</h3>
           <p style="font-size:0.92rem; margin:0;">Review the 75-mark Grade 5 pass boundaries and test yourself across 5 core sections.</p>
         </a>

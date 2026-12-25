@@ -1,0 +1,51 @@
+---
+const INSTRUMENTS = [
+  { key: "bb", name: "Clarinet / Trumpet in B♭", interval: "Major 2nd lower", shift: "+2♯ / −2♭", semi: 2, writtenC: "C", sounding: "B♭", color: "cobalt" },
+  { key: "a",  name: "Clarinet in A", interval: "Minor 3rd lower", shift: "+3♯ / −3♭", semi: 3, writtenC: "C", sounding: "A", color: "sage" },
+  { key: "f",  name: "French Horn / Cor Anglais in F", interval: "Perfect 5th lower", shift: "+1♯ / −1♭", semi: 7, writtenC: "C", sounding: "F", color: "amber" },
+  { key: "eb", name: "Alto Saxophone in E♭", interval: "Major 6th lower", shift: "+3♯ / −3♭", semi: 9, writtenC: "C", sounding: "E♭", color: "cobalt" },
+];
+const NOTES = ["C", "C♯", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
+---
+<div class="visual-stage" data-trans-widget>
+  <div class="visual-stage-head">
+    <div>
+      <span class="eyebrow amber" style="margin-bottom:0.35rem;">Interactive Pitch Offset Map</span>
+      <h3 style="margin:0;">Sounds Lower → Write Higher</h3>
+    </div>
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+      <select data-tw-dir aria-label="Conversion direction" style="width:auto; padding:0.42rem 0.7rem; font-size:0.84rem;">
+        <option value="to-sounding">Written → Sounding</option>
+        <option value="to-written">Sounding → Written</option>
+      </select>
+      <select data-tw-note aria-label="Starting note" style="width:auto; padding:0.42rem 0.7rem; font-size:0.84rem;">
+        {NOTES.map((n) => <option value={n} selected={n === "C"}>{n}</option>)}
+      </select>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:0.9rem; gap:0.9rem;">
+    {INSTRUMENTS.map((inst) => (
+      <div class={`trans-card tone-${inst.color}`} data-tw-card data-semi={String(inst.semi)} data-name={inst.name}>
+        <div class="trans-card-head">
+          <strong>{inst.name}</strong>
+          <span class="grade-badge">{inst.shift}</span>
+        </div>
+        <div class="trans-arrow-row">
+          <div class="trans-note-box">
+            <small data-tw-from-lbl>Written</small>
+            <span data-tw-from>C</span>
+          </div>
+          <div class="trans-arrow">
+            <span class="arrow-line"></span>
+            <small data-tw-iv>{inst.interval}</small>
+          </div>
+          <div class="trans-note-box accent">
+            <small data-tw-to-lbl>Sounding</small>
+            <span data-tw-to>{inst.sounding}</span>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>

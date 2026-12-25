@@ -11,6 +11,9 @@ export const RHYTHM_HARMONY_TOPICS: ReferenceTopic[] = [
     eyebrowTone: "forest",
     strand: "Rhythm",
     grades: "Grades 1–5",
+    heroImage: "/images/reference/chromaticly-ref-rhythm.webp",
+    visualKind: "rhythm",
+    featureTag: "UK/US Pyramid & Pulse",
     lead: "Every note value, rest rule, time signature classification, beaming rule, and simple-to-compound rewrite formula tested across ABRSM Grades 1–5.",
     quickAnswer:
       "Simple metres have beats divisible by 2 (top number 2, 3, or 4). Compound metres have dotted beats divisible by 3 (top number 6, 9, or 12—divide the top by 3 to count the beats). Irregular metres (5 or 7 on top, such as 5/4, 5/8, 7/4, 7/8) group unequally into 2s and 3s shown by the beaming.",
@@ -85,6 +88,32 @@ export const RHYTHM_HARMONY_TOPICS: ReferenceTopic[] = [
         ],
       },
     ],
+    miniQuiz: [
+      {
+        question: "How is 9/8 classified?",
+        choices: [
+          { label: "Compound triple", correct: true, explain: "Divide the top number 9 by 3 = 3 dotted-crotchet beats per bar." },
+          { label: "Simple triple", correct: false, explain: "Simple triple has 3 plain beats (like 3/4 or 3/8); 9/8 beats divide in threes." },
+          { label: "Irregular", correct: false, explain: "Irregular metres have 5 or 7 on top (5/4, 7/8), not 9." },
+        ],
+      },
+      {
+        question: "When rewriting a bar from 2/4 into 6/8, how do durations scale?",
+        choices: [
+          { label: "Multiply by 3/2 (add dots to plain beats)", correct: true, explain: "Plain crotchets become dotted crotchets, and quaver triplets become three ordinary quavers." },
+          { label: "Multiply by 2/3", correct: false, explain: "2/3 is for converting compound (6/8) back to simple (2/4)." },
+          { label: "Double every value", correct: false, explain: "Doubling changes 2/4 into 2/2 (cut common time), not 6/8." },
+        ],
+      },
+      {
+        question: "How many crotchet beats does a double-dotted minim last in 4/4?",
+        choices: [
+          { label: "3½ beats", correct: true, explain: "Minim (2) + first dot (1) + second dot (½) = 3½ beats." },
+          { label: "3 beats", correct: false, explain: "3 beats is a single-dotted minim." },
+          { label: "4 beats", correct: false, explain: "A semibreve lasts 4 beats; the second dot adds half of the first dot (½), not a whole beat." },
+        ],
+      },
+    ],
     pitfalls: [
       "Calling 6/8 'simple sextuple'—it is compound duple (2 dotted-crotchet beats per bar).",
       "Beaming quavers across beats 2 and 3 in 4/4 time, which hides the halfway division of the bar.",
@@ -130,6 +159,9 @@ export const RHYTHM_HARMONY_TOPICS: ReferenceTopic[] = [
     eyebrowTone: "amber",
     strand: "Intervals",
     grades: "Grades 1–5",
+    heroImage: "/images/reference/chromaticly-ref-intervals.webp",
+    visualKind: "intervals",
+    featureTag: "2-Octave Audio Keyboard",
     lead: "Name any simple or compound interval between any two notes—with or without a key signature—across treble, bass, alto, and tenor clefs.",
     quickAnswer:
       "Intervals divide into two families: Perfect (1st, 4th, 5th, 8th) and Major/Minor (2nd, 3rd, 6th, 7th). To name a compound interval larger than an octave, bring the upper note down by an octave, name the simple interval, and add 7 to the number (keeping the exact same quality). Example: major 3rd + 7 = major 10th (compound major 3rd).",
@@ -217,6 +249,32 @@ export const RHYTHM_HARMONY_TOPICS: ReferenceTopic[] = [
         tip: "Always count letter names FIRST to lock in the number—C to A♭ is a minor 6th, never an augmented 5th, even though both span 8 semitones.",
       },
     ],
+    miniQuiz: [
+      {
+        question: "What is the compound equivalent of a minor 6th?",
+        choices: [
+          { label: "Minor 13th", correct: true, explain: "Add 7 to the number (6 + 7 = 13) and keep the exact same quality (minor)." },
+          { label: "Minor 14th", correct: false, explain: "Adding 8 is a classic trap—remember the bottom note isn't counted twice." },
+          { label: "Major 13th", correct: false, explain: "Quality never changes when adding an octave." },
+        ],
+      },
+      {
+        question: "What is the interval from C4 up to A♯4?",
+        choices: [
+          { label: "Augmented 6th", correct: true, explain: "C–A is a major 6th; raising A to A♯ widens it by one semitone to augmented 6th." },
+          { label: "Minor 7th", correct: false, explain: "A minor 7th is spelled C–B♭ (7 letters). C–A♯ spans 6 letters." },
+          { label: "Major 6th", correct: false, explain: "Major 6th is C–A♮; the sharp enlarges the interval by a semitone." },
+        ],
+      },
+      {
+        question: "Which interval numbers belong to the Perfect family?",
+        choices: [
+          { label: "1st, 4th, 5th, and 8th", correct: true, explain: "These four intervals can only be perfect, diminished, or augmented—never major or minor." },
+          { label: "2nd, 3rd, 6th, and 7th", correct: false, explain: "Those four belong to the major/minor family." },
+          { label: "4th and 5th only", correct: false, explain: "Unisons (1st) and octaves (8th) are also part of the perfect family." },
+        ],
+      },
+    ],
     pitfalls: [
       "Adding 8 instead of 7 when converting simple to compound intervals (a 3rd plus an octave is a 10th, not an 11th).",
       "Ignoring the key signature or earlier accidentals in the same bar when working out the interval.",
@@ -262,6 +320,9 @@ export const RHYTHM_HARMONY_TOPICS: ReferenceTopic[] = [
     eyebrowTone: "forest",
     strand: "Chords & Cadences",
     grades: "Grades 4–5",
+    heroImage: "/images/reference/chromaticly-ref-chords.webp",
+    visualKind: "chords",
+    featureTag: "Playable Cadence Lab",
     lead: "Identify any Grade 5 chord, its exact inversion (a, b, or c), and every cadence progression quickly by checking the bass note first.",
     quickAnswer:
       "Grade 5 tests chords I (tonic), II (supertonic), IV (subdominant), and V (dominant) in root position (a, root in bass), 1st inversion (b, 3rd in bass), and 2nd inversion (c, 5th in bass). Perfect cadence = V → I, Plagal cadence = IV → I, and Imperfect cadence ends on V (e.g., I → V, II → V, or IV → V).",
@@ -331,6 +392,32 @@ export const RHYTHM_HARMONY_TOPICS: ReferenceTopic[] = [
             note: "Both G (bass) and tonic C resolving from V (G–B–D) to I (C–E–G).",
             staffwidth: 360,
           },
+        ],
+      },
+    ],
+    miniQuiz: [
+      {
+        question: "In D major, the notes F♯ (bass), A, and D form which chord and inversion?",
+        choices: [
+          { label: "Ib (tonic 1st inversion)", correct: true, explain: "Stack in 3rds: D–F♯–A = chord I. The 3rd (F♯) is in the bass → 1st inversion (b)." },
+          { label: "Ia (tonic root position)", correct: false, explain: "Root position requires D in the bass, not F♯." },
+          { label: "Ic (tonic 2nd inversion)", correct: false, explain: "2nd inversion requires the 5th (A) in the bass." },
+        ],
+      },
+      {
+        question: "Which progression is an Imperfect cadence in G major?",
+        choices: [
+          { label: "C major → D major (IV → V)", correct: true, explain: "Any phrase ending on the dominant chord (V) forms an imperfect cadence." },
+          { label: "D major → G major (V → I)", correct: false, explain: "V → I is a Perfect cadence." },
+          { label: "C major → G major (IV → I)", correct: false, explain: "IV → I is a Plagal ('Amen') cadence." },
+        ],
+      },
+      {
+        question: "What bass note sits at the bottom of a cadential 2nd-inversion chord (Ic) in C major?",
+        choices: [
+          { label: "G (the 5th of chord I)", correct: true, explain: "Chord I is C–E–G, so 2nd inversion (c) puts the 5th (G) in the bass." },
+          { label: "E (the 3rd of chord I)", correct: false, explain: "E in the bass is 1st inversion (Ib), not Ic." },
+          { label: "C (the root)", correct: false, explain: "C in the bass is root position (Ia)." },
         ],
       },
     ],

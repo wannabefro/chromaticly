@@ -1,0 +1,46 @@
+---
+const CLEFS = [
+  { key: "treble", name: "Treble (G)", anchor: "2nd line = G4", c4Y: 90, symbol: "𝄞", symY: 64, symSize: 52, notes: { F3: { y: 120, desc: "3 ledger lines below" }, A3: { y: 105, desc: "2 ledger lines below" }, C4: { y: 90, desc: "1st ledger line below" }, E4: { y: 75, desc: "1st (bottom) line" }, G4: { y: 60, desc: "2nd line (clef curl)" } } },
+  { key: "alto",   name: "Alto (C)",   anchor: "3rd line = C4", c4Y: 45, symbol: "𝄡", symY: 60, symSize: 44, notes: { F3: { y: 75, desc: "1st (bottom) line" }, A3: { y: 60, desc: "2nd line" }, C4: { y: 45, desc: "3rd (middle) line" }, E4: { y: 30, desc: "4th line" }, G4: { y: 15, desc: "5th (top) line" } } },
+  { key: "tenor",  name: "Tenor (C)",  anchor: "4th line = C4", c4Y: 30, symbol: "𝄡", symY: 45, symSize: 44, notes: { F3: { y: 60, desc: "2nd line" }, A3: { y: 45, desc: "3rd line" }, C4: { y: 30, desc: "4th line" }, E4: { y: 15, desc: "5th (top) line" }, G4: { y: 0, desc: "Space above top line" } } },
+  { key: "bass",   name: "Bass (F)",   anchor: "4th line = F3", c4Y: 0,  symbol: "𝄢", symY: 46, symSize: 44, notes: { F3: { y: 30, desc: "4th line (between dots)" }, A3: { y: 15, desc: "5th (top) line" }, C4: { y: 0, desc: "1st ledger line above" }, E4: { y: -15, desc: "2nd ledger line above" }, G4: { y: -30, desc: "3rd ledger line above" } } },
+];
+const PITCHES = ["F3", "A3", "C4", "E4", "G4"] as const;
+const LINE_YS = [15, 30, 45, 60, 75];
+---
+<div class="visual-stage" data-clef-widget>
+  <div class="visual-stage-head">
+    <div>
+      <span class="eyebrow" style="margin-bottom:0.35rem;">Interactive Visual Explorer</span>
+      <h3 style="margin:0;">One Pitch Across All Four Clefs</h3>
+    </div>
+    <div class="pill-row" style="margin-top:0;" data-clef-pitches>
+      {PITCHES.map((p) => (
+        <button class={`chip-btn${p === "C4" ? " is-active" : ""}`} type="button" data-clef-pitch={p}>
+          {p === "C4" ? "Middle C (C4)" : p}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="clef-cards-grid">
+    {CLEFS.map((c) => (
+      <div class="clef-align-card" data-clef-card={c.key} data-notes-json={JSON.stringify(c.notes)}>
+        <div class="clef-card-head">
+          <strong>{c.name}</strong>
+          <span>{c.anchor}</span>
+        </div>
+        <svg viewBox="0 -38 180 170" class="clef-align-svg" role="img" aria-label={`${c.name} stave position`}>
+          {LINE_YS.map((y) => (
+            <line x1="12" y1={y} x2="168" y2={y} stroke="#18181B" stroke-width="1.2" opacity="0.72" />
+          ))}
+          <text x="20" y={c.symY} font-size={c.symSize} fill="#18181B" font-family="Bravura, Apple Symbols, serif">{c.symbol}</text>
+          <g data-clef-ledgers></g>
+          <ellipse cx="114" cy={c.c4Y} rx="9.5" ry="6.8" fill="#1E4FD6" data-clef-notehead transform={`rotate(-18 114 ${c.c4Y})`} />
+          <circle cx="114" cy={c.c4Y} r="16" fill="none" stroke="#1E4FD6" stroke-width="1.5" opacity="0.28" data-clef-ring />
+        </svg>
+        <div class="clef-card-pos" data-clef-desc>{c.notes.C4.desc}</div>
+      </div>
+    ))}
+  </div>
+</div>
