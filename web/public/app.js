@@ -68,17 +68,107 @@
     updateUCAS();
   }
 
-  // UK/US Note-Value & Italian Terms Glossary Filter
+  // Key Signature & Relative Minor Finder
+  const keysigSelect = document.getElementById("keysig-select");
+  if (keysigSelect) {
+    const keyData = {
+      "0":  { major: "C Major",  minor: "A Minor",   acc: "None (0 sharps, 0 flats)", tip: "In A harmonic minor, raise the 7th degree (G → G♯) with an accidental." },
+      "1s": { major: "G Major",  minor: "E Minor",   acc: "F♯ (1 sharp)", tip: "In E harmonic minor, raise the 7th degree (D → D♯) with an accidental." },
+      "2s": { major: "D Major",  minor: "B Minor",   acc: "F♯, C♯ (2 sharps)", tip: "In B harmonic minor, raise the 7th degree (A → A♯) with an accidental." },
+      "3s": { major: "A Major",  minor: "F♯ Minor",  acc: "F♯, C♯, G♯ (3 sharps)", tip: "In F♯ harmonic minor, raise the 7th degree (E → E♯) with an accidental." },
+      "4s": { major: "E Major",  minor: "C♯ Minor",  acc: "F♯, C♯, G♯, D♯ (4 sharps)", tip: "In C♯ harmonic minor, raise the 7th degree (B → B♯) with an accidental." },
+      "5s": { major: "B Major",  minor: "G♯ Minor",  acc: "F♯, C♯, G♯, D♯, A♯ (5 sharps)", tip: "In G♯ harmonic minor, raise the 7th degree (F♯ → F𝄪 double sharp) with an accidental." },
+      "6s": { major: "F♯ Major", minor: "D♯ Minor",  acc: "F♯, C♯, G♯, D♯, A♯, E♯ (6 sharps)", tip: "In D♯ harmonic minor, raise the 7th degree (C♯ → C𝄪 double sharp) with an accidental." },
+      "1f": { major: "F Major",  minor: "D Minor",   acc: "B♭ (1 flat)", tip: "In D harmonic minor, raise the 7th degree (C → C♯) with an accidental." },
+      "2f": { major: "B♭ Major", minor: "G Minor",   acc: "B♭, E♭ (2 flats)", tip: "In G harmonic minor, raise the 7th degree (F → F♯) with an accidental." },
+      "3f": { major: "E♭ Major", minor: "C Minor",   acc: "B♭, E♭, A♭ (3 flats)", tip: "In C harmonic minor, raise the 7th degree (B♭ → B♮) with an accidental." },
+      "4f": { major: "A♭ Major", minor: "F Minor",   acc: "B♭, E♭, A♭, D♭ (4 flats)", tip: "In F harmonic minor, raise the 7th degree (E♭ → E♮) with an accidental." },
+      "5f": { major: "D♭ Major", minor: "B♭ Minor",  acc: "B♭, E♭, A♭, D♭, G♭ (5 flats)", tip: "In B♭ harmonic minor, raise the 7th degree (A♭ → A♮) with an accidental." },
+      "6f": { major: "G♭ Major", minor: "E♭ Minor",  acc: "B♭, E♭, A♭, D♭, G♭, C♭ (6 flats)", tip: "In E♭ harmonic minor, raise the 7th degree (D♭ → D♮) with an accidental." },
+    };
+
+    const updateKeySig = () => {
+      const d = keyData[keysigSelect.value];
+      if (!d) return;
+      document.getElementById("ks-major").textContent = d.major;
+      document.getElementById("ks-minor").textContent = d.minor;
+      document.getElementById("ks-accidentals").textContent = d.acc;
+      document.getElementById("ks-tip").textContent = d.tip;
+    };
+    keysigSelect.addEventListener("change", updateKeySig);
+    updateKeySig();
+  }
+
+  // Transposing Instruments Calculator
+  const trTool = document.querySelector("[data-transpose-tool]");
+  if (trTool) {
+    const pitchMap = { "C": 0, "C#": 1, "Db": 1, "D": 2, "Eb": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "Ab": 8, "A": 9, "Bb": 10, "B": 11 };
+    const sharpNames = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
+    const displayNote = (n) => n.replace("#", "♯").replace("b", "♭");
+    const instRules = {
+      bb: { name: "Clarinet / Trumpet in B♭", interval: "major 2nd", semitones: 2 },
+      a:  { name: "Clarinet in A", interval: "minor 3rd", semitones: 3 },
+      f:  { name: "French Horn / Cor Anglais in F", interval: "perfect 5th", semitones: 7 },
+      eb: { name: "Alto Saxophone in E♭", interval: "major 6th", semitones: 9 },
+    };
+
+    const updateTranspose = () => {
+      const instKey = document.getElementById("tr-instrument").value;
+      const dir = document.getElementById("tr-direction").value;
+      const note = document.getElementById("tr-note").value;
+      const rule = instRules[instKey];
+      const base = pitchMap[note];
+      const shifted = dir === "to-sounding"
+        ? (base - rule.semitones + 12) % 12
+        : (base + rule.semitones) % 12;
+      const outNote = sharpNames[shifted];
+
+      document.getElementById("tr-result").textContent = outNote;
+      const exp = document.getElementById("tr-explanation");
+      if (dir === "to-sounding") {
+        exp.innerHTML = `${rule.name} sounds a <strong>${rule.interval} lower</strong> than written. Written <strong>${displayNote(note)}</strong> sounds concert <strong>${outNote}</strong>.`;
+      } else {
+        exp.innerHTML = `To sound concert <strong>${displayNote(note)}</strong> on ${rule.name}, write a <strong>${rule.interval} higher</strong>: <strong>${outNote}</strong>.`;
+      }
+    };
+
+    trTool.addEventListener("change", updateTranspose);
+    updateTranspose();
+  }
+
+  // UK/US Note-Value & Italian Terms Glossary Filter + Category Pills
   const glossarySearch = document.querySelector("[data-glossary-search]");
   const glossaryRows = document.querySelectorAll("[data-glossary-row]");
-  if (glossarySearch && glossaryRows.length) {
-    glossarySearch.addEventListener("input", () => {
-      const q = glossarySearch.value.trim().toLowerCase();
-      glossaryRows.forEach((row) => {
-        const text = row.textContent.toLowerCase();
-        row.style.display = text.includes(q) ? "" : "none";
+  const glossaryFilterWrap = document.querySelector("[data-glossary-filters]");
+  let activeGlossaryCat = "all";
+
+  const applyGlossaryFilter = () => {
+    const q = glossarySearch ? glossarySearch.value.trim().toLowerCase() : "";
+    glossaryRows.forEach((row) => {
+      const cat = row.getAttribute("data-cat");
+      const matchesCat = activeGlossaryCat === "all" || cat === activeGlossaryCat;
+      const matchesText = row.textContent.toLowerCase().includes(q);
+      row.style.display = matchesCat && matchesText ? "" : "none";
+    });
+  };
+
+  if (glossaryFilterWrap) {
+    glossaryFilterWrap.querySelectorAll("button[data-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeGlossaryCat = btn.getAttribute("data-cat");
+        glossaryFilterWrap.querySelectorAll("button").forEach((b) => {
+          b.classList.remove("btn-primary");
+          b.classList.add("btn-secondary");
+        });
+        btn.classList.remove("btn-secondary");
+        btn.classList.add("btn-primary");
+        applyGlossaryFilter();
       });
     });
+  }
+
+  if (glossarySearch && glossaryRows.length) {
+    glossarySearch.addEventListener("input", applyGlossaryFilter);
   }
 
   // 5-Question Grade 5 Readiness Check (grade-5-guide.html)
