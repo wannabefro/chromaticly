@@ -5,6 +5,7 @@ import SwiftUI
 
 /// Screen 3: Interactive Grand Staff C-Clef Slider + Practice Hub (Labs + 7 Sections + Foundation Repair)
 public struct PracticeView: View {
+    @Environment(AppState.self) private var appState
     @State private var drillRequest: DrillRequest?
     @State private var showClefExplorer = false
     @State private var showTranspositionLab = false
@@ -44,8 +45,9 @@ public struct PracticeView: View {
             }
             .fullScreenCover(item: $drillRequest) { req in
                 ActiveDrillView(
-                    title: req.title,
+                    title: "\(appState.targetGrade.title) · \(req.title)",
                     sections: Array(repeating: req.section, count: 6),
+                    grade: appState.targetGrade,
                     seedOffset: UInt64(req.section.hashValue & 0xFFFF)
                 )
             }

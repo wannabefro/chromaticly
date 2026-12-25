@@ -1,6 +1,44 @@
 import Foundation
 
-/// The seven sections of the 75-mark ABRSM Grade 5 Online Music Theory paper.
+/// Supported ABRSM Online Music Theory exam grades (Grades 1–5, cumulative syllabus).
+public enum ExamGrade: Int, Codable, CaseIterable, Sendable, Identifiable, Comparable {
+    case grade1 = 1
+    case grade2 = 2
+    case grade3 = 3
+    case grade4 = 4
+    case grade5 = 5
+
+    public var id: Int { rawValue }
+
+    public static func < (lhs: ExamGrade, rhs: ExamGrade) -> Bool {
+        lhs.rawValue < rhs.rawValue
+    }
+
+    public var title: String { "Grade \(rawValue)" }
+
+    public var shortLabel: String { "G\(rawValue)" }
+
+    public var subtitle: String {
+        switch self {
+        case .grade1: "Treble & bass · C, G, D, F major · simple time"
+        case .grade2: "Triplets · A, B♭, E♭ major · A, E, D minor"
+        case .grade3: "6/8, 9/8, 12/8 · octave transposition · M/m/P intervals"
+        case .grade4: "Alto clef · 5♯/5♭ · double accidentals · primary triads"
+        case .grade5: "Tenor clef · 6♯/6♭ · inversions & cadences · 75 marks"
+        }
+    }
+
+    /// Official ABRSM online exam duration: 90 mins for Grades 1–3, 2 hours for Grades 4–5.
+    public var mockDurationSeconds: Int {
+        rawValue <= 3 ? 5400 : 7200
+    }
+
+    public var mockDurationLabel: String {
+        rawValue <= 3 ? "90 MINUTES" : "2 HOURS"
+    }
+}
+
+/// The seven sections of the 75-mark ABRSM Online Music Theory paper (Grades 1–5).
 public enum Grade5Section: String, Codable, CaseIterable, Sendable, Identifiable {
     case keysAndScales = "scales_keys"
     case pitchAndTransposition = "pitch"

@@ -6,6 +6,9 @@ import StudyEngine
 @MainActor
 @Observable
 public final class AppState {
+    public var targetGrade: ExamGrade {
+        didSet { UserDefaults.standard.set(targetGrade.rawValue, forKey: "chromaticly.targetGrade") }
+    }
     public var hasCompletedOnboarding: Bool {
         didSet { UserDefaults.standard.set(hasCompletedOnboarding, forKey: "chromaticly.onboarded") }
     }
@@ -35,6 +38,8 @@ public final class AppState {
     private let scheduler = StudyScheduler()
 
     public init() {
+        let savedGrade = UserDefaults.standard.integer(forKey: "chromaticly.targetGrade")
+        self.targetGrade = ExamGrade(rawValue: savedGrade) ?? .grade5
         self.hasCompletedOnboarding = UserDefaults.standard.bool(forKey: "chromaticly.onboarded")
         let ts = UserDefaults.standard.double(forKey: "chromaticly.examDate")
         self.examDate = ts > 0 ? Date(timeIntervalSince1970: ts) : nil

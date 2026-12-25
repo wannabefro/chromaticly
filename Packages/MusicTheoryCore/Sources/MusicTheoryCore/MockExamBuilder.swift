@@ -2,25 +2,32 @@ import Foundation
 
 public struct MockExamPaper: Codable, Sendable, Identifiable {
     public let id: String
+    public let grade: ExamGrade
     public let seed: UInt64
     public let questions: [ExerciseQuestion]
-    /// Official ABRSM Grade 5 online exam duration: 2 hours (7200 seconds).
-    public var durationSeconds: Int = 7200
+    /// Official ABRSM online exam duration: 90 mins (Grades 1–3) or 2 hours (Grades 4–5).
+    public var durationSeconds: Int
 
     public var totalMarks: Int { questions.count }
 
-    /// Builds an exact 75-mark Grade 5 mock exam (15 Keys & Scales + 6 × 10 marks).
-    public static func build(seed: UInt64) -> MockExamPaper {
+    /// Builds an exact 75-mark mock exam (15 Keys & Scales + 6 × 10 marks) for the given grade.
+    public static func build(grade: ExamGrade = .grade5, seed: UInt64) -> MockExamPaper {
         var questions: [ExerciseQuestion] = []
         var offset: UInt64 = 0
         for section in Grade5Section.dashboardOrder {
             for _ in 0..<section.maxMarks {
                 let qSeed = seed &* 1000 &+ offset &+ 1
-                questions.append(Grade5QuestionGenerator.generate(section: section, seed: qSeed))
+                questions.append(Grade5QuestionGenerator.generate(section: section, grade: grade, seed: qSeed))
                 offset += 1
             }
         }
-        return MockExamPaper(id: "mock_\(seed)", seed: seed, questions: questions)
+        return MockExamPaper(
+            id: "mock_g\(grade.rawValue)_\(seed)",
+            grade: grade,
+            seed: seed,
+            questions: questions,
+            durationSeconds: grade.mockDurationSeconds
+        )
     }
 
     public static func grade(paper: MockExamPaper, answers: [String: Int]) -> MockExamResult {

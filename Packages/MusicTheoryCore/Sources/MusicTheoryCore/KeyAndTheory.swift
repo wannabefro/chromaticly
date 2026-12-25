@@ -77,6 +77,41 @@ public struct KeySignature: Codable, Hashable, Sendable, Identifiable {
 
     public static let allGrade5Keys: [KeySignature] = allGrade5MajorKeys + allGrade5MinorKeys
 
+    /// Cumulative ABRSM Major keys for Grades 1–5.
+    public static func majorKeys(for grade: ExamGrade) -> [KeySignature] {
+        let maxCount: Int = switch grade {
+        case .grade1: 2 // C, G, D (+2), F (-1)
+        case .grade2: 3
+        case .grade3: 4
+        case .grade4: 5
+        case .grade5: 6
+        }
+        if grade == .grade1 {
+            return allGrade5MajorKeys.filter { [0, 1, 2, -1].contains($0.accidentalsCount) }
+        }
+        return allGrade5MajorKeys.filter { abs($0.accidentalsCount) <= maxCount }
+    }
+
+    /// Cumulative ABRSM Minor keys for Grades 1–5 (Grade 1 has no minor keys).
+    public static func minorKeys(for grade: ExamGrade) -> [KeySignature] {
+        switch grade {
+        case .grade1:
+            return []
+        case .grade2:
+            return allGrade5MinorKeys.filter { [0, 1, -1].contains($0.accidentalsCount) }
+        case .grade3:
+            return allGrade5MinorKeys.filter { abs($0.accidentalsCount) <= 4 }
+        case .grade4:
+            return allGrade5MinorKeys.filter { abs($0.accidentalsCount) <= 5 }
+        case .grade5:
+            return allGrade5MinorKeys
+        }
+    }
+
+    public static func keys(for grade: ExamGrade) -> [KeySignature] {
+        majorKeys(for: grade) + minorKeys(for: grade)
+    }
+
     /// Relative minor for a major key (and vice versa).
     public var relativePair: KeySignature? {
         let pool = mode == .major ? Self.allGrade5MinorKeys : Self.allGrade5MajorKeys

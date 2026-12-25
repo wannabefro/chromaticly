@@ -86,4 +86,45 @@ struct MusicTheoryCoreTests {
             }
         }
     }
+
+    @Test("Grades 1-5 cumulative syllabus scopes and generators remain strictly grade-accurate")
+    func grades1To5SyllabusAccuracy() {
+        #expect(KeySignature.majorKeys(for: .grade1).count == 4)
+        #expect(KeySignature.minorKeys(for: .grade1).isEmpty)
+        #expect(KeySignature.majorKeys(for: .grade2).count == 7)
+        #expect(KeySignature.minorKeys(for: .grade2).count == 3)
+        #expect(KeySignature.majorKeys(for: .grade3).count == 9)
+        #expect(KeySignature.minorKeys(for: .grade3).count == 9)
+        #expect(KeySignature.majorKeys(for: .grade4).count == 11)
+        #expect(KeySignature.minorKeys(for: .grade4).count == 11)
+        #expect(KeySignature.majorKeys(for: .grade5).count == 13)
+        #expect(KeySignature.minorKeys(for: .grade5).count == 13)
+
+        for grade in ExamGrade.allCases {
+            for section in Grade5Section.dashboardOrder {
+                for seed in UInt64(1)...UInt64(30) {
+                    let q = Grade5QuestionGenerator.generate(section: section, grade: grade, seed: seed)
+                    #expect(!q.prompt.isEmpty)
+                    #expect(q.options.count >= 4)
+                    #expect(q.correctIndex >= 0 && q.correctIndex < q.options.count)
+                    #expect(Set(q.options.map { $0.lowercased() }).count == q.options.count)
+                    for idx in q.options.indices where idx != q.correctIndex {
+                        #expect(q.diagnostic(forSelectedIndex: idx) != nil)
+                    }
+                    if grade <= .grade3, let clef = q.stave?.clef {
+                        #expect(clef == .treble || clef == .bass)
+                    }
+                    if grade == .grade4, let clef = q.stave?.clef {
+                        #expect(clef != .tenor)
+                    }
+                    if grade <= .grade2 && section == .intervals {
+                        #expect(!q.correctAnswer.contains("Augmented") && !q.correctAnswer.contains("Diminished"))
+                    }
+                }
+            }
+            let paper = MockExamPaper.build(grade: grade, seed: 42)
+            #expect(paper.totalMarks == 75)
+            #expect(paper.durationSeconds == (grade.rawValue <= 3 ? 5400 : 7200))
+        }
+    }
 }

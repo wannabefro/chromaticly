@@ -35,8 +35,9 @@ public struct TodayView: View {
             )) {
                 if let plan = activeReviewPlan {
                     ActiveDrillView(
-                        title: "Smart review",
-                        plan: plan
+                        title: "\(appState.targetGrade.title) Smart review",
+                        plan: plan,
+                        grade: appState.targetGrade
                     )
                 }
             }
@@ -50,11 +51,35 @@ public struct TodayView: View {
                 Text("Chromaticly")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(ChromaticlyColor.cobaltAccent)
-                Text("Grade 5 Readiness")
+                Text("\(appState.targetGrade.title) Readiness")
                     .font(.title2.bold())
                     .foregroundStyle(ChromaticlyColor.inkPrimary)
             }
             Spacer()
+            Menu {
+                ForEach(ExamGrade.allCases) { grade in
+                    Button {
+                        appState.targetGrade = grade
+                    } label: {
+                        if grade == appState.targetGrade {
+                            Label(grade.title, systemImage: "checkmark")
+                        } else {
+                            Text(grade.title)
+                        }
+                    }
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(appState.targetGrade.shortLabel)
+                        .font(.caption.weight(.bold))
+                    Image(systemName: "chevron.down")
+                        .font(.caption2.weight(.semibold))
+                }
+                .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(ChromaticlyColor.cobaltAccent.opacity(0.10), in: Capsule())
+            }
             if let days = appState.daysUntilExam {
                 Label("\(days)d left", systemImage: "calendar")
                     .font(.caption.weight(.semibold))

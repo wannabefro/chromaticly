@@ -23,6 +23,7 @@ public struct MockExamActivityAttributes: ActivityAttributes {
 }
 
 public struct MocksView: View {
+    @Environment(AppState.self) private var appState
     @State private var activePaper: MockExamPaper?
     @State private var pastResults: [MockExamResult] = []
 
@@ -39,7 +40,7 @@ public struct MocksView: View {
                     DuoAdaptiveSplitView {
                         AlabasterCard(showStaffWatermark: true) {
                             VStack(alignment: .leading, spacing: 12) {
-                                Text("75 MARKS · 2 HOURS · 7 SECTIONS")
+                                Text("75 MARKS · \(appState.targetGrade.mockDurationLabel) · 7 SECTIONS")
                                     .font(.caption2.weight(.bold))
                                     .tracking(1.1)
                                     .foregroundStyle(ChromaticlyColor.cobaltAccent)
@@ -47,7 +48,7 @@ public struct MocksView: View {
                                     .padding(.vertical, 4)
                                     .background(ChromaticlyColor.cobaltAccent.opacity(0.08), in: Capsule())
 
-                                Text("ABRSM Grade 5 Mock Paper")
+                                Text("ABRSM \(appState.targetGrade.title) Mock Paper")
                                     .font(.title3.bold())
                                     .foregroundStyle(ChromaticlyColor.inkPrimary)
                                 Text("Full exam conditions: no hints, no coaching, and no timer pauses — just like exam day.")
@@ -55,7 +56,7 @@ public struct MocksView: View {
                                     .foregroundStyle(ChromaticlyColor.inkSecondary)
 
                                 Button("Begin 75-mark paper") {
-                                    activePaper = MockExamPaper.build(seed: UInt64(Date().timeIntervalSince1970))
+                                    activePaper = MockExamPaper.build(grade: appState.targetGrade, seed: UInt64(Date().timeIntervalSince1970))
                                 }
                                 .buttonStyle(ChromaticlyPrimaryButtonStyle())
                             }

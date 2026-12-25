@@ -32,13 +32,23 @@ public struct TermEntry: Codable, Hashable, Sendable, Identifiable {
 }
 
 public enum Grade5QuestionGenerator {
-    /// Generates a deterministic Grade 5 question covering the full official ABRSM Grade 5 syllabus.
+    /// Generates a deterministic question covering the official ABRSM syllabus for `grade` (Grades 1–5).
     public static func generate(
         section: Grade5Section,
+        grade: ExamGrade = .grade5,
         seed: UInt64,
         includeFoundationRepair: Bool = false,
         pedagogicalReason: String? = nil
     ) -> ExerciseQuestion {
+        if grade != .grade5 {
+            return Grade1To4QuestionGenerator.generate(
+                section: section,
+                grade: grade,
+                seed: seed,
+                includeFoundationRepair: includeFoundationRepair,
+                pedagogicalReason: pedagogicalReason
+            )
+        }
         var rng = SeededRNG(seed: seed)
         switch section {
         case .keysAndScales:
@@ -90,6 +100,7 @@ public enum Grade5QuestionGenerator {
     /// Generates a targeted question for a specific curriculum atom ID (e.g. from `grade5-lessons.json`).
     public static func generate(
         forAtomID atomID: String,
+        grade: ExamGrade = .grade5,
         seed: UInt64,
         isFoundationRepair: Bool = false,
         pedagogicalReason: String? = nil
@@ -97,6 +108,7 @@ public enum Grade5QuestionGenerator {
         let section = CurriculumStore.shared.lesson(containingAtom: atomID)?.section ?? .keysAndScales
         return generate(
             section: section,
+            grade: grade,
             seed: seed,
             includeFoundationRepair: isFoundationRepair,
             pedagogicalReason: pedagogicalReason
@@ -1173,7 +1185,7 @@ public enum Grade5QuestionGenerator {
         )
     }
 
-    private static func shuffleOptions(
+    static func shuffleOptions(
         correct: String,
         distractors: [String],
         rng: inout SeededRNG

@@ -24,25 +24,27 @@ public struct ActiveDrillView: View {
 
     private let coachingEngine = CoachingEngine()
 
-    public init(title: String, sections: [Grade5Section], seedOffset: UInt64 = 100) {
+    public init(title: String, sections: [Grade5Section], grade: ExamGrade = .grade5, seedOffset: UInt64 = 100) {
         self.title = title
         let base = UInt64(Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 1000))
         self.questions = sections.enumerated().map { idx, section in
             Grade5QuestionGenerator.generate(
                 section: section,
+                grade: grade,
                 seed: seedOffset + UInt64(idx) * 17 + base
             )
         }
     }
 
-    public init(title: String, plan: [ReviewTarget], seedOffset: UInt64 = 200) {
+    public init(title: String, plan: [ReviewTarget], grade: ExamGrade = .grade5, seedOffset: UInt64 = 200) {
         self.title = title
         let base = UInt64(Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 1000))
         self.questions = plan.enumerated().map { idx, target in
             let seed = seedOffset + UInt64(idx) * 17 + base
-            if let atomID = target.atomID {
+            if let atomID = target.atomID, grade == .grade5 {
                 return Grade5QuestionGenerator.generate(
                     forAtomID: atomID,
+                    grade: grade,
                     seed: seed,
                     isFoundationRepair: target.isFoundationRepair,
                     pedagogicalReason: target.reason
@@ -50,6 +52,7 @@ public struct ActiveDrillView: View {
             }
             return Grade5QuestionGenerator.generate(
                 section: target.section,
+                grade: grade,
                 seed: seed,
                 includeFoundationRepair: target.isFoundationRepair,
                 pedagogicalReason: target.reason
