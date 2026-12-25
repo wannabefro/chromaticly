@@ -1285,6 +1285,7 @@ input[type="text"], input[type="search"], select {
 .orch-detail-panel { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; }
 
 /* Flashcard Mode */
+.flashcard-stage[hidden], [data-dict-table-wrap][hidden] { display: none !important; }
 .flashcard-stage { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 1rem 0 0.5rem; }
 .flashcard {
   width: 100%;
