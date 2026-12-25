@@ -19,7 +19,10 @@ let package = Package(
     targets: [
         .target(
             name: "AudioKitEngine",
-            dependencies: ["MusicTheoryCore"]
+            dependencies: ["MusicTheoryCore"],
+            resources: [
+                .process("Resources"),
+            ]
         ),
         .testTarget(
             name: "AudioKitEngineTests",
