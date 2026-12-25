@@ -19,3 +19,8 @@ Chromaticly.xcodeproj/
 
 # Beads / local tools
 .beads/dolt/
+
+# Web (Astro)
+web/node_modules/
+web/dist/
+web/.astro/

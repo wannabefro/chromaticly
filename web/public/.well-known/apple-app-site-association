@@ -1,0 +1,19 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": ["FLLTUK7A7C.com.chromaticly.app"],
+        "components": [
+          { "/": "/drill", "comment": "Deep link to active Grade 5 drill" },
+          { "/": "/transposition-lab", "comment": "Deep link to Transposition Lab" },
+          { "/": "/clef-explorer", "comment": "Deep link to 11-line Grand Staff C-Clef Slider" },
+          { "/": "/mock-exam", "comment": "Deep link to 75-mark Mock Exam" }
+        ]
+      }
+    ]
+  },
+  "appclips": {
+    "apps": ["FLLTUK7A7C.com.chromaticly.app.Clip"]
+  }
+}

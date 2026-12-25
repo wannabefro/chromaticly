@@ -1,0 +1,123 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout
+  title="ABRSM Grade 5 Pass Mark & 75-Mark Exam Guide | Chromaticly"
+  description="Complete breakdown of the 75-mark ABRSM Grade 5 Online Music Theory exam: 50 Pass, 60 Merit, 65 Distinction, 7 sections, and a free 5-question readiness check."
+  canonicalPath="/grade-5-guide.html"
+  appArgument="https://chromaticly.app/mock-exam"
+  activeNav="grade-5-guide"
+>
+<section class="hero">
+      <div class="container">
+        <span class="eyebrow">ABRSM Online Music Theory Format</span>
+        <h1>Grade 5 Pass Marks &amp; 75-Mark Paper Guide</h1>
+        <p class="lead">
+          The online ABRSM Grade 5 Music Theory exam is a 2-hour, 100% objective 75-mark paper. Every mark counts equally—and Keys &amp; Scales (15 marks) is the single biggest section.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container grid-3">
+        <div class="card">
+          <div class="stat-value">50 / 75</div>
+          <h3>Pass (66.7%)</h3>
+          <p>Unlocks ABRSM Grades 6, 7, and 8 Practical exams.</p>
+        </div>
+        <div class="card">
+          <div class="stat-value">60 / 75</div>
+          <h3>Merit (80.0%)</h3>
+          <p>Strong command of clefs, compound intervals, and chords.</p>
+        </div>
+        <div class="card">
+          <div class="stat-value">65 / 75</div>
+          <h3>Distinction (86.7%)</h3>
+          <p>Near-fluent reading across all 4 clefs and 6-accidental keys.</p>
+        </div>
+      </div>
+
+      <div class="container" style="margin-top:2rem;">
+        <div class="card">
+          <h2>The 7 Exam Sections (15 + 6×10 = 75 marks)</h2>
+          <table>
+            <thead>
+              <tr><th>Section</th><th>Marks</th><th>Why It Matters</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Keys &amp; Scales</td><td class="mono">15</td><td>Biggest section—includes up to 6 sharps/flats, harmonic &amp; melodic minor, chromatic scales, and technical degrees.</td></tr>
+              <tr><td>Rhythm</td><td class="mono">10</td><td>Irregular metres (5/4, 7/8), duplets/triplets, rest grouping, and double/half-value rewriting.</td></tr>
+              <tr><td>Pitch &amp; Transposition</td><td class="mono">10</td><td>Alto &amp; tenor clefs, enharmonic equivalents (𝄪/𝄫), and Clarinet/Trumpet/Horn transposition.</td></tr>
+              <tr><td>Intervals</td><td class="mono">10</td><td>Simple &amp; compound intervals (up to 15th) across treble, bass, alto, and tenor clefs.</td></tr>
+              <tr><td>Chords &amp; Cadences</td><td class="mono">10</td><td>Chords I, II, IV, V in root/1st/2nd inversions (`a`/`b`/`c`) and Perfect/Plagal/Imperfect cadences.</td></tr>
+              <tr><td>Terms, Signs &amp; Instruments</td><td class="mono">10</td><td>Italian, French &amp; German terms, ornaments (acciaccatura/appoggiatura/turn/mordent), and orchestral facts.</td></tr>
+              <tr><td>Music in Context</td><td class="mono">10</td><td>Reading a real score excerpt to identify key, transposition, dynamics, and cadences in context.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container" data-readiness-quiz>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
+          <div>
+            <h2>5-Question Grade 5 Readiness Check</h2>
+            <p style="margin:0;">Test yourself right here, then continue in the iOS app.</p>
+          </div>
+          <div class="card mono" style="padding:0.6rem 1rem;">Score: <strong id="quiz-score">0 / 5</strong></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card" data-q-index="1">
+            <h3>1. Keys &amp; Scales</h3>
+            <p>Which minor key has 4 sharps in its key signature?</p>
+            <button class="choice-btn" type="button" data-q-correct="true" data-q-explain="E major has 4 sharps; its relative minor (3 semitones down) is C♯ minor.">C♯ minor</button>
+            <button class="choice-btn" type="button" data-q-correct="false" data-q-explain="F♯ minor has 3 sharps; C♯ minor has 4 sharps.">F♯ minor</button>
+            <button class="choice-btn" type="button" data-q-correct="false" data-q-explain="G♯ minor has 5 sharps; C♯ minor has 4 sharps.">G♯ minor</button>
+            <div class="hint-box" data-q-feedback hidden></div>
+          </div>
+
+          <div class="card" data-q-index="2">
+            <h3>2. Rhythm</h3>
+            <p>How is the time signature 7/8 classified?</p>
+            <button class="choice-btn" type="button" data-q-correct="false" data-q-explain="7 beats cannot divide into equal 2s or 3s, so it is irregular septuple.">Compound triple</button>
+            <button class="choice-btn" type="button" data-q-correct="true" data-q-explain="7 quaver beats per bar = irregular septuple time.">Irregular septuple</button>
+            <button class="choice-btn" type="button" data-q-correct="false" data-q-explain="Quintuple means 5 beats per bar; 7 beats is septuple.">Irregular quintuple</button>
+            <div class="hint-box" data-q-feedback hidden></div>
+          </div>
+
+          <div class="card" data-q-index="3">
+            <h3>3. Pitch &amp; Clefs</h3>
+            <p>In the tenor clef, which line represents Middle C (C4)?</p>
+            <button class="choice-btn" type="button" data-q-correct="false" data-q-explain="The 3rd line is Middle C in the alto clef; tenor clef puts C4 on the 4th line.">3rd line</button>
+            <button class="choice-btn" type="button" data-q-correct="true" data-q-explain="Tenor clef centres Middle C (C4) on the 4th line from the bottom.">4th line</button>
+            <button class="choice-btn" type="button" data-q-correct="false" data-q-explain="Tenor clef puts Middle C on the 4th line.">2nd line</button>
+            <div class="hint-box" data-q-feedback hidden></div>
+          </div>
+
+          <div class="card" data-q-index="4">
+            <h3>4. Chords &amp; Cadences</h3>
+            <p>In any major key, which chord progression forms a Plagal cadence?</p>
+            <button class="choice-btn" type="button" data-q-correct="false" data-q-explain="V → I is a Perfect cadence.">V → I</button>
+            <button class="choice-btn" type="button" data-q-correct="true" data-q-explain="IV → I (subdominant to tonic) is the Plagal ('Amen') cadence.">IV → I</button>
+            <button class="choice-btn" type="button" data-q-correct="false" data-q-explain="Ending on V is an Imperfect cadence.">I → V</button>
+            <div class="hint-box" data-q-feedback hidden></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:1.25rem;" data-q-index="5">
+          <h3>5. Terms &amp; Instruments</h3>
+          <p>Which orchestral woodwind instrument uses a single reed and sounds a major 2nd or minor 3rd lower than written?</p>
+          <button class="choice-btn" type="button" data-q-correct="true" data-q-explain="Clarinet (in B♭ or A) uses a single reed and transposes down by a major 2nd or minor 3rd.">Clarinet</button>
+          <button class="choice-btn" type="button" data-q-correct="false" data-q-explain="Oboe uses a double reed and is non-transposing.">Oboe</button>
+          <button class="choice-btn" type="button" data-q-correct="false" data-q-explain="Bassoon uses a double reed and reads bass/tenor clef at concert pitch.">Bassoon</button>
+          <div class="hint-box" data-q-feedback hidden></div>
+        </div>
+
+        <div class="cta-row" style="margin-top:1.5rem;">
+          <a class="btn btn-primary" href="https://chromaticly.app/drill">Continue full Grade 5 drill in Chromaticly</a>
+        </div>
+      </div>
+    </section>
+</BaseLayout>

@@ -1,0 +1,106 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout
+  title="Free Music Theory Tools \u2014 UCAS Tariff Calculator & Glossary | Chromaticly"
+  description="Calculate your combined UCAS Music Tariff points (Grades 6\u20138 Practical + Theory, up to 40 points) and search UK/US note values and Italian musical terms."
+  canonicalPath="/tools.html"
+  appArgument="https://chromaticly.app/"
+  activeNav="tools"
+>
+<section class="hero">
+      <div class="container">
+        <span class="eyebrow">Free Browser Utilities</span>
+        <h1>UCAS Music Points &amp; UK/US Glossary</h1>
+        <p class="lead">
+          Passing Grade 5 Theory unlocks Grades 6–8 Practical and Theory exams—worth up to 40 combined UCAS Tariff points for UK university applications.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="card">
+          <h2>UCAS Music Tariff Points Calculator</h2>
+          <p>Select your Practical and Music Theory grades (Grades 6–8 qualify for UCAS points):</p>
+          <form data-ucas-form class="grid-2" style="margin-top:1rem;">
+            <div>
+              <label for="ucas-practical-grade"><strong>Practical Grade</strong></label>
+              <select id="ucas-practical-grade" style="margin-top:0.35rem; margin-bottom:0.75rem;">
+                <option value="none">None / Grade 5 or below (0 pts)</option>
+                <option value="6">Grade 6 Practical</option>
+                <option value="7">Grade 7 Practical</option>
+                <option value="8" selected>Grade 8 Practical</option>
+              </select>
+              <label for="ucas-practical-result"><strong>Practical Result</strong></label>
+              <select id="ucas-practical-result" style="margin-top:0.35rem;">
+                <option value="Pass">Pass</option>
+                <option value="Merit">Merit</option>
+                <option value="Distinction" selected>Distinction</option>
+              </select>
+            </div>
+            <div>
+              <label for="ucas-theory-grade"><strong>Music Theory Grade</strong></label>
+              <select id="ucas-theory-grade" style="margin-top:0.35rem; margin-bottom:0.75rem;">
+                <option value="none">None / Grade 5 or below (0 pts)</option>
+                <option value="6">Grade 6 Theory</option>
+                <option value="7">Grade 7 Theory</option>
+                <option value="8" selected>Grade 8 Theory</option>
+              </select>
+              <label for="ucas-theory-result"><strong>Theory Result</strong></label>
+              <select id="ucas-theory-result" style="margin-top:0.35rem;">
+                <option value="Pass">Pass</option>
+                <option value="Merit">Merit</option>
+                <option value="Distinction" selected>Distinction</option>
+              </select>
+            </div>
+          </form>
+
+          <div class="grid-3" style="margin-top:1.25rem;">
+            <div class="card" style="background:var(--surface-alt);">
+              <span>Practical Points</span>
+              <div class="stat-value" id="ucas-practical-pts">30</div>
+            </div>
+            <div class="card" style="background:var(--surface-alt);">
+              <span>Theory Points</span>
+              <div class="stat-value" id="ucas-theory-pts">10</div>
+            </div>
+            <div class="card" style="background:var(--cobalt-soft); border-color:var(--cobalt);">
+              <span>Total UCAS Tariff</span>
+              <div class="stat-value" id="ucas-total-pts" style="color:var(--cobalt);">40</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="glossary">
+      <div class="container">
+        <div class="card">
+          <h2>Interactive UK / US Note-Value &amp; Terms Glossary</h2>
+          <p>Instant reference—switch UK/US terminology anytime inside the Chromaticly app.</p>
+          <input type="search" data-glossary-search placeholder="Filter by term, UK name, US name, or meaning (e.g. crotchet, morendo, langsam)..." style="margin:0.75rem 0 1rem;" />
+          <table>
+            <thead>
+              <tr><th>Term / UK Name</th><th>US Equivalent / Language</th><th>Meaning / Beats (in 4/4)</th></tr>
+            </thead>
+            <tbody>
+              <tr data-glossary-row><td>Breve</td><td>Double whole note</td><td>8 beats</td></tr>
+              <tr data-glossary-row><td>Semibreve</td><td>Whole note</td><td>4 beats</td></tr>
+              <tr data-glossary-row><td>Minim</td><td>Half note</td><td>2 beats</td></tr>
+              <tr data-glossary-row><td>Crotchet</td><td>Quarter note</td><td>1 beat</td></tr>
+              <tr data-glossary-row><td>Quaver</td><td>Eighth note</td><td>1/2 beat</td></tr>
+              <tr data-glossary-row><td>Semiquaver</td><td>Sixteenth note</td><td>1/4 beat</td></tr>
+              <tr data-glossary-row><td>Demisemiquaver</td><td>Thirty-second note</td><td>1/8 beat</td></tr>
+              <tr data-glossary-row><td>morendo</td><td>Italian (Grade 5)</td><td>Dying away</td></tr>
+              <tr data-glossary-row><td>attacca</td><td>Italian (Grade 5)</td><td>Go straight on to the next section</td></tr>
+              <tr data-glossary-row><td>langsam</td><td>German (Grade 5)</td><td>Slow</td></tr>
+              <tr data-glossary-row><td>schnell</td><td>German (Grade 5)</td><td>Fast</td></tr>
+              <tr data-glossary-row><td>con sordino</td><td>Italian (Grade 5)</td><td>With a mute</td></tr>
+              <tr data-glossary-row><td>légèrement</td><td>French (Grade 5)</td><td>Lightly</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+</BaseLayout>
