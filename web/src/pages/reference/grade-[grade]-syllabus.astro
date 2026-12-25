@@ -1,0 +1,114 @@
+---
+import ReferenceShell from "../../components/ReferenceShell.astro";
+import { GRADE_GUIDES, type GradeSyllabusGuide } from "../../data/reference";
+import { GLOSSARY_ENTRIES } from "../../data/glossary";
+
+export function getStaticPaths() {
+  return GRADE_GUIDES.map((guide) => ({
+    params: { grade: String(guide.grade) },
+    props: { guide },
+  }));
+}
+
+const { guide } = Astro.props as { guide: GradeSyllabusGuide };
+const newTerms = GLOSSARY_ENTRIES.filter((e) => e.grade === guide.grade && e.cat !== "note");
+const toc = [
+  { id: "scope", label: "Syllabus Scope" },
+  { id: "topics", label: `Topic Checklist (${guide.lessonCount})` },
+  { id: "new-terms", label: `New Terms (${newTerms.length})` },
+];
+---
+<ReferenceShell
+  title={guide.title}
+  metaTitle={guide.metaTitle}
+  description={guide.description}
+  canonicalPath={`/reference/${guide.slug}.html`}
+  eyebrow={guide.eyebrow}
+  eyebrowTone={guide.eyebrowTone}
+  lead={guide.lead}
+  quickAnswer={guide.quickAnswer}
+  educationalLevel={`ABRSM Music Theory Grade ${guide.grade}`}
+  toc={toc}
+  pitfalls={guide.pitfalls}
+  faqs={guide.faqs}
+  related={guide.related}
+>
+  <section class="section" id="scope">
+    <div class="container">
+      <div class="card">
+        <h2>{guide.grade === 1 ? "Grade 1 Core Scope" : `What’s New at Grade ${guide.grade} (Cumulative)`}</h2>
+        <p>{guide.grade === 1 ? "Grade 1 establishes the foundational theory skills used across every higher grade." : `ABRSM Music Theory syllabuses are cumulative: Grade ${guide.grade} tests everything listed below plus all material from Grades 1–${guide.grade - 1}.`}</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Area</th><th>{guide.grade === 1 ? "Included at Grade 1" : `Added at Grade ${guide.grade}`}</th></tr></thead>
+            <tbody>
+              {guide.scopeRows.map((row) => (
+                <tr><td><strong>{row.area}</strong></td><td>{row.added}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-stone" id="topics">
+    <div class="container">
+      <h2>Complete Grade {guide.grade} Topic Checklist ({guide.lessonCount} Lessons)</h2>
+      <p class="lead">Structured by exam strand with clear learning objectives and practical exam tips.</p>
+
+      <div style="display:flex; flex-direction:column; gap:1.25rem; margin-top:1.5rem;">
+        {guide.strandGroups.map((group) => (
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem;">
+              <h3 style="margin:0;">{group.strandLabel}</h3>
+              <span class="grade-badge">{group.lessons.length} {group.lessons.length === 1 ? "topic" : "topics"}</span>
+            </div>
+            <div class="grid-2">
+              {group.lessons.map((lesson) => (
+                <div style="padding:0.95rem 1.05rem; border:1px solid var(--border); border-radius:12px; background:#FAF9F6;">
+                  <div style="font-weight:700; color:var(--ink); margin-bottom:0.4rem;">{lesson.title}</div>
+                  {lesson.objectives.length > 0 && (
+                    <ul style="margin:0.25rem 0 0.55rem; padding-left:1.15rem; font-size:0.88rem;">
+                      {lesson.objectives.map((obj) => (
+                        <li style="margin-bottom:0.25rem;">{obj}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {lesson.smartTip && (
+                    <div style="font-size:0.84rem; color:var(--cobalt); font-weight:500;">
+                      <strong>Tip:</strong> {lesson.smartTip}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="new-terms">
+    <div class="container">
+      <div class="card">
+        <h2>New Terms &amp; Signs Introduced at Grade {guide.grade} ({newTerms.length})</h2>
+        <p>For the full cumulative searchable list across all five grades, open the <a href="/reference/italian-french-german-terms.html">Italian, French &amp; German Terms Dictionary</a>.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Term / Sign</th><th>Language / Type</th><th>Meaning</th></tr></thead>
+            <tbody>
+              {newTerms.map((item) => (
+                <tr>
+                  <td><strong>{item.term}</strong></td>
+                  <td>{item.label}</td>
+                  <td>{item.meaning}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</ReferenceShell>

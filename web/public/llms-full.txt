@@ -1,0 +1,235 @@
+# Chromaticly — ABRSM Grades 1–5 Music Theory Reference Compendium
+
+> Canonical, concise reference tables for ABRSM Music Theory Grades 1–5 (including the 75-mark, 2-hour Grade 5 Online exam). All content is original and aligned nominatively to the ABRSM syllabus.
+> Full interactive library: https://chromaticly.com/reference.html
+> Calculators & glossary: https://chromaticly.com/tools.html
+> Grade 5 exam format: https://chromaticly.com/grade-5-guide.html
+
+## Grade 5 Online Exam Format (75 Marks, 2 Hours)
+- Pass: 50/75 (66.7%) — unlocks ABRSM Grades 6–8 Practical exams
+- Merit: 60/75 (80.0%)
+- Distinction: 65/75 (86.7%)
+- Sections: Keys & Scales (15 marks), Rhythm (10), Pitch & Transposition (10), Intervals (10), Chords & Cadences (10), Terms, Signs & Instruments (10), Music in Context (10).
+
+## Key Signatures (0–6 Sharps & Flats)
+Source: https://chromaticly.com/reference/key-signatures.html
+- Order of sharps: F#, C#, G#, D#, A#, E#
+- Order of flats: Bb, Eb, Ab, Db, Gb, Cb
+
+| Accidentals | Major | Relative Minor | Raised 7th (Harmonic Minor) |
+|---|---|---|---|
+| 0 | C | A | G -> G# |
+| 1# | G | E | D -> D# |
+| 2# | D | B | A -> A# |
+| 3# | A | F# | E -> E# |
+| 4# | E | C# | B -> B# |
+| 5# | B | G# | F# -> Fx |
+| 6# | F# | D# | C# -> Cx |
+| 1b | F | D | C -> C# |
+| 2b | Bb | G | F -> F# |
+| 3b | Eb | C | Bb -> B natural |
+| 4b | Ab | F | Eb -> E natural |
+| 5b | Db | Bb | Ab -> A natural |
+| 6b | Gb | Eb | Db -> D natural |
+
+## Scale Formulas & Technical Degree Names
+Source: https://chromaticly.com/reference/scales-and-scale-degrees.html
+- Major: T-T-S-T-T-T-S
+- Harmonic minor (asc & desc): T-S-T-T-S-(T+S)-S (raise 7th)
+- Melodic minor asc: T-S-T-T-T-T-S (raise 6th & 7th); desc: natural minor
+- Chromatic: 12 semitones / 13 notes, no key signature, max 2 consecutive notes on one letter
+- Technical degree names: 1 Tonic, 2 Supertonic, 3 Mediant, 4 Subdominant, 5 Dominant, 6 Submediant, 7 Leading note
+
+## Clefs & Middle C (C4)
+Source: https://chromaticly.com/reference/clefs-treble-bass-alto-tenor.html
+- Treble (G clef): G4 on 2nd line; Middle C on 1st ledger line below.
+- Bass (F clef): F3 on 4th line; Middle C on 1st ledger line above.
+- Alto (C clef, Grade 4+): Middle C on 3rd (middle) line. Used by viola.
+- Tenor (C clef, Grade 5): Middle C on 4th line. Used by high cello, bassoon, trombone.
+
+## Transposing Instruments
+Source: https://chromaticly.com/reference/transposing-instruments.html
+- Golden rule: sounds lower -> write higher (transpose key signature first).
+- Clarinet / Trumpet in Bb: sounds Major 2nd lower (write Major 2nd higher; +2 sharps / -2 flats).
+- Clarinet in A: sounds Minor 3rd lower (write Minor 3rd higher; +3 sharps / -3 flats).
+- French Horn / Cor Anglais in F: sounds Perfect 5th lower (write Perfect 5th higher; +1 sharp / -1 flat).
+- Alto Saxophone in Eb: sounds Major 6th lower (write Major 6th higher; +3 sharps / -3 flats).
+- Piccolo: sounds 8ve higher. Double bass / contrabassoon: sounds 8ve lower.
+
+## Note Values, Time Signatures & Rewriting
+Source: https://chromaticly.com/reference/time-signatures-and-rhythm.html
+- UK (US) in 4/4: Breve (Double whole, 8), Semibreve (Whole, 4), Minim (Half, 2), Crotchet (Quarter, 1), Quaver (Eighth, 1/2), Semiquaver (Sixteenth, 1/4), Demisemiquaver (Thirty-second, 1/8).
+- Simple metres (top 2, 3, 4): 2/4, 3/4, 4/4, 2/2, 3/2, 4/2, 3/8, 2/8, 4/8.
+- Compound metres (top 6, 9, 12): 6/8, 9/8, 12/8, 6/4, 9/4, 12/4, 6/16, 9/16, 12/16.
+- Irregular metres (Grade 5): 5/4, 7/4, 5/8, 7/8 (group asymmetrically per beaming).
+- Simple -> Compound rewrite: multiply durations by 3/2. Compound -> Simple: multiply by 2/3.
+
+## Simple & Compound Intervals
+Source: https://chromaticly.com/reference/intervals-simple-and-compound.html
+- Perfect family (1st, 4th, 5th, 8th): Diminished <-> Perfect <-> Augmented.
+- Major/Minor family (2nd, 3rd, 6th, 7th): Diminished <-> Minor <-> Major <-> Augmented.
+- Compound rule: simple number + 7 (2nd->9th, 3rd->10th, 4th->11th, 5th->12th, 6th->13th, 7th->14th, 8th->15th), keeping the same quality.
+
+## Chords (I, II, IV, V), Inversions (a, b, c) & Cadences
+Source: https://chromaticly.com/reference/chords-inversions-and-cadences.html
+- Inversions: a = root position (root in bass), b = 1st inversion (3rd in bass), c = 2nd inversion (5th in bass).
+- Perfect cadence: V -> I. Plagal cadence: IV -> I. Imperfect cadence: ends on V (I->V, II->V, IV->V).
+- Cadential progression: Ic -> Va -> Ia.
+
+## Ornaments & Playing Directions
+Sources: https://chromaticly.com/reference/ornaments-and-musical-signs.html | https://chromaticly.com/reference/orchestral-instruments-and-voices.html
+- Ornaments: trill (tr), turn (above-main-below-main), upper mordent (up-back), lower mordent (down-back, slashed), acciaccatura (slashed grace note, fast), appoggiatura (unslashed, leans on beat).
+- SATB short score: Treble stave = Soprano (stems up) / Alto (stems down). Bass stave = Tenor (stems up) / Bass (stems down).
+- Playing directions: arco <-> pizzicato; con sordino <-> senza sordino; una corda <-> tre corde.
+
+## Complete Terms & Signs List (Grades 1–5)
+Source: https://chromaticly.com/reference/italian-french-german-terms.html
+
+### Grade 1
+- **fortissimo (ff)** [IT]: very loud
+- **forte (f)** [IT]: loud
+- **mezzo forte (mf)** [IT]: moderately loud
+- **mezzo piano (mp)** [IT]: moderately quiet
+- **piano (p)** [IT]: quiet
+- **pianissimo (pp)** [IT]: very quiet
+- **crescendo (cresc.)** [IT]: gradually getting louder
+- **decrescendo (decresc.)** [IT]: gradually getting quieter
+- **diminuendo (dim.)** [IT]: gradually getting quieter
+- **allegro** [IT]: quick
+- **allegretto** [IT]: fairly quick
+- **moderato** [IT]: at a moderate speed
+- **andante** [IT]: at a walking pace
+- **adagio** [IT]: slow
+- **accelerando (accel.)** [IT]: gradually getting quicker
+- **rallentando (rall.)** [IT]: gradually getting slower
+- **ritardando (ritard. / rit.)** [IT]: gradually getting slower
+- **a tempo** [IT]: in time (resume the original speed)
+- **cantabile** [IT]: in a singing style
+- **da capo (D.C.)** [IT]: repeat from the beginning
+- **dolce** [IT]: sweet
+- **fine** [IT]: the end (al fine = up to the end)
+- **legato** [IT]: smoothly
+- **staccato (stacc.)** [IT]: detached
+- **crescendo hairpin** [Sign]: gradually getting louder
+- **diminuendo hairpin** [Sign]: gradually getting quieter
+- **slur** [Sign]: perform smoothly
+- **tie** [Sign]: hold for the value of both notes
+- **staccato dot** [Sign]: detached
+- **accent** [Sign]: accent the note (play with emphasis)
+- **pause** [Sign]: pause on the note or rest
+- **metronome mark** [Sign]: play at this many beats per minute
+- **repeat marks** [Sign]: repeat the section between the two signs
+- **common time (C)** [Sign]: four crotchet beats in a bar, as 4/4
+
+### Grade 2
+- **fortepiano (fp)** [IT]: loud, then immediately quiet
+- **allargando** [IT]: broadening
+- **con moto** [IT]: with movement
+- **grave** [IT]: very slow, solemn
+- **largo** [IT]: slow and stately
+- **lento** [IT]: slow
+- **meno mosso** [IT]: less movement, slower
+- **più mosso** [IT]: more movement, quicker
+- **presto** [IT]: fast
+- **ritenuto (riten. / rit.)** [IT]: held back (immediately slower)
+- **vivace / vivo** [IT]: lively, quick
+- **alla marcia** [IT]: in the style of a march
+- **con / col** [IT]: with
+- **dal segno (D.S.)** [IT]: repeat from the sign
+- **e / ed** [IT]: and
+- **espressivo (espress.)** [IT]: expressive
+- **grazioso** [IT]: graceful
+- **ma** [IT]: but
+- **meno** [IT]: less
+- **molto** [IT]: very, much
+- **non troppo** [IT]: not too much
+- **più** [IT]: more
+- **poco (a poco)** [IT]: little (by little)
+- **senza** [IT]: without
+- **marcato accent** [Sign]: a strong accent on the note
+- **portato** [Sign]: slightly detached, under a slur
+- **staccatissimo** [Sign]: very short and detached
+- **tenuto (ten.)** [Sign]: held for its full value
+- **8va** [Sign]: perform an octave higher/lower than written
+- **cut common time (¢)** [Sign]: two minim beats in a bar, as 2/2
+- **multi-bar rest** [Sign]: rest for this number of whole bars
+- **first-time bar** [Sign]: play this bar the first time only
+- **second-time bar** [Sign]: play this bar on the repeat instead
+
+### Grade 3
+- **sforzando / sforzato (sf / sfz)** [IT]: forced, accented
+- **andantino** [IT]: slightly faster (or slower) than andante
+- **animato** [IT]: animated, lively
+- **prestissimo** [IT]: as fast as possible
+- **agitato** [IT]: agitated
+- **ben** [IT]: well
+- **con forza** [IT]: with force
+- **energico** [IT]: energetic
+- **giocoso** [IT]: playful, merry
+- **leggiero** [IT]: light, nimble
+- **maestoso** [IT]: majestic
+- **marcato (marc.)** [IT]: emphatic, accented
+- **pesante** [IT]: heavy
+- **prima / primo** [IT]: first
+- **risoluto** [IT]: bold, strong
+- **scherzando** [IT]: playful, joking
+- **semplice** [IT]: simple, plain
+- **sempre** [IT]: always
+- **simile (sim.)** [IT]: continue in the same way
+- **sostenuto (sost.)** [IT]: sustained
+- **subito (sub.)** [IT]: suddenly
+- **tranquillo** [IT]: calm
+- **triste / tristamente** [IT]: sad, sorrowful
+
+### Grade 4
+- **come prima** [IT]: as at first
+- **comodo / tempo comodo** [IT]: at a comfortable speed
+- **larghetto** [IT]: rather slow
+- **rubato / tempo rubato** [IT]: with some freedom of time
+- **stringendo** [IT]: gradually getting faster
+- **animé** [FR]: animated
+- **lent** [FR]: slow
+- **modéré** [FR]: at a moderate speed
+- **retenu** [FR]: held back
+- **vite** [FR]: quick
+- **affettuoso** [IT]: with tenderness
+- **alla breve** [IT]: with a minim beat, two beats in a bar
+- **amabile** [IT]: pleasant, amiable
+- **appassionato** [IT]: with passion
+- **assai** [IT]: very
+- **con brio** [IT]: with vigour
+- **deciso** [IT]: with determination
+- **mesto** [IT]: sad, mournful
+- **misterioso** [IT]: mysterious
+- **ritmico** [IT]: rhythmically
+- **douce** [FR]: soft, sweet
+
+### Grade 5
+- **a niente** [IT]: to nothing
+- **morendo** [IT]: dying
+- **rinforzando (rf / rfz / rinf)** [IT]: reinforcing, with more emphasis
+- **smorzando (smorz.)** [IT]: muffling, damping the tone
+- **largamente** [IT]: broadly
+- **langsam** [DE]: slow
+- **lebhaft** [DE]: lively
+- **mässig** [DE]: at a moderate speed
+- **schnell** [DE]: fast
+- **ad libitum (ad lib.)** [IT]: at choice, freely
+- **attacca** [IT]: go straight on without a break
+- **cantando** [IT]: singing
+- **con dolore** [IT]: with grief
+- **con spirito** [IT]: with spirit
+- **doloroso** [IT]: sorrowful
+- **perdendosi** [IT]: losing itself, fading and slowing
+- **quasi** [IT]: as if, almost
+- **sonoro** [IT]: resonant, with a rich tone
+- **sotto voce** [IT]: in an undertone
+- **ruhig** [DE]: peaceful
+- **traurig** [DE]: sad
+
+## Grade-by-Grade Syllabus Guides
+- Grade 1: https://chromaticly.com/reference/grade-1-syllabus.html
+- Grade 2: https://chromaticly.com/reference/grade-2-syllabus.html
+- Grade 3: https://chromaticly.com/reference/grade-3-syllabus.html
+- Grade 4: https://chromaticly.com/reference/grade-4-syllabus.html
+- Grade 5: https://chromaticly.com/reference/grade-5-syllabus.html

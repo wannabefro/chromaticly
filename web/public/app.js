@@ -489,21 +489,25 @@
     updateTranspose();
   }
 
-  // UK/US Note-Value & Italian Terms Glossary Filter + Category Pills
+  // UK/US Note-Value & Italian/French/German Terms Glossary Filter + Category & Grade Pills
   const glossarySearch = document.querySelector("[data-glossary-search]");
   const glossaryRows = document.querySelectorAll("[data-glossary-row]");
   const glossaryFilterWrap = document.querySelector("[data-glossary-filters]");
+  const glossaryGradeWrap = document.querySelector("[data-glossary-grade-filters]");
   const glossaryCountEl = document.querySelector("[data-glossary-count]");
   let activeGlossaryCat = "all";
+  let activeGlossaryGrade = "all";
 
   const applyGlossaryFilter = () => {
     const q = glossarySearch ? glossarySearch.value.trim().toLowerCase() : "";
     let shown = 0;
     glossaryRows.forEach((row) => {
       const cat = row.getAttribute("data-cat");
+      const grade = row.getAttribute("data-grade");
       const matchesCat = activeGlossaryCat === "all" || cat === activeGlossaryCat;
+      const matchesGrade = activeGlossaryGrade === "all" || grade === activeGlossaryGrade;
       const matchesText = row.textContent.toLowerCase().includes(q);
-      const visible = matchesCat && matchesText;
+      const visible = matchesCat && matchesGrade && matchesText;
       row.style.display = visible ? "" : "none";
       if (visible) shown += 1;
     });
@@ -527,8 +531,50 @@
     });
   }
 
+  if (glossaryGradeWrap) {
+    glossaryGradeWrap.querySelectorAll("button[data-grade]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeGlossaryGrade = btn.getAttribute("data-grade");
+        glossaryGradeWrap.querySelectorAll("button").forEach((b) => {
+          b.classList.remove("btn-primary");
+          b.classList.add("btn-secondary");
+        });
+        btn.classList.remove("btn-secondary");
+        btn.classList.add("btn-primary");
+        applyGlossaryFilter();
+      });
+    });
+  }
+
   if (glossarySearch && glossaryRows.length) {
     glossarySearch.addEventListener("input", applyGlossaryFilter);
+  }
+
+  // Generic abcjs stave renderer for reference pages
+  const genericStaves = document.querySelectorAll("[data-abc-render]");
+  if (genericStaves.length) {
+    const renderGenericStaves = () => {
+      if (!window.ABCJS) {
+        setTimeout(renderGenericStaves, 60);
+        return;
+      }
+      genericStaves.forEach((el) => {
+        const abc = el.getAttribute("data-abc");
+        if (!abc) return;
+        const staffwidth = parseInt(el.getAttribute("data-staffwidth") || "440", 10);
+        el.innerHTML = "";
+        window.ABCJS.renderAbc(el, abc, {
+          responsive: "resize",
+          staffwidth,
+          paddingtop: 6,
+          paddingbottom: 6,
+          paddingleft: 6,
+          paddingright: 6,
+          foregroundColor: "#18181B",
+        });
+      });
+    };
+    renderGenericStaves();
   }
 
   // 5-Question Grade 5 Readiness Check (grade-5-guide.html)

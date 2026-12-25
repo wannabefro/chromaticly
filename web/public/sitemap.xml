@@ -3,52 +3,73 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://chromaticly.com/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://chromaticly.com/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://chromaticly.com/fr" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://chromaticly.com/de" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://chromaticly.com/es" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://chromaticly.com/ja" />
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en-GB" href="https://chromaticly.com/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://chromaticly.com/fr.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://chromaticly.com/de.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://chromaticly.com/es.html" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://chromaticly.com/ja.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://chromaticly.com/" />
   </url>
-  <url><loc>https://chromaticly.com/how-it-works.html</loc></url>
-  <url><loc>https://chromaticly.com/grade-5-guide.html</loc></url>
-  <url><loc>https://chromaticly.com/pricing.html</loc></url>
-  <url><loc>https://chromaticly.com/teachers.html</loc></url>
-  <url><loc>https://chromaticly.com/parents-safety.html</loc></url>
-  <url><loc>https://chromaticly.com/tools.html</loc></url>
-  <url><loc>https://chromaticly.com/support.html</loc></url>
-  <url><loc>https://chromaticly.com/privacy.html</loc></url>
-  <url><loc>https://chromaticly.com/cookies.html</loc></url>
-  <url><loc>https://chromaticly.com/fr</loc></url>
-  <url><loc>https://chromaticly.com/fr/how-it-works.html</loc></url>
-  <url><loc>https://chromaticly.com/fr/grade-5-guide.html</loc></url>
-  <url><loc>https://chromaticly.com/fr/pricing.html</loc></url>
-  <url><loc>https://chromaticly.com/fr/teachers.html</loc></url>
-  <url><loc>https://chromaticly.com/fr/parents-safety.html</loc></url>
-  <url><loc>https://chromaticly.com/fr/tools.html</loc></url>
-  <url><loc>https://chromaticly.com/fr/support.html</loc></url>
-  <url><loc>https://chromaticly.com/de</loc></url>
-  <url><loc>https://chromaticly.com/de/how-it-works.html</loc></url>
-  <url><loc>https://chromaticly.com/de/grade-5-guide.html</loc></url>
-  <url><loc>https://chromaticly.com/de/pricing.html</loc></url>
-  <url><loc>https://chromaticly.com/de/teachers.html</loc></url>
-  <url><loc>https://chromaticly.com/de/parents-safety.html</loc></url>
-  <url><loc>https://chromaticly.com/de/tools.html</loc></url>
-  <url><loc>https://chromaticly.com/de/support.html</loc></url>
-  <url><loc>https://chromaticly.com/es</loc></url>
-  <url><loc>https://chromaticly.com/es/how-it-works.html</loc></url>
-  <url><loc>https://chromaticly.com/es/grade-5-guide.html</loc></url>
-  <url><loc>https://chromaticly.com/es/pricing.html</loc></url>
-  <url><loc>https://chromaticly.com/es/teachers.html</loc></url>
-  <url><loc>https://chromaticly.com/es/parents-safety.html</loc></url>
-  <url><loc>https://chromaticly.com/es/tools.html</loc></url>
-  <url><loc>https://chromaticly.com/es/support.html</loc></url>
-  <url><loc>https://chromaticly.com/ja</loc></url>
-  <url><loc>https://chromaticly.com/ja/how-it-works.html</loc></url>
-  <url><loc>https://chromaticly.com/ja/grade-5-guide.html</loc></url>
-  <url><loc>https://chromaticly.com/ja/pricing.html</loc></url>
-  <url><loc>https://chromaticly.com/ja/teachers.html</loc></url>
-  <url><loc>https://chromaticly.com/ja/parents-safety.html</loc></url>
-  <url><loc>https://chromaticly.com/ja/tools.html</loc></url>
-  <url><loc>https://chromaticly.com/ja/support.html</loc></url>
+  <url><loc>https://chromaticly.com/how-it-works.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/grade-5-guide.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/pricing.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/teachers.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/parents-safety.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/tools.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/support.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/privacy.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/cookies.html</loc><lastmod>2026-12-25</lastmod></url>
+
+  <!-- Music Theory Reference Library -->
+  <url><loc>https://chromaticly.com/reference.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/reference/key-signatures.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/reference/scales-and-scale-degrees.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/reference/clefs-treble-bass-alto-tenor.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/reference/transposing-instruments.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/reference/time-signatures-and-rhythm.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/reference/intervals-simple-and-compound.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/reference/chords-inversions-and-cadences.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/reference/ornaments-and-musical-signs.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/reference/orchestral-instruments-and-voices.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/reference/italian-french-german-terms.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/reference/grade-1-syllabus.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/reference/grade-2-syllabus.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/reference/grade-3-syllabus.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/reference/grade-4-syllabus.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/reference/grade-5-syllabus.html</loc><lastmod>2026-12-25</lastmod></url>
+
+  <!-- Localized Editions -->
+  <url><loc>https://chromaticly.com/fr.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/fr/how-it-works.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/fr/grade-5-guide.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/fr/pricing.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/fr/teachers.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/fr/parents-safety.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/fr/tools.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/fr/support.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/de.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/de/how-it-works.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/de/grade-5-guide.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/de/pricing.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/de/teachers.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/de/parents-safety.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/de/tools.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/de/support.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/es.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/es/how-it-works.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/es/grade-5-guide.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/es/pricing.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/es/teachers.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/es/parents-safety.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/es/tools.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/es/support.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/ja.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/ja/how-it-works.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/ja/grade-5-guide.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/ja/pricing.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/ja/teachers.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/ja/parents-safety.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/ja/tools.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://chromaticly.com/ja/support.html</loc><lastmod>2026-12-25</lastmod></url>
 </urlset>

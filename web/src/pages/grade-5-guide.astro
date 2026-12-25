@@ -1,5 +1,52 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://chromaticly.com/" },
+      { "@type": "ListItem", position: 2, name: "Grade 5 Pass Mark & Exam Guide", item: "https://chromaticly.com/grade-5-guide.html" },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "ABRSM Grade 5 Pass Marks & 75-Mark Paper Guide",
+    description: "Complete breakdown of the 75-mark ABRSM Grade 5 Online Music Theory exam: 50 Pass, 60 Merit, 65 Distinction, 7 sections, and a free 5-question readiness check.",
+    url: "https://chromaticly.com/grade-5-guide.html",
+    inLanguage: "en-GB",
+    dateModified: "2026-12-25",
+    publisher: { "@type": "Organization", name: "Chromaticly", url: "https://chromaticly.com/" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: [
+      {
+        "@type": "Question",
+        name: "What is the pass mark for ABRSM Grade 5 Online Music Theory?",
+        acceptedAnswer: { "@type": "Answer", text: "The online exam is marked out of 75: 50 marks (66.7%) is a Pass, 60 marks (80%) is a Merit, and 65 marks (86.7%) is a Distinction." },
+      },
+      {
+        "@type": "Question",
+        name: "How long is the ABRSM Grade 5 Online Music Theory exam?",
+        acceptedAnswer: { "@type": "Answer", text: "The exam is 2 hours long and consists of 100% objective questions across 7 sections." },
+      },
+      {
+        "@type": "Question",
+        name: "Which section is worth the most marks in Grade 5 Music Theory?",
+        acceptedAnswer: { "@type": "Answer", text: "Keys & Scales is the largest section at 15 marks (20% of the 75-mark total); the other six sections are worth 10 marks each." },
+      },
+      {
+        "@type": "Question",
+        name: "Does passing Grade 5 Music Theory unlock Grades 6–8 Practical exams?",
+        acceptedAnswer: { "@type": "Answer", text: "Yes—ABRSM requires a pass in Grade 5 Music Theory (or an equivalent qualification such as Grade 5 Practical Musicianship) before entering Grades 6, 7, or 8 Practical exams." },
+      },
+    ],
+  },
+];
 ---
 <BaseLayout
   title="ABRSM Grade 5 Pass Mark & 75-Mark Exam Guide | Chromaticly"
@@ -7,6 +54,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   canonicalPath="/grade-5-guide.html"
   appArgument="https://chromaticly.com/mock-exam"
   activeNav="grade-5-guide"
+  jsonLd={jsonLd}
 >
 <section class="hero">
       <div class="container">
@@ -45,15 +93,16 @@ import BaseLayout from "../layouts/BaseLayout.astro";
               <tr><th>Section</th><th>Marks</th><th>Why It Matters</th></tr>
             </thead>
             <tbody>
-              <tr><td>Keys &amp; Scales</td><td class="mono">15</td><td>Biggest section: includes up to 6 sharps/flats, harmonic &amp; melodic minor, chromatic scales, and technical degrees.</td></tr>
-              <tr><td>Rhythm</td><td class="mono">10</td><td>Irregular metres (5/4, 7/8), duplets/triplets, rest grouping, and double/half-value rewriting.</td></tr>
-              <tr><td>Pitch &amp; Transposition</td><td class="mono">10</td><td>Alto &amp; tenor clefs, enharmonic equivalents (𝄪/𝄫), and Clarinet/Trumpet/Horn transposition.</td></tr>
-              <tr><td>Intervals</td><td class="mono">10</td><td>Simple &amp; compound intervals (up to 15th) across treble, bass, alto, and tenor clefs.</td></tr>
-              <tr><td>Chords &amp; Cadences</td><td class="mono">10</td><td>Chords I, II, IV, V in root, 1st, and 2nd inversions (a, b, c) and Perfect/Plagal/Imperfect cadences.</td></tr>
-              <tr><td>Terms, Signs &amp; Instruments</td><td class="mono">10</td><td>Italian, French &amp; German terms, ornaments (acciaccatura/appoggiatura/turn/mordent), and orchestral facts.</td></tr>
-              <tr><td>Music in Context</td><td class="mono">10</td><td>Reading a real score excerpt to identify key, transposition, dynamics, and cadences in context.</td></tr>
+              <tr><td><a href="/reference/key-signatures.html"><strong>Keys &amp; Scales</strong></a></td><td class="mono">15</td><td>Biggest section: includes up to 6 sharps/flats, harmonic &amp; melodic minor, chromatic scales, and technical degrees.</td></tr>
+              <tr><td><a href="/reference/time-signatures-and-rhythm.html"><strong>Rhythm</strong></a></td><td class="mono">10</td><td>Irregular metres (5/4, 7/8), duplets/triplets, rest grouping, and double/half-value rewriting.</td></tr>
+              <tr><td><a href="/reference/clefs-treble-bass-alto-tenor.html"><strong>Pitch &amp; Transposition</strong></a></td><td class="mono">10</td><td>Alto &amp; tenor clefs, enharmonic equivalents (𝄪/𝄫), and Clarinet/Trumpet/Horn <a href="/reference/transposing-instruments.html">transposition</a>.</td></tr>
+              <tr><td><a href="/reference/intervals-simple-and-compound.html"><strong>Intervals</strong></a></td><td class="mono">10</td><td>Simple &amp; compound intervals (up to 15th) across treble, bass, alto, and tenor clefs.</td></tr>
+              <tr><td><a href="/reference/chords-inversions-and-cadences.html"><strong>Chords &amp; Cadences</strong></a></td><td class="mono">10</td><td>Chords I, II, IV, V in root, 1st, and 2nd inversions (a, b, c) and Perfect/Plagal/Imperfect cadences.</td></tr>
+              <tr><td><a href="/reference/italian-french-german-terms.html"><strong>Terms, Signs &amp; Instruments</strong></a></td><td class="mono">10</td><td>Italian, French &amp; German terms, <a href="/reference/ornaments-and-musical-signs.html">ornaments</a>, and <a href="/reference/orchestral-instruments-and-voices.html">orchestral facts</a>.</td></tr>
+              <tr><td><a href="/reference/grade-5-syllabus.html"><strong>Music in Context</strong></a></td><td class="mono">10</td><td>Reading a real score excerpt to identify key, transposition, dynamics, and cadences in context.</td></tr>
             </tbody>
           </table>
+          <p style="margin-top:1rem; font-size:0.93rem;">Need the full topic checklist? See our <a href="/reference/grade-5-syllabus.html"><strong>complete Grade 5 Syllabus Guide</strong></a> or browse the <a href="/reference.html"><strong>Reference Library</strong></a>.</p>
         </div>
       </div>
     </section>

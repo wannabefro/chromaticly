@@ -1,6 +1,27 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { GLOSSARY_ENTRIES } from "../data/glossary";
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://chromaticly.com/" },
+      { "@type": "ListItem", position: 2, name: "Free Music Theory Tools", item: "https://chromaticly.com/tools.html" },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "Chromaticly Free Music Theory Tools",
+    applicationCategory: "EducationalApplication",
+    operatingSystem: "Any (Web Browser)",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
+    description: "Free interactive Key Signature Finder, Transposing Instruments Calculator, UCAS Music Tariff Points Calculator, and searchable ABRSM Grades 1–5 terms glossary.",
+    url: "https://chromaticly.com/tools.html",
+  },
+];
 ---
 <BaseLayout
   title="Free ABRSM Music Theory Tools — Key Signatures, Transposition, UCAS & Terms | Chromaticly"
@@ -8,6 +29,7 @@ import { GLOSSARY_ENTRIES } from "../data/glossary";
   canonicalPath="/tools.html"
   appArgument="https://chromaticly.com/"
   activeNav="tools"
+  jsonLd={jsonLd}
 >
   <section class="hero">
     <div class="container">
@@ -31,7 +53,7 @@ import { GLOSSARY_ENTRIES } from "../data/glossary";
       <div class="card">
         <span class="eyebrow">Circle of Fifths</span>
         <h2>Key Signature &amp; Relative Minor Finder</h2>
-        <p>Pick any major key, minor key, or sharp/flat count to see its exact ABRSM Grade 5 key signature, order of accidentals, and primary triads.</p>
+        <p>Pick any major key, minor key, or sharp/flat count to see its exact ABRSM Grade 5 key signature, order of accidentals, and primary triads. <a href="/reference/key-signatures.html">Read the complete Key Signatures chart →</a></p>
 
         <div class="grid-2" style="margin-top:1.15rem;" data-keysig-tool>
           <div>
@@ -86,7 +108,7 @@ import { GLOSSARY_ENTRIES } from "../data/glossary";
       <div class="card">
         <span class="eyebrow amber">Grade 5 Exam Essential</span>
         <h2>Transposing Instruments Calculator</h2>
-        <p>Check whether an instrument sounds higher or lower than written—covering Clarinet in B♭/A, Trumpet in B♭, French Horn in F, Cor Anglais, and Alto Saxophone.</p>
+        <p>Check whether an instrument sounds higher or lower than written—covering Clarinet in B♭/A, Trumpet in B♭, French Horn in F, Cor Anglais, and Alto Saxophone. <a href="/reference/transposing-instruments.html">Read the Transposing Instruments guide →</a></p>
 
         <div class="grid-2" style="margin-top:1.15rem;" data-transpose-tool>
           <div style="display:flex; flex-direction:column; gap:0.85rem;">
@@ -202,7 +224,7 @@ import { GLOSSARY_ENTRIES } from "../data/glossary";
       <div class="card">
         <span class="eyebrow">Instant Reference</span>
         <h2>ABRSM Terms, Signs &amp; UK/US Note-Value Glossary</h2>
-        <p>Search all 139 official Grades 1–5 Italian, German, and French performance directions, musical signs, and UK/US note names. Switch UK/US terminology anytime inside Chromaticly.</p>
+        <p>Search all 139 official Grades 1–5 Italian, German, and French performance directions, musical signs, and UK/US note names. Switch UK/US terminology anytime inside Chromaticly. <a href="/reference/italian-french-german-terms.html">Open full dictionary with grade filters &amp; exam traps →</a></p>
 
         <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin:1rem 0 0.75rem;" data-glossary-filters>
           <button class="btn btn-primary" type="button" data-cat="all" style="padding:0.45rem 0.9rem; font-size:0.85rem;">All ({GLOSSARY_ENTRIES.length})</button>

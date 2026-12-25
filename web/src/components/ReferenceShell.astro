@@ -1,0 +1,201 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import type { ReferenceFaq, RelatedLink } from "../data/reference/types";
+
+interface TocItem {
+  id: string;
+  label: string;
+}
+
+interface Props {
+  title: string;
+  metaTitle: string;
+  description: string;
+  canonicalPath: string;
+  eyebrow: string;
+  eyebrowTone?: "cobalt" | "amber" | "forest";
+  lead: string;
+  quickAnswer: string;
+  educationalLevel: string;
+  toc?: TocItem[];
+  pitfalls?: string[];
+  faqs?: ReferenceFaq[];
+  related?: RelatedLink[];
+  hasStaves?: boolean;
+  extraJsonLd?: Record<string, unknown>[];
+}
+
+const {
+  title,
+  metaTitle,
+  description,
+  canonicalPath,
+  eyebrow,
+  eyebrowTone = "cobalt",
+  lead,
+  quickAnswer,
+  educationalLevel,
+  toc = [],
+  pitfalls = [],
+  faqs = [],
+  related = [],
+  hasStaves = false,
+  extraJsonLd = [],
+} = Astro.props;
+
+const fullUrl = `https://chromaticly.com${canonicalPath}`;
+const eyebrowClass = eyebrowTone === "cobalt" ? "eyebrow" : `eyebrow ${eyebrowTone}`;
+
+const jsonLd: Record<string, unknown>[] = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://chromaticly.com/" },
+      { "@type": "ListItem", position: 2, name: "Reference Library", item: "https://chromaticly.com/reference.html" },
+      { "@type": "ListItem", position: 3, name: title, item: fullUrl },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": ["Article", "LearningResource"],
+    headline: title,
+    name: title,
+    description,
+    educationalLevel,
+    learningResourceType: "Reference Guide",
+    inLanguage: "en-GB",
+    isAccessibleForFree: true,
+    mainEntityOfPage: fullUrl,
+    url: fullUrl,
+    author: { "@type": "Organization", name: "Chromaticly", url: "https://chromaticly.com/" },
+    publisher: {
+      "@type": "Organization",
+      name: "Chromaticly",
+      url: "https://chromaticly.com/",
+      logo: { "@type": "ImageObject", url: "https://chromaticly.com/icon-192.png" },
+    },
+    dateModified: "2026-12-25",
+  },
+  ...extraJsonLd,
+];
+
+if (faqs.length > 0) {
+  jsonLd.push({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+    })),
+  });
+}
+---
+<BaseLayout
+  title={metaTitle}
+  description={description}
+  canonicalPath={canonicalPath}
+  activeNav="reference"
+  localizedPage={false}
+  jsonLd={jsonLd}
+>
+  <section class="hero" style="padding-bottom:2.75rem;">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/reference.html">Reference Library</a>
+        <span aria-hidden="true">/</span>
+        <span>{title}</span>
+      </nav>
+      <span class={eyebrowClass}>{eyebrow}</span>
+      <h1>{title}</h1>
+      <p class="lead">{lead}</p>
+
+      <div class="quick-answer">
+        <div class="quick-answer-label">Quick Answer</div>
+        <p>{quickAnswer}</p>
+      </div>
+
+      {toc.length > 0 && (
+        <div class="toc-bar" aria-label="On this page">
+          {toc.map((item) => (
+            <a class="ref-pill" href={`#${item.id}`}>{item.label}</a>
+          ))}
+          {pitfalls.length > 0 && <a class="ref-pill" href="#exam-pitfalls">Exam Pitfalls</a>}
+          {faqs.length > 0 && <a class="ref-pill" href="#faq">FAQ</a>}
+        </div>
+      )}
+    </div>
+  </section>
+
+  <slot />
+
+  {pitfalls.length > 0 && (
+    <section class="section" id="exam-pitfalls">
+      <div class="container">
+        <div class="pitfall-box">
+          <h2>Common Exam Pitfalls</h2>
+          <ul>
+            {pitfalls.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {faqs.length > 0 && (
+    <section class="section section-stone" id="faq">
+      <div class="container">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          {faqs.map((faq, idx) => (
+            <details class="faq-item" open={idx === 0}>
+              <summary>{faq.question}</summary>
+              <p>{faq.answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {related.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <h2>Related Reference Guides &amp; Tools</h2>
+        <div class="grid-2" style="margin-top:1.15rem;">
+          {related.map((link) => (
+            <a class="card ref-card-link" href={link.href}>
+              <span style="font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--cobalt);">{link.meta}</span>
+              <h3>{link.label}</h3>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section section-stone">
+    <div class="container" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1.5rem;">
+      <div>
+        <h2>Practise this topic with instant stave feedback</h2>
+        <p style="margin-bottom:0;">Chromaticly covers every ABRSM Grades 1–5 skill with guided hints, audio playback, and timed 75-mark mock papers.</p>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
+        <a class="btn btn-primary" href="/grade-5-guide.html">Take 5-Question Check</a>
+        <a class="btn btn-secondary" href="/tools.html">Open Free Calculators</a>
+      </div>
+    </div>
+  </section>
+
+  {hasStaves && (
+    <script src="https://cdn.jsdelivr.net/npm/abcjs@6.4.3/dist/abcjs-basic-min.js" defer></script>
+  )}
+</BaseLayout>

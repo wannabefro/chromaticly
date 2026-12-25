@@ -21,6 +21,7 @@ export interface SiteStrings {
   nav: {
     howItWorks: string;
     grade5Guide: string;
+    reference: string;
     pricing: string;
     teachers: string;
     parentsSafety: string;
@@ -188,6 +189,7 @@ export const UI: Record<Locale, SiteStrings> = {
     nav: {
       howItWorks: "How It Works",
       grade5Guide: "Grade 5 Guide",
+      reference: "Reference",
       pricing: "Pricing",
       teachers: "For Teachers",
       parentsSafety: "Parents & Safety",
@@ -354,6 +356,7 @@ export const UI: Record<Locale, SiteStrings> = {
     nav: {
       howItWorks: "Fonctionnement",
       grade5Guide: "Guide Grade 5",
+      reference: "Référence",
       pricing: "Tarifs",
       teachers: "Enseignants",
       parentsSafety: "Parents & Sécurité",
@@ -518,6 +521,7 @@ export const UI: Record<Locale, SiteStrings> = {
     nav: {
       howItWorks: "So funktioniert's",
       grade5Guide: "Grade 5 Leitfaden",
+      reference: "Referenz",
       pricing: "Preise",
       teachers: "Lehrkräfte",
       parentsSafety: "Eltern & Schutz",
@@ -682,6 +686,7 @@ export const UI: Record<Locale, SiteStrings> = {
     nav: {
       howItWorks: "Cómo funciona",
       grade5Guide: "Guía Grado 5",
+      reference: "Referencia",
       pricing: "Precios",
       teachers: "Profesores",
       parentsSafety: "Familias",
@@ -846,6 +851,7 @@ export const UI: Record<Locale, SiteStrings> = {
     nav: {
       howItWorks: "学習の流れ",
       grade5Guide: "Grade 5 ガイド",
+      reference: "リファレンス",
       pricing: "料金",
       teachers: "指導者・学校",
       parentsSafety: "保護者と安全性",

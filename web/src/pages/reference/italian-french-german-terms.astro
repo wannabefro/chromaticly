@@ -1,0 +1,184 @@
+---
+import ReferenceShell from "../../components/ReferenceShell.astro";
+import { GLOSSARY_ENTRIES, CONFUSABLE_TERM_GROUPS } from "../../data/glossary";
+
+const frenchTerms = GLOSSARY_ENTRIES.filter((e) => e.cat === "french");
+const germanTerms = GLOSSARY_ENTRIES.filter((e) => e.cat === "german");
+const italianCount = GLOSSARY_ENTRIES.filter((e) => e.cat === "italian").length;
+const signCount = GLOSSARY_ENTRIES.filter((e) => e.cat === "sign").length;
+const noteCount = GLOSSARY_ENTRIES.filter((e) => e.cat === "note").length;
+
+const faqs = [
+  {
+    question: "How many Italian, French, and German terms are tested in ABRSM Grades 1–5?",
+    answer: `Across Grades 1–5 there are ${italianCount} Italian terms, ${frenchTerms.length} French terms (introduced at Grade 4), ${germanTerms.length} German terms (introduced at Grade 5), and ${signCount} musical signs—plus ${noteCount} UK/US note value pairs (${GLOSSARY_ENTRIES.length} total entries).`,
+  },
+  {
+    question: "Which 6 French terms appear on the Grade 4 and Grade 5 exams?",
+    answer: "animé (animated), lent (slow), modéré (moderate speed), retenu (held back), vite (quick), and douce (soft, sweet).",
+  },
+  {
+    question: "Which 6 German terms appear on the Grade 5 exam?",
+    answer: "langsam (slow), lebhaft (lively), mässig (at a moderate speed), schnell (fast), ruhig (peaceful), and traurig (sad).",
+  },
+  {
+    question: "What is the difference between ritardando and ritenuto?",
+    answer: "Ritardando (rit.) and rallentando (rall.) mean gradually getting slower. Ritenuto (riten.)—and the French retenu—mean held back, i.e. immediately slower.",
+  },
+  {
+    question: "Do terms accumulate across grades?",
+    answer: "Yes. Every ABRSM grade expects you to know all terms and signs introduced in earlier grades as well as the new list for that grade.",
+  },
+];
+
+const extraJsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "DefinedTermSet",
+    name: "ABRSM Grades 1–5 Italian, French & German Musical Terms Dictionary",
+    description: "Complete searchable dictionary of 139 Italian, French, and German music theory terms, musical signs, and UK/US note values.",
+    url: "https://chromaticly.com/reference/italian-french-german-terms.html",
+    inLanguage: "en-GB",
+    hasDefinedTerm: GLOSSARY_ENTRIES.slice(0, 60).map((e) => ({
+      "@type": "DefinedTerm",
+      name: e.term,
+      description: `${e.label} (Grade ${e.grade}): ${e.meaning}`,
+    })),
+  },
+];
+---
+<ReferenceShell
+  title="Italian, French & German Musical Terms Dictionary (139 Entries)"
+  metaTitle="ABRSM Grades 1–5 Musical Terms Dictionary: Italian, French & German | Chromaticly"
+  description="Search and filter all 139 ABRSM Grades 1–5 Italian, French, and German terms, musical signs, and UK/US note values by language or grade—plus commonly confused exam traps."
+  canonicalPath="/reference/italian-french-german-terms.html"
+  eyebrow="Terms & Signs • Complete Cumulative List"
+  lead="Every Italian, French, and German performance direction, musical sign, and UK/US note name across Grades 1–5—searchable and filterable by language and grade."
+  quickAnswer={`The full cumulative ABRSM Grades 1–5 list contains ${italianCount} Italian terms, ${frenchTerms.length} French terms (Grade 4), ${germanTerms.length} German terms (Grade 5), ${signCount} musical signs, and ${noteCount} UK/US note-value pairs. Filter below by language, grade, or keyword.`}
+  educationalLevel="ABRSM Music Theory Grades 1–5"
+  toc={[
+    { id: "full-dictionary", label: "Full Dictionary (139)" },
+    { id: "french-german", label: "French & German Quick Lists" },
+    { id: "confusable-terms", label: "Commonly Confused Terms" },
+  ]}
+  pitfalls={[
+    "Treating ritenuto (immediately held back) and ritardando (gradually slowing) as identical.",
+    "Confusing Italian dolce (sweet) with French douce (soft, sweet).",
+    "Mixing up Grade 5 fading words: morendo (dying), smorzando (muffling/damping), perdendosi (fading and slowing), and a niente (to nothing).",
+    "Assuming terms are only tested from your current grade—Grade 5 tests every term from Grades 1 through 5 cumulatively.",
+  ]}
+  faqs={faqs}
+  related={[
+    { href: "/reference/ornaments-and-musical-signs.html", label: "Ornaments & Score Signs", meta: "Reference • 6 ornaments" },
+    { href: "/reference/orchestral-instruments-and-voices.html", label: "Instruments & Playing Directions", meta: "Reference • arco, pizzicato" },
+    { href: "/tools.html#glossary", label: "Free Theory Tools Suite", meta: "Calculators & Glossary" },
+    { href: "/reference/grade-5-syllabus.html", label: "Grade 5 Syllabus Guide", meta: "Syllabus • 6 German terms" },
+  ]}
+  extraJsonLd={extraJsonLd}
+>
+  <section class="section" id="full-dictionary">
+    <div class="container">
+      <div class="card">
+        <h2>Interactive Terms, Signs &amp; Note Values Dictionary</h2>
+        <p>Filter all {GLOSSARY_ENTRIES.length} entries by category/language, grade introduced, or instant search.</p>
+
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin:1rem 0 0.6rem;" data-glossary-filters>
+          <button class="btn btn-primary" type="button" data-cat="all" style="padding:0.42rem 0.85rem; font-size:0.84rem;">All ({GLOSSARY_ENTRIES.length})</button>
+          <button class="btn btn-secondary" type="button" data-cat="italian" style="padding:0.42rem 0.85rem; font-size:0.84rem;">Italian ({italianCount})</button>
+          <button class="btn btn-secondary" type="button" data-cat="french" style="padding:0.42rem 0.85rem; font-size:0.84rem;">French ({frenchTerms.length})</button>
+          <button class="btn btn-secondary" type="button" data-cat="german" style="padding:0.42rem 0.85rem; font-size:0.84rem;">German ({germanTerms.length})</button>
+          <button class="btn btn-secondary" type="button" data-cat="sign" style="padding:0.42rem 0.85rem; font-size:0.84rem;">Signs ({signCount})</button>
+          <button class="btn btn-secondary" type="button" data-cat="note" style="padding:0.42rem 0.85rem; font-size:0.84rem;">UK/US Notes ({noteCount})</button>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin:0 0 0.85rem;" data-glossary-grade-filters>
+          <button class="btn btn-primary" type="button" data-grade="all" style="padding:0.32rem 0.72rem; font-size:0.8rem;">All Grades</button>
+          <button class="btn btn-secondary" type="button" data-grade="1" style="padding:0.32rem 0.72rem; font-size:0.8rem;">Grade 1</button>
+          <button class="btn btn-secondary" type="button" data-grade="2" style="padding:0.32rem 0.72rem; font-size:0.8rem;">Grade 2</button>
+          <button class="btn btn-secondary" type="button" data-grade="3" style="padding:0.32rem 0.72rem; font-size:0.8rem;">Grade 3</button>
+          <button class="btn btn-secondary" type="button" data-grade="4" style="padding:0.32rem 0.72rem; font-size:0.8rem;">Grade 4</button>
+          <button class="btn btn-secondary" type="button" data-grade="5" style="padding:0.32rem 0.72rem; font-size:0.8rem;">Grade 5</button>
+        </div>
+
+        <input type="search" data-glossary-search placeholder="Search term, meaning, language, or US note name (e.g. langsam, vite, morendo, tenuto, quarter)..." />
+        <p class="glossary-meta" data-glossary-count>Showing {GLOSSARY_ENTRIES.length} of {GLOSSARY_ENTRIES.length} terms</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Term / Sign / UK Name</th><th>Language / Category</th><th>Grade</th><th>Meaning</th></tr>
+            </thead>
+            <tbody>
+              {GLOSSARY_ENTRIES.map((item) => (
+                <tr data-glossary-row data-cat={item.cat} data-grade={String(item.grade)}>
+                  <td><strong>{item.term}</strong></td>
+                  <td>{item.label}</td>
+                  <td><span class="grade-badge">G{item.grade}</span></td>
+                  <td>{item.meaning}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-stone" id="french-german">
+    <div class="container grid-2">
+      <div class="card">
+        <span class="eyebrow">Grade 4 Addition</span>
+        <h2>All 6 French Terms</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>French Term</th><th>Meaning</th></tr></thead>
+            <tbody>
+              {frenchTerms.map((item) => (
+                <tr><td><strong>{item.term}</strong></td><td>{item.meaning}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="eyebrow amber">Grade 5 Addition</span>
+        <h2>All 6 German Terms</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>German Term</th><th>Meaning</th></tr></thead>
+            <tbody>
+              {germanTerms.map((item) => (
+                <tr><td><strong>{item.term}</strong></td><td>{item.meaning}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="confusable-terms">
+    <div class="container">
+      <div class="card">
+        <span class="eyebrow amber">Exam Traps</span>
+        <h2>Commonly Confused Musical Terms</h2>
+        <p>Many multiple-choice questions group near-synonym terms together. Compare these exact distinctions before exam day:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Confusable Group</th><th>Exact Distinction</th><th>Grades</th></tr></thead>
+            <tbody>
+              {CONFUSABLE_TERM_GROUPS.map((grp) => (
+                <tr>
+                  <td><strong>{grp.terms}</strong></td>
+                  <td>{grp.difference}</td>
+                  <td><span class="grade-badge">{grp.grades}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</ReferenceShell>

@@ -9,6 +9,7 @@ interface Props {
   activeNav?: string;
   locale?: Locale;
   localizedPage?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const {
@@ -19,12 +20,21 @@ const {
   activeNav = "",
   locale = "en",
   localizedPage = true,
+  jsonLd,
 } = Astro.props;
 
 const t = UI[locale];
 const htmlLang = LOCALE_LABELS[locale].htmlLang;
 const fullCanonical = `https://chromaticly.com${localePath(locale, canonicalPath)}`;
 const allLocales: Locale[] = ["en", "fr", "de", "es", "ja"];
+const jsonLdItems = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const ogLocaleMap: Record<Locale, string> = {
+  en: "en_GB",
+  fr: "fr_FR",
+  de: "de_DE",
+  es: "es_ES",
+  ja: "ja_JP",
+};
 ---
 <!DOCTYPE html>
 <html lang={htmlLang}>
@@ -39,6 +49,12 @@ const allLocales: Locale[] = ["en", "fr", "de", "es", "ja"];
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={fullCanonical} />
+  <meta property="og:locale" content={ogLocaleMap[locale]} />
+  <meta property="og:image" content="https://chromaticly.com/icon-192.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content="https://chromaticly.com/icon-192.png" />
   <link rel="canonical" href={fullCanonical} />
   {localizedPage && allLocales.map((loc) => (
     <link rel="alternate" hreflang={LOCALE_LABELS[loc].htmlLang} href={`https://chromaticly.com${localePath(loc, canonicalPath)}`} />
@@ -46,6 +62,9 @@ const allLocales: Locale[] = ["en", "fr", "de", "es", "ja"];
   {localizedPage && (
     <link rel="alternate" hreflang="x-default" href={`https://chromaticly.com${localePath("en", canonicalPath)}`} />
   )}
+  {jsonLdItems.map((item) => (
+    <script type="application/ld+json" set:html={JSON.stringify(item)} />
+  ))}
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -62,6 +81,7 @@ const allLocales: Locale[] = ["en", "fr", "de", "es", "ja"];
       <nav class="nav-links" data-nav-links>
         <a href={localePath(locale, "/how-it-works.html")} class={activeNav === "how-it-works" ? "active" : ""}>{t.nav.howItWorks}</a>
         <a href={localePath(locale, "/grade-5-guide.html")} class={activeNav === "grade-5-guide" ? "active" : ""}>{t.nav.grade5Guide}</a>
+        <a href="/reference.html" class={activeNav === "reference" ? "active" : ""}>{t.nav.reference}</a>
         <a href={localePath(locale, "/pricing.html")} class={activeNav === "pricing" ? "active" : ""}>{t.nav.pricing}</a>
         <a href={localePath(locale, "/teachers.html")} class={activeNav === "teachers" ? "active" : ""}>{t.nav.teachers}</a>
         <a href={localePath(locale, "/parents-safety.html")} class={activeNav === "parents-safety" ? "active" : ""}>{t.nav.parentsSafety}</a>
@@ -123,7 +143,15 @@ const allLocales: Locale[] = ["en", "fr", "de", "es", "ja"];
           <a href={localePath(locale, "/how-it-works.html")}>{t.nav.howItWorks}</a>
           <a href={localePath(locale, "/pricing.html")}>{t.nav.pricing}</a>
           <a href={localePath(locale, "/grade-5-guide.html")}>{t.nav.grade5Guide}</a>
+          <a href="/reference.html">{t.nav.reference}</a>
           <a href={localePath(locale, "/tools.html")}>{t.nav.tools}</a>
+        </div>
+        <div class="footer-col">
+          <h4>Reference Library</h4>
+          <a href="/reference/key-signatures.html">Key Signatures</a>
+          <a href="/reference/intervals-simple-and-compound.html">Intervals Chart</a>
+          <a href="/reference/italian-french-german-terms.html">Terms &amp; Signs</a>
+          <a href="/reference/grade-5-syllabus.html">Grades 1–5 Syllabuses</a>
         </div>
         <div class="footer-col">
           <h4>{t.footer.forFamilies}</h4>

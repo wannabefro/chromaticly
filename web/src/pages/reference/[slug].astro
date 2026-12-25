@@ -1,0 +1,114 @@
+---
+import ReferenceShell from "../../components/ReferenceShell.astro";
+import { REFERENCE_TOPICS, type ReferenceTopic } from "../../data/reference";
+
+export function getStaticPaths() {
+  return REFERENCE_TOPICS.map((topic) => ({
+    params: { slug: topic.slug },
+    props: { topic },
+  }));
+}
+
+const { topic } = Astro.props as { topic: ReferenceTopic };
+const hasStaves = topic.sections.some((s) => (s.staves?.length ?? 0) > 0);
+const toc = topic.sections.map((s) => ({ id: s.id, label: s.heading }));
+---
+<ReferenceShell
+  title={topic.title}
+  metaTitle={topic.metaTitle}
+  description={topic.description}
+  canonicalPath={`/reference/${topic.slug}.html`}
+  eyebrow={topic.eyebrow}
+  eyebrowTone={topic.eyebrowTone}
+  lead={topic.lead}
+  quickAnswer={topic.quickAnswer}
+  educationalLevel={topic.educationalLevel}
+  toc={toc}
+  pitfalls={topic.pitfalls}
+  faqs={topic.faqs}
+  related={topic.related}
+  hasStaves={hasStaves}
+>
+  {topic.sections.map((section, idx) => (
+    <section class={`section${idx % 2 === 1 ? " section-stone" : ""}`} id={section.id}>
+      <div class="container">
+        <div class="card">
+          <h2>{section.heading}</h2>
+
+          {section.paragraphs?.map((p) => (
+            <p>{p}</p>
+          ))}
+
+          {section.bullets && (
+            <ul>
+              {section.bullets.map((b) => (
+                <li>{b}</li>
+              ))}
+            </ul>
+          )}
+
+          {section.tables?.map((tbl) => (
+            <div style="margin-top:1.15rem;">
+              {tbl.caption && (
+                <p style="font-size:0.86rem; font-weight:600; color:var(--ink); margin-bottom:0.4rem;">{tbl.caption}</p>
+              )}
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      {tbl.headers.map((h) => <th>{h}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {tbl.rows.map((row) => (
+                      <tr>
+                        {row.map((cell, ci) => (
+                          <td>{ci === 0 ? <strong>{cell}</strong> : cell}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ))}
+
+          {section.staves && section.staves.length > 0 && (
+            <div class={`ref-stave-grid${section.staves.length === 1 ? " single" : ""}`}>
+              {section.staves.map((stave) => (
+                <div class="ref-stave-box">
+                  <div class="ref-stave-caption">{stave.caption}</div>
+                  <div
+                    data-abc-render
+                    data-abc={stave.abc}
+                    data-staffwidth={String(stave.staffwidth ?? 400)}
+                    style="width:100%; min-height:82px;"
+                  ></div>
+                  {stave.note && <div class="ref-stave-note">{stave.note}</div>}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {section.workedExample && (
+            <div class="worked-example">
+              <h3 style="margin-bottom:0.45rem;">{section.workedExample.title}</h3>
+              <ol style="margin:0.4rem 0 0.65rem; padding-left:1.3rem; color:var(--ink-muted);">
+                {section.workedExample.steps.map((step) => (
+                  <li style="margin-bottom:0.3rem;">{step}</li>
+                ))}
+              </ol>
+              <p style="margin:0;"><strong>Answer:</strong> {section.workedExample.answer}</p>
+            </div>
+          )}
+
+          {section.tip && (
+            <div class="hint-box success" style="margin-top:1.15rem;">
+              <strong>Exam Tip:</strong> {section.tip}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  ))}
+</ReferenceShell>
