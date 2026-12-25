@@ -1,20 +1,11 @@
 ---
-// Annotated 2x2 stave maps showing exact Lines & Spaces on the stave itself.
-// Lines bottom -> top: y = 92 (L1), 74 (L2), 56 (L3), 38 (L4), 20 (L5)
-// Spaces bottom -> top: y = 83 (S1), 65 (S2), 47 (S3), 29 (S4)
-const LINE_YS = [92, 74, 56, 38, 20];
-const SPACE_YS = [83, 65, 47, 29];
-
 const CLEF_SHEETS = [
   {
     name: "Treble Clef",
     kind: "G clef",
     grade: "G1+",
     anchorText: "2nd line = G4",
-    anchorLineIdx: 1,
-    symbol: "𝄞",
-    symY: 84,
-    symSize: 78,
+    abc: "X:1\nL:1/1\nK:C clef=treble\n\"^E4\"E \"^G4\"G \"^B4\"B \"^D5\"d \"^F5\"f || \"^F4\"F \"^A4\"A \"^C5\"c \"^E5\"e |]",
     middleC: "1st ledger line below stave",
     lines: ["E4", "G4", "B4", "D5", "F5"],
     spaces: ["F4", "A4", "C5", "E5"],
@@ -27,10 +18,7 @@ const CLEF_SHEETS = [
     kind: "F clef",
     grade: "G1+",
     anchorText: "4th line = F3",
-    anchorLineIdx: 3,
-    symbol: "𝄢",
-    symY: 66,
-    symSize: 66,
+    abc: "X:1\nL:1/1\nK:C clef=bass\n\"^G2\"G,, \"^B2\"B,, \"^D3\"D, \"^F3\"F, \"^A3\"A, || \"^A2\"A,, \"^C3\"C, \"^E3\"E, \"^G3\"G, |]",
     middleC: "1st ledger line above stave",
     lines: ["G2", "B2", "D3", "F3", "A3"],
     spaces: ["A2", "C3", "E3", "G3"],
@@ -43,10 +31,7 @@ const CLEF_SHEETS = [
     kind: "C clef",
     grade: "G4+",
     anchorText: "3rd line = C4",
-    anchorLineIdx: 2,
-    symbol: "𝄡",
-    symY: 79,
-    symSize: 68,
+    abc: "X:1\nL:1/1\nK:C clef=alto\n\"^F3\"F, \"^A3\"A, \"^C4\"C \"^E4\"E \"^G4\"G || \"^G3\"G, \"^B3\"B, \"^D4\"D \"^F4\"F |]",
     middleC: "Directly on 3rd (middle) line",
     lines: ["F3", "A3", "C4", "E4", "G4"],
     spaces: ["G3", "B3", "D4", "F4"],
@@ -59,10 +44,7 @@ const CLEF_SHEETS = [
     kind: "C clef",
     grade: "G5",
     anchorText: "4th line = C4",
-    anchorLineIdx: 3,
-    symbol: "𝄡",
-    symY: 61,
-    symSize: 68,
+    abc: "X:1\nL:1/1\nK:C clef=tenor\n\"^D3\"D, \"^F3\"F, \"^A3\"A, \"^C4\"C \"^E4\"E || \"^E3\"E, \"^G3\"G, \"^B3\"B, \"^D4\"D |]",
     middleC: "Directly on 4th line",
     lines: ["D3", "F3", "A3", "C4", "E4"],
     spaces: ["E3", "G3", "B3", "D4"],
@@ -86,55 +68,20 @@ const CLEF_SHEETS = [
         </div>
       </div>
 
-      <svg viewBox="0 0 360 116" class="clef-cheat-svg" role="img" aria-label={`${c.name} lines ${c.lines.join(" ")} and spaces ${c.spaces.join(" ")}`}>
-        <!-- Column labels -->
-        <text x="155" y="10" text-anchor="middle" font-size="8.5" font-weight="800" letter-spacing="0.06em" fill="#1E4FD6">LINES</text>
-        <text x="278" y="10" text-anchor="middle" font-size="8.5" font-weight="800" letter-spacing="0.06em" fill="#2E6F4E">SPACES</text>
-
-        <!-- Stave lines -->
-        {LINE_YS.map((y, idx) => (
-          <line
-            x1="14"
-            y1={y}
-            x2="346"
-            y2={y}
-            stroke={idx === c.anchorLineIdx ? "#1E4FD6" : "#18181B"}
-            stroke-width={idx === c.anchorLineIdx ? "2" : "1.15"}
-            opacity={idx === c.anchorLineIdx ? "0.75" : "0.52"}
-          />
-        ))}
-
-        <!-- Vertical divider between lines & spaces readout -->
-        <line x1="220" y1="16" x2="220" y2="96" stroke="#E2DFD7" stroke-width="1" stroke-dasharray="3 3" />
-
-        <!-- Clef symbol -->
-        <text x="22" y={c.symY} font-size={c.symSize} fill="#18181B" font-family="'Apple Symbols', 'Bravura', 'Noto Music', serif">{c.symbol}</text>
-
-        <!-- Line notehead badges positioned physically ON each line -->
-        {c.lines.map((note, i) => {
-          const y = LINE_YS[i];
-          const x = 104 + i * 24;
-          const isAnchor = i === c.anchorLineIdx;
-          return (
-            <g>
-              <ellipse cx={x} cy={y} rx="11.5" ry="7.4" fill={isAnchor ? "#1E4FD6" : "#FFFFFF"} stroke="#1E4FD6" stroke-width="1.6" />
-              <text x={x} y={y + 3} text-anchor="middle" font-size="8.3" font-weight="800" fill={isAnchor ? "#FFFFFF" : "#1E4FD6"}>{note}</text>
-            </g>
-          );
-        })}
-
-        <!-- Space notehead badges positioned physically IN each space -->
-        {c.spaces.map((note, i) => {
-          const y = SPACE_YS[i];
-          const x = 242 + i * 24;
-          return (
-            <g>
-              <ellipse cx={x} cy={y} rx="11.5" ry="7.2" fill="#EEF7F2" stroke="#2E6F4E" stroke-width="1.4" />
-              <text x={x} y={y + 3} text-anchor="middle" font-size="8.3" font-weight="800" fill="#2E6F4E">{note}</text>
-            </g>
-          );
-        })}
-      </svg>
+      <div class="clef-cheat-abc-wrap">
+        <div class="clef-cheat-bar-legend">
+          <span>Bar 1: 5 Lines (bottom → top)</span>
+          <span>Bar 2: 4 Spaces (bottom → top)</span>
+        </div>
+        <div
+          class="clef-cheat-abc"
+          data-abc-render
+          data-abc={c.abc}
+          data-staffwidth="420"
+          data-padding="4"
+          aria-label={`${c.name} lines ${c.lines.join(" ")} and spaces ${c.spaces.join(" ")}`}
+        ></div>
+      </div>
 
       <div class="clef-mnemonics">
         <span><i class="legend-dot cobalt"></i><strong>Lines:</strong> {c.lines.join(" ")} <em>({c.mnemonicLines})</em></span>

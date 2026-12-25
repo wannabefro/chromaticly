@@ -174,38 +174,69 @@
     renderScale("major");
   }
 
-  // 3. 4-Clef Pitch Alignment
+  // 3. 4-Clef Pitch Alignment (rendered dynamically with abcjs)
   const clefW = document.querySelector("[data-clef-widget]");
   if (clefW) {
-    const updateClef = (pitch) => {
-      clefW.querySelectorAll("[data-clef-pitch]").forEach((b) => {
-        b.classList.toggle("is-active", b.getAttribute("data-clef-pitch") === pitch);
-      });
+    let activePitch = "C4";
+    let clefPollTimer = null;
+
+    const renderClefStaves = (pitch) => {
       clefW.querySelectorAll("[data-clef-card]").forEach((card) => {
+        const clefKey = card.getAttribute("data-clef-card");
         const notes = JSON.parse(card.getAttribute("data-notes-json"));
         const info = notes[pitch];
         if (!info) return;
-        const head = card.querySelector("[data-clef-notehead]");
-        const ring = card.querySelector("[data-clef-ring]");
-        const ledgers = card.querySelector("[data-clef-ledgers]");
-        head.setAttribute("cy", String(info.y));
-        head.setAttribute("transform", `rotate(-18 114 ${info.y})`);
-        ring.setAttribute("cy", String(info.y));
-        card.querySelector("[data-clef-desc]").textContent = info.desc;
-        let lgHtml = "";
-        for (let y = 90; y <= info.y; y += 15) {
-          lgHtml += `<line x1="96" y1="${y}" x2="132" y2="${y}" stroke="#18181B" stroke-width="1.3"/>`;
-        }
-        for (let y = 0; y >= info.y; y -= 15) {
-          lgHtml += `<line x1="96" y1="${y}" x2="132" y2="${y}" stroke="#18181B" stroke-width="1.3"/>`;
-        }
-        ledgers.innerHTML = lgHtml;
+        const descEl = card.querySelector("[data-clef-desc]");
+        if (descEl) descEl.textContent = info.desc;
+        const abcEl = card.querySelector("[data-clef-abc]");
+        if (!abcEl || !window.ABCJS) return;
+        const abc = `X:1\nL:1/1\nK:C clef=${clefKey}\n"^${pitch}"${info.abc} |]`;
+        abcEl.innerHTML = "";
+        window.ABCJS.renderAbc(abcEl, abc, {
+          responsive: "resize",
+          staffwidth: 170,
+          paddingtop: 4,
+          paddingbottom: 4,
+          paddingleft: 4,
+          paddingright: 4,
+          foregroundColor: "#18181B",
+        });
       });
     };
+
+    const bootClefAbc = () => {
+      if (window.ABCJS) {
+        renderClefStaves(activePitch);
+      } else {
+        clefPollTimer = setTimeout(bootClefAbc, 60);
+      }
+    };
+
+    const updateClef = (pitch, shouldPlay) => {
+      activePitch = pitch;
+      clefW.querySelectorAll("[data-clef-pitch]").forEach((b) => {
+        b.classList.toggle("is-active", b.getAttribute("data-clef-pitch") === pitch);
+      });
+      renderClefStaves(pitch);
+      if (!window.ABCJS && !clefPollTimer) {
+        bootClefAbc();
+      }
+      if (shouldPlay) {
+        const firstCard = clefW.querySelector("[data-clef-card]");
+        if (firstCard) {
+          const notes = JSON.parse(firstCard.getAttribute("data-notes-json"));
+          if (notes[pitch] && notes[pitch].freq) {
+            playTone(notes[pitch].freq, 0, 0.55, 0.14);
+          }
+        }
+      }
+    };
+
     clefW.querySelectorAll("[data-clef-pitch]").forEach((b) => {
-      b.addEventListener("click", () => updateClef(b.getAttribute("data-clef-pitch")));
+      b.addEventListener("click", () => updateClef(b.getAttribute("data-clef-pitch"), true));
     });
-    updateClef("C4");
+    updateClef("C4", false);
+    bootClefAbc();
   }
 
   // 4. Rhythm Pyramid UK/US Toggle & Metre Pulse Player

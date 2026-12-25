@@ -562,14 +562,16 @@
         const abc = el.getAttribute("data-abc");
         if (!abc) return;
         const staffwidth = parseInt(el.getAttribute("data-staffwidth") || "440", 10);
+        const padAttr = el.getAttribute("data-padding");
+        const pad = padAttr !== null ? parseInt(padAttr, 10) : 6;
         el.innerHTML = "";
         window.ABCJS.renderAbc(el, abc, {
           responsive: "resize",
           staffwidth,
-          paddingtop: 6,
-          paddingbottom: 6,
-          paddingleft: 6,
-          paddingright: 6,
+          paddingtop: pad,
+          paddingbottom: pad,
+          paddingleft: pad,
+          paddingright: pad,
           foregroundColor: "#18181B",
         });
       });

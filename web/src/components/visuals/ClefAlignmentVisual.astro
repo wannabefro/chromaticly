@@ -1,14 +1,55 @@
 ---
-// Line Y coords match standard 5-line stave (15px spacing):
-// Top line (5th) = 15, 4th = 30, 3rd = 45, 2nd = 60, Bottom (1st) = 75
 const CLEFS = [
-  { key: "treble", name: "Treble (G)", anchor: "2nd line = G4", anchorY: 60, c4Y: 90, symbol: "𝄞", symY: 68, symSize: 66, notes: { F3: { y: 120, desc: "3 ledger lines below" }, A3: { y: 105, desc: "2 ledger lines below" }, C4: { y: 90, desc: "1st ledger line below" }, E4: { y: 75, desc: "1st (bottom) line" }, G4: { y: 60, desc: "2nd line (clef curl)" } } },
-  { key: "alto",   name: "Alto (C)",   anchor: "3rd line = C4", anchorY: 45, c4Y: 45, symbol: "𝄡", symY: 65, symSize: 56, notes: { F3: { y: 75, desc: "1st (bottom) line" }, A3: { y: 60, desc: "2nd line" }, C4: { y: 45, desc: "3rd (middle) line" }, E4: { y: 30, desc: "4th line" }, G4: { y: 15, desc: "5th (top) line" } } },
-  { key: "tenor",  name: "Tenor (C)",  anchor: "4th line = C4", anchorY: 30, c4Y: 30, symbol: "𝄡", symY: 50, symSize: 56, notes: { F3: { y: 60, desc: "2nd line" }, A3: { y: 45, desc: "3rd line" }, C4: { y: 30, desc: "4th line" }, E4: { y: 15, desc: "5th (top) line" }, G4: { y: 0, desc: "Space above top line" } } },
-  { key: "bass",   name: "Bass (F)",   anchor: "4th line = F3", anchorY: 30, c4Y: 0,  symbol: "𝄢", symY: 55, symSize: 56, notes: { F3: { y: 30, desc: "4th line (between dots)" }, A3: { y: 15, desc: "5th (top) line" }, C4: { y: 0, desc: "1st ledger line above" }, E4: { y: -15, desc: "2nd ledger line above" }, G4: { y: -30, desc: "3rd ledger line above" } } },
+  {
+    key: "treble",
+    name: "Treble (G)",
+    anchor: "2nd line = G4",
+    notes: {
+      F3: { abc: "F,", freq: 174.61, desc: "3 ledger lines below" },
+      A3: { abc: "A,", freq: 220.0, desc: "2 ledger lines below" },
+      C4: { abc: "C", freq: 261.63, desc: "1st ledger line below" },
+      E4: { abc: "E", freq: 329.63, desc: "1st (bottom) line" },
+      G4: { abc: "G", freq: 392.0, desc: "2nd line (clef curl)" },
+    },
+  },
+  {
+    key: "alto",
+    name: "Alto (C)",
+    anchor: "3rd line = C4",
+    notes: {
+      F3: { abc: "F,", freq: 174.61, desc: "1st (bottom) line" },
+      A3: { abc: "A,", freq: 220.0, desc: "2nd line" },
+      C4: { abc: "C", freq: 261.63, desc: "3rd (middle) line" },
+      E4: { abc: "E", freq: 329.63, desc: "4th line" },
+      G4: { abc: "G", freq: 392.0, desc: "5th (top) line" },
+    },
+  },
+  {
+    key: "tenor",
+    name: "Tenor (C)",
+    anchor: "4th line = C4",
+    notes: {
+      F3: { abc: "F,", freq: 174.61, desc: "2nd line" },
+      A3: { abc: "A,", freq: 220.0, desc: "3rd line" },
+      C4: { abc: "C", freq: 261.63, desc: "4th line" },
+      E4: { abc: "E", freq: 329.63, desc: "5th (top) line" },
+      G4: { abc: "G", freq: 392.0, desc: "Space above top line" },
+    },
+  },
+  {
+    key: "bass",
+    name: "Bass (F)",
+    anchor: "4th line = F3",
+    notes: {
+      F3: { abc: "F,", freq: 174.61, desc: "4th line (between dots)" },
+      A3: { abc: "A,", freq: 220.0, desc: "5th (top) line" },
+      C4: { abc: "C", freq: 261.63, desc: "1st ledger line above" },
+      E4: { abc: "E", freq: 329.63, desc: "2nd ledger line above" },
+      G4: { abc: "G", freq: 392.0, desc: "3rd ledger line above" },
+    },
+  },
 ];
 const PITCHES = ["F3", "A3", "C4", "E4", "G4"] as const;
-const LINE_YS = [15, 30, 45, 60, 75];
 ---
 <div class="visual-stage" data-clef-widget>
   <div class="visual-stage-head">
@@ -32,23 +73,7 @@ const LINE_YS = [15, 30, 45, 60, 75];
           <strong>{c.name}</strong>
           <span>{c.anchor}</span>
         </div>
-        <svg viewBox="0 -38 180 170" class="clef-align-svg" role="img" aria-label={`${c.name} stave position`}>
-          {LINE_YS.map((y) => (
-            <line
-              x1="12"
-              y1={y}
-              x2="168"
-              y2={y}
-              stroke={y === c.anchorY ? "#1E4FD6" : "#18181B"}
-              stroke-width={y === c.anchorY ? "1.6" : "1.15"}
-              opacity={y === c.anchorY ? "0.65" : "0.6"}
-            />
-          ))}
-          <text x="18" y={c.symY} font-size={c.symSize} fill="#18181B" font-family="'Apple Symbols', 'Bravura', 'Noto Music', serif">{c.symbol}</text>
-          <g data-clef-ledgers></g>
-          <ellipse cx="118" cy={c.c4Y} rx="9.5" ry="6.8" fill="#1E4FD6" data-clef-notehead transform={`rotate(-18 118 ${c.c4Y})`} />
-          <circle cx="118" cy={c.c4Y} r="16" fill="none" stroke="#1E4FD6" stroke-width="1.5" opacity="0.28" data-clef-ring />
-        </svg>
+        <div class="clef-align-abc" data-clef-abc aria-label={`${c.name} stave position`}></div>
         <div class="clef-card-pos" data-clef-desc>{c.notes.C4.desc}</div>
       </div>
     ))}

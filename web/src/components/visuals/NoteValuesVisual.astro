@@ -1,109 +1,31 @@
 ---
-// Stave lines on mini rest diagram: L5=14, L4=22, L3=30, L2=38, L1=46
 const VALUES = [
-  { id: "breve", uk: "Breve", us: "Double whole note", beats: "8 beats", grade: "G4", rule: "Rest fills the entire 3rd space between lines 3 & 4." },
-  { id: "semibreve", uk: "Semibreve", us: "Whole note", beats: "4 beats", grade: "G1", rule: "Rest hangs BELOW line 4. Also used for any whole-bar silence." },
-  { id: "minim", uk: "Minim", us: "Half note", beats: "2 beats", grade: "G1", rule: "Rest sits ON TOP of line 3 (remember: Minim = Mounts)." },
-  { id: "crotchet", uk: "Crotchet", us: "Quarter note", beats: "1 beat", grade: "G1", rule: "Standard beat unit in 2/4, 3/4, 4/4, and 5/4." },
-  { id: "quaver", uk: "Quaver", us: "Eighth note", beats: "½ beat", grade: "G1", rule: "1 flag/beam; 3 quavers make 1 dotted-crotchet beat in 6/8." },
-  { id: "semiquaver", uk: "Semiquaver", us: "Sixteenth note", beats: "¼ beat", grade: "G1", rule: "2 flags/beams; 4 equal one crotchet beat." },
-  { id: "demisemiquaver", uk: "Demisemiquaver", us: "Thirty-second note", beats: "⅛ beat", grade: "G3", rule: "3 flags/beams; 8 equal one crotchet beat." },
+  { id: "breve", uk: "Breve", us: "Double whole note", beats: "8 beats", grade: "G4", abc: "X:1\nM:4/2\nL:1/1\nK:C\nA2 z2 |]", rule: "Rest fills the entire 3rd space between lines 3 & 4." },
+  { id: "semibreve", uk: "Semibreve", us: "Whole note", beats: "4 beats", grade: "G1", abc: "X:1\nL:1/4\nK:C\nA4 z4 |]", rule: "Rest hangs BELOW line 4. Also used for any whole-bar silence." },
+  { id: "minim", uk: "Minim", us: "Half note", beats: "2 beats", grade: "G1", abc: "X:1\nL:1/4\nK:C\nA2 z2 |]", rule: "Rest sits ON TOP of line 3 (remember: Minim = Mounts)." },
+  { id: "crotchet", uk: "Crotchet", us: "Quarter note", beats: "1 beat", grade: "G1", abc: "X:1\nL:1/4\nK:C\nA z |]", rule: "Standard beat unit in 2/4, 3/4, 4/4, and 5/4." },
+  { id: "quaver", uk: "Quaver", us: "Eighth note", beats: "½ beat", grade: "G1", abc: "X:1\nL:1/8\nK:C\nA z |]", rule: "1 flag/beam; 3 quavers make 1 dotted-crotchet beat in 6/8." },
+  { id: "semiquaver", uk: "Semiquaver", us: "Sixteenth note", beats: "¼ beat", grade: "G1", abc: "X:1\nL:1/16\nK:C\nA z |]", rule: "2 flags/beams; 4 equal one crotchet beat." },
+  { id: "demisemiquaver", uk: "Demisemiquaver", us: "Thirty-second note", beats: "⅛ beat", grade: "G3", abc: "X:1\nL:1/32\nK:C\nA z |]", rule: "3 flags/beams; 8 equal one crotchet beat." },
 ];
-const REST_LINES = [14, 22, 30, 38, 46];
 ---
 <div class="nv-list">
   <div class="nv-head-row" aria-hidden="true">
-    <span>Note</span>
-    <span>Rest on Stave</span>
+    <span>Note &amp; Rest</span>
     <span>Name (UK / US)</span>
     <span>4/4 Beats</span>
     <span>Key Rule</span>
   </div>
   {VALUES.map((v) => (
     <div class="nv-row">
-      <div class="nv-glyph" aria-hidden="true">
-        <svg viewBox="0 0 44 56">
-          {v.id === "breve" && (
-            <>
-              <line x1="10" y1="20" x2="10" y2="36" stroke="#18181B" stroke-width="2" />
-              <line x1="34" y1="20" x2="34" y2="36" stroke="#18181B" stroke-width="2" />
-              <ellipse cx="22" cy="28" rx="9" ry="6.2" fill="none" stroke="#18181B" stroke-width="2.4" />
-            </>
-          )}
-          {v.id === "semibreve" && (
-            <ellipse cx="22" cy="28" rx="9.5" ry="6.4" fill="none" stroke="#18181B" stroke-width="2.6" />
-          )}
-          {v.id === "minim" && (
-            <>
-              <line x1="28.5" y1="10" x2="28.5" y2="40" stroke="#18181B" stroke-width="2" />
-              <ellipse cx="21" cy="40" rx="8" ry="5.5" fill="none" stroke="#18181B" stroke-width="2.3" transform="rotate(-16 21 40)" />
-            </>
-          )}
-          {v.id === "crotchet" && (
-            <>
-              <line x1="28.5" y1="10" x2="28.5" y2="40" stroke="#18181B" stroke-width="2" />
-              <ellipse cx="21" cy="40" rx="8" ry="5.5" fill="#18181B" transform="rotate(-16 21 40)" />
-            </>
-          )}
-          {v.id === "quaver" && (
-            <>
-              <line x1="24" y1="10" x2="24" y2="40" stroke="#18181B" stroke-width="2" />
-              <path d="M 24 10 C 34 14, 34 23, 29 29" fill="none" stroke="#1E4FD6" stroke-width="2.5" stroke-linecap="round" />
-              <ellipse cx="16.5" cy="40" rx="8" ry="5.5" fill="#18181B" transform="rotate(-16 16.5 40)" />
-            </>
-          )}
-          {v.id === "semiquaver" && (
-            <>
-              <line x1="24" y1="8" x2="24" y2="40" stroke="#18181B" stroke-width="2" />
-              <path d="M 24 8 C 34 12, 34 20, 29 25" fill="none" stroke="#1E4FD6" stroke-width="2.3" stroke-linecap="round" />
-              <path d="M 24 16 C 34 20, 34 28, 29 33" fill="none" stroke="#1E4FD6" stroke-width="2.3" stroke-linecap="round" />
-              <ellipse cx="16.5" cy="40" rx="8" ry="5.5" fill="#18181B" transform="rotate(-16 16.5 40)" />
-            </>
-          )}
-          {v.id === "demisemiquaver" && (
-            <>
-              <line x1="24" y1="6" x2="24" y2="42" stroke="#18181B" stroke-width="2" />
-              <path d="M 24 6 C 34 10, 34 16, 29 21" fill="none" stroke="#1E4FD6" stroke-width="2" stroke-linecap="round" />
-              <path d="M 24 13 C 34 17, 34 23, 29 28" fill="none" stroke="#1E4FD6" stroke-width="2" stroke-linecap="round" />
-              <path d="M 24 20 C 34 24, 34 30, 29 35" fill="none" stroke="#1E4FD6" stroke-width="2" stroke-linecap="round" />
-              <ellipse cx="16.5" cy="42" rx="7.6" ry="5.2" fill="#18181B" transform="rotate(-16 16.5 42)" />
-            </>
-          )}
-        </svg>
-      </div>
-
-      <div class="nv-rest" aria-hidden="true">
-        <svg viewBox="0 0 64 56">
-          {REST_LINES.map((y) => (
-            <line x1="4" y1={y} x2="60" y2={y} stroke="#18181B" stroke-width="0.9" opacity="0.45" />
-          ))}
-          {v.id === "breve" && <rect x="26" y="22" width="12" height="8" fill="#1E4FD6" />}
-          {v.id === "semibreve" && <rect x="24" y="22" width="16" height="5" fill="#1E4FD6" />}
-          {v.id === "minim" && <rect x="24" y="25" width="16" height="5" fill="#A65F07" />}
-          {v.id === "crotchet" && <path d="M 29 14 L 36 22 L 29 29 L 36 37 C 32 37, 29 39, 30 43" fill="none" stroke="#18181B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />}
-          {v.id === "quaver" && (
-            <>
-              <circle cx="29" cy="22" r="2.8" fill="#1E4FD6" />
-              <path d="M 29 23 Q 34 24, 37 19 L 31 41" fill="none" stroke="#18181B" stroke-width="2" stroke-linecap="round" />
-            </>
-          )}
-          {v.id === "semiquaver" && (
-            <>
-              <circle cx="29" cy="20" r="2.6" fill="#1E4FD6" />
-              <circle cx="26.5" cy="29" r="2.6" fill="#1E4FD6" />
-              <path d="M 29 21 Q 34 22, 37 17 L 30 43" fill="none" stroke="#18181B" stroke-width="1.9" stroke-linecap="round" />
-            </>
-          )}
-          {v.id === "demisemiquaver" && (
-            <>
-              <circle cx="31" cy="17" r="2.3" fill="#1E4FD6" />
-              <circle cx="29" cy="25" r="2.3" fill="#1E4FD6" />
-              <circle cx="26.5" cy="33" r="2.3" fill="#1E4FD6" />
-              <path d="M 31 18 L 38 15 L 28 45" fill="none" stroke="#18181B" stroke-width="1.8" stroke-linecap="round" />
-            </>
-          )}
-        </svg>
-      </div>
+      <div
+        class="nv-abc"
+        data-abc-render
+        data-abc={v.abc}
+        data-staffwidth="180"
+        data-padding="2"
+        aria-label={`${v.uk} note and rest`}
+      ></div>
 
       <div class="nv-name">
         <strong>{v.uk}</strong>

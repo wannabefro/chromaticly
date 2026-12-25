@@ -43,35 +43,17 @@ const FAMILIES = [
       SATB Short-Score Stem Direction Diagram (Grade 5)
     </div>
     <div class="ref-stave-box" style="padding:1rem;">
-      <svg viewBox="0 0 460 155" style="width:100%; max-width:520px; display:block; margin:0 auto;" role="img" aria-label="SATB short-score grand stave stem rules">
-        <!-- Treble lines -->
-        {[20, 30, 40, 50, 60].map((y) => <line x1="54" y1={y} x2="430" y2={y} stroke="#18181B" stroke-width="1" opacity="0.65" />)}
-        <!-- Bass lines -->
-        {[92, 102, 112, 122, 132].map((y) => <line x1="54" y1={y} x2="430" y2={y} stroke="#18181B" stroke-width="1" opacity="0.65" />)}
-        <line x1="54" y1="20" x2="54" y2="132" stroke="#18181B" stroke-width="2" />
-        <text x="64" y="54" font-size="38" fill="#18181B" font-family="Bravura, Apple Symbols, serif">𝄞</text>
-        <text x="64" y="122" font-size="32" fill="#18181B" font-family="Bravura, Apple Symbols, serif">𝄢</text>
-
-        <!-- Soprano (stem up) -->
-        <ellipse cx="165" cy="30" rx="7" ry="5" fill="#1E4FD6" />
-        <line x1="171.5" y1="30" x2="171.5" y2="6" stroke="#1E4FD6" stroke-width="2" />
-        <text x="184" y="22" font-size="11.5" font-weight="700" fill="#1E4FD6">Soprano — stems UP</text>
-
-        <!-- Alto (stem down) -->
-        <ellipse cx="165" cy="50" rx="7" ry="5" fill="#2E6F4E" />
-        <line x1="158.5" y1="50" x2="158.5" y2="76" stroke="#2E6F4E" stroke-width="2" />
-        <text x="184" y="68" font-size="11.5" font-weight="700" fill="#2E6F4E">Alto — stems DOWN</text>
-
-        <!-- Tenor (stem up) -->
-        <ellipse cx="165" cy="97" rx="7" ry="5" fill="#A65F07" />
-        <line x1="171.5" y1="97" x2="171.5" y2="76" stroke="#A65F07" stroke-width="2" />
-        <text x="184" y="96" font-size="11.5" font-weight="700" fill="#A65F07">Tenor — stems UP</text>
-
-        <!-- Bass (stem down) -->
-        <ellipse cx="165" cy="122" rx="7" ry="5" fill="#18181B" />
-        <line x1="158.5" y1="122" x2="158.5" y2="148" stroke="#18181B" stroke-width="2" />
-        <text x="184" y="142" font-size="11.5" font-weight="700" fill="#18181B">Bass — stems DOWN</text>
-      </svg>
+      <div
+        data-abc-render
+        data-abc={"X:1\nM:4/4\nL:1/2\n%%staves {(S A) (T B)}\nV:S clef=treble stem=up\nV:A clef=treble stem=down\nV:T clef=bass stem=up\nV:B clef=bass stem=down\nK:C\n[V:S] \"^Soprano (UP)\"c2 d2 | c4 |]\n[V:A] \"_Alto (DOWN)\"E2 G2 | E4 |]\n[V:T] \"^Tenor (UP)\"G,2 B,2 | G,4 |]\n[V:B] \"_Bass (DOWN)\"C,2 G,,2 | C,4 |]"}
+        data-staffwidth="480"
+        data-padding="6"
+        style="width:100%; max-width:560px; margin:0 auto;"
+        aria-label="SATB short-score grand stave showing Soprano and Tenor stems up, Alto and Bass stems down"
+      ></div>
+      <div class="ref-stave-note" style="text-align:center;">
+        Treble stave: <strong>Soprano (stems UP)</strong> &amp; <strong>Alto (stems DOWN)</strong> • Bass stave: <strong>Tenor (stems UP)</strong> &amp; <strong>Bass (stems DOWN)</strong>
+      </div>
     </div>
   </div>
 </div>

@@ -24,7 +24,11 @@ export function getStaticPaths() {
 }
 
 const { topic } = Astro.props as { topic: ReferenceTopic };
-const hasStaves = topic.sections.some((s) => (s.staves?.length ?? 0) > 0);
+const ABC_VISUAL_KINDS = new Set(["clefs", "orchestra-satb", "ornaments"]);
+const ABC_CUSTOM_BLOCKS = new Set(["clef-cheat-sheet", "musical-signs", "note-values"]);
+const hasStaves =
+  ABC_VISUAL_KINDS.has(topic.visualKind) ||
+  topic.sections.some((s) => (s.staves?.length ?? 0) > 0 || (s.customBlock !== undefined && ABC_CUSTOM_BLOCKS.has(s.customBlock)));
 const toc = [
   { id: "visual-explorer", label: topic.featureTag },
   ...topic.sections.map((s) => ({ id: s.id, label: s.heading })),
