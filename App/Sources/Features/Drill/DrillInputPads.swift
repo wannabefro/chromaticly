@@ -20,10 +20,17 @@ struct CleanChoicePad: View {
                 }
             }
         } else {
-            let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
-            LazyVGrid(columns: columns, spacing: 10) {
-                ForEach(Array(options.enumerated()), id: \.offset) { idx, option in
-                    choiceTile(idx: idx, option: option)
+            Grid(horizontalSpacing: 10, verticalSpacing: 10) {
+                ForEach(Array(stride(from: 0, to: options.count, by: 2)), id: \.self) { rowStart in
+                    GridRow {
+                        choiceTile(idx: rowStart, option: options[rowStart])
+                        if rowStart + 1 < options.count {
+                            choiceTile(idx: rowStart + 1, option: options[rowStart + 1])
+                        } else {
+                            Color.clear
+                                .frame(maxWidth: .infinity, minHeight: 54)
+                        }
+                    }
                 }
             }
         }

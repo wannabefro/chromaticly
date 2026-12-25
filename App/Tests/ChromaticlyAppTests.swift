@@ -210,4 +210,12 @@ struct ChromaticlyAppTests {
         let state = AppState()
         #expect(state.isGrade5Unlocked == false)
     }
+
+    @Test("ExamBlueprintCard sections sum to 75 marks across 7 distinct sections")
+    func examBlueprintSumsTo75() {
+        let sections = ExamBlueprintCard.sections
+        #expect(sections.count == 7)
+        #expect(Set(sections.map(\.section)).count == 7)
+        #expect(sections.reduce(0) { $0 + $1.marks } == 75)
+    }
 }

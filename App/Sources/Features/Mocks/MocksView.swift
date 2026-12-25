@@ -54,7 +54,17 @@ public struct MocksView: View {
                     DuoAdaptiveSplitView {
                         launchCard
                     } secondary: {
-                        progressionCard
+                        if appState.mockResults.isEmpty {
+                            ExamBlueprintCard(latestScore: nil)
+                        } else {
+                            let latest = appState.mockResults.last.map {
+                                Int((Double($0.totalScore) / Double(max(1, $0.totalMarks)) * 75.0).rounded())
+                            }
+                            VStack(spacing: ChromaticlySpacing.sectionGap) {
+                                progressionCard
+                                ExamBlueprintCard(latestScore: latest)
+                            }
+                        }
                     }
                 }
                 .padding(.horizontal, ChromaticlySpacing.screenPadding)
@@ -144,57 +154,46 @@ public struct MocksView: View {
 
     private var progressionCard: some View {
         let results = appState.mockResults
+        let recent = Array(results.suffix(5))
         return AlabasterCard {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Progress")
                     .font(.headline)
                     .foregroundStyle(ChromaticlyColor.inkPrimary)
 
-                if results.isEmpty {
-                    Text("Completed papers chart here.")
-                        .font(.subheadline)
-                        .foregroundStyle(ChromaticlyColor.inkSecondary)
-                    HStack(spacing: 10) {
-                        bandPill("50", "Pass", tint: ChromaticlyColor.cobaltAccent)
-                        bandPill("60", "Merit", tint: ChromaticlyColor.sageMastery)
-                        bandPill("65", "Distinction", tint: ChromaticlyColor.amberAttention)
-                    }
-                } else {
-                    let recent = Array(results.suffix(5))
-                    Chart {
-                        RuleMark(y: .value("Pass", 66.7))
-                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
-                            .foregroundStyle(ChromaticlyColor.inkSecondary.opacity(0.35))
-                        RuleMark(y: .value("Merit", 80.0))
-                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
-                            .foregroundStyle(ChromaticlyColor.inkSecondary.opacity(0.35))
+                Chart {
+                    RuleMark(y: .value("Pass", 66.7))
+                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                        .foregroundStyle(ChromaticlyColor.inkSecondary.opacity(0.35))
+                    RuleMark(y: .value("Merit", 80.0))
+                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                        .foregroundStyle(ChromaticlyColor.inkSecondary.opacity(0.35))
 
-                        ForEach(Array(recent.enumerated()), id: \.offset) { idx, res in
-                            let pct = Double(res.totalScore) / Double(max(1, res.totalMarks)) * 100.0
-                            let color: Color = switch res.band {
-                            case .belowPass: ChromaticlyColor.amberAttention
-                            case .pass: ChromaticlyColor.cobaltAccent
-                            case .merit, .distinction: ChromaticlyColor.sageMastery
-                            }
-                            BarMark(x: .value("Paper", "#\(idx + 1)"), y: .value("Percent", pct))
-                                .foregroundStyle(color)
-                                .cornerRadius(6)
+                    ForEach(Array(recent.enumerated()), id: \.offset) { idx, res in
+                        let pct = Double(res.totalScore) / Double(max(1, res.totalMarks)) * 100.0
+                        let color: Color = switch res.band {
+                        case .belowPass: ChromaticlyColor.amberAttention
+                        case .pass: ChromaticlyColor.cobaltAccent
+                        case .merit, .distinction: ChromaticlyColor.sageMastery
                         }
+                        BarMark(x: .value("Paper", "#\(idx + 1)"), y: .value("Percent", pct))
+                            .foregroundStyle(color)
+                            .cornerRadius(6)
                     }
-                    .chartYScale(domain: 0...100)
-                    .chartYAxis(.hidden)
-                    .frame(height: 150)
+                }
+                .chartYScale(domain: 0...100)
+                .chartYAxis(.hidden)
+                .frame(height: 150)
 
-                    if let latest = recent.last {
-                        HStack {
-                            Text(latest.band.rawValue)
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(ChromaticlyColor.cobaltAccent)
-                            Spacer()
-                            Text("\(latest.totalScore) / \(latest.totalMarks)")
-                                .font(.caption.monospacedDigit().bold())
-                                .foregroundStyle(ChromaticlyColor.inkPrimary)
-                        }
+                if let latest = recent.last {
+                    HStack {
+                        Text(latest.band.rawValue)
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                        Spacer()
+                        Text("\(latest.totalScore) / \(latest.totalMarks)")
+                            .font(.caption.monospacedDigit().bold())
+                            .foregroundStyle(ChromaticlyColor.inkPrimary)
                     }
                 }
             }
@@ -217,21 +216,6 @@ public struct MocksView: View {
             questions: miniQuestions,
             durationSeconds: 1200
         )
-    }
-
-    private func bandPill(_ score: String, _ label: String, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(score)
-                .font(.caption.monospacedDigit().bold())
-                .foregroundStyle(tint)
-            Text(label)
-                .font(.caption2)
-                .foregroundStyle(ChromaticlyColor.inkSecondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 8)
-        .padding(.horizontal, 10)
-        .background(tint.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }
 

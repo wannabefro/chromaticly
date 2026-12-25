@@ -71,6 +71,28 @@ public enum ChromaticlyColor {
         light: (0.396, 0.412, 0.447, 1.0),
         dark: (0.635, 0.651, 0.690, 1.0)
     )
+    /// Calm muted indigo accent for harmonic balance across sections
+    private static let slateIndigo = adaptiveColor(
+        light: (0.325, 0.365, 0.643, 1.0),
+        dark: (0.478, 0.525, 0.835, 1.0)
+    )
+    /// Calm muted slate accent for transposition and context
+    private static let softSlate = adaptiveColor(
+        light: (0.420, 0.463, 0.525, 1.0),
+        dark: (0.588, 0.635, 0.706, 1.0)
+    )
+
+    public static func sectionAccent(for section: Grade5Section) -> Color {
+        switch section {
+        case .keysAndScales: cobaltAccent
+        case .rhythm: sageMastery
+        case .pitchAndTransposition: softSlate
+        case .intervals: amberAttention
+        case .chordsAndCadences: slateIndigo
+        case .termsAndSigns: sageMastery.opacity(0.85)
+        case .musicInContext: cobaltAccent.opacity(0.78)
+        }
+    }
 }
 
 public enum ChromaticlySpacing {

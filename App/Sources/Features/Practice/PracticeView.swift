@@ -87,7 +87,7 @@ public struct PracticeView: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(ChromaticlyColor.inkPrimary)
             }
-            .frame(maxWidth: .infinity, minHeight: 82)
+            .frame(maxWidth: .infinity, minHeight: 84, maxHeight: 84)
             .overlay(alignment: .topTrailing) {
                 if !unlocked {
                     Image(systemName: "lock.fill")
@@ -109,9 +109,29 @@ public struct PracticeView: View {
         let canDrill = EntitlementPolicy.canAccessSectionDrill(isUnlocked: appState.isGrade5Unlocked)
 
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Drill by section")
-                .font(.headline)
-                .foregroundStyle(ChromaticlyColor.inkPrimary)
+            HStack {
+                Text("Drill by section")
+                    .font(.headline)
+                    .foregroundStyle(ChromaticlyColor.inkPrimary)
+                Spacer()
+                if !canDrill {
+                    Button {
+                        showPaywall = true
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "lock.fill")
+                                .font(.caption2)
+                            Text("Grades 1–5 Pass")
+                                .font(.caption2.weight(.semibold))
+                        }
+                        .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(ChromaticlyColor.cobaltAccent.opacity(0.10), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
 
             AlabasterCard {
                 VStack(spacing: 12) {
@@ -121,7 +141,7 @@ public struct PracticeView: View {
                         let tint: Color = switch item.state {
                         case .floorMet: ChromaticlyColor.sageMastery
                         case .building: ChromaticlyColor.amberAttention
-                        case .notStarted: ChromaticlyColor.inkSecondary.opacity(0.6)
+                        case .notStarted: ChromaticlyColor.sectionAccent(for: item.section)
                         }
                         let progress = Double(counts.done) / Double(max(1, counts.total))
 
@@ -147,18 +167,14 @@ public struct PracticeView: View {
                                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                                 }
                                 Spacer()
-                                if !canDrill {
-                                    Image(systemName: "lock.fill")
-                                        .font(.caption2.weight(.semibold))
-                                        .foregroundStyle(ChromaticlyColor.inkSecondary.opacity(0.7))
-                                } else if weakest == item.section {
+                                if canDrill && weakest == item.section {
                                     Text("Focus")
                                         .font(.caption2.weight(.bold))
                                         .foregroundStyle(ChromaticlyColor.amberAttention)
                                         .padding(.horizontal, 8)
                                         .padding(.vertical, 3)
                                         .background(ChromaticlyColor.amberAttention.opacity(0.14), in: Capsule())
-                                } else if item.state == .floorMet {
+                                } else if canDrill && item.state == .floorMet {
                                     Image(systemName: ChromaticlyIcon.masteryCheck)
                                         .foregroundStyle(ChromaticlyColor.sageMastery)
                                 } else {
@@ -363,6 +379,8 @@ public struct ClefExplorerView: View {
                     AudioTheoryPlayer.shared.playSinglePitch(.middleC)
                 } label: {
                     Label("Play C4", systemImage: ChromaticlyIcon.audioPlay)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
             }
         }

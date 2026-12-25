@@ -62,24 +62,25 @@ public struct LabIconView: View {
     }
 
     public var body: some View {
-        Group {
-            switch lab {
-            case .clefs:
-                Text(SMuFLGlyph.cClef)
-                    .font(BravuraFontLoader.font(size: size * 0.92))
-                    .foregroundStyle(tint)
-            case .transpose:
-                Image(systemName: ChromaticlyIcon.labTranspose)
-                    .font(.system(size: size * 0.82, weight: .semibold))
-                    .foregroundStyle(tint)
-            case .meter:
-                Image(systemName: ChromaticlyIcon.labMeter)
-                    .font(.system(size: size * 0.82, weight: .semibold))
-                    .foregroundStyle(tint)
+        Color.clear
+            .frame(width: size + 6, height: size + 6)
+            .overlay {
+                switch lab {
+                case .clefs:
+                    Text(SMuFLGlyph.cClef)
+                        .font(BravuraFontLoader.font(size: size * 0.92))
+                        .foregroundStyle(tint)
+                case .transpose:
+                    Image(systemName: ChromaticlyIcon.labTranspose)
+                        .font(.system(size: size * 0.82, weight: .semibold))
+                        .foregroundStyle(tint)
+                case .meter:
+                    Image(systemName: ChromaticlyIcon.labMeter)
+                        .font(.system(size: size * 0.82, weight: .semibold))
+                        .foregroundStyle(tint)
+                }
             }
-        }
-        .frame(width: size + 4, height: size + 4)
-        .clipped()
-        .accessibilityHidden(true)
+            .clipped()
+            .accessibilityHidden(true)
     }
 }

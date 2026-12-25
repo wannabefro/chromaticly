@@ -51,9 +51,23 @@ public struct ChromaticlyPianoKeyboard: View {
         let ivory = Color(red: 0.96, green: 0.96, blue: 0.95)
         let darkInk = Color(red: 0.12, green: 0.13, blue: 0.16)
         let ebony = Color(red: 0.10, green: 0.11, blue: 0.14)
+        let whiteShape = UnevenRoundedRectangle(
+            topLeadingRadius: 0,
+            bottomLeadingRadius: 7,
+            bottomTrailingRadius: 7,
+            topTrailingRadius: 0,
+            style: .continuous
+        )
+        let blackShape = UnevenRoundedRectangle(
+            topLeadingRadius: 0,
+            bottomLeadingRadius: 5,
+            bottomTrailingRadius: 5,
+            topTrailingRadius: 0,
+            style: .continuous
+        )
 
         GeometryReader { geo in
-            let gap: CGFloat = 3
+            let gap: CGFloat = 1.5
             let whiteCount = CGFloat(whiteNotes.count)
             let whiteWidth = (geo.size.width - gap * (whiteCount - 1)) / whiteCount
             let blackWidth = whiteWidth * 0.62
@@ -79,11 +93,7 @@ public struct ChromaticlyPianoKeyboard: View {
                                 isHighlighted
                                     ? ChromaticlyColor.cobaltAccent
                                     : (isAnchor ? ChromaticlyColor.cobaltAccent.opacity(0.22) : ivory),
-                                in: RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .strokeBorder(Color.black.opacity(0.14), lineWidth: 1)
+                                in: whiteShape
                             )
                         }
                         .buttonStyle(.plain)
@@ -98,11 +108,11 @@ public struct ChromaticlyPianoKeyboard: View {
                         ChromaticlyHaptics.tap()
                         onSelect(pitch)
                     } label: {
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        blackShape
                             .fill(isHighlighted ? ChromaticlyColor.cobaltAccent : ebony)
                             .frame(width: blackWidth, height: height * 0.61)
                             .overlay(
-                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                blackShape
                                     .strokeBorder(Color.white.opacity(0.16), lineWidth: 0.75)
                             )
                             .shadow(color: Color.black.opacity(0.28), radius: 3, x: 0, y: 2)
@@ -111,7 +121,17 @@ public struct ChromaticlyPianoKeyboard: View {
                     .offset(x: seamX - blackWidth / 2.0)
                     .accessibilityLabel(pitch.displayName)
                 }
+
+                Rectangle()
+                    .fill(ebony.opacity(0.85))
+                    .frame(height: 2)
             }
+            .background(Color.black.opacity(0.16))
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(ChromaticlyColor.hairline, lineWidth: 1)
+            )
         }
         .frame(height: height)
     }

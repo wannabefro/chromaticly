@@ -88,6 +88,7 @@ public struct StaveView: View {
     public let highlightNoteIndex: Int?
     public let previewPitch: Pitch?
     public let forceLightInk: Bool
+    public let showFinalBarline: Bool
 
     public init(
         score: StaveScore,
@@ -97,7 +98,8 @@ public struct StaveView: View {
         minHeight: CGFloat = 150,
         highlightNoteIndex: Int? = nil,
         previewPitch: Pitch? = nil,
-        forceLightInk: Bool = false
+        forceLightInk: Bool = false,
+        showFinalBarline: Bool = false
     ) {
         self.score = score
         self.showDiagnosticHighlight = showDiagnosticHighlight
@@ -107,6 +109,7 @@ public struct StaveView: View {
         self.highlightNoteIndex = highlightNoteIndex
         self.previewPitch = previewPitch
         self.forceLightInk = forceLightInk
+        self.showFinalBarline = showFinalBarline
         BravuraFontLoader.ensureRegistered()
     }
 
@@ -159,12 +162,12 @@ public struct StaveView: View {
                 at: CGPoint(x: cursorX, y: clefY),
                 anchor: .center
             )
-            cursorX += staffSpacing * 2.5
 
             // 3. Key Signature (canonical ABRSM / Behind Bars octave placement)
             let keyPositions = score.keySignature.map {
                 StaveLayout.keySignatureStaffPositions(for: $0, clef: score.clef)
             } ?? []
+            cursorX += staffSpacing * (keyPositions.count >= 5 ? 2.85 : 2.5)
             if let keySig = score.keySignature, !keyPositions.isEmpty {
                 let isSharps = keySig.accidentalsCount > 0
                 let accGlyph = isSharps ? SMuFLGlyph.accidentalSharp : SMuFLGlyph.accidentalFlat
@@ -209,10 +212,21 @@ public struct StaveView: View {
             }
 
             // 5. Notes / Intervals / Chords
-            guard !score.notes.isEmpty else { return }
+            guard !score.notes.isEmpty else {
+                if showFinalBarline {
+                    drawFinalDoubleBarline(
+                        context: &context,
+                        rightMargin: rightMargin,
+                        topLineY: topLineY,
+                        bottomLineY: bottomLineY,
+                        inkColor: inkColor
+                    )
+                }
+                return
+            }
             let noteAreaStart = cursorX + staffSpacing * 0.65
             let hasClosingBarline = score.timeSignature != nil
-            let availableWidth = max(40, rightMargin - noteAreaStart - staffSpacing * (hasClosingBarline ? 1.8 : 1.4))
+            let availableWidth = max(40, rightMargin - noteAreaStart - staffSpacing * ((hasClosingBarline || showFinalBarline) ? 2.0 : 1.4))
             let stepX = availableWidth / CGFloat(max(1, score.notes.count))
             let resolvedAccidentals = StaveLayout.resolvedAccidentals(for: score)
             let noteheadWidth = staffSpacing * 1.18
@@ -318,9 +332,11 @@ public struct StaveView: View {
                     let centerY = (topY + botY) / 2.0
                     let ringH = max(staffSpacing * 2.5, (botY - topY) + staffSpacing * 2.0)
                     let ringW = max(staffSpacing * 2.5, noteheadWidth * 2.3)
+                    let outerRing = Path(ellipseIn: CGRect(x: noteX - (ringW + 7) / 2, y: centerY - (ringH + 7) / 2, width: ringW + 7, height: ringH + 7))
+                    context.fill(outerRing, with: .color(highlightColor.opacity(0.11)))
                     let ring = Path(ellipseIn: CGRect(x: noteX - ringW / 2, y: centerY - ringH / 2, width: ringW, height: ringH))
-                    context.fill(ring, with: .color(highlightColor.opacity(0.18)))
-                    context.stroke(ring, with: .color(highlightColor), lineWidth: 2.2)
+                    context.fill(ring, with: .color(highlightColor.opacity(0.14)))
+                    context.stroke(ring, with: .color(highlightColor.opacity(0.88)), lineWidth: 1.75)
                 }
 
                 // Draw accidentals, noteheads, and augmentation dots
@@ -438,8 +454,16 @@ public struct StaveView: View {
                 context.stroke(beam, with: .color(inkColor), lineWidth: beamThickness)
             }
 
-            // Closing barline when displaying a measured bar with a time signature
-            if hasClosingBarline {
+            // Closing barline when displaying a measured bar with a time signature or explicit final double barline
+            if showFinalBarline {
+                drawFinalDoubleBarline(
+                    context: &context,
+                    rightMargin: rightMargin,
+                    topLineY: topLineY,
+                    bottomLineY: bottomLineY,
+                    inkColor: inkColor
+                )
+            } else if hasClosingBarline {
                 var barline = Path()
                 barline.move(to: CGPoint(x: rightMargin, y: topLineY))
                 barline.addLine(to: CGPoint(x: rightMargin, y: bottomLineY))
@@ -494,6 +518,24 @@ public struct StaveView: View {
         .frame(minHeight: minHeight)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityDescription)
+    }
+
+    private func drawFinalDoubleBarline(
+        context: inout GraphicsContext,
+        rightMargin: CGFloat,
+        topLineY: CGFloat,
+        bottomLineY: CGFloat,
+        inkColor: Color
+    ) {
+        var thin = Path()
+        thin.move(to: CGPoint(x: rightMargin - 4.5, y: topLineY))
+        thin.addLine(to: CGPoint(x: rightMargin - 4.5, y: bottomLineY))
+        context.stroke(thin, with: .color(inkColor.opacity(0.9)), lineWidth: 1.2)
+
+        var thick = Path()
+        thick.move(to: CGPoint(x: rightMargin, y: topLineY))
+        thick.addLine(to: CGPoint(x: rightMargin, y: bottomLineY))
+        context.stroke(thick, with: .color(inkColor.opacity(0.95)), lineWidth: 3.2)
     }
 
     private var accessibilityDescription: String {

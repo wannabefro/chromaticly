@@ -139,6 +139,13 @@ public struct TodayView: View {
                         total: summary.maxTotal,
                         stageLabel: summary.calmStageTitle
                     )
+                    .frame(maxWidth: .infinity)
+                    .overlay(alignment: .topTrailing) {
+                        Image(systemName: ChromaticlyIcon.chevronRight)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(ChromaticlyColor.inkSecondary.opacity(0.55))
+                            .padding(.top, 2)
+                    }
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Open progress details")
@@ -198,15 +205,6 @@ public struct TodayView: View {
                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                         .multilineTextAlignment(.center)
                 }
-
-                Button {
-                    showProgressSheet = true
-                } label: {
-                    Text("View progress")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(ChromaticlyColor.cobaltAccent)
-                }
-                .buttonStyle(.plain)
             }
         }
     }
@@ -214,17 +212,29 @@ public struct TodayView: View {
     private var weeklyRhythmStrip: some View {
         let letters = ["M", "T", "W", "T", "F", "S", "S"]
         let activeDays = appState.currentWeekActiveDayIndices
-        return HStack(spacing: 8) {
+        return HStack(spacing: 14) {
             ForEach(0..<7, id: \.self) { idx in
                 let isDone = activeDays.contains(idx)
-                Text(letters[idx])
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(isDone ? .white : ChromaticlyColor.inkSecondary)
-                    .frame(width: 26, height: 26)
-                    .background(isDone ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.alabasterMuted, in: Circle())
+                VStack(spacing: 5) {
+                    Text(letters[idx])
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(isDone ? ChromaticlyColor.inkPrimary : ChromaticlyColor.inkSecondary)
+                    Circle()
+                        .fill(isDone ? ChromaticlyColor.cobaltAccent : Color.clear)
+                        .overlay(
+                            Circle()
+                                .strokeBorder(
+                                    isDone ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.inkSecondary.opacity(0.35),
+                                    lineWidth: 1.4
+                                )
+                        )
+                        .frame(width: 10, height: 10)
+                }
             }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(activeDays.count) of 7 days practiced this week")
     }
 
     private var examBreakdownSection: some View {
@@ -290,12 +300,9 @@ public struct TodayView: View {
                                 .font(.caption.monospacedDigit().weight(.semibold))
                                 .foregroundStyle(ChromaticlyColor.amberAttention)
                         case .notStarted:
-                            Text(canDrill ? "Start" : "Pass")
-                                .font(.caption2.weight(.semibold))
+                            Text(item.compactFractionText)
+                                .font(.caption.monospacedDigit().weight(.medium))
                                 .foregroundStyle(ChromaticlyColor.inkSecondary)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3)
-                                .background(ChromaticlyColor.alabasterMuted, in: Capsule())
                         }
                     }
 

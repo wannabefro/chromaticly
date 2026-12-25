@@ -69,6 +69,38 @@ public struct LibraryView: View {
                         .font(.system(.title, design: .serif, weight: .bold))
                         .foregroundStyle(ChromaticlyColor.inkPrimary)
 
+                    HStack(spacing: 8) {
+                        Image(systemName: "magnifyingglass")
+                            .font(.subheadline)
+                            .foregroundStyle(ChromaticlyColor.inkSecondary)
+                        TextField("Search terms, keys, clefs", text: $searchText)
+                            .font(.subheadline)
+                            .foregroundStyle(ChromaticlyColor.inkPrimary)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                        if !searchText.isEmpty {
+                            Button {
+                                searchText = ""
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .font(.subheadline)
+                                    .foregroundStyle(ChromaticlyColor.inkSecondary)
+                                    .frame(width: 44, height: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Clear search")
+                        }
+                    }
+                    .padding(.leading, 14)
+                    .padding(.trailing, searchText.isEmpty ? 14 : 2)
+                    .frame(minHeight: 44)
+                    .background(ChromaticlyColor.cardWhite, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(ChromaticlyColor.hairline, lineWidth: 1)
+                    )
+
                     if searchText.isEmpty {
                         circleOfFifthsCard
                         quickRefRow
@@ -94,13 +126,19 @@ public struct LibraryView: View {
                                                     .font(.caption)
                                                     .foregroundStyle(ChromaticlyColor.inkSecondary)
                                             }
+                                            let previewTonic = Pitch(
+                                                letter: key.letter,
+                                                accidental: key.acc,
+                                                octave: previewOctave(for: previewClef, letter: key.letter)
+                                            )
                                             StaveView(
                                                 score: StaveScore(
                                                     clef: previewClef,
                                                     keySignature: KeySignature(tonic: key.letter, tonicAccidental: key.acc, mode: .major, accidentalsCount: key.accidentals),
-                                                    notes: []
+                                                    notes: [StaveNote(pitches: [previewTonic], duration: 4.0)]
                                                 ),
-                                                minHeight: 70
+                                                minHeight: 70,
+                                                showFinalBarline: true
                                             )
                                             .frame(height: 74)
                                         }
@@ -116,7 +154,6 @@ public struct LibraryView: View {
                 .padding(.vertical, 12)
             }
             .background(ChromaticlyColor.alabasterCanvas)
-            .searchable(text: $searchText, prompt: "Search terms, keys, clefs")
             .sheet(isPresented: $showPaywall) {
                 Grade5PaywallView()
                     .presentationDetents([.large])
@@ -133,24 +170,53 @@ public struct LibraryView: View {
         let displayMajor = isGbActive ? "G♭ major" : raw.major
         let displayMinor = isGbActive ? "E♭ minor" : raw.minor
         let displayDesc = isGbActive ? "6 flats (B♭–C♭)" : raw.desc
+        let tonicLetter: NoteLetter = isGbActive ? .g : raw.letter
+        let tonicAcc: Accidental = isGbActive ? .flat : raw.acc
         let keySig = KeySignature(
-            tonic: isGbActive ? .g : raw.letter,
-            tonicAccidental: isGbActive ? .flat : raw.acc,
+            tonic: tonicLetter,
+            tonicAccidental: tonicAcc,
             mode: .major,
             accidentalsCount: isGbActive ? -6 : raw.accidentals
         )
+        let tonicPitch = Pitch(
+            letter: tonicLetter,
+            accidental: tonicAcc,
+            octave: previewOctave(for: previewClef, letter: tonicLetter)
+        )
+        let relativeMinors = ["a", "e", "b", "f♯", "c♯", "g♯", isGbActive ? "e♭" : "d♯", "b♭", "f", "c", "g", "d"]
 
         return AlabasterCard {
             VStack(spacing: 12) {
+                Text("Circle of Fifths")
+                    .font(.headline)
+                    .foregroundStyle(ChromaticlyColor.inkPrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
                 GeometryReader { geo in
                     let size = min(geo.size.width, 232)
                     let center = CGPoint(x: geo.size.width / 2, y: size / 2)
                     let radius = size * 0.40
+                    let innerRadius = size * 0.255
 
                     ZStack {
+                        Text("← ♭")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(ChromaticlyColor.inkSecondary)
+                            .position(x: center.x - size * 0.44, y: 12)
+
+                        Text("♯ →")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(ChromaticlyColor.inkSecondary)
+                            .position(x: center.x + size * 0.44, y: 12)
+
                         Circle()
                             .stroke(ChromaticlyColor.hairline, lineWidth: 1.5)
                             .frame(width: radius * 2, height: radius * 2)
+                            .position(center)
+
+                        Circle()
+                            .stroke(ChromaticlyColor.hairline.opacity(0.65), lineWidth: 1)
+                            .frame(width: innerRadius * 2, height: innerRadius * 2)
                             .position(center)
 
                         VStack(spacing: 1) {
@@ -162,6 +228,17 @@ public struct LibraryView: View {
                                 .foregroundStyle(ChromaticlyColor.cobaltAccent)
                         }
                         .position(center)
+
+                        ForEach(0..<relativeMinors.count, id: \.self) { idx in
+                            let angle = Angle.degrees(Double(idx) * 30.0 - 90.0)
+                            let ix = center.x + cos(angle.radians) * innerRadius
+                            let iy = center.y + sin(angle.radians) * innerRadius
+                            let isSelected = idx == selectedKeyIndex
+                            Text(relativeMinors[idx])
+                                .font(.system(size: 10, weight: isSelected ? .bold : .medium))
+                                .foregroundStyle(isSelected ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.inkSecondary.opacity(0.85))
+                                .position(x: ix, y: iy)
+                        }
 
                         ForEach(0..<circleKeys.count, id: \.self) { idx in
                             let angle = Angle.degrees(Double(idx) * 30.0 - 90.0)
@@ -229,9 +306,30 @@ public struct LibraryView: View {
                 }
                 .pickerStyle(.segmented)
 
-                StaveView(score: StaveScore(clef: previewClef, keySignature: keySig, notes: []), minHeight: 74)
-                    .frame(height: 78)
+                StaveView(
+                    score: StaveScore(
+                        clef: previewClef,
+                        keySignature: keySig,
+                        notes: [StaveNote(pitches: [tonicPitch], duration: 4.0)]
+                    ),
+                    minHeight: 74,
+                    showFinalBarline: true
+                )
+                .frame(height: 78)
             }
+        }
+    }
+
+    private func previewOctave(for clef: Clef, letter: NoteLetter) -> Int {
+        switch clef {
+        case .treble:
+            letter.diatonicIndex <= NoteLetter.d.diatonicIndex ? 5 : 4
+        case .alto:
+            letter.diatonicIndex <= NoteLetter.b.diatonicIndex ? 4 : 3
+        case .tenor:
+            3
+        case .bass:
+            letter.diatonicIndex <= NoteLetter.e.diatonicIndex ? 3 : 2
         }
     }
 
