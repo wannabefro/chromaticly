@@ -67,17 +67,26 @@ const allLocales: Locale[] = ["en", "fr", "de", "es", "ja"];
         <a href={localePath(locale, "/parents-safety.html")} class={activeNav === "parents-safety" ? "active" : ""}>{t.nav.parentsSafety}</a>
         <a href={localePath(locale, "/tools.html")} class={activeNav === "tools" ? "active" : ""}>{t.nav.tools}</a>
         {localizedPage && (
-          <div class="lang-switch" aria-label="Language">
-            {allLocales.map((loc) => (
-              <a
-                href={localePath(loc, canonicalPath)}
-                class={loc === locale ? "active" : ""}
-                hreflang={LOCALE_LABELS[loc].htmlLang}
-              >
-                {LOCALE_LABELS[loc].code}
-              </a>
-            ))}
-          </div>
+          <details class="lang-dropdown" data-lang-dropdown>
+            <summary aria-label="Language">
+              {LOCALE_LABELS[locale].code}
+              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 4.5l3 3 3-3"/>
+              </svg>
+            </summary>
+            <div class="lang-menu">
+              {allLocales.map((loc) => (
+                <a
+                  href={localePath(loc, canonicalPath)}
+                  class={loc === locale ? "active" : ""}
+                  hreflang={LOCALE_LABELS[loc].htmlLang}
+                >
+                  <span>{LOCALE_LABELS[loc].name}</span>
+                  <span style="font-size:0.75rem; opacity:0.75;">{LOCALE_LABELS[loc].code}</span>
+                </a>
+              ))}
+            </div>
+          </details>
         )}
         <a class="nav-cta" href="https://apps.apple.com/app/id6740000000" rel="noopener">{t.nav.download}</a>
       </nav>

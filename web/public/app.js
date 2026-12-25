@@ -11,6 +11,21 @@
     });
   }
 
+  // Close language dropdown on outside click or Escape
+  const langDropdown = document.querySelector("[data-lang-dropdown]");
+  if (langDropdown) {
+    document.addEventListener("click", (ev) => {
+      if (langDropdown.open && !langDropdown.contains(ev.target)) {
+        langDropdown.open = false;
+      }
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && langDropdown.open) {
+        langDropdown.open = false;
+      }
+    });
+  }
+
   // Interactive Demo on Homepage (powered by abcjs real engraving + localized rotating question bank)
   const abcDemo = document.querySelector("[data-abc-demo]");
   const demoStaveEl = document.getElementById("demo-stave");
@@ -336,20 +351,23 @@
   const keysigSelect = document.getElementById("keysig-select");
   if (keysigSelect) {
     const keyData = {
-      "0":  { major: "C Major",  minor: "A Minor",   acc: "0 ♯ / 0 ♭", leading: "G → G♯" },
-      "1s": { major: "G Major",  minor: "E Minor",   acc: "F♯ (1♯)", leading: "D → D♯" },
-      "2s": { major: "D Major",  minor: "B Minor",   acc: "F♯, C♯ (2♯)", leading: "A → A♯" },
-      "3s": { major: "A Major",  minor: "F♯ Minor",  acc: "F♯, C♯, G♯ (3♯)", leading: "E → E♯" },
-      "4s": { major: "E Major",  minor: "C♯ Minor",  acc: "F♯, C♯, G♯, D♯ (4♯)", leading: "B → B♯" },
-      "5s": { major: "B Major",  minor: "G♯ Minor",  acc: "F♯, C♯, G♯, D♯, A♯ (5♯)", leading: "F♯ → F𝄪" },
-      "6s": { major: "F♯ Major", minor: "D♯ Minor",  acc: "F♯, C♯, G♯, D♯, A♯, E♯ (6♯)", leading: "C♯ → C𝄪" },
-      "1f": { major: "F Major",  minor: "D Minor",   acc: "B♭ (1♭)", leading: "C → C♯" },
-      "2f": { major: "B♭ Major", minor: "G Minor",   acc: "B♭, E♭ (2♭)", leading: "F → F♯" },
-      "3f": { major: "E♭ Major", minor: "C Minor",   acc: "B♭, E♭, A♭ (3♭)", leading: "B♭ → B♮" },
-      "4f": { major: "A♭ Major", minor: "F Minor",   acc: "B♭, E♭, A♭, D♭ (4♭)", leading: "E♭ → E♮" },
-      "5f": { major: "D♭ Major", minor: "B♭ Minor",  acc: "B♭, E♭, A♭, D♭, G♭ (5♭)", leading: "A♭ → A♮" },
-      "6f": { major: "G♭ Major", minor: "E♭ Minor",  acc: "B♭, E♭, A♭, D♭, G♭, C♭ (6♭)", leading: "D♭ → D♮" },
+      "0":  { major: "C Major",  minor: "A Minor",   acc: "0 ♯ / 0 ♭", leading: "G → G♯", abc: "K:C\nC4 |]" },
+      "1s": { major: "G Major",  minor: "E Minor",   acc: "F♯ (1♯)", leading: "D → D♯", abc: "K:G\nG4 |]" },
+      "2s": { major: "D Major",  minor: "B Minor",   acc: "F♯, C♯ (2♯)", leading: "A → A♯", abc: "K:D\nD4 |]" },
+      "3s": { major: "A Major",  minor: "F♯ Minor",  acc: "F♯, C♯, G♯ (3♯)", leading: "E → E♯", abc: "K:A\nA4 |]" },
+      "4s": { major: "E Major",  minor: "C♯ Minor",  acc: "F♯, C♯, G♯, D♯ (4♯)", leading: "B → B♯", abc: "K:E\nE4 |]" },
+      "5s": { major: "B Major",  minor: "G♯ Minor",  acc: "F♯, C♯, G♯, D♯, A♯ (5♯)", leading: "F♯ → F𝄪", abc: "K:B\nB4 |]" },
+      "6s": { major: "F♯ Major", minor: "D♯ Minor",  acc: "F♯, C♯, G♯, D♯, A♯, E♯ (6♯)", leading: "C♯ → C𝄪", abc: "K:F#\nF4 |]" },
+      "1f": { major: "F Major",  minor: "D Minor",   acc: "B♭ (1♭)", leading: "C → C♯", abc: "K:F\nF4 |]" },
+      "2f": { major: "B♭ Major", minor: "G Minor",   acc: "B♭, E♭ (2♭)", leading: "F → F♯", abc: "K:Bb\nB4 |]" },
+      "3f": { major: "E♭ Major", minor: "C Minor",   acc: "B♭, E♭, A♭ (3♭)", leading: "B♭ → B♮", abc: "K:Eb\nE4 |]" },
+      "4f": { major: "A♭ Major", minor: "F Minor",   acc: "B♭, E♭, A♭, D♭ (4♭)", leading: "E♭ → E♮", abc: "K:Ab\nA4 |]" },
+      "5f": { major: "D♭ Major", minor: "B♭ Minor",  acc: "B♭, E♭, A♭, D♭, G♭ (5♭)", leading: "A♭ → A♮", abc: "K:Db\nD4 |]" },
+      "6f": { major: "G♭ Major", minor: "E♭ Minor",  acc: "B♭, E♭, A♭, D♭, G♭, C♭ (6♭)", leading: "D♭ → D♮", abc: "K:Gb\nG4 |]" },
     };
+
+    const formatAccHtml = (text) => text.replace(/([♭♯𝄪𝄫♮])/g, '<span class="acc">$1</span>');
+    const ksStaveEl = document.getElementById("ks-stave");
 
     const tipTemplates = {
       en: (m, l) => `In ${m} harmonic minor, raise the 7th degree (${l}) with an accidental.`,
@@ -359,16 +377,39 @@
       ja: (m, l) => `${m} の和声的短音階では、第7音（${l}）を臨時記号で半音上げます。`,
     };
 
+    const renderKeySigStave = (abcKey) => {
+      if (!ksStaveEl || !window.ABCJS) return;
+      ksStaveEl.innerHTML = "";
+      window.ABCJS.renderAbc("ks-stave", `X:1\nL:1/4\n${abcKey}`, {
+        responsive: "resize",
+        staffwidth: 300,
+        paddingtop: 4,
+        paddingbottom: 4,
+        paddingleft: 4,
+        paddingright: 4,
+        foregroundColor: "#18181B",
+      });
+    };
+
     const updateKeySig = () => {
       const d = keyData[keysigSelect.value];
       if (!d) return;
-      document.getElementById("ks-major").textContent = d.major;
-      document.getElementById("ks-minor").textContent = d.minor;
+      document.getElementById("ks-major").innerHTML = formatAccHtml(d.major);
+      document.getElementById("ks-minor").innerHTML = formatAccHtml(d.minor);
       document.getElementById("ks-accidentals").textContent = d.acc;
       document.getElementById("ks-tip").textContent = (tipTemplates[lang] || tipTemplates.en)(d.minor, d.leading);
+      renderKeySigStave(d.abc);
+    };
+    const bootKeySigAbc = () => {
+      if (window.ABCJS) {
+        updateKeySig();
+      } else {
+        setTimeout(bootKeySigAbc, 50);
+      }
     };
     keysigSelect.addEventListener("change", updateKeySig);
     updateKeySig();
+    bootKeySigAbc();
   }
 
   // Transposing Instruments Calculator
@@ -434,7 +475,7 @@
         : (base + rule.semitones) % 12;
       const outNote = sharpNames[shifted];
 
-      document.getElementById("tr-result").textContent = outNote;
+      document.getElementById("tr-result").innerHTML = outNote.replace(/([♭♯])/g, '<span class="acc">$1</span>');
       const exp = document.getElementById("tr-explanation");
       const tpl = expTemplates[lang] || expTemplates.en;
       const name = rule.name[lang] || rule.name.en;
@@ -452,16 +493,23 @@
   const glossarySearch = document.querySelector("[data-glossary-search]");
   const glossaryRows = document.querySelectorAll("[data-glossary-row]");
   const glossaryFilterWrap = document.querySelector("[data-glossary-filters]");
+  const glossaryCountEl = document.querySelector("[data-glossary-count]");
   let activeGlossaryCat = "all";
 
   const applyGlossaryFilter = () => {
     const q = glossarySearch ? glossarySearch.value.trim().toLowerCase() : "";
+    let shown = 0;
     glossaryRows.forEach((row) => {
       const cat = row.getAttribute("data-cat");
       const matchesCat = activeGlossaryCat === "all" || cat === activeGlossaryCat;
       const matchesText = row.textContent.toLowerCase().includes(q);
-      row.style.display = matchesCat && matchesText ? "" : "none";
+      const visible = matchesCat && matchesText;
+      row.style.display = visible ? "" : "none";
+      if (visible) shown += 1;
     });
+    if (glossaryCountEl) {
+      glossaryCountEl.textContent = `Showing ${shown} of ${glossaryRows.length} terms`;
+    }
   };
 
   if (glossaryFilterWrap) {

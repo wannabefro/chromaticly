@@ -12,7 +12,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     <div class="container hero-grid">
       <div>
         <span class="eyebrow">ABRSM Grades 1–5 Exam Prep • iPhone &amp; iPad</span>
-        <h1>Master ABRSM Grades 1–5 Theory—from first notes to Grade 5 Distinction.</h1>
+        <h1>Master ABRSM Grades 1–5 Theory. From first notes to Distinction.</h1>
         <p class="lead">
           Whether you are starting Grade 1 or preparing for the mandatory Grade 5 gateway before Grades 6–8 practical exams, Chromaticly builds lasting confidence with short daily drills, instant audio playback, and timed mock papers.
         </p>
@@ -41,19 +41,19 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
       <!-- Interactive Grade 5 Question Preview -->
       <div class="card" style="padding: 1.5rem;" data-abc-demo>
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:0.9rem;">
-          <span class="eyebrow amber" style="margin:0;">Try a Grade 5 Question</span>
-          <span style="font-size:0.82rem; color:var(--ink-muted); font-weight:500;" data-demo-meta>Section 2 • Transposition</span>
+        <div class="demo-head">
+          <span class="eyebrow amber">Try a Grade 5 Question</span>
+          <span style="font-size:0.8rem; color:var(--ink-muted); font-weight:500;" data-demo-meta>Section 2 • Transposition</span>
         </div>
 
         <p style="font-size:1.02rem; color:var(--ink); font-weight:600; line-height:1.42; margin-bottom:0.95rem;" data-demo-question>
-          In a part written for Clarinet in B♭, what pitch sounds when the player reads written C5?
+          In a part written for Clarinet in B<span class="acc">♭</span>, what pitch sounds when the player reads written C5?
         </p>
 
         <div class="stave-card" style="padding: 0.75rem 0.9rem;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.15rem;">
-            <span style="font-size:0.75rem; font-weight:600; color:var(--ink-muted); letter-spacing:0.03em; text-transform:uppercase;" data-demo-stave-label>Clarinet in B♭ (written)</span>
-            <button type="button" data-demo-next style="background:none; border:none; padding:0; font-size:0.78rem; font-weight:600; color:var(--cobalt); cursor:pointer;">Next question →</button>
+          <div class="stave-head">
+            <span style="font-size:0.74rem; font-weight:600; color:var(--ink-muted); letter-spacing:0.03em; text-transform:uppercase;" data-demo-stave-label>Clarinet in B♭ (written)</span>
+            <button class="stave-next-btn" type="button" data-demo-next>Next question →</button>
           </div>
           <div id="demo-stave" style="width:100%; min-height:92px;"></div>
         </div>
@@ -71,7 +71,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   <!-- 3 Clear Outcomes / Value -->
   <section class="section">
     <div class="container">
-      <h2>Structured daily mastery—for less than one private lesson</h2>
+      <h2>Structured daily mastery for less than one private lesson</h2>
       <p class="lead">Private music theory tuition averages £40/hour across the UK (over £55/hour in London), and single-grade workbook bundles cost £37.90. Chromaticly gives your child calm, structured daily practice for a single £24.99 family unlock.</p>
       <div class="grid-3" style="margin-top:1.75rem;">
         <div class="card">
@@ -94,36 +94,99 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   </section>
 
   <!-- All 7 Exam Sections -->
-  <section class="section">
+  <section class="section section-stone">
     <div class="container">
       <span class="eyebrow">100% Syllabus Aligned</span>
-      <h2>Every topic tested on the ABRSM Grade 5 paper</h2>
-      <p class="lead">Chromaticly covers every single section of the official 2-hour online exam—including the areas where students lose the most marks.</p>
+      <h2>Every topic tested on the 75-mark Grade 5 paper</h2>
+      <p class="lead">Chromaticly covers all 7 sections of the official 2-hour online exam, highlighting the exact areas where students lose the most marks.</p>
 
-      <div class="grid-3" style="margin-top:1.75rem;">
-        <div class="card">
-          <h3>1. Rhythm (10 marks)</h3>
-          <p>Irregular time signatures (5/4, 7/8), compound time grouping, triplets, duplets, and rests.</p>
+      <div style="margin-top:1.75rem;">
+        <div class="card syllabus-featured">
+          <div class="syllabus-top">
+            <div class="syllabus-title-wrap">
+              <span class="section-icon" aria-hidden="true">♯</span>
+              <div>
+                <h3>Keys &amp; Scales</h3>
+                <p style="font-size:0.9rem; margin:0;">All major and minor keys up to 6 sharps/flats, harmonic and melodic minors, chromatic scales, and technical degree names.</p>
+              </div>
+            </div>
+            <span class="mark-pill" style="color:var(--cobalt);">15 marks</span>
+          </div>
+          <div class="mark-bar"><div class="mark-bar-fill" style="width:100%;"></div></div>
         </div>
-        <div class="card">
-          <h3>2. Pitch (10 marks)</h3>
-          <p>Alto &amp; tenor C clefs, ledger lines, enharmonic equivalents, and Clarinet, Horn &amp; Trumpet transposition.</p>
-        </div>
-        <div class="card">
-          <h3>3. Keys &amp; Scales (15 marks)</h3>
-          <p>All major &amp; minor keys up to 6 sharps/flats, harmonic &amp; melodic minors, and technical degree names.</p>
-        </div>
-        <div class="card">
-          <h3>4. Intervals (10 marks)</h3>
-          <p>Simple and compound intervals (major, minor, perfect, augmented, diminished) across all clefs.</p>
-        </div>
-        <div class="card">
-          <h3>5. Chords &amp; Cadences (10 marks)</h3>
-          <p>Tonic, subdominant, dominant &amp; supertonic triads in root, 1st &amp; 2nd inversions (Ic–V–I) and cadences.</p>
-        </div>
-        <div class="card">
-          <h3>6–7. Terms, Signs &amp; Context (20 marks)</h3>
-          <p>Italian, German &amp; French directions, ornaments, orchestral instruments, and real score analysis.</p>
+
+        <div class="syllabus-grid">
+          <div class="card syllabus-card">
+            <div class="syllabus-top">
+              <div class="syllabus-title-wrap">
+                <span class="section-icon sage" aria-hidden="true">♩</span>
+                <h3>Rhythm</h3>
+              </div>
+              <span class="mark-pill">10 marks</span>
+            </div>
+            <div class="mark-bar"><div class="mark-bar-fill muted" style="width:66.7%;"></div></div>
+            <p style="font-size:0.9rem; margin:0;">Irregular time signatures (5/4, 7/8), compound grouping, triplets, duplets, and rests.</p>
+          </div>
+
+          <div class="card syllabus-card">
+            <div class="syllabus-top">
+              <div class="syllabus-title-wrap">
+                <span class="section-icon" aria-hidden="true">𝄡</span>
+                <h3>Pitch &amp; Transposition</h3>
+              </div>
+              <span class="mark-pill">10 marks</span>
+            </div>
+            <div class="mark-bar"><div class="mark-bar-fill muted" style="width:66.7%;"></div></div>
+            <p style="font-size:0.9rem; margin:0;">Alto and tenor C clefs, ledger lines, enharmonics, and Clarinet, Horn, and Trumpet transposition.</p>
+          </div>
+
+          <div class="card syllabus-card">
+            <div class="syllabus-top">
+              <div class="syllabus-title-wrap">
+                <span class="section-icon amber" aria-hidden="true">↕</span>
+                <h3>Intervals</h3>
+              </div>
+              <span class="mark-pill">10 marks</span>
+            </div>
+            <div class="mark-bar"><div class="mark-bar-fill muted" style="width:66.7%;"></div></div>
+            <p style="font-size:0.9rem; margin:0;">Simple and compound intervals (major, minor, perfect, augmented, diminished) across all clefs.</p>
+          </div>
+
+          <div class="card syllabus-card">
+            <div class="syllabus-top">
+              <div class="syllabus-title-wrap">
+                <span class="section-icon sage" aria-hidden="true">I</span>
+                <h3>Chords &amp; Cadences</h3>
+              </div>
+              <span class="mark-pill">10 marks</span>
+            </div>
+            <div class="mark-bar"><div class="mark-bar-fill muted" style="width:66.7%;"></div></div>
+            <p style="font-size:0.9rem; margin:0;">Tonic, subdominant, dominant, and supertonic triads in root, 1st, and 2nd inversions (Ic–V–I).</p>
+          </div>
+
+          <div class="card syllabus-card">
+            <div class="syllabus-top">
+              <div class="syllabus-title-wrap">
+                <span class="section-icon amber" aria-hidden="true" style="font-family:'Source Serif 4', Georgia, serif; font-style:italic;">tr</span>
+                <h3>Terms &amp; Signs</h3>
+              </div>
+              <span class="mark-pill">10 marks</span>
+            </div>
+            <div class="mark-bar"><div class="mark-bar-fill muted" style="width:66.7%;"></div></div>
+            <p style="font-size:0.9rem; margin:0;">Italian, German, and French performance directions, ornaments, and orchestral instruments.</p>
+          </div>
+
+          <div class="card syllabus-card">
+            <div class="syllabus-top">
+              <div class="syllabus-title-wrap">
+                <span class="section-icon" aria-hidden="true">𝄞</span>
+                <h3>Music in Context</h3>
+              </div>
+              <span class="mark-pill">10 marks</span>
+            </div>
+            <div class="mark-bar"><div class="mark-bar-fill muted" style="width:66.7%;"></div></div>
+            <p style="font-size:0.9rem; margin:0;">Reading a real score excerpt to identify key, transposition, dynamics, and cadences in context.</p>
+          </div>
         </div>
       </div>
     </div>
@@ -154,10 +217,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   </section>
 
   <!-- Bottom CTA -->
-  <section class="section">
+  <section class="section section-stone">
     <div class="container" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1.5rem;">
       <div>
-        <h2>Start preparing for Grades 1–5 today—10 free questions a day</h2>
+        <h2>Start preparing for Grades 1–5 today with 10 free questions a day</h2>
         <p style="margin-bottom:0;">No account required, zero ads, and instant switching between UK (Crotchet) and US (Quarter note) terms.</p>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">

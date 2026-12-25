@@ -24,34 +24,43 @@ const p = UI[locale].pricing;
     </div>
   </section>
 
-  <section class="section">
+  <section class="section section-stone">
     <div class="container grid-3">
-      <div class="card">
+      <div class="card pricing-card">
         <h3>{p.freeTitle}</h3>
         <div class="stat-value">{p.freePrice}</div>
         <p>{p.freeSub}</p>
         <ul>
           {p.freeItems.map((item) => <li>{item}</li>)}
         </ul>
+        <div class="pricing-cta">
+          <a class="btn btn-secondary" href="https://apps.apple.com/app/id6740000000" rel="noopener">{UI[locale].nav.download}</a>
+        </div>
       </div>
 
-      <div class="card">
-        <h3>{p.sprintTitle}</h3>
-        <div class="stat-value">{p.sprintPrice}</div>
-        <p>{p.sprintSub}</p>
-        <ul>
-          {p.sprintItems.map((item) => <li>{item}</li>)}
-        </ul>
-      </div>
-
-      <div class="card" style="border-color: var(--cobalt); background: #F8FAFF;">
-        <span class="eyebrow">{p.lifeBadge}</span>
+      <div class="card pricing-card pricing-featured">
+        <span class="eyebrow" style="align-self:flex-start;">{p.lifeBadge}</span>
         <h3>{p.lifeTitle}</h3>
         <div class="stat-value" style="color:var(--cobalt);">{p.lifePrice}</div>
         <p>{p.lifeSub}</p>
         <ul>
           {p.lifeItems.map((item) => <li>{item}</li>)}
         </ul>
+        <div class="pricing-cta">
+          <a class="btn btn-primary" href="https://apps.apple.com/app/id6740000000" rel="noopener">{UI[locale].nav.download}</a>
+        </div>
+      </div>
+
+      <div class="card pricing-card">
+        <h3>{p.sprintTitle}</h3>
+        <div class="stat-value">{p.sprintPrice}</div>
+        <p>{p.sprintSub}</p>
+        <ul>
+          {p.sprintItems.map((item) => <li>{item}</li>)}
+        </ul>
+        <div class="pricing-cta">
+          <a class="btn btn-secondary" href="https://apps.apple.com/app/id6740000000" rel="noopener">{UI[locale].nav.download}</a>
+        </div>
       </div>
     </div>
 
