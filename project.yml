@@ -1,0 +1,127 @@
+name: Chromaticly
+options:
+  bundleIdPrefix: com.chromaticly
+  deploymentTarget:
+    iOS: "26.0"
+  xcodeVersion: "27.3"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "6.2"
+    DEVELOPMENT_TEAM: FLLTUK7A7C
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SUPPORTS_MACCATALYST: NO
+    TARGETED_DEVICE_FAMILY: "1,2"
+
+packages:
+  MusicTheoryCore:
+    path: Packages/MusicTheoryCore
+  StudyEngine:
+    path: Packages/StudyEngine
+  NotationKit:
+    path: Packages/NotationKit
+  AudioKitEngine:
+    path: Packages/AudioKitEngine
+  CoachingEngine:
+    path: Packages/CoachingEngine
+  SwiftFSRS:
+    url: https://github.com/open-spaced-repetition/swift-fsrs.git
+    from: 6.0.0
+  RevenueCat:
+    url: https://github.com/RevenueCat/purchases-ios-spm.git
+    from: 5.99.0
+
+targets:
+  Chromaticly:
+    type: application
+    platform: iOS
+    sources:
+      - path: App/Sources
+      - path: App/Resources
+    dependencies:
+      - package: MusicTheoryCore
+      - package: StudyEngine
+      - package: NotationKit
+      - package: AudioKitEngine
+      - package: CoachingEngine
+      - package: SwiftFSRS
+        product: FSRS
+      - package: RevenueCat
+        product: RevenueCat
+      - package: RevenueCat
+        product: RevenueCatUI
+      - target: ChromaticlyWidgets
+        embed: true
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Chromaticly
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIAppFonts:
+          - Bravura.otf
+        UILaunchScreen: {}
+        NSSupportsLiveActivities: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.chromaticly.app
+        INFOPLIST_KEY_CFBundleDisplayName: Chromaticly
+        CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION: YES
+
+  ChromaticlyWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Extensions/ChromaticlyWidgets/Sources
+    dependencies:
+      - package: MusicTheoryCore
+      - package: NotationKit
+    info:
+      path: Extensions/ChromaticlyWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: ChromaticlyWidgets
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.chromaticly.app.widgets
+        SKIP_INSTALL: YES
+
+  ChromaticlyTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: App/Tests
+    dependencies:
+      - target: Chromaticly
+      - package: MusicTheoryCore
+      - package: StudyEngine
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.chromaticly.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  Chromaticly:
+    build:
+      targets:
+        Chromaticly: all
+        ChromaticlyWidgets: all
+        ChromaticlyTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - ChromaticlyTests

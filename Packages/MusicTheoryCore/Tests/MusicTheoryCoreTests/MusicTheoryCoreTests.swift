@@ -1,0 +1,53 @@
+import Foundation
+import Testing
+@testable import MusicTheoryCore
+
+@Suite("MusicTheoryCore")
+struct MusicTheoryCoreTests {
+    @Test("75-mark mock paper matches exact ABRSM Grade 5 section geometry")
+    func mockExamMarkGeometry() {
+        let paper = MockExamPaper.build(seed: 42)
+        #expect(paper.totalMarks == 75)
+        #expect(paper.durationSeconds == 7200)
+
+        let keysCount = paper.questions.filter { $0.section == .keysAndScales }.count
+        #expect(keysCount == 15)
+
+        for section in Grade5Section.dashboardOrder where section != .keysAndScales {
+            let count = paper.questions.filter { $0.section == section }.count
+            #expect(count == 10)
+        }
+    }
+
+    @Test("Interval calculator distinguishes Augmented 4th from Perfect 4th in F major")
+    func intervalCalculator() {
+        let bFlat4 = Pitch(letter: .b, accidental: .flat, octave: 4)
+        let e5 = Pitch(letter: .e, accidental: .natural, octave: 5)
+        #expect(TheoryCalculator.intervalName(from: bFlat4, to: e5) == "Augmented 4th")
+
+        let f4 = Pitch(letter: .f, octave: 4)
+        let a5 = Pitch(letter: .a, octave: 5)
+        #expect(TheoryCalculator.intervalName(from: f4, to: a5) == "Major 10th")
+    }
+
+    @Test("Transposing instruments compute exact written pitch without enharmonic drift")
+    func transposingInstruments() {
+        let concertC4 = Pitch(letter: .c, octave: 4)
+        let clarinetWritten = TheoryCalculator.TransposingInstrument.clarinetBb.writtenFromConcert(concertC4)
+        #expect(clarinetWritten.pitchClassName == "D")
+        #expect(TheoryCalculator.TransposingInstrument.clarinetBb.concertFromWritten(clarinetWritten) == concertC4)
+
+        let hornWritten = TheoryCalculator.TransposingInstrument.hornInF.writtenFromConcert(concertC4)
+        #expect(hornWritten.pitchClassName == "G")
+    }
+
+    @Test("Exam bands match ABRSM 75-mark thresholds (50 / 60 / 65)")
+    func examBands() {
+        #expect(ExamBand.forScore(49) == .belowPass)
+        #expect(ExamBand.forScore(50) == .pass)
+        #expect(ExamBand.forScore(59) == .pass)
+        #expect(ExamBand.forScore(60) == .merit)
+        #expect(ExamBand.forScore(64) == .merit)
+        #expect(ExamBand.forScore(65) == .distinction)
+    }
+}

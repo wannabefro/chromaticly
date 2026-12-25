@@ -1,0 +1,155 @@
+import Foundation
+
+public struct StaveNote: Codable, Hashable, Sendable {
+    public let pitches: [Pitch]
+    /// Beat duration in crotchet/quarter-note units (e.g. 1.0 = crotchet, 0.5 = quaver, 2.0 = minim, 4.0 = semibreve).
+    public let duration: Double
+    public let isRest: Bool
+    /// Explicit accidental to print (beyond key signature).
+    public let printedAccidental: Accidental?
+    /// Highlight this note with the amber diagnostic ring on error recovery.
+    public let isHighlighted: Bool
+
+    public init(
+        pitches: [Pitch],
+        duration: Double = 1.0,
+        isRest: Bool = false,
+        printedAccidental: Accidental? = nil,
+        isHighlighted: Bool = false
+    ) {
+        self.pitches = pitches
+        self.duration = duration
+        self.isRest = isRest
+        self.printedAccidental = printedAccidental
+        self.isHighlighted = isHighlighted
+    }
+}
+
+public struct TimeSignature: Codable, Hashable, Sendable {
+    public let numerator: Int
+    public let denominator: Int
+
+    public init(_ numerator: Int, _ denominator: Int) {
+        self.numerator = numerator
+        self.denominator = denominator
+    }
+
+    public var display: String { "\(numerator)/\(denominator)" }
+
+    public var isIrregular: Bool {
+        [5, 7].contains(numerator)
+    }
+
+    /// Tactile accent grouping for irregular metres (e.g. 5/4 -> [3, 2]).
+    public var defaultGrouping: [Int] {
+        switch (numerator, denominator) {
+        case (5, 4), (5, 8): [3, 2]
+        case (7, 4), (7, 8): [3, 2, 2]
+        case (6, 8): [3, 3]
+        case (9, 8): [3, 3, 3]
+        case (12, 8): [3, 3, 3, 3]
+        default: Array(repeating: 1, count: numerator)
+        }
+    }
+}
+
+public struct StaveScore: Codable, Hashable, Sendable {
+    public let clef: Clef
+    public let keySignature: KeySignature?
+    public let timeSignature: TimeSignature?
+    public let notes: [StaveNote]
+    /// Index in `keySignature` accidentals (0-based) to highlight with amber glow ring on error.
+    public let highlightKeySigIndex: Int?
+    /// Tempo in BPM for audio playback.
+    public let tempoBPM: Int
+    public let instrumentProgram: String
+
+    public init(
+        clef: Clef,
+        keySignature: KeySignature? = nil,
+        timeSignature: TimeSignature? = nil,
+        notes: [StaveNote],
+        highlightKeySigIndex: Int? = nil,
+        tempoBPM: Int = 84,
+        instrumentProgram: String = "piano"
+    ) {
+        self.clef = clef
+        self.keySignature = keySignature
+        self.timeSignature = timeSignature
+        self.notes = notes
+        self.highlightKeySigIndex = highlightKeySigIndex
+        self.tempoBPM = tempoBPM
+        self.instrumentProgram = instrumentProgram
+    }
+}
+
+public enum ErrorCategory: String, Codable, Sendable {
+    case keySignatureOmission
+    case clefMisread
+    case enharmonicMisspelling
+    case compoundIntervalArithmetic
+    case transpositionDirection
+    case chordInversionConfusion
+    case irregularBeaming
+    case termConfusion
+    case cadenceMisidentification
+}
+
+/// Deterministic ground-truth diagnostic emitted by `MusicTheoryCore`.
+/// `CoachingEngine` uses this to narrate micro-Socratic hints without ever inventing music theory.
+public struct DiagnosticPayload: Codable, Hashable, Sendable {
+    public let errorCategory: ErrorCategory
+    public let section: Grade5Section
+    public let expectedAnswer: String
+    public let submittedAnswer: String
+    public let deterministicExplanation: String
+    public let socraticPrompt: String
+    public let reasoningChips: [String]
+    public let highlightKeySigIndex: Int?
+    public let highlightNoteIndex: Int?
+
+    public init(
+        errorCategory: ErrorCategory,
+        section: Grade5Section,
+        expectedAnswer: String,
+        submittedAnswer: String,
+        deterministicExplanation: String,
+        socraticPrompt: String,
+        reasoningChips: [String],
+        highlightKeySigIndex: Int? = nil,
+        highlightNoteIndex: Int? = nil
+    ) {
+        self.errorCategory = errorCategory
+        self.section = section
+        self.expectedAnswer = expectedAnswer
+        self.submittedAnswer = submittedAnswer
+        self.deterministicExplanation = deterministicExplanation
+        self.socraticPrompt = socraticPrompt
+        self.reasoningChips = reasoningChips
+        self.highlightKeySigIndex = highlightKeySigIndex
+        self.highlightNoteIndex = highlightNoteIndex
+    }
+}
+
+public struct ExerciseQuestion: Codable, Hashable, Sendable, Identifiable {
+    public let id: String
+    public let section: Grade5Section
+    public let atomID: String
+    public let prompt: String
+    public let stave: StaveScore?
+    public let options: [String]
+    public let correctIndex: Int
+    public let confusableGroupID: String?
+    public let isFoundationRepair: Bool
+    /// Precomputed deterministic diagnostic per distractor index.
+    public let diagnosticsByOption: [Int: DiagnosticPayload]
+
+    public var correctAnswer: String {
+        options[correctIndex]
+    }
+
+    public func diagnostic(forSelectedIndex index: Int) -> DiagnosticPayload? {
+        guard index != correctIndex else { return nil }
+        return diagnosticsByOption[index]
+    }
+}
