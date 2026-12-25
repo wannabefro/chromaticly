@@ -30,11 +30,18 @@ public enum StaveLayout {
     /// Resolves which accidental (if any) must be engraved before each pitch in each note,
     /// accounting for the key signature, explicit single-note overrides, and bar-level accidental state.
     public static func resolvedAccidentals(for score: StaveScore) -> [[Accidental?]] {
+        resolvedAccidentals(notes: score.notes, keySignature: score.keySignature)
+    }
+
+    public static func resolvedAccidentals(notes: [StaveNote], keySignature: KeySignature?) -> [[Accidental?]] {
         var barState: [PitchSlot: Accidental] = [:]
         var result: [[Accidental?]] = []
-        result.reserveCapacity(score.notes.count)
+        result.reserveCapacity(notes.count)
 
-        for note in score.notes {
+        for note in notes {
+            if note.barlineBefore {
+                barState.removeAll()
+            }
             if note.isRest || note.pitches.isEmpty {
                 result.append([])
                 continue
@@ -45,7 +52,7 @@ public enum StaveLayout {
 
             for pitch in note.pitches {
                 let slot = PitchSlot(letter: pitch.letter, octave: pitch.octave)
-                let keyDefault = score.keySignature?.accidental(for: pitch.letter) ?? .natural
+                let keyDefault = keySignature?.accidental(for: pitch.letter) ?? .natural
                 let active = barState[slot] ?? keyDefault
 
                 if note.pitches.count == 1, let explicit = note.printedAccidental {
@@ -130,26 +137,37 @@ public enum StaveLayout {
         return columns
     }
 
-    /// Groups consecutive single-pitch non-rest quavers into beat-sized beam groups.
-    /// Uses groups of 3 in compound metres (6/8, 9/8, 12/8) and pairs of 2 otherwise.
+    /// Groups consecutive single-pitch non-rest sub-crotchet notes (8th, 16th, 32nd) into beat-sized beam groups.
+    /// Respects explicit `beamBreakBefore`, `barlineBefore`, and tuplet boundaries.
     public static func beamGroups(for score: StaveScore) -> [Range<Int>] {
-        let isCompound = score.timeSignature.map {
+        beamGroups(notes: score.notes, timeSignature: score.timeSignature)
+    }
+
+    public static func beamGroups(notes: [StaveNote], timeSignature: TimeSignature?) -> [Range<Int>] {
+        let isCompound = timeSignature.map {
             ($0.numerator == 6 || $0.numerator == 9 || $0.numerator == 12) && $0.denominator == 8
         } ?? false
         let maxGroupSize = isCompound ? 3 : 2
         let isBeamable: (StaveNote) -> Bool = { note in
-            !note.isRest && note.pitches.count == 1 && note.duration > 0.35 && note.duration < 0.9
+            !note.isRest && note.pitches.count == 1 && note.duration > 0.05 && note.duration < 0.9
         }
 
         var groups: [Range<Int>] = []
         var i = 0
-        while i < score.notes.count {
-            guard isBeamable(score.notes[i]) else {
+        while i < notes.count {
+            guard isBeamable(notes[i]) else {
                 i += 1
                 continue
             }
+            let tuplet = notes[i].tupletNumber
+            let limit = tuplet ?? (notes[i].duration <= 0.35 ? 4 : maxGroupSize)
             var end = i + 1
-            while end < score.notes.count && isBeamable(score.notes[end]) && (end - i) < maxGroupSize {
+            while end < notes.count
+                && !notes[end].barlineBefore
+                && !notes[end].beamBreakBefore
+                && isBeamable(notes[end])
+                && notes[end].tupletNumber == tuplet
+                && (end - i) < limit {
                 end += 1
             }
             if end - i >= 2 {
@@ -158,6 +176,48 @@ public enum StaveLayout {
             i = end
         }
         return groups
+    }
+
+    /// Groups consecutive notes sharing the same non-nil `tupletNumber` without crossing barlines.
+    public static func tupletRuns(notes: [StaveNote]) -> [(range: Range<Int>, number: Int)] {
+        var runs: [(Range<Int>, Int)] = []
+        var i = 0
+        while i < notes.count {
+            guard let num = notes[i].tupletNumber else {
+                i += 1
+                continue
+            }
+            var end = i + 1
+            while end < notes.count && !notes[end].barlineBefore && notes[end].tupletNumber == num {
+                end += 1
+            }
+            if end - i >= 2 {
+                runs.append((i..<end, num))
+            }
+            i = end
+        }
+        return runs
+    }
+
+    /// Maps the first note index of each bar (`0` and every `barlineBefore == true`) to 1-based bar numbers
+    /// when the score contains at least one internal barline.
+    public static func barNumbers(notes: [StaveNote]) -> [Int: Int] {
+        guard !notes.isEmpty, notes.contains(where: \.barlineBefore) else { return [:] }
+        var map: [Int: Int] = [0: 1]
+        var bar = 1
+        for i in 1..<notes.count where notes[i].barlineBefore {
+            bar += 1
+            map[i] = bar
+        }
+        return map
+    }
+
+    /// Beam count (1 = 8th, 2 = 16th, 3 = 32nd) for a note duration.
+    public static func beamCount(forDuration duration: Double) -> Int {
+        if duration <= 0.175 { return 3 }
+        if duration <= 0.35 { return 2 }
+        if duration < 0.9 { return 1 }
+        return 0
     }
 
     /// Accessible description of what is visually engraved on the stave without spoiling key names.

@@ -224,4 +224,39 @@ struct MusicTheoryCoreTests {
             Issue.record("Expected staveNoteTarget on transpose:clef question")
         }
     }
+
+    @Test("optionStaves shuffles in lockstep and grand-staff secondaryNotes reports playable audio")
+    func optionStavesAndGrandStaffAudio() {
+        let sCorrect = StaveScore(clef: .treble, notes: [StaveNote(pitches: [.middleC], duration: 4)])
+        let s1 = StaveScore(clef: .bass, notes: [StaveNote(pitches: [.middleC], duration: 4)])
+        let s2 = StaveScore(clef: .alto, notes: [StaveNote(pitches: [.middleC], duration: 4)])
+        let s3 = StaveScore(clef: .tenor, notes: [StaveNote(pitches: [.middleC], duration: 4)])
+        var rng = SeededRNG(seed: 42)
+        let q = QuestionFactory.make(
+            id: "test_staves",
+            section: .rhythm,
+            atomID: "beaming:4/4",
+            prompt: "Pick the stave",
+            stave: nil,
+            correct: "Option A",
+            distractors: ["Option B", "Option C", "Option D"],
+            rng: &rng,
+            feedback: .init(category: .irregularBeaming, explanation: "e", socratic: "s", chips: []),
+            reason: nil,
+            correctStave: sCorrect,
+            distractorStaves: [s1, s2, s3]
+        )
+        #expect(q.optionStaves?.count == 4)
+        #expect(q.optionStaves?[q.correctIndex] == sCorrect)
+        #expect(q.retagged(id: "r", atomID: "a").optionStaves == q.optionStaves)
+        #expect(q.applying(terminology: .us).optionStaves == q.optionStaves)
+
+        let bassOnly = StaveScore(
+            clef: .treble,
+            notes: [],
+            secondaryClef: .bass,
+            secondaryNotes: [StaveNote(pitches: [.middleC], duration: 4)]
+        )
+        #expect(bassOnly.hasPlayableAudio)
+    }
 }

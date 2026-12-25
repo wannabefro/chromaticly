@@ -85,4 +85,40 @@ struct NotationKitTests {
         let descC = StaveLayout.accessibilityDescription(for: StaveScore(clef: .treble, keySignature: cMajor, notes: []))
         #expect(descC == "Treble clef, no sharps or flats")
     }
+
+    @Test("Barline resets accidental state and breaks beams and tuplets")
+    func barlineResetsAndBreaks() {
+        let fSharp = Pitch(letter: .f, accidental: .sharp, octave: 5)
+        let q1 = StaveNote(pitches: [fSharp], duration: 0.5, tupletNumber: 3)
+        let q2 = StaveNote(pitches: [fSharp], duration: 0.5, tupletNumber: 3)
+        let q3 = StaveNote(pitches: [fSharp], duration: 0.5, barlineBefore: true, tupletNumber: 3)
+        let q4 = StaveNote(pitches: [fSharp], duration: 0.5, tupletNumber: 3)
+
+        let notes = [q1, q2, q3, q4]
+        let score = StaveScore(clef: .treble, notes: notes)
+
+        // Barline resets accidental state so bar 2 reprints the sharp
+        #expect(StaveLayout.resolvedAccidentals(for: score) == [[.sharp], [nil], [.sharp], [nil]])
+        // Barline splits beam groups and tuplet runs
+        #expect(StaveLayout.beamGroups(for: score) == [0..<2, 2..<4])
+        let runs = StaveLayout.tupletRuns(notes: notes)
+        #expect(runs.count == 2)
+        #expect(runs[0].range == 0..<2 && runs[0].number == 3)
+        #expect(runs[1].range == 2..<4 && runs[1].number == 3)
+        // Bar numbering starts at 1
+        #expect(StaveLayout.barNumbers(notes: notes) == [0: 1, 2: 2])
+    }
+
+    @Test("beamBreakBefore splits 8th/16th beams and beamCount classifies subdivisions")
+    func beamBreaksAndCounts() {
+        let s16 = StaveNote(pitches: [Pitch(letter: .g, octave: 4)], duration: 0.25)
+        let s16Break = StaveNote(pitches: [Pitch(letter: .g, octave: 4)], duration: 0.25, beamBreakBefore: true)
+        let score = StaveScore(clef: .treble, timeSignature: TimeSignature(4, 4), notes: [s16, s16, s16Break, s16])
+
+        #expect(StaveLayout.beamGroups(for: score) == [0..<2, 2..<4])
+        #expect(StaveLayout.beamCount(forDuration: 0.5) == 1)
+        #expect(StaveLayout.beamCount(forDuration: 0.25) == 2)
+        #expect(StaveLayout.beamCount(forDuration: 0.125) == 3)
+        #expect(StaveLayout.beamCount(forDuration: 1.0) == 0)
+    }
 }

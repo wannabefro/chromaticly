@@ -88,7 +88,7 @@ public final class AudioTheoryPlayer {
     }
 
     public func play(score: StaveScore) {
-        guard !score.notes.isEmpty else { return }
+        guard score.hasPlayableAudio else { return }
         configureIfNeeded()
         stop()
 
@@ -108,9 +108,15 @@ public final class AudioTheoryPlayer {
 
     private func playWithSampler(score: StaveScore) {
         let beatSeconds = 60.0 / Double(max(40, score.tempoBPM))
-        var cursor: TimeInterval = 0.02
+        scheduleSamplerLine(score.notes, beatSeconds: beatSeconds)
+        if score.grandStaffBrace, let lower = score.secondaryNotes {
+            scheduleSamplerLine(lower, beatSeconds: beatSeconds)
+        }
+    }
 
-        for note in score.notes {
+    private func scheduleSamplerLine(_ notes: [StaveNote], beatSeconds: TimeInterval) {
+        var cursor: TimeInterval = 0.02
+        for note in notes {
             let durationSec = max(0.22, min(2.2, note.duration * beatSeconds))
             if !note.isRest && !note.pitches.isEmpty {
                 let midiNotes = note.pitches.compactMap { p -> UInt8? in
@@ -119,7 +125,7 @@ public final class AudioTheoryPlayer {
                 }
                 let startAt = cursor
                 let stopAt = cursor + durationSec * 0.92
-                let velocity: UInt8 = midiNotes.count > 1 ? 78 : 88
+                let velocity: UInt8 = midiNotes.count > 1 ? 76 : 86
 
                 let onWork = DispatchWorkItem { [weak self] in
                     guard let self else { return }
@@ -142,12 +148,9 @@ public final class AudioTheoryPlayer {
         }
     }
 
-    private func playWithWarmFallback(score: StaveScore) {
-        let beatSeconds = 60.0 / Double(max(40, score.tempoBPM))
-        let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
-
+    private func synthesizeLine(_ notes: [StaveNote], beatSeconds: TimeInterval) -> [Float] {
         var totalSamples: [Float] = []
-        for note in score.notes {
+        for note in notes {
             let durationSec = max(0.25, min(2.0, note.duration * beatSeconds))
             let frameCount = Int(durationSec * sampleRate)
             var noteBuffer = [Float](repeating: 0, count: frameCount)
@@ -159,7 +162,6 @@ public final class AudioTheoryPlayer {
                     for i in 0..<frameCount {
                         let t = Double(i) / sampleRate
                         let env = envelope(t: t, duration: durationSec)
-                        // Damped piano-like harmonic spectrum (upper partials decay faster)
                         let h1 = sin(2.0 * .pi * freq * t) * exp(-2.4 * t)
                         let h2 = 0.42 * sin(2.0 * .pi * freq * 2.0 * t) * exp(-4.2 * t)
                         let h3 = 0.18 * sin(2.0 * .pi * freq * 3.0 * t) * exp(-6.8 * t)
@@ -170,6 +172,23 @@ public final class AudioTheoryPlayer {
                 }
             }
             totalSamples.append(contentsOf: noteBuffer)
+        }
+        return totalSamples
+    }
+
+    private func playWithWarmFallback(score: StaveScore) {
+        let beatSeconds = 60.0 / Double(max(40, score.tempoBPM))
+        let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
+
+        var totalSamples = synthesizeLine(score.notes, beatSeconds: beatSeconds)
+        if score.grandStaffBrace, let lower = score.secondaryNotes {
+            let lowerSamples = synthesizeLine(lower, beatSeconds: beatSeconds)
+            if lowerSamples.count > totalSamples.count {
+                totalSamples.append(contentsOf: repeatElement(0, count: lowerSamples.count - totalSamples.count))
+            }
+            for i in lowerSamples.indices {
+                totalSamples[i] = max(-0.95, min(0.95, (totalSamples[i] + lowerSamples[i]) * 0.72))
+            }
         }
 
         guard let pcm = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(totalSamples.count)) else {

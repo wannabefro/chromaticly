@@ -75,17 +75,38 @@ enum QuestionFactory {
         foundation: Bool = false,
         reason: String?,
         fixedOptions: [String]? = nil,
+        correctStave: StaveScore? = nil,
+        distractorStaves: [StaveScore]? = nil,
         interactionMode: QuestionInteractionMode = .multipleChoice,
         expectedPitchName: String? = nil,
         staveNoteTarget: StaveNoteTarget? = nil
     ) -> ExerciseQuestion {
         let options: [String]
+        let optionStaves: [StaveScore]?
         let correctIndex: Int
         if let fixedOptions {
             options = fixedOptions
+            optionStaves = nil
             correctIndex = fixedOptions.firstIndex(of: correct) ?? 0
+        } else if let correctStave, let distractorStaves {
+            var pairs: [(label: String, stave: StaveScore, isCorrect: Bool)] = [(correct, correctStave, true)]
+            var seen: Set<String> = [correct.lowercased()]
+            for (label, ds) in zip(distractors, distractorStaves) {
+                if label.isEmpty || seen.contains(label.lowercased()) { continue }
+                seen.insert(label.lowercased())
+                pairs.append((label, ds, false))
+                if pairs.count == 4 { break }
+            }
+            for i in stride(from: pairs.count - 1, through: 1, by: -1) {
+                let j = Int(rng.next() % UInt64(i + 1))
+                pairs.swapAt(i, j)
+            }
+            options = pairs.map(\.label)
+            optionStaves = pairs.map(\.stave)
+            correctIndex = pairs.firstIndex(where: \.isCorrect) ?? 0
         } else {
             (options, correctIndex) = shuffleOptions(correct: correct, distractors: uniqueDistractors(distractors, excluding: correct), rng: &rng)
+            optionStaves = nil
         }
         var diagnostics: [Int: DiagnosticPayload] = [:]
         for (i, opt) in options.enumerated() where i != correctIndex {
@@ -109,6 +130,7 @@ enum QuestionFactory {
             stave: stave,
             options: options,
             correctIndex: correctIndex,
+            optionStaves: optionStaves,
             interactionMode: interactionMode,
             expectedPitchName: expectedPitchName,
             staveNoteTarget: staveNoteTarget,

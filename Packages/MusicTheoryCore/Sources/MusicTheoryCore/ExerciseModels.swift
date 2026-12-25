@@ -1,5 +1,21 @@
 import Foundation
 
+public enum StaveOrnament: String, Codable, Hashable, Sendable {
+    case trill
+    case turn
+    case upperMordent
+    case lowerMordent
+    case acciaccatura
+    case appoggiatura
+}
+
+public enum StaveArticulation: String, Codable, Hashable, Sendable {
+    case staccato
+    case accent
+    case tenuto
+    case fermata
+}
+
 public struct StaveNote: Codable, Hashable, Sendable {
     public let pitches: [Pitch]
     /// Beat duration in crotchet/quarter-note units (e.g. 1.0 = crotchet, 0.5 = quaver, 2.0 = minim, 4.0 = semibreve).
@@ -9,19 +25,40 @@ public struct StaveNote: Codable, Hashable, Sendable {
     public let printedAccidental: Accidental?
     /// Highlight this note with the amber diagnostic ring on error recovery.
     public let isHighlighted: Bool
+    public let barlineBefore: Bool
+    public let ornament: StaveOrnament?
+    public let articulation: StaveArticulation?
+    public let annotation: String?
+    public let tupletNumber: Int?
+    public let tiedToNext: Bool
+    public let beamBreakBefore: Bool
 
     public init(
         pitches: [Pitch],
         duration: Double = 1.0,
         isRest: Bool = false,
         printedAccidental: Accidental? = nil,
-        isHighlighted: Bool = false
+        isHighlighted: Bool = false,
+        barlineBefore: Bool = false,
+        ornament: StaveOrnament? = nil,
+        articulation: StaveArticulation? = nil,
+        annotation: String? = nil,
+        tupletNumber: Int? = nil,
+        tiedToNext: Bool = false,
+        beamBreakBefore: Bool = false
     ) {
         self.pitches = pitches
         self.duration = duration
         self.isRest = isRest
         self.printedAccidental = printedAccidental
         self.isHighlighted = isHighlighted
+        self.barlineBefore = barlineBefore
+        self.ornament = ornament
+        self.articulation = articulation
+        self.annotation = annotation
+        self.tupletNumber = tupletNumber
+        self.tiedToNext = tiedToNext
+        self.beamBreakBefore = beamBreakBefore
     }
 }
 
@@ -63,10 +100,17 @@ public struct StaveScore: Codable, Hashable, Sendable {
     /// Tempo in BPM for audio playback.
     public let tempoBPM: Int
     public let instrumentProgram: String
+    public let tempoText: String?
+    public let dynamicMark: String?
+    public let secondaryClef: Clef?
+    public let secondaryNotes: [StaveNote]?
+    public let grandStaffBrace: Bool
+    public let customKeySignaturePositions: [Int]?
 
     /// True when the score contains at least one sounding note to play aloud.
     public var hasPlayableAudio: Bool {
         notes.contains { !$0.isRest && !$0.pitches.isEmpty }
+            || (secondaryNotes?.contains { !$0.isRest && !$0.pitches.isEmpty } ?? false)
     }
 
     public init(
@@ -76,7 +120,13 @@ public struct StaveScore: Codable, Hashable, Sendable {
         notes: [StaveNote],
         highlightKeySigIndex: Int? = nil,
         tempoBPM: Int = 84,
-        instrumentProgram: String = "piano"
+        instrumentProgram: String = "piano",
+        tempoText: String? = nil,
+        dynamicMark: String? = nil,
+        secondaryClef: Clef? = nil,
+        secondaryNotes: [StaveNote]? = nil,
+        grandStaffBrace: Bool = true,
+        customKeySignaturePositions: [Int]? = nil
     ) {
         self.clef = clef
         self.keySignature = keySignature
@@ -85,6 +135,12 @@ public struct StaveScore: Codable, Hashable, Sendable {
         self.highlightKeySigIndex = highlightKeySigIndex
         self.tempoBPM = tempoBPM
         self.instrumentProgram = instrumentProgram
+        self.tempoText = tempoText
+        self.dynamicMark = dynamicMark
+        self.secondaryClef = secondaryClef
+        self.secondaryNotes = secondaryNotes
+        self.grandStaffBrace = grandStaffBrace
+        self.customKeySignaturePositions = customKeySignaturePositions
     }
 }
 
@@ -175,6 +231,7 @@ public struct ExerciseQuestion: Codable, Hashable, Sendable, Identifiable {
     public let prompt: String
     public let stave: StaveScore?
     public let options: [String]
+    public let optionStaves: [StaveScore]?
     public let correctIndex: Int
     public let interactionMode: QuestionInteractionMode
     public let expectedPitchName: String?
@@ -194,6 +251,7 @@ public struct ExerciseQuestion: Codable, Hashable, Sendable, Identifiable {
         stave: StaveScore?,
         options: [String],
         correctIndex: Int,
+        optionStaves: [StaveScore]? = nil,
         interactionMode: QuestionInteractionMode = .multipleChoice,
         expectedPitchName: String? = nil,
         staveNoteTarget: StaveNoteTarget? = nil,
@@ -209,6 +267,7 @@ public struct ExerciseQuestion: Codable, Hashable, Sendable, Identifiable {
         self.prompt = prompt
         self.stave = stave
         self.options = options
+        self.optionStaves = optionStaves
         self.correctIndex = correctIndex
         self.interactionMode = interactionMode
         self.expectedPitchName = expectedPitchName
@@ -228,7 +287,7 @@ public struct ExerciseQuestion: Codable, Hashable, Sendable, Identifiable {
     func retagged(id: String, atomID: String) -> ExerciseQuestion {
         ExerciseQuestion(
             id: id, section: section, atomID: atomID, prompt: prompt, stave: stave, options: options,
-            correctIndex: correctIndex, interactionMode: interactionMode, expectedPitchName: expectedPitchName,
+            correctIndex: correctIndex, optionStaves: optionStaves, interactionMode: interactionMode, expectedPitchName: expectedPitchName,
             staveNoteTarget: staveNoteTarget, confusableGroupID: confusableGroupID,
             isFoundationRepair: isFoundationRepair, pedagogicalReason: pedagogicalReason, explanation: explanation, diagnosticsByOption: diagnosticsByOption
         )
@@ -257,6 +316,7 @@ public struct ExerciseQuestion: Codable, Hashable, Sendable, Identifiable {
             stave: stave,
             options: options.map { terminology.localize($0) },
             correctIndex: correctIndex,
+            optionStaves: optionStaves,
             interactionMode: interactionMode,
             expectedPitchName: expectedPitchName,
             staveNoteTarget: staveNoteTarget,
