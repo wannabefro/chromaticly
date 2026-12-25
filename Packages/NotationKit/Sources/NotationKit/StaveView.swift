@@ -98,7 +98,7 @@ public struct StaveView: View {
 
     public var body: some View {
         Canvas { context, size in
-            let staffSpacing: CGFloat = min(13.5, max(9.5, size.height / 11.5))
+            let staffSpacing: CGFloat = min(13.5, max(8.5, min(size.height / 11.5, size.width / 26.0)))
             let halfStep = staffSpacing / 2.0
             let staffHeight = staffSpacing * 4.0
             let topLineY = (size.height - staffHeight) / 2.0

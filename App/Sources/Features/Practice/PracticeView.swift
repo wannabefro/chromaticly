@@ -108,6 +108,8 @@ public struct PracticeView: View {
                                     Text(lesson.title)
                                         .font(.subheadline.weight(.semibold))
                                         .foregroundStyle(ChromaticlyColor.inkPrimary)
+                                        .multilineTextAlignment(.leading)
+                                        .fixedSize(horizontal: false, vertical: true)
                                     Text("\(lesson.section.title) · \(lesson.atoms.count) topics")
                                         .font(.caption)
                                         .foregroundStyle(ChromaticlyColor.inkSecondary)
@@ -115,6 +117,8 @@ public struct PracticeView: View {
                                         Text("Builds on Grade \(firstPrereq.requiresGrade): \(firstPrereq.why)")
                                             .font(.caption2.weight(.medium))
                                             .foregroundStyle(ChromaticlyColor.amberAttention)
+                                            .multilineTextAlignment(.leading)
+                                            .fixedSize(horizontal: false, vertical: true)
                                     }
                                 }
                                 Spacer()
@@ -226,6 +230,7 @@ public struct ClefExplorerView: View {
                             Text("Slide or tap a clef — Middle C (C4) always stays locked to the centre of the C-clef.")
                                 .font(.subheadline)
                                 .foregroundStyle(ChromaticlyColor.inkPrimary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         keyboardStrip
                     }

@@ -213,6 +213,8 @@ public struct ActiveDrillView: View {
                         Label("Worked example · \(lesson.title)", systemImage: "lightbulb.fill")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
                         Spacer()
                         Image(systemName: showTeachCard ? "chevron.up" : "chevron.down")
                             .font(.caption.weight(.semibold))
@@ -332,6 +334,7 @@ public struct ActiveDrillView: View {
                             )
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
+                            .minimumScaleFactor(0.85)
                         Spacer(minLength: 4)
                         if isRevealed && isSelected && !isCorrect {
                             Image(systemName: "xmark")

@@ -13,16 +13,18 @@ public struct OnboardingView: View {
 
     public var body: some View {
         NavigationStack {
-            VStack(spacing: ChromaticlySpacing.sectionGap) {
-                if step == 0 {
-                    welcomeStep
-                } else {
-                    setupStep
+            ScrollView {
+                VStack(spacing: ChromaticlySpacing.sectionGap) {
+                    if step == 0 {
+                        welcomeStep
+                    } else {
+                        setupStep
+                    }
                 }
+                .padding(.horizontal, ChromaticlySpacing.screenPadding)
+                .padding(.vertical, 24)
+                .frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, ChromaticlySpacing.screenPadding)
-            .padding(.vertical, 24)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(ChromaticlyColor.alabasterCanvas)
             .fullScreenCover(isPresented: $runDiagnostic, onDismiss: {
                 appState.hasCompletedOnboarding = true
@@ -125,12 +127,14 @@ public struct OnboardingView: View {
     }
 
     private func highlight(_ text: String) -> some View {
-        HStack(spacing: 10) {
+        HStack(alignment: .top, spacing: 10) {
             Image(systemName: "checkmark.circle.fill")
                 .foregroundStyle(ChromaticlyColor.sageMastery)
+                .padding(.top, 2)
             Text(text)
                 .font(.subheadline)
                 .foregroundStyle(ChromaticlyColor.inkPrimary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

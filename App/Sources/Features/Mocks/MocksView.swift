@@ -199,8 +199,10 @@ public struct MockExamRunnerView: View {
                             )
                         }
                         .buttonStyle(.plain)
+                        .id("\(q.id)_\(optIdx)")
                     }
                 }
+                .id(q.id)
 
                 HStack {
                     if index > 0 {
@@ -245,20 +247,23 @@ public struct MockExamRunnerView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(q.prompt)
                                 .font(.subheadline.weight(.semibold))
+                                .fixedSize(horizontal: false, vertical: true)
                             Text("Answer: \(q.correctAnswer)")
                                 .font(.caption)
                                 .foregroundStyle(ChromaticlyColor.sageMastery)
-                            HStack(spacing: 8) {
-                                ForEach(MistakeReflectionTag.allCases) { tag in
-                                    let active = reflectionTags[q.id] == tag
-                                    Button(tag.rawValue) {
-                                        reflectionTags[q.id] = tag
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 8) {
+                                    ForEach(MistakeReflectionTag.allCases) { tag in
+                                        let active = reflectionTags[q.id] == tag
+                                        Button(tag.rawValue) {
+                                            reflectionTags[q.id] = tag
+                                        }
+                                        .font(.caption.weight(.medium))
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 6)
+                                        .background(active ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.alabasterCanvas, in: Capsule())
+                                        .foregroundStyle(active ? .white : ChromaticlyColor.inkPrimary)
                                     }
-                                    .font(.caption.weight(.medium))
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 6)
-                                    .background(active ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.alabasterCanvas, in: Capsule())
-                                    .foregroundStyle(active ? .white : ChromaticlyColor.inkPrimary)
                                 }
                             }
                         }

@@ -129,11 +129,12 @@ public struct TodayView: View {
                             SectionGlyphBadge(section: item.section, tint: barColor)
 
                             VStack(alignment: .leading, spacing: 6) {
-                                HStack {
+                                HStack(alignment: .firstTextBaseline) {
                                     Text(item.section.title)
                                         .font(.subheadline.weight(.medium))
                                         .foregroundStyle(ChromaticlyColor.inkPrimary)
-                                    Spacer()
+                                        .fixedSize(horizontal: false, vertical: true)
+                                    Spacer(minLength: 8)
                                     Text(item.fractionText)
                                         .font(.subheadline.monospacedDigit().weight(.semibold))
                                         .foregroundStyle(ChromaticlyColor.inkPrimary)
@@ -181,16 +182,20 @@ private struct ReadinessArcGauge: View {
 
     var body: some View {
         let progress = min(1.0, max(0.0, Double(score) / Double(max(1, total))))
-        ZStack {
-            Circle()
-                .trim(from: 0.0, to: 0.5)
-                .stroke(ChromaticlyColor.hairline, style: StrokeStyle(lineWidth: 14, lineCap: .round))
-                .rotationEffect(.degrees(180))
+        ZStack(alignment: .bottom) {
+            ZStack {
+                Circle()
+                    .trim(from: 0.0, to: 0.5)
+                    .stroke(ChromaticlyColor.hairline, style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                    .rotationEffect(.degrees(180))
 
-            Circle()
-                .trim(from: 0.0, to: 0.5 * progress)
-                .stroke(ChromaticlyColor.cobaltAccent, style: StrokeStyle(lineWidth: 14, lineCap: .round))
-                .rotationEffect(.degrees(180))
+                Circle()
+                    .trim(from: 0.0, to: 0.5 * progress)
+                    .stroke(ChromaticlyColor.cobaltAccent, style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                    .rotationEffect(.degrees(180))
+            }
+            .frame(width: 196, height: 196)
+            .offset(y: 90)
 
             VStack(spacing: 4) {
                 Text("\(score) / \(total)")
@@ -204,9 +209,10 @@ private struct ReadinessArcGauge: View {
                     .padding(.vertical, 3)
                     .background(ChromaticlyColor.cobaltAccent.opacity(0.09), in: Capsule())
             }
-            .offset(y: 12)
+            .padding(.bottom, 6)
         }
-        .frame(width: 210, height: 124)
-        .padding(.top, 8)
+        .frame(width: 220, height: 122)
+        .clipped()
+        .padding(.top, 4)
     }
 }
