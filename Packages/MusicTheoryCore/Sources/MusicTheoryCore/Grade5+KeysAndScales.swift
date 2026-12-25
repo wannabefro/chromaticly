@@ -237,15 +237,36 @@ extension Grade5QuestionGenerator {
         return notes
     }
 
+    /// Descending chromatic spelling: lower the same letter once (never F♭/C♭), otherwise move to the next letter down.
+    static func chromaticDescending(from start: Pitch, count: Int) -> [Pitch] {
+        var notes = [start]
+        while notes.count < count {
+            let prev = notes[notes.count - 1]
+            let sameLetterRun = notes.reversed().prefix { $0.letter == prev.letter }.count
+            let canLower = prev.accidental.rawValue > -1 && sameLetterRun < 2
+                && !(prev.accidental == .natural && (prev.letter == .f || prev.letter == .c))
+            if canLower, let down = prev.accidental.lowered {
+                notes.append(Pitch(letter: prev.letter, accidental: down, octave: prev.octave))
+            } else if let next = Pitch.spelled(midi: prev.midiNumber - 1, onDiatonicStep: prev.diatonicStep - 1, allowDouble: false) {
+                notes.append(next)
+            } else {
+                break
+            }
+        }
+        return notes
+    }
+
     static func chromaticScale(_ ctx: GenContext, _ rng: inout SeededRNG) -> ExerciseQuestion {
         let starts: [Pitch] = [
             Pitch(letter: .c, octave: 4), Pitch(letter: .d, octave: 4), Pitch(letter: .f, octave: 4),
             Pitch(letter: .g, octave: 4), Pitch(letter: .a, octave: 4),
-            Pitch(letter: .b, accidental: .flat, octave: 3), Pitch(letter: .e, accidental: .flat, octave: 4),
+            Pitch(letter: .b, accidental: .flat, octave: 4), Pitch(letter: .e, accidental: .flat, octave: 4),
             Pitch(letter: .a, accidental: .flat, octave: 4), Pitch(letter: .d, accidental: .flat, octave: 4),
         ]
         let start = rng.pick(starts)
-        let correctRun = chromaticAscending(from: start, count: 4)
+        let ascending = rng.chance(0.55)
+        let dirWord = ascending ? "ascending" : "descending"
+        let correctRun = ascending ? chromaticAscending(from: start, count: 4) : chromaticDescending(from: start, count: 4)
         let feedbackBase = "A chromatic scale moves only in semitones, and no letter name may be used more than twice in a row."
         func label(_ run: [Pitch]) -> String { run.map(\.pitchClassName).joined(separator: " – ") }
 
@@ -261,19 +282,25 @@ extension Grade5QuestionGenerator {
                 }
             }
             let shown = correctRun.enumerated().map { $0.offset == gap ? "?" : $0.element.pitchClassName }.joined(separator: " – ")
+            let staveNotes: [StaveNote] = correctRun.enumerated().map { idx, p in
+                if idx == gap {
+                    return StaveNote(pitches: [], duration: 1.0, isRest: true, annotation: "?")
+                }
+                return StaveNote(pitches: [p], duration: 1.0, printedAccidental: p.accidental)
+            }
             return QuestionFactory.make(
                 id: "g5_chromatic_gap_\(ctx.seed)",
                 section: .keysAndScales,
                 atomID: "chromatic:gap",
-                prompt: "Which note fills the gap in this ascending chromatic scale: \(shown)?",
-                stave: nil,
+                prompt: "Which note fills the gap in this \(dirWord) chromatic scale: \(shown)?",
+                stave: StaveScore(clef: .treble, keySignature: nil, notes: staveNotes),
                 correct: target.pitchClassName,
                 distractors: wrong.shuffled(using: &rng),
                 rng: &rng,
                 feedback: .init(
                     category: .enharmonicMisspelling,
-                    explanation: "\(feedbackBase) A semitone above \(correctRun[gap - 1].pitchClassName) is \(target.pitchClassName).",
-                    socratic: "Picture the keyboard: which note is exactly one semitone above \(correctRun[gap - 1].pitchClassName)?",
+                    explanation: "\(feedbackBase) A semitone \(ascending ? "above" : "below") \(correctRun[gap - 1].pitchClassName) is \(target.pitchClassName).",
+                    socratic: "Picture the keyboard: which note is exactly one semitone \(ascending ? "above" : "below") \(correctRun[gap - 1].pitchClassName)?",
                     chips: ["One semitone each step", "Max 2 per letter", "Walk me through it"]
                 ),
                 confusableGroupID: "chromatic_spelling",
@@ -285,34 +312,52 @@ extension Grade5QuestionGenerator {
 
         let base = Pitch(letter: start.letter, accidental: start.accidental == .sharp ? .natural : start.accidental, octave: start.octave)
         let triple: [Pitch] = {
-            guard let up1 = base.accidental.raised, let up2 = up1.raised else { return [] }
-            let third = Pitch(letter: base.letter, accidental: up2, octave: base.octave)
-            let fourth = Pitch.spelled(midi: third.midiNumber + 1, onDiatonicStep: third.diatonicStep + 1, allowDouble: false)
-            return [base, Pitch(letter: base.letter, accidental: up1, octave: base.octave), third] + (fourth.map { [$0] } ?? [])
+            if ascending {
+                guard let up1 = base.accidental.raised, let up2 = up1.raised else { return [] }
+                let third = Pitch(letter: base.letter, accidental: up2, octave: base.octave)
+                let fourth = Pitch.spelled(midi: third.midiNumber + 1, onDiatonicStep: third.diatonicStep + 1, allowDouble: false)
+                return [base, Pitch(letter: base.letter, accidental: up1, octave: base.octave), third] + (fourth.map { [$0] } ?? [])
+            } else {
+                guard let d1 = base.accidental.lowered, let d2 = d1.lowered else { return [] }
+                let third = Pitch(letter: base.letter, accidental: d2, octave: base.octave)
+                let fourth = Pitch.spelled(midi: third.midiNumber - 1, onDiatonicStep: third.diatonicStep - 1, allowDouble: false)
+                return [base, Pitch(letter: base.letter, accidental: d1, octave: base.octave), third] + (fourth.map { [$0] } ?? [])
+            }
         }()
         func toneStep(at idx: Int) -> [Pitch] {
             let prev = correctRun[idx - 1]
-            guard let jump = Pitch.spelled(midi: prev.midiNumber + 2, onDiatonicStep: prev.diatonicStep + 1, allowDouble: false) else { return [] }
-            return Array((Array(correctRun.prefix(idx)) + chromaticAscending(from: jump, count: 4 - idx)).prefix(4))
+            let delta = ascending ? 2 : -2
+            let step = ascending ? 1 : -1
+            guard let jump = Pitch.spelled(midi: prev.midiNumber + delta, onDiatonicStep: prev.diatonicStep + step, allowDouble: false) else { return [] }
+            let tail = ascending ? chromaticAscending(from: jump, count: 4 - idx) : chromaticDescending(from: jump, count: 4 - idx)
+            return Array((Array(correctRun.prefix(idx)) + tail).prefix(4))
         }
         let repeated: [Pitch] = {
             for i in 0..<3 {
                 let n = correctRun[i]
-                if let enh = Pitch.spelled(midi: n.midiNumber, onDiatonicStep: n.diatonicStep + 1, allowDouble: false) {
+                if let enh = Pitch.spelled(midi: n.midiNumber, onDiatonicStep: n.diatonicStep + (ascending ? 1 : -1), allowDouble: false) {
                     return Array((Array(correctRun.prefix(i + 1)) + [enh] + correctRun.suffix(from: i + 1)).prefix(4))
                 }
             }
             return []
         }()
-        let wrongRuns = [triple, toneStep(at: 2), repeated, toneStep(at: 1), toneStep(at: 3)].filter { $0.count == 4 }
+        let wrongRuns = [
+            triple,
+            toneStep(at: 2),
+            repeated,
+            toneStep(at: 1),
+            toneStep(at: 3),
+            [correctRun[0], correctRun[0], correctRun[1], correctRun[2]],
+            [correctRun[0], correctRun[1], correctRun[1], correctRun[3]],
+        ].filter { $0.count == 4 }
         let tripleLabel = label(triple)
         let repeatedLabel = label(repeated)
         return QuestionFactory.make(
             id: "g5_chromatic_\(ctx.seed)",
             section: .keysAndScales,
             atomID: "chromatic:spelling",
-            prompt: "Which of these is a correctly written ascending chromatic scale, starting on \(start.pitchClassName)?",
-            stave: nil,
+            prompt: "Which of these is a correctly written \(dirWord) chromatic scale, starting on \(start.pitchClassName)?",
+            stave: StaveScore(clef: .treble, keySignature: nil, notes: [StaveNote(pitches: [start], duration: 4.0, printedAccidental: start.accidental == .natural ? nil : start.accidental)]),
             correct: label(correctRun),
             distractors: wrongRuns.map(label),
             rng: &rng,

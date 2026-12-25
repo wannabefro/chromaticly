@@ -8,7 +8,13 @@ extension Grade5QuestionGenerator {
         let clef: Clef
         let metre: Metre
         let notes: [StaveNote]
-        var pitches: [Pitch] { notes.flatMap(\.pitches) }
+        let tempoText: String?
+        let dynamicMark: String?
+        let restBar: Int
+        let tieBar: Int
+        let tonicTriadBar: Int
+        let repeatedRhythmPair: (Int, Int)
+        var pitches: [Pitch] { notes.filter { !$0.isRest }.flatMap(\.pitches) }
     }
 
     private static let durationNames: [Double: String] = [
@@ -16,66 +22,85 @@ extension Grade5QuestionGenerator {
         2: "Minim", 3: "Dotted minim", 4: "Semibreve",
     ]
 
-    /// One bar of melody in `key`: mostly stepwise, ending on the tonic; minor keys use the raised leading note.
+    /// 4-bar numbered excerpt in `key` with tempo/dynamic markings, rest bar, tie bar, and repeated rhythm bar.
     private static func passage(_ rng: inout SeededRNG, clef requested: Clef? = nil, scope: ContextScope) -> Passage {
         let key = rng.pick(scope.keys)
         let clef = requested ?? (rng.chance(0.8) || scope.rareClefs.isEmpty ? rng.pick(scope.clefs) : rng.pick(scope.rareClefs))
         let metre = rng.pick(scope.metres.filter { $0.ts.denominator != 16 && $0.ts.denominator != 2 }.nilIfEmpty ?? scope.metres)
-        var durations: [Double] = []
-        for (i, beat) in metre.bar.enumerated() {
-            let splits: [[Double]] = switch beat {
-            case 1: [[1], [0.5, 0.5]]
-            case 1.5: [[1.5], [1, 0.5], [0.5, 0.5, 0.5]]
-            case 2: [[2], [1, 1]]
-            case 3: [[3], [2, 1], [1, 1, 1]]
-            default: [[beat]]
-            }
-            // Cap the bar at 8 notes so the stave stays readable.
-            let remainingBeats = metre.bar.count - i - 1
-            durations += rng.pick(splits.filter { durations.count + $0.count + remainingBeats <= 8 }.nilIfEmpty ?? [[beat]])
-        }
-        if durations.count < 3 { durations = metre.bar.flatMap { $0 == 3 ? [2, 1] : ($0 == 2 ? [1, 1] : ($0 == 1.5 ? [1, 0.5] : [$0])) } }
-
         let tonicBase = clef.bottomLineDiatonicStep + 2 + ((key.tonic.diatonicIndex - (clef.bottomLineDiatonicStep + 2)) % 7 + 7) % 7
         let tonicStep = tonicBase - clef.bottomLineDiatonicStep > 5 ? tonicBase - 7 : tonicBase
-        func pitch(at step: Int) -> Pitch {
-            let degree = (((step - tonicStep) % 7) + 7) % 7 + 1
-            return Pitch.fromDiatonicStep(step, accidental: key.accidental(ofDegree: degree, raised: key.mode == .minor && degree == 7))
-        }
         let low = clef.bottomLineDiatonicStep - 2, high = clef.bottomLineDiatonicStep + 10
-        var step = tonicStep + rng.pick([0, 2, 4])
-        var steps: [Int] = []
-        for i in durations.indices {
-            if i == durations.count - 1 {
-                step = [tonicStep, tonicStep + 7].filter { $0 <= high }.min { abs($0 - step) < abs($1 - step) } ?? tonicStep
-            } else if i > 0 {
-                let move = rng.pick([1, 1, 1, -1, -1, -1, 2, -2, 3, -3, 4])
-                step += move
-                if step < low || step > high { step -= 2 * move }
-            }
-            steps.append(min(high, max(low, step)))
+        func pitch(at step: Int) -> Pitch {
+            let clamped = min(high, max(low, step))
+            let degree = (((clamped - tonicStep) % 7) + 7) % 7 + 1
+            return Pitch.fromDiatonicStep(clamped, accidental: key.accidental(ofDegree: degree, raised: key.mode == .minor && degree == 7))
         }
-        if key.mode == .minor && durations.count >= 3 {
-            // Show the raised leading note just before the final tonic.
-            steps[durations.count - 2] = steps[durations.count - 1] - 1
-        }
-        let notes = zip(steps, durations).map { StaveNote(pitches: [pitch(at: $0.0)], duration: $0.1) }
-        return Passage(key: key, clef: clef, metre: metre, notes: notes)
+
+        let barDuration = metre.bar.reduce(0, +)
+        let halfBar = max(0.5, barDuration / 2.0)
+        // Bar 1: tonic triad arpeggio (1, 3, 5)
+        let bar1: [StaveNote] = [
+            StaveNote(pitches: [pitch(at: tonicStep)], duration: halfBar),
+            StaveNote(pitches: [pitch(at: tonicStep + 2)], duration: max(0.5, halfBar / 2.0)),
+            StaveNote(pitches: [pitch(at: tonicStep + 4)], duration: max(0.5, halfBar / 2.0)),
+        ]
+        // Bar 2: includes a rest on the final beat
+        let bar2: [StaveNote] = [
+            StaveNote(pitches: [pitch(at: tonicStep + 3)], duration: max(0.5, halfBar), barlineBefore: true),
+            StaveNote(pitches: [pitch(at: tonicStep + 2)], duration: max(0.5, halfBar / 2.0)),
+            StaveNote(pitches: [], duration: max(0.5, halfBar / 2.0), isRest: true),
+        ]
+        // Bar 3: echoes Bar 1's rhythm, starting on degree 5 with a tied repeat
+        let bar3: [StaveNote] = [
+            StaveNote(pitches: [pitch(at: tonicStep + 4)], duration: halfBar, barlineBefore: true),
+            StaveNote(pitches: [pitch(at: tonicStep + 2)], duration: max(0.5, halfBar / 2.0), tiedToNext: true),
+            StaveNote(pitches: [pitch(at: tonicStep + 2)], duration: max(0.5, halfBar / 2.0)),
+        ]
+        // Bar 4: cadence to tonic (raised 7th in minor)
+        let leadingStep = key.mode == .minor ? tonicStep + 6 : tonicStep + 1
+        let bar4: [StaveNote] = [
+            StaveNote(pitches: [pitch(at: leadingStep)], duration: halfBar, barlineBefore: true),
+            StaveNote(pitches: [pitch(at: tonicStep + (key.mode == .minor ? 7 : 0))], duration: halfBar, articulation: .fermata),
+        ]
+
+        let tempoText = rng.pick(["Allegro", "Andante", "Moderato", "Adagio"])
+        let dynamicMark = rng.pick(["p", "mf", "f", "pp"])
+        return Passage(
+            key: key,
+            clef: clef,
+            metre: metre,
+            notes: bar1 + bar2 + bar3 + bar4,
+            tempoText: tempoText,
+            dynamicMark: dynamicMark,
+            restBar: 2,
+            tieBar: 3,
+            tonicTriadBar: 1,
+            repeatedRhythmPair: (1, 3)
+        )
     }
 
-    /// Grade-specific limits for the generated passage and which question kinds (0–6) may be asked.
+    /// Grade-specific limits for the generated passage and which question kinds (0–10) may be asked.
     struct ContextScope {
         var keys = KeySignature.allGrade5Keys
         var clefs: [Clef] = [.treble, .bass]
         var rareClefs: [Clef] = [.alto, .tenor]
         var metres = Grade5QuestionGenerator.metres
-        var kinds = Array(0...7)
+        var kinds = Array(0...10)
         var instruments = TheoryCalculator.TransposingInstrument.allCases
     }
 
     static func musicInContext(_ ctx: GenContext, _ rng: inout SeededRNG, scope: ContextScope = ContextScope()) -> ExerciseQuestion {
         var p = passage(&rng, scope: scope)
-        let stave = { (p: Passage) in StaveScore(clef: p.clef, keySignature: p.key, timeSignature: p.metre.ts, notes: p.notes) }
+        let stave = { (p: Passage) in
+            StaveScore(
+                clef: p.clef,
+                keySignature: p.key,
+                timeSignature: p.metre.ts,
+                notes: p.notes,
+                tempoText: p.tempoText,
+                dynamicMark: p.dynamicMark
+            )
+        }
         let readingFeedback = { (answer: String, how: String) in
             QuestionFactory.Feedback(
                 category: .clefMisread,
@@ -214,6 +239,61 @@ extension Grade5QuestionGenerator {
                     explanation: "\"\(term.term)\" (\(term.language)) means \"\(term.meaning)\".",
                     socratic: "Does \"\(term.term)\" describe speed, volume, or character?",
                     chips: ["Speed, volume or mood?", "Look for a root word", "Walk me through it"]
+                )
+            )
+        case 8:
+            let trueStatements = [
+                "All notes in bar \(p.tonicTriadBar) belong to the tonic triad",
+                "Bar \(p.tieBar) contains two tied notes of the same pitch",
+                "Bar \(p.restBar) contains a rest",
+                "Bar 4 ends with a pause (fermata) on the tonic",
+            ]
+            let falseStatements = [
+                "Bar 1 contains a rest",
+                "Bar 4 contains a tied note",
+                "Bar 2 ends with a pause (fermata)",
+                "All four bars have identical rhythms",
+            ]
+            let answer = rng.pick(trueStatements)
+            return make(
+                "context:true_false:5",
+                prompt: "Which statement is TRUE about this 4-bar excerpt?",
+                correct: answer,
+                distractors: falseStatements,
+                feedback: .init(
+                    category: .clefMisread,
+                    explanation: "Checking the score bar by bar confirms: \(answer.lowercased()).",
+                    socratic: "Inspect each named bar directly on the score — look for rests, ties, chord tones, and the fermata.",
+                    chips: ["Check bar numbers", "Look for ties & rests", "Walk me through it"]
+                )
+            )
+        case 9:
+            return make(
+                "context:rhythm_compare:5",
+                prompt: "Which bar has the exact same rhythm as Bar \(p.repeatedRhythmPair.0)?",
+                correct: "Bar \(p.repeatedRhythmPair.1)",
+                distractors: ["Bar 2", "Bar 4", "None of them"],
+                feedback: .init(
+                    category: .irregularBeaming,
+                    explanation: "Bars \(p.repeatedRhythmPair.0) and \(p.repeatedRhythmPair.1) share the same rhythmic pattern (long – short – short).",
+                    socratic: "Compare the note values and rests of each bar from left to right, ignoring pitch.",
+                    chips: ["Ignore the pitches", "Compare durations", "Walk me through it"]
+                )
+            )
+        case 10:
+            let askTie = rng.chance(0.5)
+            let correctBar = askTie ? p.tieBar : p.restBar
+            let feature = askTie ? "two tied notes" : "a rest"
+            return make(
+                "context:bar_feature:5",
+                prompt: "In which bar of this excerpt does \(feature) appear?",
+                correct: "Bar \(correctBar)",
+                distractors: (1...4).filter { $0 != correctBar }.map { "Bar \($0)" },
+                feedback: .init(
+                    category: .irregularBeaming,
+                    explanation: "You can see \(feature) printed in Bar \(correctBar).",
+                    socratic: "Scan each bar using the small italic bar numbers above the top line.",
+                    chips: ["Follow bar numbers", "Scan left to right", "Walk me through it"]
                 )
             )
         default:

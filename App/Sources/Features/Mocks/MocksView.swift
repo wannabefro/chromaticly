@@ -331,7 +331,8 @@ public struct MockExamRunnerView: View {
                             .font(.headline)
                             .fixedSize(horizontal: false, vertical: true)
                         if let stave = q.stave {
-                            StaveView(score: stave).frame(height: 150)
+                            let staveHeight: CGFloat = stave.secondaryNotes != nil ? 220 : (stave.notes.contains(where: \.barlineBefore) ? 168 : 150)
+                            StaveView(score: stave).frame(height: staveHeight)
                         }
                     }
                 }
@@ -358,6 +359,14 @@ public struct MockExamRunnerView: View {
                             } else {
                                 answers[q.id] = q.optionIndex(matchingPitch: letter, accidental: accidental) ?? -1
                             }
+                        }
+                    } else if let optionStaves = q.optionStaves, optionStaves.count == q.options.count {
+                        VisualStaveChoicePad(
+                            optionStaves: optionStaves,
+                            optionLabels: q.options,
+                            selectedIndex: answers[q.id]
+                        ) { optIdx in
+                            answers[q.id] = optIdx
                         }
                     } else {
                         VStack(spacing: 10) {

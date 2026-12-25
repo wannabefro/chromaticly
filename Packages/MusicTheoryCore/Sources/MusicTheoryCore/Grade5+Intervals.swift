@@ -59,7 +59,10 @@ extension Grade5QuestionGenerator {
         let semitones = upper.midiNumber - lower.midiNumber
         let melodic = !ctx.foundation && rng.chance(0.3)
         let keyNote = activeKeySig.map { " Remember the key signature of \($0.displayName)." } ?? ""
-        let explanation = "\(lower.displayName) up to \(upper.displayName) spans \(number) letter names and \(semitones) semitones, which makes a \(expected.lowercased()).\(keyNote)"
+        let compoundAlias = number >= 9
+            ? " (also called a compound \(TheoryCalculator.intervalLabel(quality: quality, number: number - 7).lowercased()))"
+            : ""
+        let explanation = "\(lower.displayName) up to \(upper.displayName) spans \(number) letter names and \(semitones) semitones, which makes a \(expected.lowercased())\(compoundAlias).\(keyNote)"
         let notes = melodic
             ? [StaveNote(pitches: [lower], duration: 2.0), StaveNote(pitches: [upper], duration: 2.0)]
             : [StaveNote(pitches: [lower, upper], duration: 4.0)]
@@ -95,6 +98,72 @@ extension Grade5QuestionGenerator {
             confusableGroupID: number >= 9 ? "compound_intervals" : "interval_quality",
             foundation: ctx.foundation,
             reason: ctx.reason
+        )
+    }
+
+    /// Interval writing/construction: given one note on the stave, produce the note a specified interval above or below.
+    static func intervalConstruction(_ ctx: GenContext, _ rng: inout SeededRNG, number requested: Int? = nil) -> ExerciseQuestion {
+        let clef: Clef = rng.pick(Clef.allCases)
+        let above = rng.chance(0.6)
+        var given = Pitch(letter: .c, octave: 4)
+        var target = Pitch(letter: .g, octave: 4)
+        var number = requested ?? 5
+        var quality = "Perfect"
+        var found = false
+
+        for _ in 0..<32 where !found {
+            number = requested.map { min(15, max(2, $0)) } ?? rng.pick([2, 3, 4, 5, 6, 7, 9, 10, 11, 12])
+            let perfect = TheoryCalculator.isPerfectFamily(number)
+            quality = perfect
+                ? rng.pick(["Perfect", "Perfect", "Augmented", "Diminished"])
+                : rng.pick(["Major", "Major", "Minor", "Minor", "Augmented", "Diminished"])
+            let span = number - 1
+            let pos = rng.int(in: -1...9)
+            let natural = clef.pitch(atPosition: pos)
+            let acc: Accidental = rng.chance(0.65) ? .natural : rng.pick([.sharp, .flat])
+            let candGiven = Pitch(letter: natural.letter, accidental: acc, octave: natural.octave)
+            guard let semis = TheoryCalculator.semitones(quality: quality, number: number), semis > 0 else { continue }
+            let targetStep = candGiven.diatonicStep + (above ? span : -span)
+            let targetMidi = candGiven.midiNumber + (above ? semis : -semis)
+            guard let candTarget = Pitch.spelled(midi: targetMidi, onDiatonicStep: targetStep, allowDouble: false) else { continue }
+            given = candGiven
+            target = candTarget
+            found = true
+        }
+        if !found {
+            given = Pitch(letter: .c, octave: 4)
+            target = Pitch(letter: .g, octave: 4)
+            number = 5
+            quality = "Perfect"
+        }
+
+        let label = TheoryCalculator.intervalLabel(quality: quality, number: number).lowercased()
+        let dirWord = above ? "above" : "below"
+        let enharmonic = [1, -1].compactMap { Pitch.spelled(midi: target.midiNumber, onDiatonicStep: target.diatonicStep + $0, allowDouble: false)?.pitchClassName }
+        let wrongAcc = [Accidental.natural, .sharp, .flat].filter { $0 != target.accidental }.map { Pitch(letter: target.letter, accidental: $0, octave: target.octave).pitchClassName }
+        let neighbours = [1, -1, 2].map {
+            Pitch(letter: NoteLetter.from(diatonicIndex: target.letter.diatonicIndex + $0), accidental: target.accidental, octave: target.octave).pitchClassName
+        }
+        return QuestionFactory.make(
+            id: "g5_interval_write_\(ctx.seed)",
+            section: .intervals,
+            atomID: "interval_write:\(number)",
+            prompt: "Which note lies a \(label) \(dirWord) this note in the \(clef.title.lowercased()) clef?",
+            stave: StaveScore(clef: clef, notes: [StaveNote(pitches: [given], duration: 4.0, printedAccidental: given.accidental == .natural ? nil : given.accidental)]),
+            correct: target.pitchClassName,
+            distractors: enharmonic + wrongAcc + neighbours,
+            rng: &rng,
+            feedback: .init(
+                category: .compoundIntervalArithmetic,
+                explanation: "Starting on \(given.displayName), count \(number) letter names \(dirWord) to land on \(target.letter.rawValue), then adjust by accidental for the \(label): \(target.pitchClassName).",
+                socratic: "First count \(number) letter names \(dirWord) from the given note to lock in the letter, then check the semitones.",
+                chips: ["Lock the letter name", "Count semitones", "Walk me through it"],
+                highlightNoteIndex: 0
+            ),
+            confusableGroupID: number >= 9 ? "compound_intervals" : "interval_quality",
+            reason: ctx.reason,
+            interactionMode: .pitchProduction,
+            expectedPitchName: target.pitchClassName
         )
     }
 }

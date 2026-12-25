@@ -82,39 +82,43 @@ extension Grade5QuestionGenerator {
     }
 
     static func ornament(_ ctx: GenContext, _ rng: inout SeededRNG, target: String? = nil) -> ExerciseQuestion {
-        // (atom key, name, description, most-confusable partners)
-        let ornaments: [(String, String, String, [String])] = [
-            ("trill", "Trill", "a rapid alternation between the written note and the note above it", ["Upper mordent", "Turn"]),
-            ("turn", "Turn", "the note above, the written note, the note below, then the written note again", ["Upper mordent", "Lower mordent"]),
-            ("upper_mordent", "Upper mordent", "the written note, the note above, then the written note again, played quickly", ["Lower mordent", "Trill"]),
-            ("lower_mordent", "Lower mordent", "the written note, the note below, then the written note again, played quickly", ["Upper mordent", "Turn"]),
-            ("acciaccatura", "Acciaccatura", "a small note with a slash through its stem, squeezed in as quickly as possible before the main note", ["Appoggiatura", "Lower mordent"]),
-            ("appoggiatura", "Appoggiatura", "a small note without a slash that leans on the beat, usually taking half the main note's value", ["Acciaccatura", "Turn"]),
+        // (atom key, name, description, most-confusable partners, ornament enum)
+        let ornaments: [(String, String, String, [String], StaveOrnament)] = [
+            ("trill", "Trill", "a rapid alternation between the written note and the note above it", ["Upper mordent", "Turn"], .trill),
+            ("turn", "Turn", "the note above, the written note, the note below, then the written note again", ["Upper mordent", "Lower mordent"], .turn),
+            ("upper_mordent", "Upper mordent", "the written note, the note above, then the written note again, played quickly", ["Lower mordent", "Trill"], .upperMordent),
+            ("lower_mordent", "Lower mordent", "the written note, the note below, then the written note again, played quickly", ["Upper mordent", "Turn"], .lowerMordent),
+            ("acciaccatura", "Acciaccatura", "a small note with a slash through its stem, squeezed in as quickly as possible before the main note", ["Appoggiatura", "Lower mordent"], .acciaccatura),
+            ("appoggiatura", "Appoggiatura", "a small note without a slash that leans on the beat, usually taking half the main note's value", ["Acciaccatura", "Turn"], .appoggiatura),
         ]
         let chosen = ornaments.first { $0.0 == target } ?? rng.pick(ornaments)
         let allNames = ornaments.map(\.1)
-        let describeName = rng.chance(0.5)
         let descriptionFor = Dictionary(uniqueKeysWithValues: ornaments.map { ($0.1, $0.2) })
         let feedback = QuestionFactory.Feedback(
             category: .termConfusion,
             explanation: "\(chosen.1): \(chosen.2).",
-            socratic: "Does the ornament go above or below the note, and is it squeezed in before the beat or played on it?",
-            chips: ["Above or below?", "Before or on the beat?", "Walk me through it"],
+            socratic: "Look carefully at the ornament symbol — does it move above or below, and is there a slash through the grace note stem?",
+            chips: ["Above or below?", "Slash or no slash?", "Walk me through it"],
             perOption: { opt in
-                if let d = descriptionFor[opt] { return "\(opt) is \(d). The ornament described is the \(chosen.1.lowercased())." }
+                if let d = descriptionFor[opt] { return "\(opt) is \(d). The ornament shown is the \(chosen.1.lowercased())." }
                 if let name = descriptionFor.first(where: { $0.value.prefix(1).uppercased() + $0.value.dropFirst() == opt })?.key {
                     return "That describes the \(name.lowercased()). \(chosen.1): \(chosen.2)."
                 }
                 return nil
             }
         )
-        if describeName {
+        let mainPitch = Pitch(letter: .g, octave: 4)
+        let ornStave = StaveScore(
+            clef: .treble,
+            notes: [StaveNote(pitches: [mainPitch], duration: 2.0, ornament: chosen.4)]
+        )
+        if rng.chance(0.55) {
             return QuestionFactory.make(
                 id: "g5_ornament_\(ctx.seed)",
                 section: .termsAndSigns,
                 atomID: "ornament:\(chosen.0):written_to_sign",
-                prompt: "Which ornament is played as \(chosen.2)?",
-                stave: nil,
+                prompt: "Name the ornament written on this note.",
+                stave: ornStave,
                 correct: chosen.1,
                 distractors: chosen.3 + allNames.filter { $0 != chosen.1 }.shuffled(using: &rng),
                 rng: &rng,
@@ -123,16 +127,31 @@ extension Grade5QuestionGenerator {
                 reason: ctx.reason
             )
         }
-        func capitalised(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
-        let partnerDescriptions = chosen.3.compactMap { descriptionFor[$0] }
+        // Written-out realization on the stave -> pick the matching ornament sign/name.
+        let noteUp = Pitch(letter: .a, octave: 4)
+        let noteDown = Pitch(letter: .f, octave: 4)
+        let realization: [StaveNote] = switch chosen.4 {
+        case .trill:
+            [mainPitch, noteUp, mainPitch, noteUp, mainPitch, noteUp].map { StaveNote(pitches: [$0], duration: 0.25) }
+        case .turn:
+            [noteUp, mainPitch, noteDown, mainPitch].map { StaveNote(pitches: [$0], duration: 0.5) }
+        case .upperMordent:
+            [StaveNote(pitches: [mainPitch], duration: 0.25), StaveNote(pitches: [noteUp], duration: 0.25), StaveNote(pitches: [mainPitch], duration: 1.5)]
+        case .lowerMordent:
+            [StaveNote(pitches: [mainPitch], duration: 0.25), StaveNote(pitches: [noteDown], duration: 0.25), StaveNote(pitches: [mainPitch], duration: 1.5)]
+        case .acciaccatura:
+            [StaveNote(pitches: [noteUp], duration: 0.25), StaveNote(pitches: [mainPitch], duration: 1.75)]
+        case .appoggiatura:
+            [StaveNote(pitches: [noteUp], duration: 1.0), StaveNote(pitches: [mainPitch], duration: 1.0)]
+        }
         return QuestionFactory.make(
             id: "g5_ornament_desc_\(ctx.seed)",
             section: .termsAndSigns,
             atomID: "ornament:\(chosen.0):written_to_sign",
-            prompt: "How is a\(chosen.1.first.map { "AEIOU".contains($0) } == true ? "n" : "") \(chosen.1.lowercased()) performed?",
-            stave: nil,
-            correct: capitalised(chosen.2),
-            distractors: (partnerDescriptions + ornaments.map(\.2).filter { $0 != chosen.2 }.shuffled(using: &rng)).map(capitalised),
+            prompt: "Which ornament could replace this written-out phrase?",
+            stave: StaveScore(clef: .treble, notes: realization),
+            correct: chosen.1,
+            distractors: chosen.3 + allNames.filter { $0 != chosen.1 }.shuffled(using: &rng),
             rng: &rng,
             feedback: feedback,
             confusableGroupID: "ornaments_grade5",
@@ -178,6 +197,12 @@ extension Grade5QuestionGenerator {
         .init(atom: "instrument:piccolo", prompt: "Which woodwind instrument sounds an octave higher than written?", answer: "Piccolo", distractors: ["Flute", "Oboe", "Bassoon"], explanation: "The piccolo is written an octave lower than it sounds, to avoid lots of ledger lines."),
         .init(atom: "instrument:viola_clef", prompt: "Which clef does the viola mainly read?", answer: "Alto clef", distractors: ["Tenor clef", "Bass clef", "Treble clef"], explanation: "The viola mainly reads the alto clef, switching to the treble clef for high passages."),
         .init(atom: "instrument:percussion_pitch", prompt: "Which of these percussion instruments plays definite pitches?", answer: "Xylophone", distractors: ["Side drum", "Cymbals", "Bass drum"], explanation: "Tuned percussion like the xylophone, glockenspiel and timpani play definite pitches; drums and cymbals don't."),
+        .init(atom: "instrument:harp", prompt: "Which orchestral instrument uses seven foot pedals to alter the pitch of its strings?", answer: "Harp", distractors: ["Cello", "Harpsichord", "Timpani"], explanation: "The concert harp uses seven pedals (one per letter name) to play sharps, naturals, and flats."),
+        .init(atom: "instrument:tuba", prompt: "Which is the lowest-pitched instrument of the standard brass family?", answer: "Tuba", distractors: ["Trombone", "Horn in F", "Trumpet"], explanation: "From highest to lowest brass: trumpet, French horn, trombone, tuba."),
+        .init(atom: "instrument:cor_anglais", prompt: "Which woodwind instrument is pitched a perfect 5th lower than the oboe and uses a double reed?", answer: "Cor anglais", distractors: ["Clarinet in A", "Bassoon", "Flute"], explanation: "The cor anglais (English horn) is a transposing double-reed instrument sounding a perfect 5th lower than written."),
+        .init(atom: "instrument:bass_clarinet", prompt: "Which single-reed woodwind instrument is the lowest-pitched member commonly used in the clarinet family?", answer: "Bass clarinet", distractors: ["Bassoon", "Cor anglais", "Piccolo"], explanation: "The bass clarinet is a single-reed transposing instrument in B♭ sounding an octave (plus a major 2nd) below written pitch."),
+        .init(atom: "instrument:pitch_order_strings", prompt: "Which string instrument is higher in pitch than a cello but lower than a violin?", answer: "Viola", distractors: ["Double bass", "Bassoon", "Harp"], explanation: "From highest to lowest orchestral strings: violin, viola, cello, double bass."),
+        .init(atom: "instrument:pitch_order_woodwind", prompt: "Which woodwind instrument sounds higher than a bassoon but uses the same double reed?", answer: "Oboe", distractors: ["Flute", "Clarinet", "Horn in F"], explanation: "Oboe, cor anglais, and bassoon are all double-reed instruments; the oboe is the highest of the three."),
     ]
 
     static func instrumentsAndVoices(_ ctx: GenContext, _ rng: inout SeededRNG, atomFamily: String? = nil, target: String? = nil) -> ExerciseQuestion {

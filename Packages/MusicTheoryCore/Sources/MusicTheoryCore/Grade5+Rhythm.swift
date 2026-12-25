@@ -48,6 +48,36 @@ extension Grade5QuestionGenerator {
         let regular = scope.filter { $0.kind != "Irregular" }
         let metre = metres.first { $0.ts.display == target }
             ?? ((rng.chance(0.4) && !irregular.isEmpty) || regular.isEmpty ? rng.pick(irregular) : rng.pick(regular))
+        let beatsCount = metre.bar.count
+        let explanation: String = switch metre.kind {
+        case "Simple": "\(metre.ts.display) has \(beatsCount) beats in a bar, and each beat divides into two, so it is simple \(metre.beats) time."
+        case "Compound": "\(metre.ts.display) has \(beatsCount) dotted beats in a bar, and each beat divides into three, so it is compound \(metre.beats) time."
+        default: "\(metre.ts.display) has \(metre.ts.numerator) beats that can't be split into equal groups of 2 or 3, so it is irregular \(metre.beats) time."
+        }
+        // ABRSM Q1.1 authentic mode: deduce the missing time signature from an unlabelled bar.
+        if target == nil && rng.chance(0.55) {
+            let distractors = scope.filter { $0.ts.display != metre.ts.display }
+                .shuffled(using: &rng)
+                .map(\.ts.display)
+            return QuestionFactory.make(
+                id: "g5_rhythm_\(ctx.seed)",
+                section: .rhythm,
+                atomID: "metre:\(metre.ts.display)",
+                prompt: "Which time signature matches this unlabelled bar?",
+                stave: StaveScore(clef: .treble, timeSignature: nil, notes: barNotes(metre.bar, rng: &rng)),
+                correct: metre.ts.display,
+                distractors: distractors,
+                rng: &rng,
+                feedback: .init(
+                    category: .irregularBeaming,
+                    explanation: explanation,
+                    socratic: "Add up the total duration of the notes in quavers (or crotchets) and check how they group into beats.",
+                    chips: ["Add the note values", "Check dotted beats", "Walk me through it"]
+                ),
+                confusableGroupID: "simple_compound_irregular",
+                reason: ctx.reason
+            )
+        }
         let counts = ["duple", "triple", "quadruple"]
         var distractors: [String]
         if metre.kind == "Irregular" {
@@ -58,12 +88,6 @@ extension Grade5QuestionGenerator {
             let otherCount = rng.pick(counts.filter { $0 != metre.beats })
             let irregularOption = irregular.isEmpty ? nil : "Irregular \(rng.pick(["quintuple", "septuple"]))"
             distractors = ["\(swapped) \(metre.beats)", "\(metre.kind) \(otherCount)", irregularOption, "\(swapped) \(otherCount)", "\(metre.kind) \(counts.first { $0 != metre.beats && $0 != otherCount } ?? "duple")"].compactMap { $0 }
-        }
-        let beatsCount = metre.bar.count
-        let explanation: String = switch metre.kind {
-        case "Simple": "\(metre.ts.display) has \(beatsCount) beats in a bar, and each beat divides into two, so it is simple \(metre.beats) time."
-        case "Compound": "\(metre.ts.display) has \(beatsCount) dotted beats in a bar, and each beat divides into three, so it is compound \(metre.beats) time."
-        default: "\(metre.ts.display) has \(metre.ts.numerator) beats that can't be split into equal groups of 2 or 3, so it is irregular \(metre.beats) time."
         }
         return QuestionFactory.make(
             id: "g5_rhythm_\(ctx.seed)",
@@ -149,6 +173,21 @@ extension Grade5QuestionGenerator {
             socratic: "How many \(note)s normally fill that space in \(ts)? The tuplet squeezes \(count) into it.",
             chips: ["Count normal subdivisions", "Tuplet = squeeze", "Walk me through it"]
         )
+        let tupletDuration: Double = switch note {
+        case "semiquaver": 0.25
+        case "crotchet": 1.0
+        default: 0.5
+        }
+        let tupletNotes: [StaveNote] = (0..<count).map { i in
+            let letter: NoteLetter = [.g, .a, .b, .c, .d][i % 5]
+            return StaveNote(pitches: [Pitch(letter: letter, octave: [.c, .d].contains(letter) ? 5 : 4)], duration: tupletDuration, tupletNumber: count)
+        }
+        let tsParts = ts.split(separator: "/").compactMap { Int($0) }
+        let tupletStave = StaveScore(
+            clef: .treble,
+            timeSignature: tsParts.count == 2 ? TimeSignature(tsParts[0], tsParts[1]) : nil,
+            notes: tupletNotes
+        )
         if rng.chance(0.5) {
             let numbers = [count, normal - 1, normal + 1, normal * 2, 2, 3, 6].filter { $0 != normal && $0 > 0 }
             return QuestionFactory.make(
@@ -156,7 +195,7 @@ extension Grade5QuestionGenerator {
                 section: .rhythm,
                 atomID: "tuplet:\(count)",
                 prompt: "In \(ts) time, a \(name) of \(note)s lasts as long as how many ordinary \(note)s?",
-                stave: nil,
+                stave: tupletStave,
                 correct: "\(normal) \(note)s",
                 distractors: numbers.map { "\($0) \(note)\($0 == 1 ? "" : "s")" },
                 rng: &rng,
@@ -175,7 +214,7 @@ extension Grade5QuestionGenerator {
             section: .rhythm,
             atomID: "tuplet:\(count)",
             prompt: "Which tuplet fits \(count) notes into the time of \(normal)?",
-            stave: nil,
+            stave: tupletStave,
             correct: name.capitalized,
             distractors: near.map(\.capitalized),
             rng: &rng,
@@ -186,6 +225,9 @@ extension Grade5QuestionGenerator {
     }
 
     static func simpleCompoundRewrite(_ ctx: GenContext, _ rng: inout SeededRNG) -> ExerciseQuestion {
+        if rng.chance(0.5) {
+            return visualSimpleCompoundRewrite(ctx, &rng)
+        }
         // (simple, compound, simple beat, compound beat)
         let pairs: [(String, String, String, String)] = [
             ("2/4", "6/8", "crotchet", "dotted crotchet"),

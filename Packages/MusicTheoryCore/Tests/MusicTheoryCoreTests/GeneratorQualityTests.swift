@@ -69,6 +69,11 @@ struct GeneratorQualityTests {
         for seed in Self.seeds {
             let q = Grade5QuestionGenerator.generate(section: .intervals, seed: seed)
             guard let stave = q.stave else { Issue.record("missing stave"); continue }
+            if q.atomID.hasPrefix("interval_write:") {
+                #expect(stave.notes.flatMap(\.pitches).count == 1)
+                #expect(q.interactionMode == .pitchProduction)
+                continue
+            }
             let pitches = stave.notes.flatMap(\.pitches).sorted()
             #expect(pitches.count == 2)
             #expect(TheoryCalculator.intervalName(from: pitches[0], to: pitches[1]) == q.correctAnswer, "seed \(seed)")
@@ -79,7 +84,7 @@ struct GeneratorQualityTests {
     @Test("Chord answers match an independent root/inversion analysis of the stave")
     func chordGroundTruth() {
         let romans = [0: "I", 1: "II", 3: "IV", 4: "V"]
-        for seed in Self.seeds where seed % 4 < 2 {
+        for seed in Self.seeds where seed % 6 < 2 {
             let q = Grade5QuestionGenerator.generate(section: .chordsAndCadences, seed: seed)
             guard let stave = q.stave, let key = stave.keySignature, let chord = stave.notes.first?.pitches else { continue }
             let letters = Set(chord.map { $0.letter.diatonicIndex })
@@ -101,7 +106,7 @@ struct GeneratorQualityTests {
 
     @Test("Cadence prompts never reveal the chord progression")
     func cadencePromptsDontLeak() {
-        for seed in Self.seeds where seed % 4 >= 2 {
+        for seed in Self.seeds where seed % 6 == 2 || seed % 6 == 3 {
             let q = Grade5QuestionGenerator.generate(section: .chordsAndCadences, seed: seed)
             #expect(!q.prompt.contains("→") && !q.prompt.contains("V–") && !q.prompt.contains("IV–"), "\(q.prompt)")
             #expect(!q.options.contains { $0.contains("(") }, "\(q.options)")
@@ -122,28 +127,30 @@ struct GeneratorQualityTests {
             }
             return result
         }
-        func valid(_ run: [Pitch]) -> Bool {
+        func valid(_ run: [Pitch], ascending: Bool) -> Bool {
+            let expectedStep = ascending ? 1 : 11
             for i in 1..<run.count {
                 let diff = ((run[i].midiNumber - run[i - 1].midiNumber) % 12 + 12) % 12
-                if diff != 1 { return false }
+                if diff != expectedStep { return false }
                 if i >= 2 && run[i].letter == run[i - 1].letter && run[i].letter == run[i - 2].letter { return false }
             }
             return true
         }
         var checked = 0
-        for seed in Self.seeds where seed % 5 == 3 {
+        for seed in Self.seeds where seed % 8 == 3 {
             let q = Grade5QuestionGenerator.generate(section: .keysAndScales, seed: seed)
             guard q.atomID == "chromatic:spelling" else { continue }
             checked += 1
-            let validOptions = q.options.filter { pitches($0).map(valid) ?? false }
-            #expect(validOptions == [q.correctAnswer], "\(q.options)")
+            let ascending = !q.prompt.contains("descending")
+            let validOptions = q.options.filter { pitches($0).map { valid($0, ascending: ascending) } ?? false }
+            #expect(validOptions == [q.correctAnswer], "\(q.prompt) \(q.options)")
         }
         #expect(checked > 10)
     }
 
     @Test("Simple-time bar completions never answer with a dotted rest")
     func restConventions() {
-        for seed in Self.seeds where seed % 5 == 4 {
+        for seed in Self.seeds where seed % 8 == 4 {
             let q = Grade5QuestionGenerator.generate(section: .rhythm, seed: seed)
             guard let ts = q.stave?.timeSignature else { continue }
             let compound = ts.numerator % 3 == 0 && ts.numerator > 3
