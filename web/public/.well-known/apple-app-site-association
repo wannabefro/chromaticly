@@ -3,7 +3,7 @@
     "apps": [],
     "details": [
       {
-        "appIDs": ["FLLTUK7A7C.com.chromaticly.app"],
+        "appIDs": ["FLLTUK7A7C.com.chromaticly.com"],
         "components": [
           { "/": "/drill", "comment": "Deep link to active Grade 5 drill" },
           { "/": "/transposition-lab", "comment": "Deep link to Transposition Lab" },
@@ -14,6 +14,6 @@
     ]
   },
   "appclips": {
-    "apps": ["FLLTUK7A7C.com.chromaticly.app.Clip"]
+    "apps": ["FLLTUK7A7C.com.chromaticly.com.Clip"]
   }
 }
