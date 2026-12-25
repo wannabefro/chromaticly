@@ -193,7 +193,7 @@ public struct PracticeView: View {
     }
 
     private var studyGuidesSection: some View {
-        let allLessons = CurriculumStore.shared.grade5Lessons
+        let allLessons = CurriculumStore.shared.lessons(for: appState.targetGrade)
         let visible = showAllLessons ? allLessons : Array(allLessons.prefix(5))
         return VStack(alignment: .leading, spacing: 10) {
             Text("Guides")

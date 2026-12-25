@@ -120,7 +120,7 @@ public struct ActiveDrillView: View {
         let question = rawQuestion.applying(terminology: appState.terminology)
         let isResolved = solvedIndex != nil || hasRevealed
         let showDiagnostic = !eliminatedIndices.isEmpty || usedHint || hasRevealed
-        let lesson = CurriculumStore.shared.lesson(containingAtom: question.atomID)
+        let lesson = CurriculumStore.shared.lesson(containingAtom: question.atomID, grade: appState.targetGrade)
 
         return ScrollView {
             VStack(spacing: 14) {
@@ -166,6 +166,16 @@ public struct ActiveDrillView: View {
                                 solvedIndex: solvedIndex ?? (hasRevealed ? question.correctIndex : nil),
                                 revealDisabled: isResolved,
                                 showAccidentals: false
+                            ) { idx in
+                                submitAnswer(idx, for: question)
+                            }
+                        } else if let optionStaves = question.optionStaves, optionStaves.count == question.options.count {
+                            VisualStaveChoicePad(
+                                optionStaves: optionStaves,
+                                optionLabels: question.options,
+                                eliminatedIndices: eliminatedIndices,
+                                solvedIndex: solvedIndex ?? (hasRevealed ? question.correctIndex : nil),
+                                revealDisabled: isResolved
                             ) { idx in
                                 submitAnswer(idx, for: question)
                             }
@@ -294,12 +304,13 @@ public struct ActiveDrillView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 if let stave = question.stave {
+                    let staveHeight: CGFloat = stave.secondaryNotes != nil ? 225 : (stave.notes.contains(where: \.barlineBefore) ? 176 : 162)
                     StaveView(
                         score: stave,
                         showDiagnosticHighlight: showDiagnostic,
                         highlightNoteIndex: activeHighlightNoteIndex
                     )
-                    .frame(height: 162)
+                    .frame(height: staveHeight)
 
                     if stave.hasPlayableAudio && solvedIndex == nil && !hasRevealed {
                         let audiationLocked = appState.audiationLockEnabled

@@ -51,14 +51,24 @@ struct MusicTheoryCoreTests {
         #expect(ExamBand.forScore(65) == .distinction)
     }
 
-    @Test("CurriculumStore loads 25 Grade 5 lessons, prerequisites, and full Grades 1-5 terms deck")
+    @Test("CurriculumStore loads 30 Grade 5 lessons, 28 Grades 1-4 lessons, grade scopes, and expanded terms & signs deck")
     func curriculumStoreDecoding() {
         let store = CurriculumStore.shared
-        #expect(store.grade5Lessons.count == 25)
-        #expect(store.totalGrade5Atoms >= 100)
+        #expect(store.grade5Lessons.count == 30)
+        #expect(store.lessons(for: .grade1).count == 7)
+        #expect(store.lessons(for: .grade2).count == 7)
+        #expect(store.lessons(for: .grade3).count == 7)
+        #expect(store.lessons(for: .grade4).count == 7)
+        #expect(store.gradeScope(for: .grade1) != nil)
+        #expect(store.gradeScope(for: .grade5) != nil)
+        #expect(store.totalGrade5Atoms >= 120)
         #expect(store.prerequisiteEdges.count == 3)
-        #expect(store.confusableGroups.count == 22)
-        #expect(store.allTerms.count >= 100)
+        #expect(store.confusableGroups.count >= 35)
+        #expect(store.allTerms.filter { $0.language == "French" }.count >= 20)
+        #expect(store.allTerms.filter { $0.language == "German" }.count >= 20)
+        #expect(store.allTerms.filter { $0.grade == 3 && $0.category == "signs" }.count >= 5)
+        #expect(store.allTerms.filter { $0.grade == 4 && $0.category == "signs" }.count >= 5)
+        #expect(store.allTerms.filter { $0.grade == 5 && $0.category == "signs" }.count >= 5)
     }
 
     @Test("All 7 Grade 5 sections generate valid, non-duplicate options across syllabus sub-topics")
@@ -75,8 +85,13 @@ struct MusicTheoryCoreTests {
                     #expect(q.diagnostic(forSelectedIndex: idx) != nil)
                 }
                 if section == .intervals {
-                    let firstWord = q.correctAnswer.split(separator: " ").first.map(String.init) ?? ""
-                    #expect(validIntervalQualities.contains(firstWord))
+                    if q.atomID.hasPrefix("interval_write:") {
+                        #expect(q.interactionMode == .pitchProduction)
+                        #expect(ExerciseQuestion.parsePitchClass(q.expectedPitchName ?? q.correctAnswer) != nil)
+                    } else {
+                        let firstWord = q.correctAnswer.split(separator: " ").first.map(String.init) ?? ""
+                        #expect(validIntervalQualities.contains(firstWord))
+                    }
                 }
                 if let stave = q.stave {
                     for note in stave.notes {
@@ -258,5 +273,43 @@ struct MusicTheoryCoreTests {
             secondaryNotes: [StaveNote(pitches: [.middleC], duration: 4)]
         )
         #expect(bassOnly.hasPlayableAudio)
+    }
+
+    @Test("Every new Tier 1-2 Grade 5 generator family emits valid questions and visual staves")
+    func newGrade5GeneratorFamilies() {
+        let atoms: [String] = [
+            "beaming:4/4", "barlines:5/8", "values_g5:breve",
+            "transpose_melody:M2", "pitch_compare:tenor_bass",
+            "key_sig_layout:tenor", "key_deduce:E_major", "scale_visual:F#_minor",
+            "interval_write:5", "chord_4part:I:b", "cadence_melody:cadential64",
+            "context:true_false:5", "context:rhythm_compare:5", "context:bar_feature:5",
+        ]
+        for atom in atoms {
+            let q = Grade5QuestionGenerator.generate(forAtomID: atom, seed: 11)
+            #expect(q.options.count == 4, "\(atom): \(q.options)")
+            #expect(Set(q.options.map { $0.lowercased() }).count == 4, "\(atom)")
+            if atom.hasPrefix("beaming:") || atom.hasPrefix("transpose_melody:") || atom.hasPrefix("key_sig_layout:") {
+                #expect(q.optionStaves?.count == 4, "\(atom) missing 4 optionStaves")
+            }
+            if atom.hasPrefix("pitch_compare:") || atom.hasPrefix("chord_4part:") {
+                #expect(q.stave?.secondaryNotes != nil, "\(atom) missing secondaryNotes")
+            }
+            if atom.hasPrefix("interval_write:") || atom.hasPrefix("scale_visual:") {
+                #expect(q.interactionMode == .pitchProduction, "\(atom) expected pitchProduction")
+            }
+        }
+    }
+
+    @Test("Every Grades 1-4 lesson atom routes cleanly to its lesson section")
+    func grades1To4LessonAtomsRoute() {
+        for grade in [ExamGrade.grade1, .grade2, .grade3, .grade4] {
+            for lesson in CurriculumStore.shared.lessons(for: grade) {
+                for atom in lesson.atoms {
+                    let q = Grade5QuestionGenerator.generate(forAtomID: atom, grade: grade, seed: 7)
+                    #expect(q.section == lesson.section, "G\(grade.rawValue) \(atom) → \(q.section) != \(lesson.section)")
+                    #expect(q.atomID.hasPrefix("g\(grade.rawValue):"), "G\(grade.rawValue) \(atom) missing prefix: \(q.atomID)")
+                }
+            }
+        }
     }
 }

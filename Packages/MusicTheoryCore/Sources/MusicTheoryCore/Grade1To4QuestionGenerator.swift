@@ -26,6 +26,79 @@ enum Grade1To4QuestionGenerator {
         return q.retagged(id: "g\(grade.rawValue)_\(q.id)", atomID: "g\(grade.rawValue):\(q.atomID)")
     }
 
+    static func generate(
+        forAtomID atomID: String,
+        grade: ExamGrade,
+        seed: UInt64,
+        isFoundationRepair: Bool = false,
+        pedagogicalReason: String? = nil
+    ) -> ExerciseQuestion {
+        var rng = SeededRNG(seed: seed)
+        let ctx = GenContext(seed: seed, foundation: isFoundationRepair, reason: pedagogicalReason)
+        let rawParts = atomID.split(separator: ":").map(String.init)
+        let parts = (rawParts.first.map { $0.count == 2 && $0.hasPrefix("g") } == true) ? Array(rawParts.dropFirst()) : rawParts
+        let family = parts.first ?? ""
+        let arg = parts.count > 1 ? parts[1] : nil
+        let pool = KeySignature.keys(for: grade)
+        let staveClefs = clefs(for: grade)
+        let simpleBasic: Set<String> = ["2/4", "3/4", "4/4"]
+        let simpleAll: Set<String> = simpleBasic.union(["2/2", "3/2", "4/2", "3/8"])
+        let compound8: Set<String> = ["6/8", "9/8", "12/8"]
+        let allowedMetres: Set<String> = switch grade {
+        case .grade1: simpleBasic
+        case .grade2: simpleAll
+        case .grade3: simpleAll.union(compound8)
+        default: Set(G5.metres.filter { $0.kind != "Irregular" }.map(\.ts.display))
+        }
+        let metrePool = G5.metres.filter { allowedMetres.contains($0.ts.display) }
+
+        let q: ExerciseQuestion
+        switch family {
+        case "key_sig": q = G5.keySignature(ctx, &rng, target: arg.flatMap(KeySignature.from(id:)).flatMap { pool.contains($0) ? $0 : nil }, pool: pool, clefs: staveClefs)
+        case "scale_degree": q = scaleDegreeNumber(ctx, &rng, pool: pool)
+        case "major_steps": q = semitonePairs(ctx, &rng, pool: pool)
+        case "relative": q = G5.relativeKey(ctx, &rng, pool: pool)
+        case "scale": q = G5.minorScale(ctx, &rng, pool: pool)
+        case "degree": q = G5.technicalDegree(ctx, &rng, pool: pool)
+        case "chromatic": q = grade >= .grade4 ? G5.chromaticScale(ctx, &rng) : keysAndScales(grade, ctx, &rng)
+        case "note_read":
+            if grade >= .grade4 && arg == "alto" {
+                q = G5.clefReading(ctx, &rng, clef: .alto)
+            } else {
+                q = noteName(ctx, &rng, positions: grade == .grade1 ? 0...8 : -4...12, accidentals: grade >= .grade2)
+            }
+        case "enharmonic": q = grade >= .grade4 ? G5.enharmonic(ctx, &rng) : pitch(grade, ctx, &rng)
+        case "transpose": q = G5.clefTransposition(ctx, &rng, clefs: staveClefs)
+        case "values": q = noteValueEquivalence(grade, ctx, &rng)
+        case "metre": q = grade >= .grade3 ? G5.metreClassification(ctx, &rng, pool: metrePool) : beatsInBar(ctx, &rng, metres: metrePool)
+        case "bar_completion": q = G5.barCompletion(ctx, &rng) { allowedMetres.contains($0.display) }
+        case "tuplet": q = G5.tuplet(ctx, &rng, target: arg.flatMap(Int.init) ?? (grade == .grade2 ? 3 : 2))
+        case "interval_simple": q = intervals(grade, ctx, &rng)
+        case "tonic_triad", "chord": q = chords(grade, ctx, &rng)
+        case "term": q = G5.termMeaning(ctx, &rng, slug: arg, maxGrade: grade.rawValue)
+        case "ornament": q = grade >= .grade4 ? G5.ornament(ctx, &rng, target: arg) : terms(grade, ctx, &rng)
+        case "context", "find_bar":
+            let kindMap = ["highest_note": 0, "highest": 0, "lowest_note": 1, "lowest": 1, "time_sig": 2, "interval": 3, "key": 4, "longest": 5]
+            var scope = G5.ContextScope()
+            scope.keys = grade == .grade1 ? KeySignature.majorKeys(for: grade) : KeySignature.keys(for: grade)
+            scope.rareClefs = grade >= .grade4 ? [.alto] : []
+            scope.metres = metrePool
+            if let mapped = arg.flatMap({ kindMap[$0] }) {
+                scope.kinds = [mapped]
+            } else {
+                scope.kinds = switch grade {
+                case .grade1, .grade2: [0, 1, 4, 5]
+                case .grade3: [0, 1, 2, 4, 5]
+                default: [0, 1, 2, 3, 4, 5]
+                }
+            }
+            return G5.musicInContext(ctx, &rng, scope: scope).retagged(id: "g\(grade.rawValue)_\(ctx.seed)", atomID: "g\(grade.rawValue):\(family):\(arg ?? "5")")
+        default:
+            return generate(section: G5.section(forAtomID: atomID), grade: grade, seed: seed, includeFoundationRepair: isFoundationRepair, pedagogicalReason: pedagogicalReason)
+        }
+        return q.retagged(id: "g\(grade.rawValue)_\(q.id)", atomID: "g\(grade.rawValue):\(q.atomID)")
+    }
+
     private static func clefs(for grade: ExamGrade) -> [Clef] {
         grade >= .grade4 ? [.treble, .bass, .alto] : [.treble, .bass]
     }

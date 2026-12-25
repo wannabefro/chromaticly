@@ -1053,12 +1053,17 @@
       "title": "Reading a passage — Grade 5",
       "strand": "context",
       "atoms": [
-        "find_bar:highest:5",
-        "find_bar:lowest:5",
-        "find_bar:longest:5",
         "context:highest_note:5",
+        "context:lowest_note:5",
+        "find_bar:longest:5",
         "context:time_sig:5",
-        "context:dynamic_term:5"
+        "context:interval:5",
+        "context:key:5",
+        "context:transposition:5",
+        "context:dynamic_term:5",
+        "context:true_false:5",
+        "context:rhythm_compare:5",
+        "context:bar_feature:5"
       ],
       "templates": [
         "music_in_context"
@@ -1070,13 +1075,13 @@
       },
       "teach": {
         "objectives": [
-          "Read a passage using the full Grade 5 range and vocabulary",
-          "Answer general questions about a piece, as the exam paper asks",
+          "Read a 4-bar numbered excerpt using the full Grade 5 range and vocabulary",
+          "Evaluate true/false score statements and compare bar rhythms",
           "Work from the page, not from memory of the rules"
         ],
         "concept": {
           "title": "The last question on the paper",
-          "body": "The general-observation question comes near the end of a Grade 5 paper and it draws on everything before it. The passage may sit in any key to six sharps or flats, in an irregular metre, on any of the four clefs, and it may carry German terms as readily as Italian ones. No single fact is beyond what you have already met. What is being tested is whether you can find the relevant one without being told which it is. Read in the fixed order, answer the question that was actually asked, and check the answer against the page rather than against what you remember the rule to be.",
+          "body": "The general-observation question comes near the end of a Grade 5 paper and it draws on everything before it. The passage may sit in any key to six sharps or flats, in an irregular metre, on any of the four clefs, and it may carry German terms as readily as Italian ones. Read in the fixed order: clef, key signature, time signature, bar numbers, then notes and markings.",
           "example": {
             "template_id": "music_in_context",
             "grade": 5,
@@ -1086,13 +1091,150 @@
         "smartTip": "Clef, key signature, time signature, then notes. The same order every time.",
         "didYouKnow": "Examiners write the general-observation question last, after the rest of the paper is set, so that it uses only what the paper has already asked about."
       },
-      "unlocks": null,
+      "unlocks": "chromatic-key-deduction-5",
       "by_ear_source": "music_in_context",
       "by_ear_atoms": [
         "find_bar:highest:5:by_ear",
         "find_bar:longest:5:by_ear",
         "find_bar:lowest:5:by_ear"
       ]
+    },
+    {
+      "id": "chromatic-key-deduction-5",
+      "title": "Chromatic scales, key layout & unkeyed melodies",
+      "strand": "scales_keys",
+      "atoms": [
+        "chromatic:gap",
+        "chromatic:spelling",
+        "key_sig_layout:tenor",
+        "key_deduce:E_major",
+        "scale_visual:F#_minor",
+        "relative:F#_major"
+      ],
+      "templates": ["chromatic"],
+      "teach": {
+        "objectives": [
+          "Spell ascending and descending chromatic scales without repeating a letter three times",
+          "Spot canonical key-signature layouts across all clefs (especially tenor clef)",
+          "Deduce a key from accidentals written directly inside a melody"
+        ],
+        "concept": {
+          "title": "Beyond simple key signatures",
+          "body": "Grade 5 tests keys visually as well as by count. In **tenor clef**, sharps always start *low* on the bottom space (**F♯**). For **chromatic scales**, every step is one semitone and no letter name may appear more than **twice** in a row."
+        },
+        "smartTip": "For unkeyed melodies, collect every sharp or flat first, then check the final note and raised 7th.",
+        "didYouKnow": "Tenor clef is the only standard clef whose first sharp sits lower than its second sharp on the stave."
+      },
+      "unlocks": "melody-transposition-enharmonics-5"
+    },
+    {
+      "id": "melody-transposition-enharmonics-5",
+      "title": "Melody transposition, clef comparison & enharmonics",
+      "strand": "pitch",
+      "atoms": [
+        "enharmonic:F#",
+        "transpose:clef",
+        "transpose_melody:M2",
+        "transpose_melody:m3",
+        "transpose_melody:P5",
+        "pitch_compare:tenor_bass"
+      ],
+      "templates": ["transpose_melody"],
+      "teach": {
+        "objectives": [
+          "Transpose a melody and its key signature by a major 2nd, minor 3rd, or perfect 5th",
+          "Compare two melodies across different clefs at exact concert pitch",
+          "Identify enharmonic equivalents including double sharps and double flats"
+        ],
+        "concept": {
+          "title": "Key signature first, then notes",
+          "body": "To transpose a whole melody, shift the **key signature** first using the circle of fifths (M2 = ±2, m3 = ∓3, P5 = ±1), then move each note by the exact interval. When comparing Passages A and B across clefs, always lock **Middle C = C4** first."
+        },
+        "smartTip": "A double sharp (𝄪) raises by two semitones; a double flat (𝄫) lowers by two semitones.",
+        "didYouKnow": "The same melody can look completely different in alto and tenor clef while sounding identical."
+      },
+      "unlocks": "rhythm-beaming-barlines-5"
+    },
+    {
+      "id": "rhythm-beaming-barlines-5",
+      "title": "Beaming, barlines & Grade 5 note values",
+      "strand": "rhythm",
+      "atoms": [
+        "beaming:4/4",
+        "beaming:6/8",
+        "barlines:5/8",
+        "bar_completion:6/8",
+        "values_g5:breve",
+        "tuplet:2",
+        "tuplet:3"
+      ],
+      "templates": ["beaming"],
+      "teach": {
+        "objectives": [
+          "Choose correct beaming in simple, compound, and irregular metres",
+          "Place missing barlines accurately in irregular time",
+          "Recognise breves, double-dotted notes, and demisemiquavers on the stave"
+        ],
+        "concept": {
+          "title": "Grouping shows the pulse",
+          "body": "Good beaming lets musicians read the beat at a glance: **3/4** beams six quavers as **2+2+2**, while **6/8** beams them as **3+3**. In **4/4**, never beam across the middle of the bar. Irregular metres (**5/8, 7/8**) group strictly in **2s and 3s**."
+        },
+        "smartTip": "When adding barlines, convert every note into the bottom-number beat unit and count up.",
+        "didYouKnow": "A breve (double whole note) lasts as long as two semibreves — 8 crotchet beats."
+      },
+      "unlocks": "intervals-construction-5"
+    },
+    {
+      "id": "intervals-construction-5",
+      "title": "Writing simple & compound intervals",
+      "strand": "intervals",
+      "atoms": [
+        "interval_simple:3",
+        "interval_simple:6",
+        "interval_compound:15",
+        "interval_write:5",
+        "interval_write:10"
+      ],
+      "templates": ["interval_write"],
+      "teach": {
+        "objectives": [
+          "Build intervals above or below any given note in all four clefs",
+          "Switch fluently between simple and compound interval names up to a 15th"
+        ],
+        "concept": {
+          "title": "Lock the letter, then check semitones",
+          "body": "When writing an interval, count letter names first (including the starting note as **1**). Only after locking the letter name should you add any sharp or flat needed for the exact quality."
+        },
+        "smartTip": "Remember: a compound major 3rd is a **major 10th** (add 7 to convert simple → compound).",
+        "didYouKnow": "Two notes can sound identical on the piano yet form completely different written intervals (e.g. Aug 4th vs Dim 5th)."
+      },
+      "unlocks": "chords-4part-melody-cadences-5"
+    },
+    {
+      "id": "chords-4part-melody-cadences-5",
+      "title": "4-part inversions & cadence melodies",
+      "strand": "chords",
+      "atoms": [
+        "chord_4part:I:b",
+        "chord_4part:V:a",
+        "chord_4part:IV:b",
+        "cadence_melody:perfect",
+        "cadence_melody:cadential64"
+      ],
+      "templates": ["chord_4part"],
+      "teach": {
+        "objectives": [
+          "Read chords spread across a treble and bass grand staff with doubled notes",
+          "Choose chords I, II, IV, and V (including cadential 6/4: Ic–V–I) to fit a melody cadence"
+        ],
+        "concept": {
+          "title": "Grand staff & melody harmonization",
+          "body": "On a 4-part grand staff, ignore doubled pitches to find the three unique notes of the triad, then check the **lowest bass note** to name **a**, **b**, or **c**. For melody cadences, match each marked note to I, II, IV, or V — and watch for **Ic – V – I** on degree **3–2–1**."
+        },
+        "smartTip": "In any inversion, only the **bass note** decides whether it is *a* (root), *b* (3rd), or *c* (5th).",
+        "didYouKnow": "Bach chorales routinely double the root of root-position chords across the four voices."
+      },
+      "unlocks": null
     }
   ]
 }

@@ -300,17 +300,22 @@ public final class AppState {
         }
     }
 
+    private func matchesTargetGrade(atomID: String) -> Bool {
+        let isLowerGrade = atomID.hasPrefix("g1:") || atomID.hasPrefix("g2:") || atomID.hasPrefix("g3:") || atomID.hasPrefix("g4:")
+        return targetGrade == .grade5 ? !isLowerGrade : atomID.hasPrefix("g\(targetGrade.rawValue):")
+    }
+
     public var practicedAtomCount: Int {
-        cardStates.filter { $0.attempts > 0 }.count
+        cardStates.filter { matchesTargetGrade(atomID: $0.atomID) && $0.attempts > 0 }.count
     }
 
     public var totalConceptCount: Int {
-        max(1, CurriculumStore.shared.totalGrade5Atoms)
+        max(1, CurriculumStore.shared.totalAtoms(for: targetGrade))
     }
 
     public func sectionTopicCounts(for section: Grade5Section) -> (done: Int, total: Int) {
-        let done = cardStates.filter { $0.section == section && $0.attempts > 0 }.count
-        let total = max(1, min(8, CurriculumStore.shared.atomCount(for: section)))
+        let done = cardStates.filter { $0.section == section && matchesTargetGrade(atomID: $0.atomID) && $0.attempts > 0 }.count
+        let total = max(1, min(8, CurriculumStore.shared.atomCount(for: section, grade: targetGrade)))
         return (min(done, total), total)
     }
 

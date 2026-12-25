@@ -138,10 +138,31 @@ private struct RawTermsDeckFile: Decodable {
     let grade_5: RawGradeBlock?
 }
 
+private struct Grade1To4LessonsFile: Decodable {
+    let grade_1: [Grade5Lesson]
+    let grade_2: [Grade5Lesson]
+    let grade_3: [Grade5Lesson]
+    let grade_4: [Grade5Lesson]
+}
+
+public struct GradeScopeSpec: Codable, Hashable, Sendable {
+    public let clefs: [String]?
+    public let time_signatures: [String]?
+    public let note_values: [String]?
+    public let keys_major: [String]?
+    public let keys_minor: [String]?
+}
+
+private struct KnowledgeBaseFile: Decodable {
+    let grade_scopes: [String: GradeScopeSpec]
+}
+
 public final class CurriculumStore: @unchecked Sendable {
     public static let shared = CurriculumStore()
 
     public let grade5Lessons: [Grade5Lesson]
+    public let lessonsByGrade: [ExamGrade: [Grade5Lesson]]
+    public let gradeScopes: [ExamGrade: GradeScopeSpec]
     public let prerequisiteEdges: [PrerequisiteEdge]
     public let allTerms: [DeckTerm]
     public let confusableGroups: [[String]]
@@ -150,14 +171,43 @@ public final class CurriculumStore: @unchecked Sendable {
         Set(grade5Lessons.flatMap(\.atoms)).count
     }
 
+    public func totalAtoms(for grade: ExamGrade) -> Int {
+        max(1, Set(lessons(for: grade).flatMap(\.atoms)).count)
+    }
+
     public init() {
+        let g5Lessons: [Grade5Lesson]
         if let url = Bundle.module.url(forResource: "grade5-lessons", withExtension: "json"),
            let data = try? Data(contentsOf: url),
            let parsed = try? JSONDecoder().decode(Grade5LessonsFile.self, from: data) {
-            self.grade5Lessons = parsed.lessons
+            g5Lessons = parsed.lessons
         } else {
-            self.grade5Lessons = []
+            g5Lessons = []
         }
+        self.grade5Lessons = g5Lessons
+
+        var byGrade: [ExamGrade: [Grade5Lesson]] = [.grade5: g5Lessons]
+        if let url = Bundle.module.url(forResource: "grades1to4-lessons", withExtension: "json"),
+           let data = try? Data(contentsOf: url),
+           let parsed = try? JSONDecoder().decode(Grade1To4LessonsFile.self, from: data) {
+            byGrade[.grade1] = parsed.grade_1
+            byGrade[.grade2] = parsed.grade_2
+            byGrade[.grade3] = parsed.grade_3
+            byGrade[.grade4] = parsed.grade_4
+        }
+        self.lessonsByGrade = byGrade
+
+        var scopes: [ExamGrade: GradeScopeSpec] = [:]
+        if let url = Bundle.module.url(forResource: "knowledge-base", withExtension: "json"),
+           let data = try? Data(contentsOf: url),
+           let parsed = try? JSONDecoder().decode(KnowledgeBaseFile.self, from: data) {
+            for grade in ExamGrade.allCases {
+                if let spec = parsed.grade_scopes[String(grade.rawValue)] {
+                    scopes[grade] = spec
+                }
+            }
+        }
+        self.gradeScopes = scopes
 
         if let url = Bundle.module.url(forResource: "prerequisites", withExtension: "json"),
            let data = try? Data(contentsOf: url),
@@ -190,12 +240,23 @@ public final class CurriculumStore: @unchecked Sendable {
         }
     }
 
-    public func lessons(for section: Grade5Section) -> [Grade5Lesson] {
-        grade5Lessons.filter { $0.section == section }
+    public func lessons(for grade: ExamGrade) -> [Grade5Lesson] {
+        lessonsByGrade[grade] ?? grade5Lessons
     }
 
-    public func lesson(containingAtom atomID: String) -> Grade5Lesson? {
-        grade5Lessons.first { $0.atoms.contains(atomID) }
+    public func lessons(for section: Grade5Section, grade: ExamGrade = .grade5) -> [Grade5Lesson] {
+        lessons(for: grade).filter { $0.section == section }
+    }
+
+    public func lesson(containingAtom atomID: String, grade: ExamGrade = .grade5) -> Grade5Lesson? {
+        if let match = lessons(for: grade).first(where: { $0.atoms.contains(atomID) }) {
+            return match
+        }
+        return grade5Lessons.first { $0.atoms.contains(atomID) }
+    }
+
+    public func gradeScope(for grade: ExamGrade) -> GradeScopeSpec? {
+        gradeScopes[grade]
     }
 
     public func prerequisites(forLessonID lessonID: String) -> [PrerequisiteEdge] {
@@ -207,8 +268,8 @@ public final class CurriculumStore: @unchecked Sendable {
         return prerequisites(forLessonID: lesson.id)
     }
 
-    public func atomCount(for section: Grade5Section) -> Int {
-        let count = Set(lessons(for: section).flatMap(\.atoms)).count
+    public func atomCount(for section: Grade5Section, grade: ExamGrade = .grade5) -> Int {
+        let count = Set(lessons(for: section, grade: grade).flatMap(\.atoms)).count
         return max(4, count)
     }
 }
