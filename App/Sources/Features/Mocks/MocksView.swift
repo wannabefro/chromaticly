@@ -1,4 +1,5 @@
 import ActivityKit
+import Charts
 import MusicTheoryCore
 import NotationKit
 import SwiftUI
@@ -24,8 +25,13 @@ public struct MockExamActivityAttributes: ActivityAttributes {
 
 public struct MocksView: View {
     @Environment(AppState.self) private var appState
+    @State private var mode: MockMode = .mini
     @State private var activePaper: MockExamPaper?
-    @State private var pastResults: [MockExamResult] = []
+
+    private enum MockMode: String, CaseIterable {
+        case mini = "Mini · 20m"
+        case full = "Full · 2h"
+    }
 
     public init() {}
 
@@ -38,58 +44,9 @@ public struct MocksView: View {
                         .foregroundStyle(ChromaticlyColor.inkPrimary)
 
                     DuoAdaptiveSplitView {
-                        AlabasterCard(showStaffWatermark: true) {
-                            VStack(alignment: .leading, spacing: 12) {
-                                Text("75 MARKS · \(appState.targetGrade.mockDurationLabel) · 7 SECTIONS")
-                                    .font(.caption2.weight(.bold))
-                                    .tracking(1.1)
-                                    .foregroundStyle(ChromaticlyColor.cobaltAccent)
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 4)
-                                    .background(ChromaticlyColor.cobaltAccent.opacity(0.08), in: Capsule())
-
-                                Text("\(appState.targetGrade.title) Mock Paper")
-                                    .font(.title3.bold())
-                                    .foregroundStyle(ChromaticlyColor.inkPrimary)
-                                Text("Aligned to ABRSM exam conditions: no hints, no coaching, and no timer pauses.")
-                                    .font(.subheadline)
-                                    .foregroundStyle(ChromaticlyColor.inkSecondary)
-
-                                Button("Begin 75-mark paper") {
-                                    activePaper = MockExamPaper.build(grade: appState.targetGrade, seed: UInt64(Date().timeIntervalSince1970))
-                                }
-                                .buttonStyle(ChromaticlyPrimaryButtonStyle())
-                            }
-                        }
+                        launchCard
                     } secondary: {
-                        AlabasterCard {
-                            VStack(alignment: .leading, spacing: 10) {
-                                Text("Recent papers")
-                                    .font(.headline)
-                                    .foregroundStyle(ChromaticlyColor.inkPrimary)
-                                if pastResults.isEmpty {
-                                    Text("No completed papers yet.")
-                                        .font(.subheadline)
-                                        .foregroundStyle(ChromaticlyColor.inkSecondary)
-                                    Divider()
-                                    HStack(spacing: 12) {
-                                        bandPill("50", "Pass", tint: ChromaticlyColor.cobaltAccent)
-                                        bandPill("60", "Merit", tint: ChromaticlyColor.sageMastery)
-                                        bandPill("65", "Distinction", tint: ChromaticlyColor.amberAttention)
-                                    }
-                                } else {
-                                    ForEach(pastResults, id: \.paperID) { res in
-                                        HStack {
-                                            Text(res.band.rawValue)
-                                                .font(.subheadline.weight(.semibold))
-                                            Spacer()
-                                            Text("\(res.totalScore) / \(res.totalMarks)")
-                                                .font(.subheadline.monospacedDigit().bold())
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        progressionCard
                     }
                 }
                 .padding(.horizontal, ChromaticlySpacing.screenPadding)
@@ -98,11 +55,117 @@ public struct MocksView: View {
             .background(ChromaticlyColor.alabasterCanvas)
             .fullScreenCover(item: $activePaper) { paper in
                 MockExamRunnerView(paper: paper) { result in
-                    pastResults.insert(result, at: 0)
+                    appState.recordMockResult(result)
                     activePaper = nil
                 }
             }
         }
+    }
+
+    private var launchCard: some View {
+        AlabasterCard(showStaffWatermark: true) {
+            VStack(alignment: .leading, spacing: 14) {
+                Picker("Length", selection: $mode) {
+                    ForEach(MockMode.allCases, id: \.self) { m in
+                        Text(m.rawValue).tag(m)
+                    }
+                }
+                .pickerStyle(.segmented)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("\(appState.targetGrade.title) \(mode == .mini ? "Mini Paper" : "Mock Paper")")
+                        .font(.title3.bold())
+                        .foregroundStyle(ChromaticlyColor.inkPrimary)
+                    Text(mode == .mini
+                         ? "25 marks across all 7 sections · no hints."
+                         : "75 marks · aligned to ABRSM exam conditions.")
+                        .font(.subheadline)
+                        .foregroundStyle(ChromaticlyColor.inkSecondary)
+                }
+
+                Button(mode == .mini ? "Begin mini paper" : "Begin 75-mark paper") {
+                    activePaper = buildPaper()
+                }
+                .buttonStyle(ChromaticlyPrimaryButtonStyle())
+            }
+        }
+    }
+
+    private var progressionCard: some View {
+        let results = appState.mockResults
+        return AlabasterCard {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Progress")
+                    .font(.headline)
+                    .foregroundStyle(ChromaticlyColor.inkPrimary)
+
+                if results.isEmpty {
+                    Text("Completed papers chart here.")
+                        .font(.subheadline)
+                        .foregroundStyle(ChromaticlyColor.inkSecondary)
+                    HStack(spacing: 10) {
+                        bandPill("50", "Pass", tint: ChromaticlyColor.cobaltAccent)
+                        bandPill("60", "Merit", tint: ChromaticlyColor.sageMastery)
+                        bandPill("65", "Distinction", tint: ChromaticlyColor.amberAttention)
+                    }
+                } else {
+                    let recent = Array(results.suffix(5))
+                    Chart {
+                        RuleMark(y: .value("Pass", 66.7))
+                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                            .foregroundStyle(ChromaticlyColor.inkSecondary.opacity(0.35))
+                        RuleMark(y: .value("Merit", 80.0))
+                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                            .foregroundStyle(ChromaticlyColor.inkSecondary.opacity(0.35))
+
+                        ForEach(Array(recent.enumerated()), id: \.offset) { idx, res in
+                            let pct = Double(res.totalScore) / Double(max(1, res.totalMarks)) * 100.0
+                            let color: Color = switch res.band {
+                            case .belowPass: ChromaticlyColor.amberAttention
+                            case .pass: ChromaticlyColor.cobaltAccent
+                            case .merit, .distinction: ChromaticlyColor.sageMastery
+                            }
+                            BarMark(x: .value("Paper", "#\(idx + 1)"), y: .value("Percent", pct))
+                                .foregroundStyle(color)
+                                .cornerRadius(6)
+                        }
+                    }
+                    .chartYScale(domain: 0...100)
+                    .chartYAxis(.hidden)
+                    .frame(height: 150)
+
+                    if let latest = recent.last {
+                        HStack {
+                            Text(latest.band.rawValue)
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                            Spacer()
+                            Text("\(latest.totalScore) / \(latest.totalMarks)")
+                                .font(.caption.monospacedDigit().bold())
+                                .foregroundStyle(ChromaticlyColor.inkPrimary)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func buildPaper() -> MockExamPaper {
+        let seed = UInt64(Date().timeIntervalSince1970)
+        let full = MockExamPaper.build(grade: appState.targetGrade, seed: seed)
+        guard mode == .mini else { return full }
+        var miniQuestions: [ExerciseQuestion] = []
+        for section in Grade5Section.dashboardOrder {
+            let take = section == .keysAndScales ? 7 : 3
+            miniQuestions.append(contentsOf: full.questions.filter { $0.section == section }.prefix(take))
+        }
+        return MockExamPaper(
+            id: "mini_g\(appState.targetGrade.rawValue)_\(seed)",
+            grade: appState.targetGrade,
+            seed: seed,
+            questions: miniQuestions,
+            durationSeconds: 1200
+        )
     }
 
     private func bandPill(_ score: String, _ label: String, tint: Color) -> some View {
@@ -162,9 +225,7 @@ public struct MockExamRunnerView: View {
                 submitPaper()
             }
         }
-        .onDisappear {
-            endLiveActivity()
-        }
+        .onDisappear { endLiveActivity() }
     }
 
     private var examBody: some View {
@@ -175,14 +236,11 @@ public struct MockExamRunnerView: View {
                     Button("Exit") { showExitConfirm = true }
                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                     Spacer()
-                    Button {
-                        showNavigator = true
-                    } label: {
+                    Button { showNavigator = true } label: {
                         HStack(spacing: 4) {
-                            Text("Q\(index + 1) / \(paper.totalMarks)")
+                            Text("Q\(index + 1)/\(paper.totalMarks)")
                                 .font(.subheadline.monospacedDigit().weight(.semibold))
-                            Image(systemName: "square.grid.2x2")
-                                .font(.caption2)
+                            Image(systemName: "square.grid.2x2").font(.caption2)
                         }
                         .foregroundStyle(ChromaticlyColor.inkPrimary)
                         .padding(.horizontal, 10)
@@ -205,8 +263,7 @@ public struct MockExamRunnerView: View {
                             .font(.headline)
                             .fixedSize(horizontal: false, vertical: true)
                         if let stave = q.stave {
-                            StaveView(score: stave)
-                                .frame(height: 150)
+                            StaveView(score: stave).frame(height: 150)
                         }
                     }
                 }
@@ -214,9 +271,7 @@ public struct MockExamRunnerView: View {
                 VStack(spacing: 10) {
                     ForEach(Array(q.options.enumerated()), id: \.offset) { optIdx, opt in
                         let selected = answers[q.id] == optIdx
-                        Button {
-                            answers[q.id] = optIdx
-                        } label: {
+                        Button { answers[q.id] = optIdx } label: {
                             HStack {
                                 Text(opt)
                                     .font(.subheadline.weight(.medium))
@@ -250,7 +305,7 @@ public struct MockExamRunnerView: View {
                         Button("Next") { index += 1 }
                             .buttonStyle(ChromaticlyPrimaryButtonStyle())
                     } else {
-                        Button("Submit paper") { submitPaper() }
+                        Button("Submit") { submitPaper() }
                             .buttonStyle(ChromaticlyPrimaryButtonStyle())
                     }
                 }
@@ -258,11 +313,9 @@ public struct MockExamRunnerView: View {
             .padding(.horizontal, ChromaticlySpacing.screenPadding)
             .padding(.vertical, 12)
         }
-        .confirmationDialog("Leave mock paper?", isPresented: $showExitConfirm, titleVisibility: .visible) {
+        .confirmationDialog("Leave paper?", isPresented: $showExitConfirm, titleVisibility: .visible) {
             Button("Leave and discard", role: .destructive) { dismiss() }
             Button("Keep going", role: .cancel) {}
-        } message: {
-            Text("Your timer and answers for this session will not be saved.")
         }
         .sheet(isPresented: $showNavigator) {
             questionNavigatorSheet
@@ -303,7 +356,7 @@ public struct MockExamRunnerView: View {
                 .padding()
             }
             .background(ChromaticlyColor.alabasterCanvas)
-            .navigationTitle("Jump to question")
+            .navigationTitle("Questions")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -317,16 +370,12 @@ public struct MockExamRunnerView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: ChromaticlySpacing.sectionGap) {
                 AlabasterCard {
-                    VStack(spacing: 8) {
+                    VStack(spacing: 6) {
                         Text("\(res.totalScore) / \(res.totalMarks)")
                             .font(.system(size: 40, weight: .bold).monospacedDigit())
                         Text(res.band.rawValue)
                             .font(.headline)
                             .foregroundStyle(ChromaticlyColor.cobaltAccent)
-                        Text("60-second review — tag what tripped you up so your next session targets it.")
-                            .font(.caption)
-                            .foregroundStyle(ChromaticlyColor.inkSecondary)
-                            .multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -334,42 +383,25 @@ public struct MockExamRunnerView: View {
                 ForEach(res.missedQuestions.prefix(5)) { q in
                     AlabasterCard {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(q.prompt)
-                                .font(.subheadline.weight(.semibold))
-                                .fixedSize(horizontal: false, vertical: true)
-                            Text("Answer: \(q.correctAnswer)")
-                                .font(.caption)
-                                .foregroundStyle(ChromaticlyColor.sageMastery)
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 8) {
-                                    ForEach(MistakeReflectionTag.allCases) { tag in
-                                        let active = reflectionTags[q.id] == tag
-                                        Button(tag.rawValue) {
-                                            reflectionTags[q.id] = tag
-                                        }
+                            Text(q.prompt).font(.subheadline.weight(.semibold))
+                            Text(q.correctAnswer).font(.caption).foregroundStyle(ChromaticlyColor.sageMastery)
+                            ChromaticlyFlowLayout(spacing: 8) {
+                                ForEach(MistakeReflectionTag.allCases) { tag in
+                                    let active = reflectionTags[q.id] == tag
+                                    Button(tag.rawValue) { reflectionTags[q.id] = tag }
                                         .font(.caption.weight(.medium))
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 6)
                                         .background(active ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.alabasterCanvas, in: Capsule())
                                         .foregroundStyle(active ? .white : ChromaticlyColor.inkPrimary)
-                                    }
                                 }
                             }
                         }
                     }
                 }
 
-                Button {
-                    onFinish(res)
-                } label: {
-                    Text("Save reflection")
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity)
-                        .frame(minHeight: 50)
-                        .background(ChromaticlyColor.cobaltAccent, in: Capsule())
-                }
-                .buttonStyle(.plain)
+                Button("Save") { onFinish(res) }
+                    .buttonStyle(ChromaticlyPrimaryButtonStyle())
             }
             .padding(.horizontal, ChromaticlySpacing.screenPadding)
             .padding(.vertical, 12)
@@ -385,7 +417,7 @@ public struct MockExamRunnerView: View {
         let h = secs / 3600
         let m = (secs % 3600) / 60
         let s = secs % 60
-        return String(format: "%02d:%02d:%02d", h, m, s)
+        return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%02d:%02d", m, s)
     }
 
     private func startLiveActivity() {
@@ -399,8 +431,6 @@ public struct MockExamRunnerView: View {
         guard let current = activity else { return }
         activity = nil
         nonisolated(unsafe) let endingActivity = current
-        Task {
-            await endingActivity.end(nil, dismissalPolicy: .immediate)
-        }
+        Task { await endingActivity.end(nil, dismissalPolicy: .immediate) }
     }
 }

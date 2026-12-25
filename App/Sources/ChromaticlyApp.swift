@@ -56,13 +56,13 @@ public struct MainTabShell: View {
             Tab("Today", systemImage: "calendar") {
                 TodayView()
             }
-            Tab("Practice", systemImage: "book") {
+            Tab("Learn", systemImage: "book") {
                 PracticeView()
             }
             Tab("Mocks", systemImage: "list.clipboard") {
                 MocksView()
             }
-            Tab("Library", systemImage: "books.vertical") {
+            Tab("Reference", systemImage: "books.vertical") {
                 LibraryView()
             }
         }

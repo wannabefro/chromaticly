@@ -5,41 +5,55 @@ import NotationKit
 import StudyEngine
 import SwiftUI
 
-/// Screen 2: Active Drill & Micro-Socratic Error Recovery (Apple Intelligence + Deterministic Fallback)
-/// Includes Worked-Example "Teach" cards for unseen atoms, Foundation Repair badges, and Generative Note Production.
+/// Focused zero-scroll Music Stand with true Socratic Retry and docked payoff drawer.
 public struct ActiveDrillView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppState.self) private var appState
 
     let title: String
-    let questions: [ExerciseQuestion]
-
+    @State private var queue: [ExerciseQuestion]
     @State private var currentIndex = 0
-    @State private var selectedIndex: Int?
+    @State private var eliminatedIndices: Set<Int> = []
+    @State private var solvedIndex: Int?
+    @State private var hasRevealed = false
+    @State private var usedHint = false
     @State private var coaching: SocraticCoachingResponse?
-    @State private var chipFollowUpText: String?
-    @State private var scoreCount = 0
-    @State private var isFinished = false
-    @State private var showTeachCard = false
+    @State private var activeExplanation: String?
+    @State private var stepOutcomes: [StepOutcome] = []
+    @State private var missedQuestions: [ExerciseQuestion] = []
+    @State private var recheckedIDs: Set<String> = []
+    @State private var initialReadiness: Grade5ReadinessSummary?
+    @State private var sessionRecord: StudySessionRecord?
+    @State private var firstTryCorrectCount = 0
+    @State private var baseCount: Int
+    @State private var teachLesson: Grade5Lesson?
 
     private let coachingEngine = CoachingEngine()
+
+    private enum StepOutcome {
+        case firstTry
+        case retried
+        case missed
+    }
 
     public init(title: String, sections: [Grade5Section], grade: ExamGrade = .grade5, seedOffset: UInt64 = 100) {
         self.title = title
         let base = UInt64(Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 1000))
-        self.questions = sections.enumerated().map { idx, section in
+        let generated = sections.enumerated().map { idx, section in
             Grade5QuestionGenerator.generate(
                 section: section,
                 grade: grade,
                 seed: seedOffset + UInt64(idx) * 17 + base
             )
         }
+        _queue = State(initialValue: generated)
+        _baseCount = State(initialValue: generated.count)
     }
 
     public init(title: String, plan: [ReviewTarget], grade: ExamGrade = .grade5, seedOffset: UInt64 = 200) {
         self.title = title
         let base = UInt64(Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 1000))
-        self.questions = plan.enumerated().map { idx, target in
+        let generated = plan.enumerated().map { idx, target in
             let seed = seedOffset + UInt64(idx) * 17 + base
             if let atomID = target.atomID, grade == .grade5 {
                 return Grade5QuestionGenerator.generate(
@@ -58,120 +72,162 @@ public struct ActiveDrillView: View {
                 pedagogicalReason: target.reason
             )
         }
+        _queue = State(initialValue: generated)
+        _baseCount = State(initialValue: generated.count)
+    }
+
+    public init(title: String, questions: [ExerciseQuestion]) {
+        self.title = title
+        _queue = State(initialValue: questions)
+        _baseCount = State(initialValue: questions.count)
     }
 
     public var body: some View {
         NavigationStack {
             Group {
-                if isFinished {
-                    sessionCompleteView
-                } else if currentIndex < questions.count {
-                    drillBody(for: questions[currentIndex])
+                if let record = sessionRecord {
+                    DrillSessionSummaryView(
+                        record: record,
+                        missedCount: missedQuestions.count,
+                        onReviewMissed: missedQuestions.isEmpty ? nil : { startMissedReview() },
+                        onDone: { dismiss() }
+                    )
+                } else if currentIndex < queue.count {
+                    drillBody(for: queue[currentIndex])
+                } else {
+                    EmptyView()
                 }
             }
             .background(ChromaticlyColor.alabasterCanvas)
         }
+        .onAppear {
+            if initialReadiness == nil {
+                initialReadiness = appState.readiness
+            }
+        }
     }
 
-    @ViewBuilder
     private func drillBody(for question: ExerciseQuestion) -> some View {
-        ScrollView {
-            VStack(spacing: ChromaticlySpacing.sectionGap) {
-                topProgressHeader(for: question)
+        let isResolved = solvedIndex != nil || hasRevealed
+        let showDiagnostic = !eliminatedIndices.isEmpty || usedHint || hasRevealed
+        let lesson = CurriculumStore.shared.lesson(containingAtom: question.atomID)
+
+        return ScrollView {
+            VStack(spacing: 14) {
+                topStepHeader(for: question)
 
                 DuoAdaptiveSplitView {
-                    VStack(spacing: ChromaticlySpacing.sectionGap) {
-                        if let reason = question.pedagogicalReason {
-                            HStack(spacing: 6) {
-                                Image(systemName: question.isFoundationRepair ? "wrench.and.screwdriver.fill" : "arrow.triangle.2.circlepath")
-                                    .font(.caption)
-                                Text(reason)
-                                    .font(.caption.weight(.semibold))
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            .foregroundStyle(question.isFoundationRepair ? ChromaticlyColor.amberAttention : ChromaticlyColor.cobaltAccent)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(
-                                (question.isFoundationRepair ? ChromaticlyColor.amberAttention : ChromaticlyColor.cobaltAccent).opacity(0.10),
-                                in: Capsule()
-                            )
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-
-                        if let lesson = CurriculumStore.shared.lesson(containingAtom: question.atomID),
-                           !appState.hasSeenAtom(question.atomID) {
-                            workedExampleBanner(lesson)
-                        }
-
-                        notationAndPromptCard(for: question)
-                    }
+                    musicStandCard(for: question, showDiagnostic: showDiagnostic, lesson: lesson)
                 } secondary: {
-                    VStack(spacing: ChromaticlySpacing.sectionGap) {
-                        if question.interactionMode == .noteLetterProduction {
-                            noteLetterProductionStrip(for: question)
-                        } else {
-                            optionsGrid(for: question)
-                        }
-                        if let coaching, let sel = selectedIndex, sel != question.correctIndex {
-                            socraticCard(coaching, question: question, selectedIdx: sel)
-                        }
-                        if selectedIndex != nil {
-                            Button(currentIndex + 1 == questions.count ? "Finish session" : "Continue") {
-                                advance()
+                    VStack(spacing: 12) {
+                        if let coaching, !isResolved {
+                            SocraticRetryBanner(
+                                prompt: coaching.prompt,
+                                canReveal: !eliminatedIndices.isEmpty || usedHint
+                            ) {
+                                revealAnswer(for: question)
                             }
-                            .buttonStyle(ChromaticlyPrimaryButtonStyle())
+                        }
+
+                        if question.interactionMode == .noteLetterProduction {
+                            TactileNoteEntryPad(
+                                options: question.options,
+                                eliminatedIndices: eliminatedIndices,
+                                solvedIndex: solvedIndex ?? (hasRevealed ? question.correctIndex : nil),
+                                revealDisabled: isResolved,
+                                showAccidentals: false
+                            ) { idx in
+                                submitAnswer(idx, for: question)
+                            }
+                        } else {
+                            CleanChoicePad(
+                                options: question.options,
+                                eliminatedIndices: eliminatedIndices,
+                                solvedIndex: solvedIndex ?? (hasRevealed ? question.correctIndex : nil),
+                                revealDisabled: isResolved
+                            ) { idx in
+                                submitAnswer(idx, for: question)
+                            }
                         }
                     }
                 }
                 .id(question.id)
             }
             .padding(.horizontal, ChromaticlySpacing.screenPadding)
-            .padding(.vertical, 12)
+            .padding(.vertical, 10)
+        }
+        .safeAreaInset(edge: .bottom) {
+            if isResolved {
+                DockedPayoffDrawer(
+                    isSuccess: solvedIndex != nil,
+                    answerText: solvedIndex != nil ? question.correctAnswer : "Answer: \(question.correctAnswer)",
+                    explanation: activeExplanation,
+                    stave: question.stave,
+                    buttonTitle: currentIndex + 1 == queue.count ? "Finish" : "Continue",
+                    onContinue: advance
+                )
+            }
+        }
+        .sheet(item: $teachLesson) { lesson in
+            MicroLessonView(lesson: lesson, startsDrillOnFinish: false)
+                .presentationDetents([.medium])
+                .presentationDragIndicator(.visible)
         }
     }
 
-    private func topProgressHeader(for question: ExerciseQuestion) -> some View {
-        VStack(spacing: 10) {
-            HStack {
-                Button {
-                    dismiss()
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(ChromaticlyColor.inkPrimary)
-                        .frame(width: 44, height: 44)
-                        .chromaticlyGlassCircle()
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Close drill")
-
-                Spacer()
-                Text("\(question.section.title) · \(currentIndex + 1) of \(questions.count)")
-                    .font(.subheadline.weight(.medium))
+    private func topStepHeader(for question: ExerciseQuestion) -> some View {
+        HStack(spacing: 10) {
+            Button {
+                dismiss()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(ChromaticlyColor.inkPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-                Spacer()
-                Color.clear.frame(width: 44, height: 44)
+                    .frame(width: 44, height: 44)
+                    .chromaticlyGlassCircle()
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Close")
 
-            GeometryReader { geo in
-                let fraction = CGFloat(currentIndex + 1) / CGFloat(max(1, questions.count))
-                ZStack(alignment: .leading) {
-                    Capsule().fill(ChromaticlyColor.hairline)
+            HStack(spacing: 4) {
+                ForEach(0..<queue.count, id: \.self) { idx in
                     Capsule()
-                        .fill(ChromaticlyColor.cobaltAccent)
-                        .frame(width: geo.size.width * fraction)
+                        .fill(segmentColor(for: idx))
+                        .frame(height: 5)
                 }
             }
-            .frame(height: 5)
+            .frame(maxWidth: .infinity)
+
+            Button {
+                triggerHint(for: question)
+            } label: {
+                Image(systemName: usedHint ? "lightbulb.fill" : "lightbulb")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(usedHint ? ChromaticlyColor.amberAttention : ChromaticlyColor.inkPrimary)
+                    .frame(width: 44, height: 44)
+                    .chromaticlyGlassCircle()
+            }
+            .buttonStyle(.plain)
+            .disabled(solvedIndex != nil || hasRevealed)
+            .accessibilityLabel("Hint")
         }
     }
 
-    private func notationAndPromptCard(for question: ExerciseQuestion) -> some View {
+    private func musicStandCard(for question: ExerciseQuestion, showDiagnostic: Bool, lesson: Grade5Lesson?) -> some View {
         AlabasterCard {
             VStack(spacing: 14) {
+                HStack(alignment: .center, spacing: 8) {
+                    Text(question.section.title)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(question.isFoundationRepair ? ChromaticlyColor.amberAttention : ChromaticlyColor.inkSecondary)
+                    Spacer()
+                    if let lesson, !appState.hasSeenAtom(question.atomID) {
+                        Button("Quick rule") { teachLesson = lesson }
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                    }
+                }
+
                 Text(question.prompt)
                     .font(.headline)
                     .foregroundStyle(ChromaticlyColor.inkPrimary)
@@ -179,20 +235,19 @@ public struct ActiveDrillView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 if let stave = question.stave {
-                    let isWrong = selectedIndex != nil && selectedIndex != question.correctIndex
-                    StaveView(score: stave, showDiagnosticHighlight: isWrong)
-                        .frame(height: 155)
+                    StaveView(score: stave, showDiagnosticHighlight: showDiagnostic)
+                        .frame(height: 162)
 
                     if stave.hasPlayableAudio {
-                        let audiationLocked = appState.audiationLockEnabled && selectedIndex == nil
+                        let audiationLocked = appState.audiationLockEnabled && solvedIndex == nil && !hasRevealed
                         Button {
                             AudioTheoryPlayer.shared.play(score: stave)
                         } label: {
                             HStack(spacing: 6) {
                                 Image(systemName: audiationLocked ? "ear" : "waveform")
-                                Text(audiationLocked ? "Hear after answering" : "Hear on \(stave.instrumentProgram)")
+                                Text(audiationLocked ? "Hear after" : "Hear on \(stave.instrumentProgram)")
                             }
-                            .font(.subheadline.weight(.medium))
+                            .font(.caption.weight(.semibold))
                             .foregroundStyle(audiationLocked ? ChromaticlyColor.inkSecondary : ChromaticlyColor.cobaltAccent)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 9)
@@ -206,307 +261,114 @@ public struct ActiveDrillView: View {
         }
     }
 
-    private func workedExampleBanner(_ lesson: Grade5Lesson) -> some View {
-        AlabasterCard {
-            VStack(alignment: .leading, spacing: 8) {
-                Button {
-                    withAnimation(.snappy) {
-                        showTeachCard.toggle()
-                    }
-                } label: {
-                    HStack {
-                        Label("Quick guide · \(lesson.title)", systemImage: "lightbulb.fill")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(ChromaticlyColor.cobaltAccent)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer()
-                        Image(systemName: showTeachCard ? "chevron.up" : "chevron.down")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(ChromaticlyColor.inkSecondary)
-                    }
-                }
-                .buttonStyle(.plain)
-
-                if showTeachCard {
-                    Text(lesson.teach.concept.body)
-                        .font(.caption)
-                        .foregroundStyle(ChromaticlyColor.inkPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("Tip: \(lesson.teach.smartTip)")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(ChromaticlyColor.cobaltAccent)
-                }
+    private func segmentColor(for idx: Int) -> Color {
+        if idx < stepOutcomes.count {
+            switch stepOutcomes[idx] {
+            case .firstTry: return ChromaticlyColor.sageMastery
+            case .retried: return ChromaticlyColor.amberAttention
+            case .missed: return ChromaticlyColor.coralError.opacity(0.75)
             }
         }
+        if idx == currentIndex { return ChromaticlyColor.cobaltAccent }
+        return ChromaticlyColor.hairline
     }
 
-    private func noteLetterProductionStrip(for question: ExerciseQuestion) -> some View {
-        AlabasterCard {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Produce the note name")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(ChromaticlyColor.inkSecondary)
-                HStack(spacing: 6) {
-                    ForEach(Array(question.options.enumerated()), id: \.offset) { idx, letter in
-                        let isSelected = selectedIndex == idx
-                        let isCorrect = idx == question.correctIndex
-                        let isRevealed = selectedIndex != nil
-
-                        let bg: Color = if isRevealed && isCorrect {
-                            ChromaticlyColor.sageMastery
-                        } else if isRevealed && isSelected && !isCorrect {
-                            ChromaticlyColor.coralError
-                        } else {
-                            ChromaticlyColor.alabasterCanvas
-                        }
-                        let fg: Color = (isRevealed && (isCorrect || isSelected)) ? .white : ChromaticlyColor.inkPrimary
-
-                        Button {
-                            submitAnswer(idx, for: question)
-                        } label: {
-                            Text(letter)
-                                .font(.headline.bold())
-                                .foregroundStyle(fg)
-                                .frame(maxWidth: .infinity, minHeight: 58)
-                                .background(bg, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .strokeBorder(ChromaticlyColor.hairline, lineWidth: 1)
-                                )
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(selectedIndex != nil)
-                    }
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func optionsGrid(for question: ExerciseQuestion) -> some View {
-        let useSingleColumn = question.options.contains { $0.count > 18 }
-        let optionLetters = ["A", "B", "C", "D"]
-        if useSingleColumn {
-            VStack(spacing: 10) {
-                ForEach(Array(question.options.enumerated()), id: \.offset) { idx, option in
-                    optionButton(idx: idx, option: option, question: question, optionLetters: optionLetters)
-                }
-            }
-        } else {
-            let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
-            LazyVGrid(columns: columns, spacing: 12) {
-                ForEach(Array(question.options.enumerated()), id: \.offset) { idx, option in
-                    optionButton(idx: idx, option: option, question: question, optionLetters: optionLetters)
-                }
-            }
-        }
-    }
-
-    private func optionButton(idx: Int, option: String, question: ExerciseQuestion, optionLetters: [String]) -> some View {
-        let isSelected = selectedIndex == idx
-        let isCorrect = idx == question.correctIndex
-        let isRevealed = selectedIndex != nil
-
-        let borderColor: Color = if !isRevealed {
-            ChromaticlyColor.hairline
-        } else if isCorrect {
-            ChromaticlyColor.sageMastery
-        } else if isSelected {
-            ChromaticlyColor.coralError
-        } else {
-            ChromaticlyColor.hairline
-        }
-
-        let fillColor: Color = if isRevealed && isSelected && !isCorrect {
-            ChromaticlyColor.coralError.opacity(0.08)
-        } else if isRevealed && isCorrect {
-            ChromaticlyColor.sageMastery.opacity(0.10)
-        } else {
-            ChromaticlyColor.cardWhite
-        }
-
-        let letterBadgeBg: Color = if isRevealed && isCorrect {
-            ChromaticlyColor.sageMastery
-        } else if isRevealed && isSelected && !isCorrect {
-            ChromaticlyColor.coralError
-        } else {
-            ChromaticlyColor.alabasterMuted
-        }
-        let letterBadgeFg: Color = (isRevealed && (isCorrect || isSelected)) ? .white : ChromaticlyColor.inkSecondary
-
-        return Button {
-            submitAnswer(idx, for: question)
-        } label: {
-            HStack(spacing: 10) {
-                if idx < optionLetters.count {
-                    Text(optionLetters[idx])
-                        .font(.caption.bold())
-                        .foregroundStyle(letterBadgeFg)
-                        .frame(width: 24, height: 24)
-                        .background(letterBadgeBg, in: Circle())
-                }
-                Text(option)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(
-                        isRevealed && isSelected && !isCorrect
-                            ? ChromaticlyColor.coralError
-                            : ChromaticlyColor.inkPrimary
-                    )
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .minimumScaleFactor(0.9)
-                Spacer(minLength: 4)
-                if isRevealed && isSelected && !isCorrect {
-                    Image(systemName: "xmark")
-                        .font(.caption.bold())
-                        .foregroundStyle(ChromaticlyColor.coralError)
-                } else if isRevealed && isCorrect {
-                    Image(systemName: "checkmark")
-                        .font(.caption.bold())
-                        .foregroundStyle(ChromaticlyColor.sageMastery)
-                }
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-            .background(fillColor, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(borderColor, lineWidth: isSelected || (isRevealed && isCorrect) ? 1.8 : 1)
+    private func triggerHint(for question: ExerciseQuestion) {
+        usedHint = true
+        let fallbackDiag = question.diagnosticsByOption.values.first
+        guard let diag = fallbackDiag else {
+            coaching = SocraticCoachingResponse(
+                headline: "Take a closer look",
+                prompt: "Check the clef, key signature, and accidentals on the stave before choosing.",
+                chips: [],
+                usedAppleIntelligence: false
             )
+            return
         }
-        .buttonStyle(.plain)
-        .disabled(selectedIndex != nil)
-    }
-
-    private func socraticCard(
-        _ response: SocraticCoachingResponse,
-        question: ExerciseQuestion,
-        selectedIdx: Int
-    ) -> some View {
-        AlabasterCard {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 6) {
-                    Image(systemName: "sparkles")
-                        .foregroundStyle(ChromaticlyColor.cobaltAccent)
-                    Text(response.headline)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(ChromaticlyColor.inkPrimary)
-                }
-
-                Text(chipFollowUpText ?? response.prompt)
-                    .font(.subheadline)
-                    .foregroundStyle(ChromaticlyColor.inkPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                FlowLayoutChips(chips: response.chips) { chip in
-                    if let diag = question.diagnostic(forSelectedIndex: selectedIdx) {
-                        Task {
-                            chipFollowUpText = await coachingEngine.followUp(chip: chip, for: diag)
-                        }
-                    }
-                }
-            }
+        Task {
+            coaching = await coachingEngine.coach(for: diag)
         }
-    }
-
-    private var sessionCompleteView: some View {
-        let pct = questions.isEmpty ? 0 : Int((Double(scoreCount) / Double(questions.count)) * 100)
-        return VStack(spacing: 20) {
-            Spacer()
-            ClefMedallion(glyph: SMuFLGlyph.gClef, size: 78)
-            Text("Review complete")
-                .font(.system(.title2, design: .serif, weight: .bold))
-                .foregroundStyle(ChromaticlyColor.inkPrimary)
-
-            AlabasterCard(showStaffWatermark: true) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Score")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(ChromaticlyColor.inkSecondary)
-                        Text("\(scoreCount) / \(questions.count)")
-                            .font(.title.monospacedDigit().bold())
-                            .foregroundStyle(ChromaticlyColor.inkPrimary)
-                    }
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text("Accuracy")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(ChromaticlyColor.inkSecondary)
-                        Text("\(pct)%")
-                            .font(.title.monospacedDigit().bold())
-                            .foregroundStyle(pct >= 67 ? ChromaticlyColor.sageMastery : ChromaticlyColor.amberAttention)
-                    }
-                }
-            }
-            .padding(.horizontal, 12)
-
-            Text("Your Readiness Dashboard is updated.")
-                .font(.subheadline)
-                .foregroundStyle(ChromaticlyColor.inkSecondary)
-                .multilineTextAlignment(.center)
-            Button("Back to Today") {
-                appState.completeSession()
-                dismiss()
-            }
-            .buttonStyle(ChromaticlyPrimaryButtonStyle())
-            .padding(.horizontal, 12)
-            Spacer()
-        }
-        .padding()
     }
 
     private func submitAnswer(_ idx: Int, for question: ExerciseQuestion) {
-        selectedIndex = idx
         let isCorrect = idx == question.correctIndex
-        if isCorrect { scoreCount += 1 }
-        appState.recordAnswer(question: question, wasCorrect: isCorrect)
 
-        if let stave = question.stave, appState.audiationLockEnabled {
-            AudioTheoryPlayer.shared.play(score: stave)
+        if isCorrect {
+            let cleanFirstTry = eliminatedIndices.isEmpty && !usedHint
+            solvedIndex = idx
+            if cleanFirstTry && currentIndex < baseCount {
+                firstTryCorrectCount += 1
+            }
+            stepOutcomes.append(cleanFirstTry ? .firstTry : .retried)
+            appState.recordAnswer(question: question, wasCorrect: true, usedHint: !cleanFirstTry)
+            activeExplanation = question.diagnosticsByOption.values.first?.deterministicExplanation
+            if let stave = question.stave, appState.audiationLockEnabled {
+                AudioTheoryPlayer.shared.play(score: stave)
+            }
+            return
         }
 
-        if let diag = question.diagnostic(forSelectedIndex: idx) {
-            Task {
-                coaching = await coachingEngine.coach(for: diag)
+        // True Socratic Retry: 1st miss dims only that option and keeps remaining choices live.
+        eliminatedIndices.insert(idx)
+        if eliminatedIndices.count == 1 {
+            if let diag = question.diagnostic(forSelectedIndex: idx) {
+                Task {
+                    coaching = await coachingEngine.coach(for: diag)
+                }
             }
+        } else {
+            revealAnswer(for: question)
+        }
+    }
+
+    private func revealAnswer(for question: ExerciseQuestion) {
+        hasRevealed = true
+        stepOutcomes.append(.missed)
+        appState.recordAnswer(question: question, wasCorrect: false, usedHint: usedHint)
+        activeExplanation = question.diagnosticsByOption.values.first?.deterministicExplanation
+        if !missedQuestions.contains(where: { $0.id == question.id }) {
+            missedQuestions.append(question)
+        }
+        if !recheckedIDs.contains(question.id), queue.count < baseCount + 2 {
+            recheckedIDs.insert(question.id)
+            queue.append(question)
+        }
+        if let stave = question.stave, appState.audiationLockEnabled {
+            AudioTheoryPlayer.shared.play(score: stave)
         }
     }
 
     private func advance() {
-        selectedIndex = nil
+        eliminatedIndices = []
+        solvedIndex = nil
+        hasRevealed = false
+        usedHint = false
         coaching = nil
-        chipFollowUpText = nil
-        showTeachCard = false
-        if currentIndex + 1 < questions.count {
+        activeExplanation = nil
+        if currentIndex + 1 < queue.count {
             currentIndex += 1
         } else {
-            isFinished = true
+            let before = initialReadiness ?? appState.readiness
+            let after = appState.readiness
+            sessionRecord = appState.recordSession(
+                correctCount: firstTryCorrectCount,
+                totalCount: baseCount,
+                before: before,
+                after: after
+            )
         }
     }
-}
 
-private struct FlowLayoutChips: View {
-    let chips: [String]
-    let onTap: (String) -> Void
-
-    var body: some View {
-        ChromaticlyFlowLayout(spacing: 8) {
-            ForEach(chips, id: \.self) { chip in
-                Button {
-                    onTap(chip)
-                } label: {
-                    Text(chip)
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(ChromaticlyColor.inkPrimary)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .background(ChromaticlyColor.alabasterCanvas, in: Capsule())
-                        .overlay(Capsule().strokeBorder(ChromaticlyColor.hairline, lineWidth: 1))
-                }
-                .buttonStyle(.plain)
-            }
-        }
+    private func startMissedReview() {
+        let retry = missedQuestions
+        missedQuestions = []
+        recheckedIDs = []
+        queue = retry
+        baseCount = retry.count
+        currentIndex = 0
+        firstTryCorrectCount = 0
+        stepOutcomes = []
+        sessionRecord = nil
+        initialReadiness = appState.readiness
     }
 }
