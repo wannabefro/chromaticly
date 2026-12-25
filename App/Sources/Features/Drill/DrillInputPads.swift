@@ -99,6 +99,7 @@ struct CleanChoicePad: View {
         }
         .buttonStyle(.plain)
         .disabled(isEliminated || revealDisabled)
+        .transaction { $0.animation = nil }
     }
 }
 
@@ -192,6 +193,8 @@ struct TactileNoteEntryPad: View {
                 .opacity(selectedIndex == nil ? 0.45 : 1.0)
             }
         }
+        .animation(nil, value: eliminatedIndices)
+        .animation(nil, value: solvedIndex)
     }
 }
 
@@ -289,6 +292,7 @@ struct BeatGroupingPad: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(isEliminated || revealDisabled)
+                .transaction { $0.animation = nil }
             }
         }
     }

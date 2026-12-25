@@ -19,6 +19,7 @@ public struct ActiveDrillView: View {
     @State private var hasRevealed = false
     @State private var usedHint = false
     @State private var coaching: SocraticCoachingResponse?
+    @State private var coachingTask: Task<Void, Never>?
     @State private var activeExplanation: String?
     @State private var activeHighlightNoteIndex: Int?
     @State private var stepOutcomes: [StepOutcome] = []
@@ -107,6 +108,10 @@ public struct ActiveDrillView: View {
                 initialReadiness = appState.readiness
             }
         }
+        .onDisappear {
+            coachingTask?.cancel()
+            coachingTask = nil
+        }
     }
 
     private func drillBody(for rawQuestion: ExerciseQuestion) -> some View {
@@ -130,7 +135,6 @@ public struct ActiveDrillView: View {
                             ) {
                                 revealAnswer(for: question)
                             }
-                            .transition(.opacity)
                         }
 
                         if question.interactionMode == .noteLetterProduction {
@@ -163,6 +167,8 @@ public struct ActiveDrillView: View {
                             }
                         }
                     }
+                    .animation(nil, value: eliminatedIndices)
+                    .animation(nil, value: coaching?.prompt)
                 }
                 .id(question.id)
             }
@@ -308,12 +314,42 @@ public struct ActiveDrillView: View {
         return ChromaticlyColor.hairline
     }
 
+    private func requestCoaching(
+        for diag: DiagnosticPayload,
+        question: ExerciseQuestion,
+        includeSubmittedAnswer: Bool
+    ) {
+        coachingTask?.cancel()
+        let expectedID = question.id
+        coaching = SocraticCoachingResponse(
+            headline: "Take a closer look",
+            prompt: diag.socraticPrompt,
+            chips: diag.reasoningChips,
+            usedAppleIntelligence: false
+        )
+        coachingTask = Task {
+            let response = await coachingEngine.coach(
+                for: diag,
+                questionPrompt: question.prompt,
+                includeSubmittedAnswer: includeSubmittedAnswer
+            )
+            guard !Task.isCancelled else { return }
+            guard currentIndex < queue.count,
+                  queue[currentIndex].id == expectedID,
+                  solvedIndex == nil,
+                  !hasRevealed
+            else { return }
+            coaching = response
+        }
+    }
+
     private func triggerHint(for question: ExerciseQuestion) {
         ChromaticlyHaptics.tap()
         usedHint = true
         let fallbackDiag = question.diagnosticsByOption.values.first
         activeHighlightNoteIndex = fallbackDiag?.highlightNoteIndex
         guard let diag = fallbackDiag else {
+            coachingTask?.cancel()
             coaching = SocraticCoachingResponse(
                 headline: "Take a closer look",
                 prompt: "Check the clef, key signature, and accidentals on the stave before choosing.",
@@ -322,21 +358,15 @@ public struct ActiveDrillView: View {
             )
             return
         }
-        coaching = SocraticCoachingResponse(
-            headline: "Take a closer look",
-            prompt: diag.socraticPrompt,
-            chips: diag.reasoningChips,
-            usedAppleIntelligence: false
-        )
-        Task {
-            coaching = await coachingEngine.coach(for: diag)
-        }
+        requestCoaching(for: diag, question: question, includeSubmittedAnswer: false)
     }
 
     private func submitAnswer(_ idx: Int, for question: ExerciseQuestion) {
         let isCorrect = idx == question.correctIndex
 
         if isCorrect {
+            coachingTask?.cancel()
+            coachingTask = nil
             ChromaticlyHaptics.success()
             let cleanFirstTry = eliminatedIndices.isEmpty && !usedHint
             let hadWrongGuess = !eliminatedIndices.isEmpty
@@ -357,27 +387,25 @@ public struct ActiveDrillView: View {
 
         // True Socratic Retry: 1st miss dims only that option and keeps remaining choices live.
         ChromaticlyHaptics.retry()
-        eliminatedIndices.insert(idx)
-        lastWrongIndex = idx
-        if eliminatedIndices.count == 1 {
-            if let diag = question.diagnostic(forSelectedIndex: idx) {
-                activeHighlightNoteIndex = diag.highlightNoteIndex
-                coaching = SocraticCoachingResponse(
-                    headline: "Take a closer look",
-                    prompt: diag.socraticPrompt,
-                    chips: diag.reasoningChips,
-                    usedAppleIntelligence: false
-                )
-                Task {
-                    coaching = await coachingEngine.coach(for: diag)
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            eliminatedIndices.insert(idx)
+            lastWrongIndex = idx
+            if eliminatedIndices.count == 1 {
+                if let diag = question.diagnostic(forSelectedIndex: idx) {
+                    activeHighlightNoteIndex = diag.highlightNoteIndex
+                    requestCoaching(for: diag, question: question, includeSubmittedAnswer: true)
                 }
+            } else {
+                revealAnswer(for: question)
             }
-        } else {
-            revealAnswer(for: question)
         }
     }
 
     private func revealAnswer(for question: ExerciseQuestion) {
+        coachingTask?.cancel()
+        coachingTask = nil
         hasRevealed = true
         stepOutcomes.append(.missed)
         appState.recordAnswer(question: question, wasCorrect: false, usedHint: usedHint)
@@ -395,6 +423,8 @@ public struct ActiveDrillView: View {
     }
 
     private func advance() {
+        coachingTask?.cancel()
+        coachingTask = nil
         eliminatedIndices = []
         lastWrongIndex = nil
         solvedIndex = nil
@@ -418,6 +448,8 @@ public struct ActiveDrillView: View {
     }
 
     private func startMissedReview() {
+        coachingTask?.cancel()
+        coachingTask = nil
         let retry = missedQuestions
         missedQuestions = []
         recheckedIDs = []

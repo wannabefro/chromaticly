@@ -23,18 +23,22 @@ public struct SocraticCoachingResponse: Sendable, Equatable {
 @available(iOS 26.0, macOS 26.0, *)
 @Generable
 private struct GeneratedSocraticHint {
-    @Guide(description: "Two short encouraging sentences guiding the student to spot their mistake without giving away the answer letter.")
+    @Guide(description: "One or two short encouraging sentences (max 32 words) rephrasing the provided Socratic clue without naming any note, accidental, interval, chord, Roman numeral, time signature, or answer choice.")
     var socraticPrompt: String
 }
 #endif
 
 /// Tiered Apple Intelligence narrator grounded strictly on `DiagnosticPayload`.
-/// Tier 1: On-device `SystemLanguageModel.default` with @Generable.
-/// Tier 3: Instant deterministic fallback for A16 iPads, under-13 Child Accounts, or Screen Time locks.
+/// Tier 1: On-device `SystemLanguageModel.default` with @Generable + strict input isolation + spoiler guard.
+/// Tier 3: Instant deterministic fallback for A16 iPads, under-13 Child Accounts, Screen Time locks, or rejected outputs.
 public actor CoachingEngine {
     public init() {}
 
-    public func coach(for diagnostic: DiagnosticPayload) async -> SocraticCoachingResponse {
+    public func coach(
+        for diagnostic: DiagnosticPayload,
+        questionPrompt: String = "",
+        includeSubmittedAnswer: Bool = true
+    ) async -> SocraticCoachingResponse {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, macOS 26.0, *) {
             let model = SystemLanguageModel.default
@@ -43,23 +47,37 @@ public actor CoachingEngine {
                     let session = LanguageModelSession(
                         instructions: """
                         You are a calm, encouraging ABRSM Grade 5 music theory tutor.
-                        Never invent musical facts or contradict the diagnostic payload.
-                        Keep your response to 1-2 crisp sentences that help the student notice the musical clue themselves.
+                        Rephrase the provided ground-truth Socratic guidance in 1-2 short sentences (maximum 32 words).
+                        Never state, hint at, or suggest specific note names, accidentals, intervals, chord names, Roman numerals, time signatures, or answer choices.
+                        Never invent musical facts beyond the provided Socratic guidance.
                         """
                     )
-                    let userPrompt = """
-                    Section: \(diagnostic.section.title)
-                    Error type: \(diagnostic.errorCategory.rawValue)
-                    Student answered: \(diagnostic.submittedAnswer)
-                    Correct answer: \(diagnostic.expectedAnswer)
-                    Theory clue: \(diagnostic.deterministicExplanation)
-                    """
+                    let nonRevealChips = diagnostic.reasoningChips
+                        .filter { !$0.lowercased().contains("walk me through") }
+                        .joined(separator: "; ")
+                    var lines: [String] = [
+                        "Section: \(diagnostic.section.title)",
+                        "Error type: \(diagnostic.errorCategory.rawValue)",
+                        "Ground-truth Socratic guidance: \(diagnostic.socraticPrompt)",
+                    ]
+                    if includeSubmittedAnswer && !diagnostic.submittedAnswer.isEmpty {
+                        lines.append("Wrong choice already ruled out: \(diagnostic.submittedAnswer)")
+                    }
+                    if !nonRevealChips.isEmpty {
+                        lines.append("Reasoning steps: \(nonRevealChips)")
+                    }
+                    let userPrompt = lines.joined(separator: "\n")
                     let response = try await session.respond(to: userPrompt, generating: GeneratedSocraticHint.self)
+                    let guarded = SocraticSpoilerGuard.sanitizedOrFallback(
+                        response.content.socraticPrompt,
+                        for: diagnostic,
+                        questionPrompt: questionPrompt
+                    )
                     return SocraticCoachingResponse(
                         headline: "Take a closer look",
-                        prompt: response.content.socraticPrompt,
+                        prompt: guarded.prompt,
                         chips: diagnostic.reasoningChips,
-                        usedAppleIntelligence: true
+                        usedAppleIntelligence: guarded.usedCandidate
                     )
                 } catch {
                     // Fall through cleanly to Tier 3 deterministic fallback

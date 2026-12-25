@@ -437,13 +437,27 @@ public struct SectionGlyphBadge: View {
 
             switch section {
             case .keysAndScales:
-                Text(SMuFLGlyph.accidentalSharp)
-                    .font(BravuraFontLoader.font(size: 22))
-                    .foregroundStyle(tint)
+                Canvas { context, canvasSize in
+                    context.draw(
+                        Text(SMuFLGlyph.accidentalSharp)
+                            .font(BravuraFontLoader.font(size: 22))
+                            .foregroundStyle(tint),
+                        at: CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2),
+                        anchor: .center
+                    )
+                }
+                .frame(width: 32, height: 32)
             case .pitchAndTransposition:
-                Text(SMuFLGlyph.cClef)
-                    .font(BravuraFontLoader.font(size: 16))
-                    .foregroundStyle(tint)
+                Canvas { context, canvasSize in
+                    context.draw(
+                        Text(SMuFLGlyph.cClef)
+                            .font(BravuraFontLoader.font(size: 16))
+                            .foregroundStyle(tint),
+                        at: CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2),
+                        anchor: .center
+                    )
+                }
+                .frame(width: 32, height: 32)
             case .rhythm:
                 Image(systemName: ChromaticlyIcon.labMeter)
                     .font(.system(size: 14, weight: .semibold))

@@ -67,9 +67,15 @@ public struct LabIconView: View {
             .overlay {
                 switch lab {
                 case .clefs:
-                    Text(SMuFLGlyph.cClef)
-                        .font(BravuraFontLoader.font(size: size * 0.92))
-                        .foregroundStyle(tint)
+                    Canvas { context, canvasSize in
+                        context.draw(
+                            Text(SMuFLGlyph.cClef)
+                                .font(BravuraFontLoader.font(size: size * 0.92))
+                                .foregroundStyle(tint),
+                            at: CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2),
+                            anchor: .center
+                        )
+                    }
                 case .transpose:
                     Image(systemName: ChromaticlyIcon.labTranspose)
                         .font(.system(size: size * 0.82, weight: .semibold))
