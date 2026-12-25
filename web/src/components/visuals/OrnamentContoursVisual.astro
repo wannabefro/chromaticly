@@ -1,11 +1,11 @@
 ---
 const ORNAMENTS = [
-  { name: "Trill (tr)", cue: "Letters tr (+ wavy line)", seq: "C–D–C–D–C–D", abc: "X:1\nL:1/2\nK:C\n!trill!G2 |]", path: "M 8 34 L 22 14 L 36 34 L 50 14 L 64 34 L 78 14 L 92 34 L 112 34", notes: [261.63, 293.66, 261.63, 293.66, 261.63, 293.66, 261.63], stepMs: 78, color: "#1E4FD6" },
-  { name: "Turn", cue: "Horizontal S-curve", seq: "D–C–B–C", abc: "X:1\nL:1/2\nK:C\n!turn!G2 |]", path: "M 10 14 C 24 14, 28 32, 42 32 C 56 32, 60 50, 76 50 C 90 50, 96 32, 112 32", notes: [293.66, 261.63, 246.94, 261.63], stepMs: 115, color: "#A65F07" },
-  { name: "Upper Mordent", cue: "Zig-zag (no slash)", seq: "C–D–C", abc: "X:1\nL:1/2\nK:C\n!uppermordent!G2 |]", path: "M 10 34 L 34 34 L 48 14 L 62 34 L 112 34", notes: [261.63, 293.66, 261.63], stepMs: 90, color: "#2E6F4E" },
-  { name: "Lower Mordent", cue: "Zig-zag WITH slash", seq: "C–B–C", abc: "X:1\nL:1/2\nK:C\n!lowermordent!G2 |]", path: "M 10 30 L 34 30 L 48 52 L 62 30 L 112 30", notes: [261.63, 246.94, 261.63], stepMs: 90, color: "#1E4FD6" },
-  { name: "Acciaccatura", cue: "Small grace note, slashed", seq: "Quick B → C", abc: "X:1\nL:1/2\nK:C\n{/F}G2 |]", path: "M 18 52 L 32 30 L 112 30", notes: [246.94, 261.63], stepMs: 55, color: "#A65F07" },
-  { name: "Appoggiatura", cue: "Small note, NO slash", seq: "Leaning D → C", abc: "X:1\nL:1/2\nK:C\n{A}G2 |]", path: "M 10 14 L 58 14 L 64 32 L 112 32", notes: [293.66, 261.63], stepMs: 280, color: "#2E6F4E" },
+  { name: "Trill (tr)", cue: "Letters tr (+ wavy line)", seq: "C–D–C–D–C–D", abc: "X:1\nL:1/2\nK:C\n%%stretchlast 1\n!trill!c2 |]", path: "M 8 34 L 22 14 L 36 34 L 50 14 L 64 34 L 78 14 L 92 34 L 112 34", notes: [261.63, 293.66, 261.63, 293.66, 261.63, 293.66, 261.63], stepMs: 78, color: "#1E4FD6" },
+  { name: "Turn", cue: "Horizontal S-curve", seq: "D–C–B–C", abc: "X:1\nL:1/2\nK:C\n%%stretchlast 1\n!turn!c2 |]", path: "M 10 14 C 24 14, 28 32, 42 32 C 56 32, 60 50, 76 50 C 90 50, 96 32, 112 32", notes: [293.66, 261.63, 246.94, 261.63], stepMs: 115, color: "#A65F07" },
+  { name: "Upper Mordent", cue: "Zig-zag (no slash)", seq: "C–D–C", abc: "X:1\nL:1/2\nK:C\n%%stretchlast 1\n!uppermordent!c2 |]", path: "M 10 34 L 34 34 L 48 14 L 62 34 L 112 34", notes: [261.63, 293.66, 261.63], stepMs: 90, color: "#2E6F4E" },
+  { name: "Lower Mordent", cue: "Zig-zag WITH slash", seq: "C–B–C", abc: "X:1\nL:1/2\nK:C\n%%stretchlast 1\n!lowermordent!c2 |]", path: "M 10 30 L 34 30 L 48 52 L 62 30 L 112 30", notes: [261.63, 246.94, 261.63], stepMs: 90, color: "#1E4FD6" },
+  { name: "Acciaccatura", cue: "Small grace note, slashed", seq: "Quick B → C", abc: "X:1\nL:1/2\nK:C\n%%stretchlast 1\n{/B}c2 |]", path: "M 18 52 L 32 30 L 112 30", notes: [246.94, 261.63], stepMs: 55, color: "#A65F07" },
+  { name: "Appoggiatura", cue: "Small note, NO slash", seq: "Leaning D → C", abc: "X:1\nL:1/2\nK:C\n%%stretchlast 1\n{d}c2 |]", path: "M 10 14 L 58 14 L 64 32 L 112 32", notes: [293.66, 261.63], stepMs: 280, color: "#2E6F4E" },
 ];
 ---
 <div class="visual-stage" data-ornament-widget>

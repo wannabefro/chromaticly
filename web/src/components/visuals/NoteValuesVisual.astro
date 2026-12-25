@@ -1,12 +1,12 @@
 ---
 const VALUES = [
-  { id: "breve", uk: "Breve", us: "Double whole note", beats: "8 beats", grade: "G4", abc: "X:1\nM:4/2\nL:1/1\nK:C\nA2 z2 |]", rule: "Rest fills the entire 3rd space between lines 3 & 4." },
-  { id: "semibreve", uk: "Semibreve", us: "Whole note", beats: "4 beats", grade: "G1", abc: "X:1\nL:1/4\nK:C\nA4 z4 |]", rule: "Rest hangs BELOW line 4. Also used for any whole-bar silence." },
-  { id: "minim", uk: "Minim", us: "Half note", beats: "2 beats", grade: "G1", abc: "X:1\nL:1/4\nK:C\nA2 z2 |]", rule: "Rest sits ON TOP of line 3 (remember: Minim = Mounts)." },
-  { id: "crotchet", uk: "Crotchet", us: "Quarter note", beats: "1 beat", grade: "G1", abc: "X:1\nL:1/4\nK:C\nA z |]", rule: "Standard beat unit in 2/4, 3/4, 4/4, and 5/4." },
-  { id: "quaver", uk: "Quaver", us: "Eighth note", beats: "½ beat", grade: "G1", abc: "X:1\nL:1/8\nK:C\nA z |]", rule: "1 flag/beam; 3 quavers make 1 dotted-crotchet beat in 6/8." },
-  { id: "semiquaver", uk: "Semiquaver", us: "Sixteenth note", beats: "¼ beat", grade: "G1", abc: "X:1\nL:1/16\nK:C\nA z |]", rule: "2 flags/beams; 4 equal one crotchet beat." },
-  { id: "demisemiquaver", uk: "Demisemiquaver", us: "Thirty-second note", beats: "⅛ beat", grade: "G3", abc: "X:1\nL:1/32\nK:C\nA z |]", rule: "3 flags/beams; 8 equal one crotchet beat." },
+  { id: "breve", uk: "Breve", us: "Double whole note", beats: "8 beats", grade: "G4", abc: "X:1\nM:none\nL:1/1\nK:C\n%%stretchlast 1\nA2 x z2 |]", rule: "Rest fills the entire 3rd space between lines 3 & 4." },
+  { id: "semibreve", uk: "Semibreve", us: "Whole note", beats: "4 beats", grade: "G1", abc: "X:1\nL:1/4\nK:C\n%%stretchlast 1\nA4 x2 z4 |]", rule: "Rest hangs BELOW line 4. Also used for any whole-bar silence." },
+  { id: "minim", uk: "Minim", us: "Half note", beats: "2 beats", grade: "G1", abc: "X:1\nL:1/4\nK:C\n%%stretchlast 1\nA2 x2 z2 |]", rule: "Rest sits ON TOP of line 3 (remember: Minim = Mounts)." },
+  { id: "crotchet", uk: "Crotchet", us: "Quarter note", beats: "1 beat", grade: "G1", abc: "X:1\nL:1/4\nK:C\n%%stretchlast 1\nA x z x |]", rule: "Standard beat unit in 2/4, 3/4, 4/4, and 5/4." },
+  { id: "quaver", uk: "Quaver", us: "Eighth note", beats: "½ beat", grade: "G1", abc: "X:1\nL:1/8\nK:C\n%%stretchlast 1\nA x3 z x3 |]", rule: "1 flag/beam; 3 quavers make 1 dotted-crotchet beat in 6/8." },
+  { id: "semiquaver", uk: "Semiquaver", us: "Sixteenth note", beats: "¼ beat", grade: "G1", abc: "X:1\nL:1/16\nK:C\n%%stretchlast 1\nA x6 z x6 |]", rule: "2 flags/beams; 4 equal one crotchet beat." },
+  { id: "demisemiquaver", uk: "Demisemiquaver", us: "Thirty-second note", beats: "⅛ beat", grade: "G3", abc: "X:1\nL:1/32\nK:C\n%%stretchlast 1\nA x12 z x12 |]", rule: "3 flags/beams; 8 equal one crotchet beat." },
 ];
 ---
 <div class="nv-list">

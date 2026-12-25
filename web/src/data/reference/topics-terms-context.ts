@@ -121,7 +121,7 @@ export const TERMS_CONTEXT_TOPICS: ReferenceTopic[] = [
     sections: [
       {
         id: "orchestra",
-        heading: "Orchestral Instruments Table (Families, Sound & Clefs)",
+        heading: "Orchestral Instruments by Family (Sound, Clefs & Transposition)",
         tables: [
           {
             caption: "All Key ABRSM Grades 4–5 Instruments",

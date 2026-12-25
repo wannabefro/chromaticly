@@ -346,7 +346,7 @@ export const PITCH_TOPICS: ReferenceTopic[] = [
         id: "four-clefs",
         heading: "All Four Clefs — Lines, Spaces & Landmarks",
         paragraphs: [
-          "Read each stave directly: cobalt badges sit ON the five lines, sage badges sit IN the four spaces, and the solid cobalt line marks each clef's fixed anchor pitch.",
+          "Read each stave directly: Bar 1 lays out all five line notes ascending from bottom to top, and Bar 2 lays out all four space notes.",
         ],
         customBlock: "clef-cheat-sheet",
       },
