@@ -141,4 +141,46 @@ struct MusicTheoryCoreTests {
             to: Pitch(letter: .c, accidental: .natural, octave: 4)
         ) == "Augmented unison")
     }
+
+    @Test("TerminologyStandard localizes UK terms to US terms without touching substrings like baritone")
+    func terminologyLocalization() {
+        #expect(TerminologyStandard.us.localize("Dotted crotchet rest") == "Dotted quarter rest")
+        #expect(TerminologyStandard.us.localize("Which single rest completes this bar of 6/8?") == "Which single rest completes this measure of 6/8?")
+        #expect(TerminologyStandard.us.localize("baritone voice and barline in two bars") == "baritone voice and bar line in two measures")
+        #expect(TerminologyStandard.us.localize("Four semiquavers equal one crotchet.") == "Four sixteenth notes equal one quarter note.")
+        #expect(TerminologyStandard.uk.localize("Dotted crotchet rest") == "Dotted crotchet rest")
+    }
+
+    @Test("ExerciseQuestion.applying(terminology: .us) localizes copy and keeps correctIndex intact")
+    func questionTerminologyAndBaseExplanation() {
+        let q = Grade5QuestionGenerator.generate(forAtomID: "bar_completion:6/8", seed: 4)
+        let us = q.applying(terminology: .us)
+        #expect(us.correctIndex == q.correctIndex)
+        #expect(!us.prompt.localizedCaseInsensitiveContains(" bar "))
+        #expect(us.prompt.localizedCaseInsensitiveContains("measure"))
+        #expect(!us.options.contains { $0.localizedCaseInsensitiveContains("crotchet") || $0.localizedCaseInsensitiveContains("quaver") })
+
+        let keyQ = Grade5QuestionGenerator.generate(forAtomID: "key_sig:A_major", seed: 1)
+        #expect(keyQ.baseExplanation.contains("A major"))
+        #expect(!keyQ.baseExplanation.contains("also has"))
+    }
+
+    @Test("Grade 5 intervals include keyed staves across seeds")
+    func keyedIntervalsPresent() {
+        let keyedCount = (UInt64(1)...UInt64(60)).filter { seed in
+            Grade5QuestionGenerator.generate(section: .intervals, grade: .grade5, seed: seed).stave?.keySignature != nil
+        }.count
+        #expect(keyedCount > 10)
+    }
+
+    @Test("Cadence diagnostic highlights chord 1 for perfect/plagal and chord 2 for imperfect")
+    func cadenceDiagnosticHighlight() {
+        let plagal = Grade5QuestionGenerator.generate(forAtomID: "cadence:plagal", seed: 1)
+        #expect(plagal.diagnosticsByOption.values.first?.highlightNoteIndex == 0)
+        if let perfectIdx = plagal.options.firstIndex(of: "Perfect cadence") {
+            #expect(plagal.diagnostic(forSelectedIndex: perfectIdx)?.deterministicExplanation.contains("first chord") == true)
+        }
+        let imperfect = Grade5QuestionGenerator.generate(forAtomID: "cadence:imperfect", seed: 1)
+        #expect(imperfect.diagnosticsByOption.values.first?.highlightNoteIndex == 1)
+    }
 }

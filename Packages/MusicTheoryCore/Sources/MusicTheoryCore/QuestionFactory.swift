@@ -111,6 +111,7 @@ enum QuestionFactory {
             confusableGroupID: confusableGroupID,
             isFoundationRepair: foundation,
             pedagogicalReason: reason,
+            explanation: feedback.explanation,
             diagnosticsByOption: diagnostics
         )
     }

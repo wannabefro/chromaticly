@@ -113,7 +113,16 @@ extension Grade5QuestionGenerator {
                 explanation: explanation,
                 socratic: "Name each chord's root as a degree of \(key.displayName). Which chord does the phrase end on?",
                 chips: ["Name the final chord", "Name the first chord", "Walk me through it"],
-                highlightNoteIndex: 1
+                perOption: { opt in
+                    if (type == .plagal && opt == CadenceType.perfect.label) || (type == .perfect && opt == CadenceType.plagal.label) {
+                        return "Both perfect and plagal cadences end on the tonic — check the first chord. \(explanation)"
+                    }
+                    if opt == "Interrupted cadence" {
+                        return "An interrupted cadence (V–VI) isn't on the Grade 5 syllabus. \(explanation)"
+                    }
+                    return nil
+                },
+                highlightNoteIndex: type == .imperfect ? 1 : 0
             ),
             confusableGroupID: "cadences_perfect_plagal_imperfect",
             reason: ctx.reason

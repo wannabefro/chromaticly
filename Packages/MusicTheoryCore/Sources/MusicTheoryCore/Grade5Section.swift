@@ -129,4 +129,65 @@ public enum TerminologyStandard: String, Codable, CaseIterable, Sendable {
         default: return ukName
         }
     }
+
+    private static let usReplacements: [(regex: NSRegularExpression, replacement: String)] = {
+        let pairs: [(String, String)] = [
+            (#"\bdemisemiquaver rests\b"#, "thirty-second rests"),
+            (#"\bdemisemiquaver rest\b"#, "thirty-second rest"),
+            (#"\bsemiquaver rests\b"#, "sixteenth rests"),
+            (#"\bsemiquaver rest\b"#, "sixteenth rest"),
+            (#"\bquaver rests\b"#, "eighth rests"),
+            (#"\bquaver rest\b"#, "eighth rest"),
+            (#"\bcrotchet rests\b"#, "quarter rests"),
+            (#"\bcrotchet rest\b"#, "quarter rest"),
+            (#"\bminim rests\b"#, "half rests"),
+            (#"\bminim rest\b"#, "half rest"),
+            (#"\bsemibreve rests\b"#, "whole rests"),
+            (#"\bsemibreve rest\b"#, "whole rest"),
+            (#"\bdemisemiquavers\b"#, "thirty-second notes"),
+            (#"\bdemisemiquaver\b"#, "thirty-second note"),
+            (#"\bsemiquavers\b"#, "sixteenth notes"),
+            (#"\bsemiquaver\b"#, "sixteenth note"),
+            (#"\bquavers\b"#, "eighth notes"),
+            (#"\bquaver\b"#, "eighth note"),
+            (#"\bcrotchets\b"#, "quarter notes"),
+            (#"\bcrotchet\b"#, "quarter note"),
+            (#"\bminims\b"#, "half notes"),
+            (#"\bminim\b"#, "half note"),
+            (#"\bsemibreves\b"#, "whole notes"),
+            (#"\bsemibreve\b"#, "whole note"),
+            (#"\bbreves\b"#, "double whole notes"),
+            (#"\bbreve\b"#, "double whole note"),
+            (#"\bbarlines\b"#, "bar lines"),
+            (#"\bbarline\b"#, "bar line"),
+            (#"\bbars\b"#, "measures"),
+            (#"\bbar\b(?!\s+lines?\b)"#, "measure"),
+        ]
+        return pairs.compactMap { pattern, rep in
+            (try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive])).map { ($0, rep) }
+        }
+    }()
+
+    public func localize(_ text: String) -> String {
+        guard self == .us, !text.isEmpty else { return text }
+        var output = text
+        for (regex, replacement) in Self.usReplacements {
+            let ns = output as NSString
+            let matches = regex.matches(in: output, range: NSRange(location: 0, length: ns.length))
+            guard !matches.isEmpty else { continue }
+            var mutable = output
+            for match in matches.reversed() {
+                guard let range = Range(match.range, in: mutable) else { continue }
+                let matched = mutable[range]
+                let rep: String = if matched.first?.isUppercase == true {
+                    replacement.prefix(1).uppercased() + replacement.dropFirst()
+                } else {
+                    replacement
+                }
+                mutable.replaceSubrange(range, with: rep)
+            }
+            output = mutable
+        }
+        return output
+    }
 }

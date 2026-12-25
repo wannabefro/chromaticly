@@ -25,7 +25,7 @@ public struct MockExamPaper: Codable, Sendable, Identifiable {
     }
 
     /// Builds an exact 75-mark mock exam (15 Keys & Scales + 6 × 10 marks) for the given grade, with no repeated questions.
-    public static func build(grade: ExamGrade = .grade5, seed: UInt64) -> MockExamPaper {
+    public static func build(grade: ExamGrade = .grade5, seed: UInt64, terminology: TerminologyStandard = .uk) -> MockExamPaper {
         struct Fingerprint: Hashable {
             let prompt: String
             let answer: String
@@ -43,7 +43,7 @@ public struct MockExamPaper: Codable, Sendable, Identifiable {
                     question = Grade5QuestionGenerator.generate(section: section, grade: grade, seed: qSeed &+ UInt64(attempt) &* 840_000)
                 }
                 seen.insert(Fingerprint(prompt: question.prompt, answer: question.correctAnswer, stave: question.stave))
-                questions.append(question)
+                questions.append(question.applying(terminology: terminology))
                 offset += 1
             }
         }

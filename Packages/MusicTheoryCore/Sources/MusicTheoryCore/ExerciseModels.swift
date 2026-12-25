@@ -153,6 +153,7 @@ public struct ExerciseQuestion: Codable, Hashable, Sendable, Identifiable {
     public let confusableGroupID: String?
     public let isFoundationRepair: Bool
     public let pedagogicalReason: String?
+    public let explanation: String?
     /// Precomputed deterministic diagnostic per distractor index.
     public let diagnosticsByOption: [Int: DiagnosticPayload]
 
@@ -168,6 +169,7 @@ public struct ExerciseQuestion: Codable, Hashable, Sendable, Identifiable {
         confusableGroupID: String? = nil,
         isFoundationRepair: Bool = false,
         pedagogicalReason: String? = nil,
+        explanation: String? = nil,
         diagnosticsByOption: [Int: DiagnosticPayload]
     ) {
         self.id = id
@@ -181,7 +183,12 @@ public struct ExerciseQuestion: Codable, Hashable, Sendable, Identifiable {
         self.confusableGroupID = confusableGroupID
         self.isFoundationRepair = isFoundationRepair
         self.pedagogicalReason = pedagogicalReason
+        self.explanation = explanation
         self.diagnosticsByOption = diagnosticsByOption
+    }
+
+    public var baseExplanation: String {
+        explanation ?? diagnosticsByOption.values.first?.deterministicExplanation ?? ""
     }
 
     /// Same question under a new identity (used when Grades 1–4 reuse a Grade 5 builder).
@@ -189,7 +196,39 @@ public struct ExerciseQuestion: Codable, Hashable, Sendable, Identifiable {
         ExerciseQuestion(
             id: id, section: section, atomID: atomID, prompt: prompt, stave: stave, options: options,
             correctIndex: correctIndex, interactionMode: interactionMode, confusableGroupID: confusableGroupID,
-            isFoundationRepair: isFoundationRepair, pedagogicalReason: pedagogicalReason, diagnosticsByOption: diagnosticsByOption
+            isFoundationRepair: isFoundationRepair, pedagogicalReason: pedagogicalReason, explanation: explanation, diagnosticsByOption: diagnosticsByOption
+        )
+    }
+
+    public func applying(terminology: TerminologyStandard) -> ExerciseQuestion {
+        guard terminology == .us else { return self }
+        let localizedDiagnostics = diagnosticsByOption.mapValues { d in
+            DiagnosticPayload(
+                errorCategory: d.errorCategory,
+                section: d.section,
+                expectedAnswer: terminology.localize(d.expectedAnswer),
+                submittedAnswer: terminology.localize(d.submittedAnswer),
+                deterministicExplanation: terminology.localize(d.deterministicExplanation),
+                socraticPrompt: terminology.localize(d.socraticPrompt),
+                reasoningChips: d.reasoningChips.map { terminology.localize($0) },
+                highlightKeySigIndex: d.highlightKeySigIndex,
+                highlightNoteIndex: d.highlightNoteIndex
+            )
+        }
+        return ExerciseQuestion(
+            id: id,
+            section: section,
+            atomID: atomID,
+            prompt: terminology.localize(prompt),
+            stave: stave,
+            options: options.map { terminology.localize($0) },
+            correctIndex: correctIndex,
+            interactionMode: interactionMode,
+            confusableGroupID: confusableGroupID,
+            isFoundationRepair: isFoundationRepair,
+            pedagogicalReason: pedagogicalReason.map { terminology.localize($0) },
+            explanation: explanation.map { terminology.localize($0) },
+            diagnosticsByOption: localizedDiagnostics
         )
     }
 

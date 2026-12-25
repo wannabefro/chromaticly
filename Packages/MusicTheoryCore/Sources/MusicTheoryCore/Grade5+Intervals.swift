@@ -5,6 +5,10 @@ import Foundation
 extension Grade5QuestionGenerator {
     static func interval(_ ctx: GenContext, _ rng: inout SeededRNG, number requested: Int? = nil, clefs: [Clef]? = nil, maxNumber: Int = 15) -> ExerciseQuestion {
         let clef: Clef = rng.pick(clefs ?? (ctx.foundation ? [.treble] : Clef.allCases))
+        let useKeySig = !ctx.foundation && maxNumber >= 9 && rng.chance(0.4)
+        let keySig: KeySignature? = useKeySig
+            ? rng.pick(KeySignature.allGrade5Keys.filter { $0.accidentalsCount != 0 })
+            : nil
         var lower = Pitch(letter: .c, octave: 4), upper = Pitch(letter: .e, octave: 4)
         var number = 3, quality = "Major"
         var found = false
@@ -23,8 +27,12 @@ extension Grade5QuestionGenerator {
             guard range.lowerBound <= range.upperBound else { continue }
             let lowPos = rng.int(in: range)
             let natural = clef.pitch(atPosition: lowPos)
-            var acc: Accidental = ctx.foundation ? .natural : (rng.chance(0.6) ? .natural : rng.pick([.sharp, .flat]))
-            if (acc == .sharp && [.e, .b].contains(natural.letter)) || (acc == .flat && [.f, .c].contains(natural.letter)) { acc = .natural }
+            var acc: Accidental = if let keySig {
+                keySig.accidental(for: natural.letter)
+            } else {
+                ctx.foundation ? .natural : (rng.chance(0.6) ? .natural : rng.pick([.sharp, .flat]))
+            }
+            if keySig == nil && ((acc == .sharp && [.e, .b].contains(natural.letter)) || (acc == .flat && [.f, .c].contains(natural.letter))) { acc = .natural }
             let candidateLower = Pitch(letter: natural.letter, accidental: acc, octave: natural.octave)
             guard let semis = TheoryCalculator.semitones(quality: quality, number: number),
                   let candidateUpper = Pitch.spelled(midi: candidateLower.midiNumber + semis, onDiatonicStep: candidateLower.diatonicStep + span, allowDouble: false),
@@ -37,6 +45,7 @@ extension Grade5QuestionGenerator {
         }
         if !found { (lower, upper, number, quality) = (Pitch(letter: .c, octave: 4), Pitch(letter: .e, octave: 4), 3, "Major") }
 
+        let activeKeySig = found ? keySig : nil
         let expected = TheoryCalculator.intervalLabel(quality: quality, number: number)
         let sameNumber = TheoryCalculator.qualities(forNumber: number).filter { $0 != quality }
             .map { TheoryCalculator.intervalLabel(quality: $0, number: number) }
@@ -49,7 +58,8 @@ extension Grade5QuestionGenerator {
 
         let semitones = upper.midiNumber - lower.midiNumber
         let melodic = !ctx.foundation && rng.chance(0.3)
-        let explanation = "\(lower.displayName) up to \(upper.displayName) spans \(number) letter names and \(semitones) semitones, which makes a \(expected.lowercased())."
+        let keyNote = activeKeySig.map { " Remember the key signature of \($0.displayName)." } ?? ""
+        let explanation = "\(lower.displayName) up to \(upper.displayName) spans \(number) letter names and \(semitones) semitones, which makes a \(expected.lowercased()).\(keyNote)"
         let notes = melodic
             ? [StaveNote(pitches: [lower], duration: 2.0), StaveNote(pitches: [upper], duration: 2.0)]
             : [StaveNote(pitches: [lower, upper], duration: 4.0)]
@@ -58,15 +68,19 @@ extension Grade5QuestionGenerator {
             section: .intervals,
             atomID: number >= 9 ? "interval_compound:\(number)" : "interval_simple:\(number)",
             prompt: "Name this \(melodic ? "melodic" : "harmonic") interval in the \(clef.title.lowercased()) clef.",
-            stave: StaveScore(clef: clef, notes: notes),
+            stave: StaveScore(clef: clef, keySignature: activeKeySig, notes: notes),
             correct: expected,
             distractors: distractors,
             rng: &rng,
             feedback: .init(
                 category: .compoundIntervalArithmetic,
                 explanation: explanation,
-                socratic: "Read both notes in this clef first. Count the letter names for the number, then count semitones for the quality.",
-                chips: ["Count letter names", "Count semitones", "Walk me through it"],
+                socratic: activeKeySig != nil
+                    ? "Check the key signature first, then count letter names and semitones."
+                    : "Read both notes in this clef first. Count the letter names for the number, then count semitones for the quality.",
+                chips: activeKeySig != nil
+                    ? ["Check the key signature", "Count letter names", "Walk me through it"]
+                    : ["Count letter names", "Count semitones", "Walk me through it"],
                 perOption: { opt in
                     if opt == simpleEquivalent {
                         return "That's the simple version. The notes are more than an octave apart, so it's a compound interval. \(explanation)"
