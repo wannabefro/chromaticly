@@ -35,15 +35,91 @@ public struct StudyCardState: Codable, Sendable, Identifiable {
     }
 }
 
+public enum SectionProgressState: String, Codable, Sendable {
+    case notStarted
+    case building
+    case floorMet
+}
+
 public struct SectionReadiness: Codable, Sendable, Identifiable {
     public var id: Grade5Section { section }
     public let section: Grade5Section
     public let projectedMarks: Int
     public let maxMarks: Int
     public let masteryFloor: Int
+    public let attemptedAtoms: Int
+    public let targetAtoms: Int
+
+    public init(
+        section: Grade5Section,
+        projectedMarks: Int,
+        maxMarks: Int,
+        masteryFloor: Int,
+        attemptedAtoms: Int = 0,
+        targetAtoms: Int = 8
+    ) {
+        self.section = section
+        self.projectedMarks = projectedMarks
+        self.maxMarks = maxMarks
+        self.masteryFloor = masteryFloor
+        self.attemptedAtoms = attemptedAtoms
+        self.targetAtoms = targetAtoms
+    }
 
     public var isBelowFloor: Bool { projectedMarks < masteryFloor }
     public var fractionText: String { "\(projectedMarks) / \(maxMarks)" }
+    public var compactFractionText: String { "\(projectedMarks)/\(maxMarks)" }
+    public var state: SectionProgressState {
+        if attemptedAtoms == 0 { return .notStarted }
+        return projectedMarks >= masteryFloor ? .floorMet : .building
+    }
+}
+
+public struct SectionDelta: Codable, Sendable, Identifiable, Equatable {
+    public var id: Grade5Section { section }
+    public let section: Grade5Section
+    public let beforeMarks: Int
+    public let afterMarks: Int
+    public let maxMarks: Int
+
+    public var delta: Int { afterMarks - beforeMarks }
+
+    public init(section: Grade5Section, beforeMarks: Int, afterMarks: Int, maxMarks: Int) {
+        self.section = section
+        self.beforeMarks = beforeMarks
+        self.afterMarks = afterMarks
+        self.maxMarks = maxMarks
+    }
+}
+
+public struct StudySessionRecord: Codable, Sendable, Identifiable, Equatable {
+    public let id: UUID
+    public let completedAt: Date
+    public let correctCount: Int
+    public let totalCount: Int
+    public let readinessBefore: Int
+    public let readinessAfter: Int
+    public let sectionDeltas: [SectionDelta]
+
+    public var readinessDelta: Int { readinessAfter - readinessBefore }
+
+    public init(
+        id: UUID = UUID(),
+        completedAt: Date = Date(),
+        correctCount: Int,
+        totalCount: Int,
+        readinessBefore: Int,
+        readinessAfter: Int,
+        sectionDeltas: [SectionDelta]
+    ) {
+        self.id = id
+        self.completedAt = completedAt
+        self.correctCount = correctCount
+        self.totalCount = totalCount
+        self.readinessBefore = readinessBefore
+        self.readinessAfter = readinessAfter
+        self.sectionDeltas = sectionDeltas
+    }
 }
 
 public struct ReviewTarget: Codable, Hashable, Sendable, Identifiable {
@@ -74,6 +150,16 @@ public struct Grade5ReadinessSummary: Codable, Sendable {
     public let nextBandName: String?
     public let sections: [SectionReadiness]
     public let weakestSection: Grade5Section
+
+    public var calmStageTitle: String {
+        if projectedTotal == 0 { return "Ready" }
+        switch band {
+        case .belowPass: return "Building"
+        case .pass: return "Pass"
+        case .merit: return "Merit"
+        case .distinction: return "Distinction"
+        }
+    }
 }
 
 public final class StudyScheduler: @unchecked Sendable {
@@ -127,12 +213,12 @@ public final class StudyScheduler: @unchecked Sendable {
 
         for section in Grade5Section.dashboardOrder {
             let sectionCards = states.filter { $0.section == section }
+            let targetAtoms = max(1, min(8, CurriculumStore.shared.atomCount(for: section)))
             let projected: Int
             if sectionCards.isEmpty {
                 projected = 0
             } else {
-                let targetAtoms = Double(min(8, CurriculumStore.shared.atomCount(for: section)))
-                let coverage = min(1.0, Double(sectionCards.count) / max(1.0, targetAtoms))
+                let coverage = min(1.0, Double(sectionCards.count) / Double(targetAtoms))
                 let avgStrength = sectionCards.map { cardState -> Double in
                     let base = cardState.accuracy
                     // First-attempt single-rep mastery is discounted slightly until verified across spaced reps.
@@ -146,7 +232,9 @@ public final class StudyScheduler: @unchecked Sendable {
                     section: section,
                     projectedMarks: projected,
                     maxMarks: section.maxMarks,
-                    masteryFloor: section.masteryFloor
+                    masteryFloor: section.masteryFloor,
+                    attemptedAtoms: sectionCards.count,
+                    targetAtoms: targetAtoms
                 )
             )
         }

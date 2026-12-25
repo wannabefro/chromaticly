@@ -72,4 +72,37 @@ struct StudyEngineTests {
         #expect(after.correctCount == 1)
         #expect(after.card.due > now)
     }
+
+    @Test("SectionReadiness exposes 3 distinct states without flagging unstarted sections")
+    func threeStateSectionReadiness() {
+        let empty = SectionReadiness(section: .rhythm, projectedMarks: 0, maxMarks: 10, masteryFloor: 7, attemptedAtoms: 0, targetAtoms: 8)
+        let building = SectionReadiness(section: .rhythm, projectedMarks: 6, maxMarks: 10, masteryFloor: 7, attemptedAtoms: 3, targetAtoms: 8)
+        let met = SectionReadiness(section: .rhythm, projectedMarks: 7, maxMarks: 10, masteryFloor: 7, attemptedAtoms: 5, targetAtoms: 8)
+        #expect(empty.state == .notStarted)
+        #expect(building.state == .building)
+        #expect(met.state == .floorMet)
+    }
+
+    @Test("calmStageTitle uses calm stage labels across exact band boundaries")
+    func calmStageBoundaries() {
+        func stage(for score: Int) -> String {
+            Grade5ReadinessSummary(
+                projectedTotal: score,
+                maxTotal: 75,
+                band: ExamBand.forScore(score, outOf: 75),
+                marksToNextBand: 0,
+                nextBandName: nil,
+                sections: [],
+                weakestSection: .keysAndScales
+            ).calmStageTitle
+        }
+        #expect(stage(for: 0) == "Ready")
+        #expect(stage(for: 1) == "Building")
+        #expect(stage(for: 49) == "Building")
+        #expect(stage(for: 50) == "Pass")
+        #expect(stage(for: 59) == "Pass")
+        #expect(stage(for: 60) == "Merit")
+        #expect(stage(for: 64) == "Merit")
+        #expect(stage(for: 65) == "Distinction")
+    }
 }

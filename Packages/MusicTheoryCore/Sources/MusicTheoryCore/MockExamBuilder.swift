@@ -10,6 +10,20 @@ public struct MockExamPaper: Codable, Sendable, Identifiable {
 
     public var totalMarks: Int { questions.count }
 
+    public init(
+        id: String,
+        grade: ExamGrade,
+        seed: UInt64,
+        questions: [ExerciseQuestion],
+        durationSeconds: Int
+    ) {
+        self.id = id
+        self.grade = grade
+        self.seed = seed
+        self.questions = questions
+        self.durationSeconds = durationSeconds
+    }
+
     /// Builds an exact 75-mark mock exam (15 Keys & Scales + 6 × 10 marks) for the given grade, with no repeated questions.
     public static func build(grade: ExamGrade = .grade5, seed: UInt64) -> MockExamPaper {
         struct Fingerprint: Hashable {

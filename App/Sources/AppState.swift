@@ -33,6 +33,8 @@ public final class AppState {
     public let weeklySessionGoal: Int = 4
 
     public var cardStates: [StudyCardState]
+    public var sessionHistory: [StudySessionRecord]
+    public var mockResults: [MockExamResult]
     public var isGrade5Unlocked: Bool = false
 
     private let scheduler = StudyScheduler()
@@ -52,8 +54,21 @@ public final class AppState {
            let decoded = try? JSONDecoder().decode([StudyCardState].self, from: data) {
             self.cardStates = decoded
         } else {
-            // Empty honest initial state for new learners
             self.cardStates = []
+        }
+
+        if let data = UserDefaults.standard.data(forKey: "chromaticly.sessionHistory"),
+           let decoded = try? JSONDecoder().decode([StudySessionRecord].self, from: data) {
+            self.sessionHistory = decoded
+        } else {
+            self.sessionHistory = []
+        }
+
+        if let data = UserDefaults.standard.data(forKey: "chromaticly.mockResults"),
+           let decoded = try? JSONDecoder().decode([MockExamResult].self, from: data) {
+            self.mockResults = decoded
+        } else {
+            self.mockResults = []
         }
     }
 
@@ -98,6 +113,124 @@ public final class AppState {
         weeklySessionsCompleted = min(weeklySessionGoal, weeklySessionsCompleted + 1)
     }
 
+    @discardableResult
+    public func recordSession(
+        correctCount: Int,
+        totalCount: Int,
+        before: Grade5ReadinessSummary,
+        after: Grade5ReadinessSummary
+    ) -> StudySessionRecord {
+        let deltas = after.sections.compactMap { item -> SectionDelta? in
+            let prev = before.sections.first(where: { $0.section == item.section })?.projectedMarks ?? 0
+            return SectionDelta(
+                section: item.section,
+                beforeMarks: prev,
+                afterMarks: item.projectedMarks,
+                maxMarks: item.maxMarks
+            )
+        }
+        let record = StudySessionRecord(
+            correctCount: correctCount,
+            totalCount: totalCount,
+            readinessBefore: before.projectedTotal,
+            readinessAfter: after.projectedTotal,
+            sectionDeltas: deltas
+        )
+        sessionHistory.append(record)
+        if sessionHistory.count > 90 {
+            sessionHistory.removeFirst(sessionHistory.count - 90)
+        }
+        completeSession()
+        persistHistory()
+        return record
+    }
+
+    public func recordMockResult(_ result: MockExamResult) {
+        mockResults.append(result)
+        if mockResults.count > 30 {
+            mockResults.removeFirst(mockResults.count - 30)
+        }
+        if let data = try? JSONEncoder().encode(mockResults) {
+            UserDefaults.standard.set(data, forKey: "chromaticly.mockResults")
+        }
+    }
+
+    public var weeklyMarksDelta: Int {
+        let cutoff = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date()
+        return sessionHistory
+            .filter { $0.completedAt >= cutoff }
+            .reduce(0) { $0 + max(0, $1.readinessDelta) }
+    }
+
+    /// 0 = Monday ... 6 = Sunday for the current calendar week.
+    public var currentWeekActiveDayIndices: Set<Int> {
+        var cal = Calendar.current
+        cal.firstWeekday = 2
+        let now = Date()
+        guard let weekStart = cal.dateInterval(of: .weekOfYear, for: now)?.start else { return [] }
+        var active = Set<Int>()
+        for record in sessionHistory where record.completedAt >= weekStart {
+            let offset = cal.dateComponents([.day], from: weekStart, to: cal.startOfDay(for: record.completedAt)).day ?? -1
+            if (0...6).contains(offset) {
+                active.insert(offset)
+            }
+        }
+        return active
+    }
+
+    /// 28 entries ordered oldest -> today for the calm 4-week consistency grid.
+    public var last28DayActivity: [Bool] {
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: Date())
+        let practicedDays = Set(sessionHistory.map { cal.startOfDay(for: $0.completedAt) })
+        return (0..<28).reversed().map { daysAgo in
+            guard let day = cal.date(byAdding: .day, value: -daysAgo, to: today) else { return false }
+            return practicedDays.contains(day)
+        }
+    }
+
+    public var practicedAtomCount: Int {
+        cardStates.filter { $0.attempts > 0 }.count
+    }
+
+    public var totalConceptCount: Int {
+        max(1, CurriculumStore.shared.totalGrade5Atoms)
+    }
+
+    public func sectionTopicCounts(for section: Grade5Section) -> (done: Int, total: Int) {
+        let done = cardStates.filter { $0.section == section && $0.attempts > 0 }.count
+        let total = max(1, min(8, CurriculumStore.shared.atomCount(for: section)))
+        return (min(done, total), total)
+    }
+
+    public func lessonProgress(for lesson: Grade5Lesson) -> (done: Int, total: Int) {
+        let atomSet = Set(lesson.atoms)
+        let done = cardStates.filter { atomSet.contains($0.atomID) && $0.attempts > 0 }.count
+        return (min(done, lesson.atoms.count), max(1, lesson.atoms.count))
+    }
+
+    public func sessionPreviewPills(for plan: [ReviewTarget]) -> [String] {
+        var counts: [Grade5Section: Int] = [:]
+        var order: [Grade5Section] = []
+        for target in plan {
+            if counts[target.section] == nil { order.append(target.section) }
+            counts[target.section, default: 0] += 1
+        }
+        return order.prefix(3).map { section in
+            let n = counts[section] ?? 0
+            let short: String = switch section {
+            case .keysAndScales: "Keys"
+            case .pitchAndTransposition: "Pitch"
+            case .rhythm: "Rhythm"
+            case .intervals: "Intervals"
+            case .chordsAndCadences: "Chords"
+            case .termsAndSigns: "Terms"
+            case .musicInContext: "Context"
+            }
+            return "\(n) \(short)"
+        }
+    }
+
     public func smartReviewSections(count: Int = 8) -> [Grade5Section] {
         StudyScheduler.nextSmartReviewQueue(from: cardStates, count: count)
     }
@@ -113,6 +246,12 @@ public final class AppState {
     private func persistCards() {
         if let data = try? JSONEncoder().encode(cardStates) {
             UserDefaults.standard.set(data, forKey: "chromaticly.cardStates")
+        }
+    }
+
+    private func persistHistory() {
+        if let data = try? JSONEncoder().encode(sessionHistory) {
+            UserDefaults.standard.set(data, forKey: "chromaticly.sessionHistory")
         }
     }
 }
