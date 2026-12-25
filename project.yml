@@ -44,6 +44,9 @@ targets:
   Chromaticly:
     type: application
     platform: iOS
+    settings:
+      base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     sources:
       - path: App/Sources
       - path: App/Resources
