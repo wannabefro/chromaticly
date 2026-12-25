@@ -1,9 +1,9 @@
 # Chromaticly — ABRSM Grades 1–5 Music Theory Reference Compendium
 
 > Canonical, concise reference tables for ABRSM Music Theory Grades 1–5 (including the 75-mark, 2-hour Grade 5 Online exam). All content is original and aligned nominatively to the ABRSM syllabus.
-> Full interactive library: https://chromaticly.com/reference.html
-> Calculators & glossary: https://chromaticly.com/tools.html
-> Grade 5 exam format: https://chromaticly.com/grade-5-guide.html
+> Full interactive library: https://chromaticly.com/reference
+> Calculators & glossary: https://chromaticly.com/tools
+> Grade 5 exam format: https://chromaticly.com/grade-5-guide
 
 ## Grade 5 Online Exam Format (75 Marks, 2 Hours)
 - Pass: 50/75 (66.7%) — unlocks ABRSM Grades 6–8 Practical exams
@@ -12,7 +12,7 @@
 - Sections: Keys & Scales (15 marks), Rhythm (10), Pitch & Transposition (10), Intervals (10), Chords & Cadences (10), Terms, Signs & Instruments (10), Music in Context (10).
 
 ## Key Signatures (0–6 Sharps & Flats)
-Source: https://chromaticly.com/reference/key-signatures.html
+Source: https://chromaticly.com/reference/key-signatures
 - Order of sharps: F#, C#, G#, D#, A#, E#
 - Order of flats: Bb, Eb, Ab, Db, Gb, Cb
 
@@ -33,7 +33,7 @@ Source: https://chromaticly.com/reference/key-signatures.html
 | 6b | Gb | Eb | Db -> D natural |
 
 ## Scale Formulas & Technical Degree Names
-Source: https://chromaticly.com/reference/scales-and-scale-degrees.html
+Source: https://chromaticly.com/reference/scales-and-scale-degrees
 - Major: T-T-S-T-T-T-S
 - Harmonic minor (asc & desc): T-S-T-T-S-(T+S)-S (raise 7th)
 - Melodic minor asc: T-S-T-T-T-T-S (raise 6th & 7th); desc: natural minor
@@ -41,14 +41,14 @@ Source: https://chromaticly.com/reference/scales-and-scale-degrees.html
 - Technical degree names: 1 Tonic, 2 Supertonic, 3 Mediant, 4 Subdominant, 5 Dominant, 6 Submediant, 7 Leading note
 
 ## Clefs & Middle C (C4)
-Source: https://chromaticly.com/reference/clefs-treble-bass-alto-tenor.html
+Source: https://chromaticly.com/reference/clefs-treble-bass-alto-tenor
 - Treble (G clef): G4 on 2nd line; Middle C on 1st ledger line below.
 - Bass (F clef): F3 on 4th line; Middle C on 1st ledger line above.
 - Alto (C clef, Grade 4+): Middle C on 3rd (middle) line. Used by viola.
 - Tenor (C clef, Grade 5): Middle C on 4th line. Used by high cello, bassoon, trombone.
 
 ## Transposing Instruments
-Source: https://chromaticly.com/reference/transposing-instruments.html
+Source: https://chromaticly.com/reference/transposing-instruments
 - Golden rule: sounds lower -> write higher (transpose key signature first).
 - Clarinet / Trumpet in Bb: sounds Major 2nd lower (write Major 2nd higher; +2 sharps / -2 flats).
 - Clarinet in A: sounds Minor 3rd lower (write Minor 3rd higher; +3 sharps / -3 flats).
@@ -57,7 +57,7 @@ Source: https://chromaticly.com/reference/transposing-instruments.html
 - Piccolo: sounds 8ve higher. Double bass / contrabassoon: sounds 8ve lower.
 
 ## Note Values, Time Signatures & Rewriting
-Source: https://chromaticly.com/reference/time-signatures-and-rhythm.html
+Source: https://chromaticly.com/reference/time-signatures-and-rhythm
 - UK (US) in 4/4: Breve (Double whole, 8), Semibreve (Whole, 4), Minim (Half, 2), Crotchet (Quarter, 1), Quaver (Eighth, 1/2), Semiquaver (Sixteenth, 1/4), Demisemiquaver (Thirty-second, 1/8).
 - Simple metres (top 2, 3, 4): 2/4, 3/4, 4/4, 2/2, 3/2, 4/2, 3/8, 2/8, 4/8.
 - Compound metres (top 6, 9, 12): 6/8, 9/8, 12/8, 6/4, 9/4, 12/4, 6/16, 9/16, 12/16.
@@ -65,25 +65,25 @@ Source: https://chromaticly.com/reference/time-signatures-and-rhythm.html
 - Simple -> Compound rewrite: multiply durations by 3/2. Compound -> Simple: multiply by 2/3.
 
 ## Simple & Compound Intervals
-Source: https://chromaticly.com/reference/intervals-simple-and-compound.html
+Source: https://chromaticly.com/reference/intervals-simple-and-compound
 - Perfect family (1st, 4th, 5th, 8th): Diminished <-> Perfect <-> Augmented.
 - Major/Minor family (2nd, 3rd, 6th, 7th): Diminished <-> Minor <-> Major <-> Augmented.
 - Compound rule: simple number + 7 (2nd->9th, 3rd->10th, 4th->11th, 5th->12th, 6th->13th, 7th->14th, 8th->15th), keeping the same quality.
 
 ## Chords (I, II, IV, V), Inversions (a, b, c) & Cadences
-Source: https://chromaticly.com/reference/chords-inversions-and-cadences.html
+Source: https://chromaticly.com/reference/chords-inversions-and-cadences
 - Inversions: a = root position (root in bass), b = 1st inversion (3rd in bass), c = 2nd inversion (5th in bass).
 - Perfect cadence: V -> I. Plagal cadence: IV -> I. Imperfect cadence: ends on V (I->V, II->V, IV->V).
 - Cadential progression: Ic -> Va -> Ia.
 
 ## Ornaments & Playing Directions
-Sources: https://chromaticly.com/reference/ornaments-and-musical-signs.html | https://chromaticly.com/reference/orchestral-instruments-and-voices.html
+Sources: https://chromaticly.com/reference/ornaments-and-musical-signs | https://chromaticly.com/reference/orchestral-instruments-and-voices
 - Ornaments: trill (tr), turn (above-main-below-main), upper mordent (up-back), lower mordent (down-back, slashed), acciaccatura (slashed grace note, fast), appoggiatura (unslashed, leans on beat).
 - SATB short score: Treble stave = Soprano (stems up) / Alto (stems down). Bass stave = Tenor (stems up) / Bass (stems down).
 - Playing directions: arco <-> pizzicato; con sordino <-> senza sordino; una corda <-> tre corde.
 
 ## Complete Terms & Signs List (Grades 1–5)
-Source: https://chromaticly.com/reference/italian-french-german-terms.html
+Source: https://chromaticly.com/reference/italian-french-german-terms
 
 ### Grade 1
 - **fortissimo (ff)** [IT]: very loud
@@ -228,8 +228,8 @@ Source: https://chromaticly.com/reference/italian-french-german-terms.html
 - **traurig** [DE]: sad
 
 ## Grade-by-Grade Syllabus Guides
-- Grade 1: https://chromaticly.com/reference/grade-1-syllabus.html
-- Grade 2: https://chromaticly.com/reference/grade-2-syllabus.html
-- Grade 3: https://chromaticly.com/reference/grade-3-syllabus.html
-- Grade 4: https://chromaticly.com/reference/grade-4-syllabus.html
-- Grade 5: https://chromaticly.com/reference/grade-5-syllabus.html
+- Grade 1: https://chromaticly.com/reference/grade-1-syllabus
+- Grade 2: https://chromaticly.com/reference/grade-2-syllabus
+- Grade 3: https://chromaticly.com/reference/grade-3-syllabus
+- Grade 4: https://chromaticly.com/reference/grade-4-syllabus
+- Grade 5: https://chromaticly.com/reference/grade-5-syllabus

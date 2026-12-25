@@ -91,10 +91,10 @@ export const TERMS_CONTEXT_TOPICS: ReferenceTopic[] = [
       },
     ],
     related: [
-      { href: "/reference/italian-french-german-terms.html", label: "139 Terms & Signs Dictionary", meta: "Interactive • Searchable" },
-      { href: "/reference/orchestral-instruments-and-voices.html", label: "Instruments & SATB Voices", meta: "Reference • Grades 4–5" },
-      { href: "/reference/grade-4-syllabus.html", label: "Grade 4 Syllabus Guide", meta: "Syllabus • Ornaments" },
-      { href: "/grade-5-guide.html", label: "Grade 5 Pass Mark Guide", meta: "Guide • 10 marks" },
+      { href: "/reference/italian-french-german-terms", label: "139 Terms & Signs Dictionary", meta: "Interactive • Searchable" },
+      { href: "/reference/orchestral-instruments-and-voices", label: "Instruments & SATB Voices", meta: "Reference • Grades 4–5" },
+      { href: "/reference/grade-4-syllabus", label: "Grade 4 Syllabus Guide", meta: "Syllabus • Ornaments" },
+      { href: "/grade-5-guide", label: "Grade 5 Pass Mark Guide", meta: "Guide • 10 marks" },
     ],
   },
   {
@@ -200,10 +200,10 @@ export const TERMS_CONTEXT_TOPICS: ReferenceTopic[] = [
       },
     ],
     related: [
-      { href: "/reference/transposing-instruments.html", label: "Transposing Instruments Guide", meta: "Reference • B♭, A, F" },
-      { href: "/reference/clefs-treble-bass-alto-tenor.html", label: "Treble, Bass, Alto & Tenor Clefs", meta: "Reference • C4 anchors" },
-      { href: "/reference/italian-french-german-terms.html", label: "139 Terms & Signs Dictionary", meta: "Interactive • Searchable" },
-      { href: "/reference/grade-5-syllabus.html", label: "Grade 5 Syllabus Guide", meta: "Syllabus • Instruments & SATB" },
+      { href: "/reference/transposing-instruments", label: "Transposing Instruments Guide", meta: "Reference • B♭, A, F" },
+      { href: "/reference/clefs-treble-bass-alto-tenor", label: "Treble, Bass, Alto & Tenor Clefs", meta: "Reference • C4 anchors" },
+      { href: "/reference/italian-french-german-terms", label: "139 Terms & Signs Dictionary", meta: "Interactive • Searchable" },
+      { href: "/reference/grade-5-syllabus", label: "Grade 5 Syllabus Guide", meta: "Syllabus • Instruments & SATB" },
     ],
   },
 ];

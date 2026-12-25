@@ -4,41 +4,41 @@
 
 ## Core Product & Pages
 - [Homepage — ABRSM Grades 1–5 Music Theory for iPhone & iPad](https://chromaticly.com/): Overview of Grades 1–5 mastery, crisp mobile sheet music, interactive guided hint demo, and App Store download.
-- [How It Works — Accurate Music Theory & Smart Revision](https://chromaticly.com/how-it-works.html): Rule-verified music theory accuracy, smart memory scheduling, and full offline/under-13 Child Account support.
-- [Pricing — Free Starter, Grades 1–5 Pass & Family Sharing](https://chromaticly.com/pricing.html): Transparent pricing (£14.99 3-Month Exam Sprint, £24.99 Lifetime Pass with Family Sharing, zero ads, zero lives/energy limits).
-- [For Teachers & Schools — Apple School Manager](https://chromaticly.com/teachers.html): Multiseat volume purchasing, Grades 1–5 syllabus alignment, UK/US terminology toggle, and UK GDPR / DPIA pack.
-- [Parents & Child Safety Hub](https://chromaticly.com/parents-safety.html): UK ICO Children's Code compliance, zero cross-app tracking, zero server retention, calm weekly mastery targets, and Screen Time / Ask to Buy support.
+- [How It Works — Accurate Music Theory & Smart Revision](https://chromaticly.com/how-it-works): Rule-verified music theory accuracy, smart memory scheduling, and full offline/under-13 Child Account support.
+- [Pricing — Free Starter, Grades 1–5 Pass & Family Sharing](https://chromaticly.com/pricing): Transparent pricing (£14.99 3-Month Exam Sprint, £24.99 Lifetime Pass with Family Sharing, zero ads, zero lives/energy limits).
+- [For Teachers & Schools — Apple School Manager](https://chromaticly.com/teachers): Multiseat volume purchasing, Grades 1–5 syllabus alignment, UK/US terminology toggle, and UK GDPR / DPIA pack.
+- [Parents & Child Safety Hub](https://chromaticly.com/parents-safety): UK ICO Children's Code compliance, zero cross-app tracking, zero server retention, calm weekly mastery targets, and Screen Time / Ask to Buy support.
 
 ## Free Web Tools & Exam Guides
-- [ABRSM Grade 5 Pass Mark & Exam Guide](https://chromaticly.com/grade-5-guide.html): Complete 75-mark format breakdown (50 Pass / 60 Merit / 65 Distinction), 7 sections, and 5-question Grade 5 Readiness Check.
-- [Free Music Theory Tools](https://chromaticly.com/tools.html): Key Signature Finder, Transposing Instruments Calculator, UCAS Music Tariff Points Calculator (Grades 6–8 Theory & Practical), and interactive UK/US Note-Value & Italian/German/French Terms Glossary.
+- [ABRSM Grade 5 Pass Mark & Exam Guide](https://chromaticly.com/grade-5-guide): Complete 75-mark format breakdown (50 Pass / 60 Merit / 65 Distinction), 7 sections, and 5-question Grade 5 Readiness Check.
+- [Free Music Theory Tools](https://chromaticly.com/tools): Key Signature Finder, Transposing Instruments Calculator, UCAS Music Tariff Points Calculator (Grades 6–8 Theory & Practical), and interactive UK/US Note-Value & Italian/German/French Terms Glossary.
 
 ## Music Theory Reference Library (ABRSM Grades 1–5)
-- [Reference Library Hub](https://chromaticly.com/reference.html): Complete index of 10 deep topic guides, 5 cumulative syllabus checklists, and interactive tools.
+- [Reference Library Hub](https://chromaticly.com/reference): Complete index of 10 deep topic guides, 5 cumulative syllabus checklists, and interactive tools.
 - [Full Reference Compendium (llms-full.txt)](https://chromaticly.com/llms-full.txt): Consolidated Markdown reference of all key signatures, scales, clefs, time signatures, intervals, chords, cadences, transposing instruments, ornaments, instruments, and 139 terms/signs.
-- [Complete Key Signatures Chart (Grades 1–5)](https://chromaticly.com/reference/key-signatures.html): All 13 major/minor pairs (0–6 sharps & flats), order of accidentals, clef placement, and harmonic minor raised 7ths.
-- [Major, Minor & Chromatic Scales + Degree Names](https://chromaticly.com/reference/scales-and-scale-degrees.html): T/S scale formulas, harmonic vs melodic minor, chromatic notation rules, and 7 technical degree names.
-- [Music Clefs Guide: Treble, Bass, Alto & Tenor](https://chromaticly.com/reference/clefs-treble-bass-alto-tenor.html): Middle C anchors across all 4 clefs, clef equivalence, double accidentals, and enharmonics.
-- [Transposing Instruments Guide (B♭, A, F & E♭)](https://chromaticly.com/reference/transposing-instruments.html): Written vs sounding pitch rules for Clarinet, Trumpet, Horn, Cor Anglais, and Alto Saxophone.
-- [Time Signatures, Note Values & Irregular Metres](https://chromaticly.com/reference/time-signatures-and-rhythm.html): UK/US note & rest values, simple/compound/irregular metres (2/4–7/8), beaming, tuplets, and ×3/2 rewrites.
-- [Musical Intervals Chart: Simple & Compound](https://chromaticly.com/reference/intervals-simple-and-compound.html): 0–12 semitone chart, quality modification ladder, and compound +7 rule (9th–15th).
-- [Chords (I, II, IV, V), Inversions (a, b, c) & Cadences](https://chromaticly.com/reference/chords-inversions-and-cadences.html): Major cadence key chord tables, inversion stacking method, and Perfect/Plagal/Imperfect cadences.
-- [Musical Ornaments & Performance Signs](https://chromaticly.com/reference/ornaments-and-musical-signs.html): All 6 ABRSM ornaments (trill, turn, mordents, acciaccatura, appoggiatura) and score signs.
-- [Orchestral Instruments, Clefs, Directions & SATB Voices](https://chromaticly.com/reference/orchestral-instruments-and-voices.html): 4 orchestral families + harp, reed types, arco/pizzicato/sordino, vocal ranges, and SATB stem rules.
-- [Italian, French & German Musical Terms Dictionary (139 Entries)](https://chromaticly.com/reference/italian-french-german-terms.html): Filterable dictionary of 101 Italian, 6 French, 6 German terms, 19 signs, 7 UK/US note values, and commonly confused exam traps.
-- [ABRSM Grade 1 Syllabus Guide](https://chromaticly.com/reference/grade-1-syllabus.html): Cumulative scope, topic checklist, and 34 new terms & signs.
-- [ABRSM Grade 2 Syllabus Guide](https://chromaticly.com/reference/grade-2-syllabus.html): Relative minors, triplets, minim beats, 3/8, and 33 new terms & signs.
-- [ABRSM Grade 3 Syllabus Guide](https://chromaticly.com/reference/grade-3-syllabus.html): Compound time (6/8, 9/8, 12/8), melodic minor, interval qualities, and 23 new Italian terms.
-- [ABRSM Grade 4 Syllabus Guide](https://chromaticly.com/reference/grade-4-syllabus.html): Alto clef, 5 accidentals, chromatic scales, I/IV/V chords, ornaments, and 6 French terms.
-- [ABRSM Grade 5 Syllabus Guide](https://chromaticly.com/reference/grade-5-syllabus.html): Tenor clef, 6 accidentals, 5/4 & 7/8, transposition, compound intervals, cadences, SATB, and 6 German terms.
+- [Complete Key Signatures Chart (Grades 1–5)](https://chromaticly.com/reference/key-signatures): All 13 major/minor pairs (0–6 sharps & flats), order of accidentals, clef placement, and harmonic minor raised 7ths.
+- [Major, Minor & Chromatic Scales + Degree Names](https://chromaticly.com/reference/scales-and-scale-degrees): T/S scale formulas, harmonic vs melodic minor, chromatic notation rules, and 7 technical degree names.
+- [Music Clefs Guide: Treble, Bass, Alto & Tenor](https://chromaticly.com/reference/clefs-treble-bass-alto-tenor): Middle C anchors across all 4 clefs, clef equivalence, double accidentals, and enharmonics.
+- [Transposing Instruments Guide (B♭, A, F & E♭)](https://chromaticly.com/reference/transposing-instruments): Written vs sounding pitch rules for Clarinet, Trumpet, Horn, Cor Anglais, and Alto Saxophone.
+- [Time Signatures, Note Values & Irregular Metres](https://chromaticly.com/reference/time-signatures-and-rhythm): UK/US note & rest values, simple/compound/irregular metres (2/4–7/8), beaming, tuplets, and ×3/2 rewrites.
+- [Musical Intervals Chart: Simple & Compound](https://chromaticly.com/reference/intervals-simple-and-compound): 0–12 semitone chart, quality modification ladder, and compound +7 rule (9th–15th).
+- [Chords (I, II, IV, V), Inversions (a, b, c) & Cadences](https://chromaticly.com/reference/chords-inversions-and-cadences): Major cadence key chord tables, inversion stacking method, and Perfect/Plagal/Imperfect cadences.
+- [Musical Ornaments & Performance Signs](https://chromaticly.com/reference/ornaments-and-musical-signs): All 6 ABRSM ornaments (trill, turn, mordents, acciaccatura, appoggiatura) and score signs.
+- [Orchestral Instruments, Clefs, Directions & SATB Voices](https://chromaticly.com/reference/orchestral-instruments-and-voices): 4 orchestral families + harp, reed types, arco/pizzicato/sordino, vocal ranges, and SATB stem rules.
+- [Italian, French & German Musical Terms Dictionary (139 Entries)](https://chromaticly.com/reference/italian-french-german-terms): Filterable dictionary of 101 Italian, 6 French, 6 German terms, 19 signs, 7 UK/US note values, and commonly confused exam traps.
+- [ABRSM Grade 1 Syllabus Guide](https://chromaticly.com/reference/grade-1-syllabus): Cumulative scope, topic checklist, and 34 new terms & signs.
+- [ABRSM Grade 2 Syllabus Guide](https://chromaticly.com/reference/grade-2-syllabus): Relative minors, triplets, minim beats, 3/8, and 33 new terms & signs.
+- [ABRSM Grade 3 Syllabus Guide](https://chromaticly.com/reference/grade-3-syllabus): Compound time (6/8, 9/8, 12/8), melodic minor, interval qualities, and 23 new Italian terms.
+- [ABRSM Grade 4 Syllabus Guide](https://chromaticly.com/reference/grade-4-syllabus): Alto clef, 5 accidentals, chromatic scales, I/IV/V chords, ornaments, and 6 French terms.
+- [ABRSM Grade 5 Syllabus Guide](https://chromaticly.com/reference/grade-5-syllabus): Tenor clef, 6 accidentals, 5/4 & 7/8, transposition, compound intervals, cadences, SATB, and 6 German terms.
 
 ## Localized Editions
-- [Français](https://chromaticly.com/fr.html)
-- [Deutsch](https://chromaticly.com/de.html)
-- [Español](https://chromaticly.com/es.html)
-- [日本語](https://chromaticly.com/ja.html)
+- [Français](https://chromaticly.com/fr)
+- [Deutsch](https://chromaticly.com/de)
+- [Español](https://chromaticly.com/es)
+- [日本語](https://chromaticly.com/ja)
 
 ## Support & Legal
-- [Support & FAQ](https://chromaticly.com/support.html): Restoring purchases, Family Sharing setup, UK/US terminology toggle, and iOS 26.0+ requirements.
-- [Privacy Policy](https://chromaticly.com/privacy.html): Privacy-first policy matching App Store nutrition labels and UK ICO Children's Code.
-- [Cookie Policy](https://chromaticly.com/cookies.html): Cookie-less web analytics and UK DUAA 2025 / PECR compliance statement.
+- [Support & FAQ](https://chromaticly.com/support): Restoring purchases, Family Sharing setup, UK/US terminology toggle, and iOS 26.0+ requirements.
+- [Privacy Policy](https://chromaticly.com/privacy): Privacy-first policy matching App Store nutrition labels and UK ICO Children's Code.
+- [Cookie Policy](https://chromaticly.com/cookies): Cookie-less web analytics and UK DUAA 2025 / PECR compliance statement.

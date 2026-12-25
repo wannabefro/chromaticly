@@ -79,13 +79,13 @@ const ogLocaleMap: Record<Locale, string> = {
       <a class="brand" href={localePath(locale, "/")}><img src="/icon-192.png" alt="" width="32" height="32" style="border-radius:8px;" /> Chromaticly</a>
       <button class="mobile-toggle" type="button" data-nav-toggle aria-label="Toggle navigation">Menu</button>
       <nav class="nav-links" data-nav-links>
-        <a href={localePath(locale, "/how-it-works.html")} class={activeNav === "how-it-works" ? "active" : ""}>{t.nav.howItWorks}</a>
-        <a href={localePath(locale, "/grade-5-guide.html")} class={activeNav === "grade-5-guide" ? "active" : ""}>{t.nav.grade5Guide}</a>
-        <a href="/reference.html" class={activeNav === "reference" ? "active" : ""}>{t.nav.reference}</a>
-        <a href={localePath(locale, "/pricing.html")} class={activeNav === "pricing" ? "active" : ""}>{t.nav.pricing}</a>
-        <a href={localePath(locale, "/teachers.html")} class={activeNav === "teachers" ? "active" : ""}>{t.nav.teachers}</a>
-        <a href={localePath(locale, "/parents-safety.html")} class={activeNav === "parents-safety" ? "active" : ""}>{t.nav.parentsSafety}</a>
-        <a href={localePath(locale, "/tools.html")} class={activeNav === "tools" ? "active" : ""}>{t.nav.tools}</a>
+        <a href={localePath(locale, "/how-it-works")} class={activeNav === "how-it-works" ? "active" : ""}>{t.nav.howItWorks}</a>
+        <a href={localePath(locale, "/grade-5-guide")} class={activeNav === "grade-5-guide" ? "active" : ""}>{t.nav.grade5Guide}</a>
+        <a href="/reference" class={activeNav === "reference" ? "active" : ""}>{t.nav.reference}</a>
+        <a href={localePath(locale, "/pricing")} class={activeNav === "pricing" ? "active" : ""}>{t.nav.pricing}</a>
+        <a href={localePath(locale, "/teachers")} class={activeNav === "teachers" ? "active" : ""}>{t.nav.teachers}</a>
+        <a href={localePath(locale, "/parents-safety")} class={activeNav === "parents-safety" ? "active" : ""}>{t.nav.parentsSafety}</a>
+        <a href={localePath(locale, "/tools")} class={activeNav === "tools" ? "active" : ""}>{t.nav.tools}</a>
         {localizedPage && (
           <details class="lang-dropdown" data-lang-dropdown>
             <summary aria-label="Language">
@@ -140,29 +140,29 @@ const ogLocaleMap: Record<Locale, string> = {
         </div>
         <div class="footer-col">
           <h4>{t.footer.product}</h4>
-          <a href={localePath(locale, "/how-it-works.html")}>{t.nav.howItWorks}</a>
-          <a href={localePath(locale, "/pricing.html")}>{t.nav.pricing}</a>
-          <a href={localePath(locale, "/grade-5-guide.html")}>{t.nav.grade5Guide}</a>
-          <a href="/reference.html">{t.nav.reference}</a>
-          <a href={localePath(locale, "/tools.html")}>{t.nav.tools}</a>
+          <a href={localePath(locale, "/how-it-works")}>{t.nav.howItWorks}</a>
+          <a href={localePath(locale, "/pricing")}>{t.nav.pricing}</a>
+          <a href={localePath(locale, "/grade-5-guide")}>{t.nav.grade5Guide}</a>
+          <a href="/reference">{t.nav.reference}</a>
+          <a href={localePath(locale, "/tools")}>{t.nav.tools}</a>
         </div>
         <div class="footer-col">
           <h4>Reference Library</h4>
-          <a href="/reference/key-signatures.html">Key Signatures</a>
-          <a href="/reference/intervals-simple-and-compound.html">Intervals Chart</a>
-          <a href="/reference/italian-french-german-terms.html">Terms &amp; Signs</a>
-          <a href="/reference/grade-5-syllabus.html">Grades 1–5 Syllabuses</a>
+          <a href="/reference/key-signatures">Key Signatures</a>
+          <a href="/reference/intervals-simple-and-compound">Intervals Chart</a>
+          <a href="/reference/italian-french-german-terms">Terms &amp; Signs</a>
+          <a href="/reference/grade-5-syllabus">Grades 1–5 Syllabuses</a>
         </div>
         <div class="footer-col">
           <h4>{t.footer.forFamilies}</h4>
-          <a href={localePath(locale, "/parents-safety.html")}>{t.nav.parentsSafety}</a>
-          <a href={localePath(locale, "/teachers.html")}>{t.nav.teachers}</a>
-          <a href={localePath(locale, "/support.html")}>{t.footer.support}</a>
+          <a href={localePath(locale, "/parents-safety")}>{t.nav.parentsSafety}</a>
+          <a href={localePath(locale, "/teachers")}>{t.nav.teachers}</a>
+          <a href={localePath(locale, "/support")}>{t.footer.support}</a>
         </div>
         <div class="footer-col">
           <h4>{t.footer.legal}</h4>
-          <a href="/privacy.html">{t.footer.privacy}</a>
-          <a href="/cookies.html">{t.footer.cookies}</a>
+          <a href="/privacy">{t.footer.privacy}</a>
+          <a href="/cookies">{t.footer.cookies}</a>
           <a href="mailto:support@chromaticly.com">support@chromaticly.com</a>
         </div>
       </div>

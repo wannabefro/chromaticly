@@ -141,10 +141,10 @@ export const PITCH_TOPICS: ReferenceTopic[] = [
       },
     ],
     related: [
-      { href: "/tools.html#key-signatures", label: "Interactive Key Signature Finder", meta: "Tool • Live stave" },
-      { href: "/reference/scales-and-scale-degrees.html", label: "Major, Minor & Chromatic Scales", meta: "Reference • Grades 1–5" },
-      { href: "/reference/clefs-treble-bass-alto-tenor.html", label: "Treble, Bass, Alto & Tenor Clefs", meta: "Reference • Grades 1–5" },
-      { href: "/reference/grade-5-syllabus.html", label: "Grade 5 Syllabus Guide", meta: "Syllabus • 15 marks" },
+      { href: "/tools#key-signatures", label: "Interactive Key Signature Finder", meta: "Tool • Live stave" },
+      { href: "/reference/scales-and-scale-degrees", label: "Major, Minor & Chromatic Scales", meta: "Reference • Grades 1–5" },
+      { href: "/reference/clefs-treble-bass-alto-tenor", label: "Treble, Bass, Alto & Tenor Clefs", meta: "Reference • Grades 1–5" },
+      { href: "/reference/grade-5-syllabus", label: "Grade 5 Syllabus Guide", meta: "Syllabus • 15 marks" },
     ],
   },
   {
@@ -256,10 +256,10 @@ export const PITCH_TOPICS: ReferenceTopic[] = [
       },
     ],
     related: [
-      { href: "/reference/key-signatures.html", label: "Key Signatures Chart", meta: "Reference • 0–6 accidentals" },
-      { href: "/reference/chords-inversions-and-cadences.html", label: "Chords & Cadences", meta: "Reference • I, II, IV, V" },
-      { href: "/reference/grade-4-syllabus.html", label: "Grade 4 Syllabus Guide", meta: "Syllabus • Chromatic & degrees" },
-      { href: "/tools.html#key-signatures", label: "Key Signature Finder", meta: "Tool • Interactive" },
+      { href: "/reference/key-signatures", label: "Key Signatures Chart", meta: "Reference • 0–6 accidentals" },
+      { href: "/reference/chords-inversions-and-cadences", label: "Chords & Cadences", meta: "Reference • I, II, IV, V" },
+      { href: "/reference/grade-4-syllabus", label: "Grade 4 Syllabus Guide", meta: "Syllabus • Chromatic & degrees" },
+      { href: "/tools#key-signatures", label: "Key Signature Finder", meta: "Tool • Interactive" },
     ],
   },
   {
@@ -381,10 +381,10 @@ export const PITCH_TOPICS: ReferenceTopic[] = [
       },
     ],
     related: [
-      { href: "/reference/transposing-instruments.html", label: "Transposing Instruments Guide", meta: "Reference • B♭, A, F" },
-      { href: "/reference/orchestral-instruments-and-voices.html", label: "Instruments, Clefs & SATB", meta: "Reference • Grades 4–5" },
-      { href: "/reference/grade-4-syllabus.html", label: "Grade 4 Syllabus Guide", meta: "Syllabus • Alto clef" },
-      { href: "/reference/grade-5-syllabus.html", label: "Grade 5 Syllabus Guide", meta: "Syllabus • Tenor clef" },
+      { href: "/reference/transposing-instruments", label: "Transposing Instruments Guide", meta: "Reference • B♭, A, F" },
+      { href: "/reference/orchestral-instruments-and-voices", label: "Instruments, Clefs & SATB", meta: "Reference • Grades 4–5" },
+      { href: "/reference/grade-4-syllabus", label: "Grade 4 Syllabus Guide", meta: "Syllabus • Alto clef" },
+      { href: "/reference/grade-5-syllabus", label: "Grade 5 Syllabus Guide", meta: "Syllabus • Tenor clef" },
     ],
   },
   {
@@ -487,10 +487,10 @@ export const PITCH_TOPICS: ReferenceTopic[] = [
       },
     ],
     related: [
-      { href: "/tools.html#transposition", label: "Transposing Instruments Calculator", meta: "Tool • Instant converter" },
-      { href: "/reference/key-signatures.html", label: "Key Signatures Chart", meta: "Reference • Key shifts" },
-      { href: "/reference/orchestral-instruments-and-voices.html", label: "Orchestral Instruments & Families", meta: "Reference • Clefs & reeds" },
-      { href: "/grade-5-guide.html", label: "Grade 5 Exam Guide", meta: "Guide • 75-mark paper" },
+      { href: "/tools#transposition", label: "Transposing Instruments Calculator", meta: "Tool • Instant converter" },
+      { href: "/reference/key-signatures", label: "Key Signatures Chart", meta: "Reference • Key shifts" },
+      { href: "/reference/orchestral-instruments-and-voices", label: "Orchestral Instruments & Families", meta: "Reference • Clefs & reeds" },
+      { href: "/grade-5-guide", label: "Grade 5 Exam Guide", meta: "Guide • 75-mark paper" },
     ],
   },
 ];

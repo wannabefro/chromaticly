@@ -13,7 +13,7 @@ const h = t.howItWorks;
 <BaseLayout
   title={h.title}
   description={h.description}
-  canonicalPath="/how-it-works.html"
+  canonicalPath="/how-it-works"
   activeNav="how-it-works"
   locale={locale}
 >
@@ -42,8 +42,8 @@ const h = t.howItWorks;
       <h2>{h.syllabusH2}</h2>
       <p class="lead">{h.syllabusLead}</p>
       <div class="cta-row">
-        <a class="btn btn-primary" href={localePath(locale, "/tools.html")}>{t.nav.tools}</a>
-        <a class="btn btn-secondary" href={localePath(locale, "/pricing.html")}>{t.nav.pricing}</a>
+        <a class="btn btn-primary" href={localePath(locale, "/tools")}>{t.nav.tools}</a>
+        <a class="btn btn-secondary" href={localePath(locale, "/pricing")}>{t.nav.pricing}</a>
       </div>
     </div>
   </section>

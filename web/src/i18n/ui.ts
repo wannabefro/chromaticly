@@ -10,10 +10,17 @@ export const LOCALE_LABELS: Record<Locale, { code: string; name: string; htmlLan
   ja: { code: "JA", name: "日本語", htmlLang: "ja" },
 };
 
+export function cleanPath(path: string): string {
+  let clean = path.startsWith("/") ? path : `/${path}`;
+  if (clean === "/index.html") return "/";
+  clean = clean.replace(/\.html($|[?#])/, "$1");
+  return clean;
+}
+
 export function localePath(locale: Locale, path: string): string {
-  const clean = path.startsWith("/") ? path : `/${path}`;
+  const clean = cleanPath(path);
   if (locale === "en") return clean;
-  if (clean === "/") return `/${locale}.html`;
+  if (clean === "/") return `/${locale}`;
   return `/${locale}${clean}`;
 }
 

@@ -114,10 +114,10 @@ export const RHYTHM_HARMONY_TOPICS: ReferenceTopic[] = [
       },
     ],
     related: [
-      { href: "/reference/grade-1-syllabus.html", label: "Grade 1 Syllabus", meta: "Syllabus • 2/4, 3/4, 4/4" },
-      { href: "/reference/grade-3-syllabus.html", label: "Grade 3 Syllabus", meta: "Syllabus • 6/8, 9/8, 12/8" },
-      { href: "/reference/grade-5-syllabus.html", label: "Grade 5 Syllabus", meta: "Syllabus • 5/4, 7/8" },
-      { href: "/reference/italian-french-german-terms.html", label: "Tempo & Terms Dictionary", meta: "139 terms & signs" },
+      { href: "/reference/grade-1-syllabus", label: "Grade 1 Syllabus", meta: "Syllabus • 2/4, 3/4, 4/4" },
+      { href: "/reference/grade-3-syllabus", label: "Grade 3 Syllabus", meta: "Syllabus • 6/8, 9/8, 12/8" },
+      { href: "/reference/grade-5-syllabus", label: "Grade 5 Syllabus", meta: "Syllabus • 5/4, 7/8" },
+      { href: "/reference/italian-french-german-terms", label: "Tempo & Terms Dictionary", meta: "139 terms & signs" },
     ],
   },
   {
@@ -246,10 +246,10 @@ export const RHYTHM_HARMONY_TOPICS: ReferenceTopic[] = [
       },
     ],
     related: [
-      { href: "/reference/clefs-treble-bass-alto-tenor.html", label: "All Four Clefs Guide", meta: "Reference • C4 anchors" },
-      { href: "/reference/key-signatures.html", label: "Key Signatures Chart", meta: "Reference • Accidentals" },
-      { href: "/reference/chords-inversions-and-cadences.html", label: "Chords & Cadences", meta: "Reference • Triads" },
-      { href: "/grade-5-guide.html", label: "Take Readiness Check", meta: "Quiz • 5 questions" },
+      { href: "/reference/clefs-treble-bass-alto-tenor", label: "All Four Clefs Guide", meta: "Reference • C4 anchors" },
+      { href: "/reference/key-signatures", label: "Key Signatures Chart", meta: "Reference • Accidentals" },
+      { href: "/reference/chords-inversions-and-cadences", label: "Chords & Cadences", meta: "Reference • Triads" },
+      { href: "/grade-5-guide", label: "Take Readiness Check", meta: "Quiz • 5 questions" },
     ],
   },
   {
@@ -363,10 +363,10 @@ export const RHYTHM_HARMONY_TOPICS: ReferenceTopic[] = [
       },
     ],
     related: [
-      { href: "/reference/scales-and-scale-degrees.html", label: "Scale Degree Names", meta: "Reference • Tonic–Leading Note" },
-      { href: "/reference/intervals-simple-and-compound.html", label: "Intervals Chart", meta: "Reference • Building triads" },
-      { href: "/reference/grade-5-syllabus.html", label: "Grade 5 Syllabus Guide", meta: "Syllabus • 10 marks" },
-      { href: "/grade-5-guide.html", label: "Grade 5 Pass Mark Guide", meta: "Guide • Exam format" },
+      { href: "/reference/scales-and-scale-degrees", label: "Scale Degree Names", meta: "Reference • Tonic–Leading Note" },
+      { href: "/reference/intervals-simple-and-compound", label: "Intervals Chart", meta: "Reference • Building triads" },
+      { href: "/reference/grade-5-syllabus", label: "Grade 5 Syllabus Guide", meta: "Syllabus • 10 marks" },
+      { href: "/grade-5-guide", label: "Grade 5 Pass Mark Guide", meta: "Guide • Exam format" },
     ],
   },
 ];

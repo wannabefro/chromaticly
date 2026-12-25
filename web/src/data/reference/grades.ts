@@ -51,10 +51,10 @@ const GRADE_META: GradeMeta[] = [
       { question: "How many terms and signs are in Grade 1?", answer: "24 Italian performance terms and 10 musical signs." },
     ],
     related: [
-      { href: "/reference/key-signatures.html", label: "Key Signatures Chart", meta: "C, G, D, F major" },
-      { href: "/reference/time-signatures-and-rhythm.html", label: "Note Values & Time Signatures", meta: "2/4, 3/4, 4/4" },
-      { href: "/reference/italian-french-german-terms.html", label: "Terms & Signs Dictionary", meta: "Filter by Grade 1" },
-      { href: "/reference/grade-2-syllabus.html", label: "Next: Grade 2 Syllabus →", meta: "Relative minors & triplets" },
+      { href: "/reference/key-signatures", label: "Key Signatures Chart", meta: "C, G, D, F major" },
+      { href: "/reference/time-signatures-and-rhythm", label: "Note Values & Time Signatures", meta: "2/4, 3/4, 4/4" },
+      { href: "/reference/italian-french-german-terms", label: "Terms & Signs Dictionary", meta: "Filter by Grade 1" },
+      { href: "/reference/grade-2-syllabus", label: "Next: Grade 2 Syllabus →", meta: "Relative minors & triplets" },
     ],
   },
   {
@@ -86,10 +86,10 @@ const GRADE_META: GradeMeta[] = [
       { question: "Are triplets tested at Grade 2?", answer: "Yes, including triplets containing rests and simple grouping in minim-beat metres." },
     ],
     related: [
-      { href: "/reference/scales-and-scale-degrees.html", label: "Harmonic Minor Guide", meta: "Raised 7th rule" },
-      { href: "/reference/time-signatures-and-rhythm.html", label: "Time Signatures & Triplets", meta: "2/2, 3/2, 4/2, 3/8" },
-      { href: "/reference/grade-1-syllabus.html", label: "← Previous: Grade 1 Syllabus", meta: "Foundations" },
-      { href: "/reference/grade-3-syllabus.html", label: "Next: Grade 3 Syllabus →", meta: "Compound time & intervals" },
+      { href: "/reference/scales-and-scale-degrees", label: "Harmonic Minor Guide", meta: "Raised 7th rule" },
+      { href: "/reference/time-signatures-and-rhythm", label: "Time Signatures & Triplets", meta: "2/2, 3/2, 4/2, 3/8" },
+      { href: "/reference/grade-1-syllabus", label: "← Previous: Grade 1 Syllabus", meta: "Foundations" },
+      { href: "/reference/grade-3-syllabus", label: "Next: Grade 3 Syllabus →", meta: "Compound time & intervals" },
     ],
   },
   {
@@ -122,10 +122,10 @@ const GRADE_META: GradeMeta[] = [
       { question: "Are melodic minor scales required at Grade 3?", answer: "Yes—both harmonic and melodic minor forms across all Grade 2–3 minor keys." },
     ],
     related: [
-      { href: "/reference/time-signatures-and-rhythm.html", label: "Compound Time & Beaming", meta: "6/8, 9/8, 12/8" },
-      { href: "/reference/intervals-simple-and-compound.html", label: "Interval Quality Chart", meta: "Major, minor, perfect" },
-      { href: "/reference/grade-2-syllabus.html", label: "← Previous: Grade 2 Syllabus", meta: "Relative minors" },
-      { href: "/reference/grade-4-syllabus.html", label: "Next: Grade 4 Syllabus →", meta: "Alto clef & ornaments" },
+      { href: "/reference/time-signatures-and-rhythm", label: "Compound Time & Beaming", meta: "6/8, 9/8, 12/8" },
+      { href: "/reference/intervals-simple-and-compound", label: "Interval Quality Chart", meta: "Major, minor, perfect" },
+      { href: "/reference/grade-2-syllabus", label: "← Previous: Grade 2 Syllabus", meta: "Relative minors" },
+      { href: "/reference/grade-4-syllabus", label: "Next: Grade 4 Syllabus →", meta: "Alto clef & ornaments" },
     ],
   },
   {
@@ -158,10 +158,10 @@ const GRADE_META: GradeMeta[] = [
       { question: "What chords are tested at Grade 4?", answer: "Primary chords I (tonic), IV (subdominant), and V (dominant) in root position only. Chord II and inversions arrive at Grade 5." },
     ],
     related: [
-      { href: "/reference/clefs-treble-bass-alto-tenor.html", label: "Alto Clef & Double Accidentals", meta: "C4 on line 3" },
-      { href: "/reference/ornaments-and-musical-signs.html", label: "Ornaments Guide", meta: "All 6 ornaments" },
-      { href: "/reference/orchestral-instruments-and-voices.html", label: "Orchestral Families", meta: "Strings, woodwind, brass" },
-      { href: "/reference/grade-5-syllabus.html", label: "Next: Grade 5 Syllabus →", meta: "Full 75-mark exam" },
+      { href: "/reference/clefs-treble-bass-alto-tenor", label: "Alto Clef & Double Accidentals", meta: "C4 on line 3" },
+      { href: "/reference/ornaments-and-musical-signs", label: "Ornaments Guide", meta: "All 6 ornaments" },
+      { href: "/reference/orchestral-instruments-and-voices", label: "Orchestral Families", meta: "Strings, woodwind, brass" },
+      { href: "/reference/grade-5-syllabus", label: "Next: Grade 5 Syllabus →", meta: "Full 75-mark exam" },
     ],
   },
   {
@@ -195,10 +195,10 @@ const GRADE_META: GradeMeta[] = [
       { question: "Do I need Grade 5 Theory before taking Grade 6 Practical?", answer: "Yes—ABRSM requires a pass in Grade 5 Music Theory (or Grade 5 Practical Musicianship / solo Jazz) before entering Grades 6–8 Practical exams." },
     ],
     related: [
-      { href: "/grade-5-guide.html", label: "75-Mark Exam Guide & Quiz", meta: "Pass 50 / Merit 60 / Dist 65" },
-      { href: "/reference/transposing-instruments.html", label: "Transposing Instruments Guide", meta: "B♭, A, F rules" },
-      { href: "/reference/chords-inversions-and-cadences.html", label: "Chords, Inversions & Cadences", meta: "a, b, c & Ic–V–I" },
-      { href: "/reference/italian-french-german-terms.html", label: "139 Terms & Signs Dictionary", meta: "Filter by Grade 5" },
+      { href: "/grade-5-guide", label: "75-Mark Exam Guide & Quiz", meta: "Pass 50 / Merit 60 / Dist 65" },
+      { href: "/reference/transposing-instruments", label: "Transposing Instruments Guide", meta: "B♭, A, F rules" },
+      { href: "/reference/chords-inversions-and-cadences", label: "Chords, Inversions & Cadences", meta: "a, b, c & Ic–V–I" },
+      { href: "/reference/italian-french-german-terms", label: "139 Terms & Signs Dictionary", meta: "Filter by Grade 5" },
     ],
   },
 ];

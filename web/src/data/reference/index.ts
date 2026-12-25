@@ -12,7 +12,7 @@ export const REFERENCE_TOPICS: ReferenceTopic[] = [
 
 export const TERMS_GUIDE_META = {
   slug: "italian-french-german-terms",
-  href: "/reference/italian-french-german-terms.html",
+  href: "/reference/italian-french-german-terms",
   title: "Italian, French & German Musical Terms Dictionary (139 Entries)",
   strand: "Terms & Signs",
   grades: "Grades 1–5",

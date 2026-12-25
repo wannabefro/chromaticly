@@ -8,7 +8,7 @@ const jsonLd = [
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: "https://chromaticly.com/" },
-      { "@type": "ListItem", position: 2, name: "Reference Library", item: "https://chromaticly.com/reference.html" },
+      { "@type": "ListItem", position: 2, name: "Reference Library", item: "https://chromaticly.com/reference" },
     ],
   },
   {
@@ -16,7 +16,7 @@ const jsonLd = [
     "@type": "CollectionPage",
     name: "ABRSM Grades 1–5 Music Theory Reference Library",
     description: "Free music theory reference charts, syllable-by-syllable Grade 1–5 syllabus guides, key signatures, intervals, clefs, chords, cadences, transposing instruments, and 139 searchable Italian, French, and German terms.",
-    url: "https://chromaticly.com/reference.html",
+    url: "https://chromaticly.com/reference",
     inLanguage: "en-GB",
     isPartOf: { "@type": "WebSite", name: "Chromaticly", url: "https://chromaticly.com/" },
   },
@@ -24,7 +24,7 @@ const jsonLd = [
 
 const topicCards = [
   ...REFERENCE_TOPICS.map((t) => ({
-    href: `/reference/${t.slug}.html`,
+    href: `/reference/${t.slug}`,
     title: t.title,
     strand: t.strand,
     grades: t.grades,
@@ -42,7 +42,7 @@ const topicCards = [
 <BaseLayout
   title="Music Theory Reference Library — ABRSM Grades 1–5 Guides & Charts | Chromaticly"
   description="Complete free ABRSM Grades 1–5 Music Theory reference library: key signatures chart, scales, clefs, transposing instruments, time signatures, intervals, chords, cadences, ornaments, instruments, 139 terms, and Grades 1–5 syllabus checklists."
-  canonicalPath="/reference.html"
+  canonicalPath="/reference"
   activeNav="reference"
   localizedPage={false}
   jsonLd={jsonLd}
@@ -96,7 +96,7 @@ const topicCards = [
       <p class="lead">See exactly what is introduced at each grade from Grade 1 to Grade 5—complete with lesson-by-lesson objectives, smart tips, and new term counts.</p>
       <div class="grid-3" style="margin-top:1.5rem;">
         {GRADE_GUIDES.map((g) => (
-          <a class="card ref-card-link" href={`/reference/${g.slug}.html`}>
+          <a class="card ref-card-link" href={`/reference/${g.slug}`}>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
               <span class="grade-badge sage">Grade {g.grade}</span>
               <span style="font-size:0.8rem; color:var(--ink-muted); font-weight:600;">{g.lessonCount} topics • {g.newTermsCount} new terms</span>
@@ -117,17 +117,17 @@ const topicCards = [
     <div class="container">
       <h2>Interactive Tools &amp; Practice</h2>
       <div class="grid-3" style="margin-top:1.25rem;">
-        <a class="card ref-card-link" href="/tools.html#key-signatures">
+        <a class="card ref-card-link" href="/tools#key-signatures">
           <span class="grade-badge">Calculator</span>
           <h3>Key Signature Finder</h3>
           <p style="font-size:0.92rem; margin:0;">Pick any major/minor key from 0–6 accidentals with live engraved stave display.</p>
         </a>
-        <a class="card ref-card-link" href="/tools.html#transposition">
+        <a class="card ref-card-link" href="/tools#transposition">
           <span class="grade-badge amber">Calculator</span>
           <h3>Transposition Converter</h3>
           <p style="font-size:0.92rem; margin:0;">Convert written ↔ concert pitch for B♭, A, F, and E♭ transposing instruments.</p>
         </a>
-        <a class="card ref-card-link" href="/grade-5-guide.html">
+        <a class="card ref-card-link" href="/grade-5-guide">
           <span class="grade-badge sage">Quiz</span>
           <h3>5-Question Readiness Check</h3>
           <p style="font-size:0.92rem; margin:0;">Review the 75-mark Grade 5 pass boundaries and test yourself across 5 core sections.</p>
