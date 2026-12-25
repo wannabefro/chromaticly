@@ -310,7 +310,7 @@ public enum Grade5QuestionGenerator {
                 ["Every note must use sharps ascending", "Every note must use flats ascending", "Each letter name appears only once"]
             ),
             (
-                "In a chromatic scale starting on C, which spelling avoids three G's in a row (F♯ – ? – G♯)?",
+                "In a chromatic scale starting on C, which note correctly completes F♯ – ? – G♯ without repeating any letter three times?",
                 "G♮",
                 ["F𝄪", "A𝄫", "G♭"]
             ),
@@ -393,6 +393,13 @@ public enum Grade5QuestionGenerator {
         } else {
             (options, correctIndex) = shuffleOptions(correct: target.pitchClassName, distractors: distractors, rng: &rng)
         }
+        let middleCReference: String
+        switch clef {
+        case .treble: middleCReference = "In the treble clef, Middle C sits on one ledger line below the stave."
+        case .bass:   middleCReference = "In the bass clef, Middle C sits on one ledger line above the stave."
+        case .alto:   middleCReference = "In the alto clef, Middle C sits on line 3."
+        case .tenor:  middleCReference = "In the tenor clef, Middle C sits on line 4."
+        }
         var diagnostics: [Int: DiagnosticPayload] = [:]
         for (i, opt) in options.enumerated() where i != correctIndex {
             diagnostics[i] = DiagnosticPayload(
@@ -400,7 +407,7 @@ public enum Grade5QuestionGenerator {
                 section: .pitchAndTransposition,
                 expectedAnswer: target.pitchClassName,
                 submittedAnswer: opt,
-                deterministicExplanation: "In the \(clef.title.lowercased()) clef, Middle C sits on line \(clef == .tenor ? "4" : "3"). Counting from Middle C gives \(target.pitchClassName).",
+                deterministicExplanation: "\(middleCReference) Counting from Middle C gives \(target.pitchClassName).",
                 socraticPrompt: "Check the clef first—where does Middle C sit on this stave?",
                 reasoningChips: ["Locate Middle C", "Count lines from C4", "Walk me through it"],
                 highlightNoteIndex: 0
@@ -596,10 +603,7 @@ public enum Grade5QuestionGenerator {
             stave: StaveScore(
                 clef: .treble,
                 timeSignature: chosen.0,
-                notes: [
-                    StaveNote(pitches: [Pitch(letter: .g, octave: 4)], duration: 1.0),
-                    StaveNote(pitches: [Pitch(letter: .g, octave: 4)], duration: 1.0),
-                ]
+                notes: []
             ),
             options: options,
             correctIndex: correctIndex,
@@ -697,7 +701,7 @@ public enum Grade5QuestionGenerator {
         let cases: [(TimeSignature, String, String, [String], Double)] = [
             (TimeSignature(5, 8), "A bar of 5/8 contains one dotted crotchet. Which single rest completes the bar?", "Crotchet rest (2 quavers)", ["Quaver rest", "Dotted crotchet rest", "Minim rest"], 1.5),
             (TimeSignature(7, 8), "A bar of 7/8 contains a minim. Which rest value is needed to complete the bar?", "Dotted crotchet rest (3 quavers)", ["Crotchet rest", "Quaver rest", "Minim rest"], 2.0),
-            (TimeSignature(3, 2), "A bar of 3/2 contains a dotted minim. Which rest completes the bar?", "Dotted minim rest", ["Minim rest", "Semibreve rest", "Crotchet rest"], 3.0),
+            (TimeSignature(6, 4), "A bar of 6/4 contains a dotted minim. Which single rest completes the bar?", "Dotted minim rest", ["Minim rest", "Semibreve rest", "Crotchet rest"], 3.0),
         ]
         let chosen = rng.pick(cases)
         let (options, correctIndex) = shuffleOptions(correct: chosen.2, distractors: chosen.3, rng: &rng)
@@ -737,10 +741,16 @@ public enum Grade5QuestionGenerator {
         reason: String?
     ) -> ExerciseQuestion {
         let clef: Clef = foundation ? .treble : rng.pick([.treble, .bass, .alto, .tenor])
-        let baseOctave = clef == .bass ? 3 : 4
         let lowerLetters: [NoteLetter] = [.c, .d, .e, .f, .g, .a, .b]
         let lowerLetter = rng.pick(lowerLetters)
         let lowerAcc: Accidental = rng.pick([.natural, .flat, .sharp])
+        let baseOctave: Int
+        switch clef {
+        case .treble: baseOctave = (lowerLetter == .a || lowerLetter == .b) ? 3 : 4
+        case .bass:   baseOctave = 2
+        case .alto:   baseOctave = 3
+        case .tenor:  baseOctave = 3
+        }
         let lower = Pitch(letter: lowerLetter, accidental: lowerAcc, octave: baseOctave)
 
         // Generate simple (2nd..7th) or compound (9th..14th) intervals with valid Grade 5 qualities
@@ -782,11 +792,9 @@ public enum Grade5QuestionGenerator {
                 }
             }
         }
-        while distractors.count < 3 {
-            let cand = "\(rng.pick(qualities)) \(numberPart)"
-            if cand != expected && !distractors.contains(cand) {
-                distractors.append(cand)
-            }
+        let adjacentPerfects = ["Perfect 4th", "Perfect 5th", "Augmented 4th", "Diminished 5th", "Perfect 11th", "Perfect 12th"]
+        for cand in adjacentPerfects where distractors.count < 3 && cand != expected && !distractors.contains(cand) {
+            distractors.append(cand)
         }
 
         let (options, correctIndex) = shuffleOptions(correct: expected, distractors: distractors, rng: &rng)
@@ -882,7 +890,7 @@ public enum Grade5QuestionGenerator {
     ) -> ExerciseQuestion {
         let cases: [(String, KeySignature?, [StaveNote], String, [String])] = [
             (
-                "In C major, name the cadence formed by these two chords (V → I).",
+                "In C major, name the cadence formed by these two chords.",
                 nil,
                 [
                     StaveNote(pitches: [Pitch(letter: .g, octave: 4), Pitch(letter: .b, octave: 4), Pitch(letter: .d, octave: 5)], duration: 2.0),
@@ -892,7 +900,7 @@ public enum Grade5QuestionGenerator {
                 ["Plagal cadence (IV–I)", "Imperfect cadence (ends on V)", "Interrupted cadence (V–VI)"]
             ),
             (
-                "In C major, name the cadence formed by these two chords (IV → I).",
+                "In C major, name the cadence formed by these two chords.",
                 nil,
                 [
                     StaveNote(pitches: [Pitch(letter: .f, octave: 4), Pitch(letter: .a, octave: 4), Pitch(letter: .c, octave: 5)], duration: 2.0),
@@ -902,7 +910,7 @@ public enum Grade5QuestionGenerator {
                 ["Perfect cadence (V–I)", "Imperfect cadence (ends on V)", "Interrupted cadence (V–VI)"]
             ),
             (
-                "In G major, name the cadence formed by these two chords (I → V).",
+                "In G major, name the cadence formed by these two chords.",
                 KeySignature(tonic: .g, mode: .major, accidentalsCount: 1),
                 [
                     StaveNote(pitches: [Pitch(letter: .g, octave: 4), Pitch(letter: .b, octave: 4), Pitch(letter: .d, octave: 5)], duration: 2.0),
@@ -952,9 +960,10 @@ public enum Grade5QuestionGenerator {
     ) -> ExerciseQuestion {
         let allTerms = CurriculumStore.shared.allTerms
         if !allTerms.isEmpty {
+            let promptable = allTerms.filter { !["pause", "repeat marks", "accent"].contains($0.term.lowercased()) }
             let pool = foundation
-                ? allTerms.filter { $0.grade <= 4 }
-                : (allTerms.filter { $0.grade == 5 }.isEmpty ? allTerms : allTerms.filter { $0.grade == 5 })
+                ? promptable.filter { $0.grade <= 4 }
+                : (promptable.filter { $0.grade == 5 }.isEmpty ? promptable : promptable.filter { $0.grade == 5 })
             let target = rng.pick(pool)
             let distractorPool = allTerms.filter { candidate in
                 candidate.meaning.lowercased() != target.meaning.lowercased()
@@ -1131,7 +1140,7 @@ public enum Grade5QuestionGenerator {
                 ]
             ),
             (
-                "If this three-sharp passage is in a minor key, what is the tonic?",
+                "If this three-sharp passage is in a minor key, what is the key?",
                 "F♯ minor",
                 ["A major", "C♯ minor", "D minor"],
                 .treble,

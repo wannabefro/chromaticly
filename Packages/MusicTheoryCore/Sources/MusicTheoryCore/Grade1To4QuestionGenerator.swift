@@ -40,7 +40,7 @@ enum Grade1To4QuestionGenerator {
             if seed % 2 == 0 {
                 return keySignatureQuestion(grade: .grade1, seed: seed, rng: &rng, reason: reason)
             }
-            let items: [(String, String, [String], KeySignature, [StaveNote])] = [
+            let items: [(String, String, [String], KeySignature?, [StaveNote])] = [
                 (
                     "In any major scale, between which scale degrees do the two semitones fall?",
                     "3–4 and 7–8",
@@ -64,14 +64,14 @@ enum Grade1To4QuestionGenerator {
                     "Which note is the 4th degree of the F major scale?",
                     "B♭",
                     ["B♮", "A", "C"],
-                    KeySignature(tonic: .f, mode: .major, accidentalsCount: -1),
+                    nil,
                     [StaveNote(pitches: [Pitch(letter: .f, octave: 4)], duration: 4.0)]
                 ),
                 (
                     "Which note is the 3rd degree of the D major scale?",
                     "F♯",
                     ["F♮", "G", "E"],
-                    KeySignature(tonic: .d, mode: .major, accidentalsCount: 2),
+                    nil,
                     [StaveNote(pitches: [Pitch(letter: .d, octave: 4)], duration: 4.0)]
                 ),
             ]
@@ -394,9 +394,9 @@ enum Grade1To4QuestionGenerator {
             ]
         default: // Grade 4
             items = [
-                ("How many crotchet beats equal one breve (double whole note)?", "8 crotchets", ["4 crotchets", "6 crotchets", "16 crotchets"], TimeSignature(4, 2), [StaveNote(pitches: [Pitch(letter: .g, octave: 4)], duration: 4.0)]),
-                ("In 6/8 time, a duplet (2 notes in the time of 3) takes the time of how many quavers?", "3 quavers (1 dotted crotchet)", ["2 quavers", "4 quavers", "6 quavers"], TimeSignature(6, 8), [StaveNote(pitches: [Pitch(letter: .g, octave: 4)], duration: 1.5)]),
-                ("How many quavers equal one double-dotted minim?", "7 quavers (3.5 crotchets)", ["6 quavers", "5 quavers", "8 quavers"], TimeSignature(4, 4), [StaveNote(pitches: [Pitch(letter: .g, octave: 4)], duration: 3.5)]),
+                ("How many crotchet beats equal one breve (double whole note)?", "8 crotchets", ["4 crotchets", "6 crotchets", "16 crotchets"], TimeSignature(4, 2), []),
+                ("In 6/8 time, a duplet takes the time of how many quavers?", "3 quavers (1 dotted crotchet)", ["2 quavers", "4 quavers", "6 quavers"], TimeSignature(6, 8), [StaveNote(pitches: [Pitch(letter: .g, octave: 4)], duration: 1.5)]),
+                ("How many quavers equal one double-dotted minim?", "7 quavers (3.5 crotchets)", ["6 quavers", "5 quavers", "8 quavers"], TimeSignature(4, 4), []),
                 ("How is 6/4 time classified?", "Compound duple", ["Simple triple", "Compound triple", "Simple quadruple"], TimeSignature(6, 4), [StaveNote(pitches: [Pitch(letter: .g, octave: 4)], duration: 3.0)]),
             ]
         }
@@ -408,7 +408,7 @@ enum Grade1To4QuestionGenerator {
             section: .rhythm,
             atomID: "g\(grade.rawValue):rhythm",
             prompt: chosen.0,
-            stave: StaveScore(clef: .treble, timeSignature: chosen.3, notes: chosen.4),
+            stave: chosen.4.isEmpty ? nil : StaveScore(clef: .treble, timeSignature: chosen.3, notes: chosen.4),
             options: options,
             correctIndex: correctIndex,
             explanation: "By ABRSM Grade \(grade.rawValue) rhythm rules, the correct answer is \(chosen.1).",
@@ -426,14 +426,22 @@ enum Grade1To4QuestionGenerator {
         reason: String?
     ) -> ExerciseQuestion {
         let clef: Clef = grade >= .grade4 && seed % 3 == 2 ? .alto : (seed % 2 == 0 ? .treble : .bass)
-        let baseOctave = clef == .bass ? 3 : 4
+
+        func visibleOctave(for letter: NoteLetter) -> Int {
+            switch clef {
+            case .treble: return 4
+            case .bass:   return (letter == .g || letter == .a || letter == .b) ? 2 : 3
+            case .alto:   return 3
+            case .tenor:  return 3
+            }
+        }
 
         if grade == .grade1 || grade == .grade2 {
-            // Number only above the tonic of grade-appropriate major keys
+            // Number only above the tonic of grade-appropriate major keys (within 1–2 ledger lines)
             let majorPool = KeySignature.majorKeys(for: grade)
             let key = rng.pick(majorPool)
             let stepSpan = Int(rng.next() % 7) + 1 // 1..7 -> 2nd..8ve
-            let lower = Pitch(letter: key.tonic, accidental: key.tonicAccidental, octave: baseOctave)
+            let lower = Pitch(letter: key.tonic, accidental: key.tonicAccidental, octave: visibleOctave(for: key.tonic))
             let upperIdx = lower.letter.diatonicIndex + stepSpan
             let upperLetter = NoteLetter.allCases[upperIdx % 7]
             let upperOct = lower.octave + upperIdx / 7
@@ -460,30 +468,40 @@ enum Grade1To4QuestionGenerator {
         let allowedQualities: [String] = grade == .grade3 ? ["Major", "Minor", "Perfect"] : ["Major", "Minor", "Perfect", "Augmented", "Diminished"]
         for attempt in 0..<24 {
             var localRNG = SeededRNG(seed: seed &+ UInt64(attempt) &* 31)
-            let lowerLetter = grade == .grade3 ? rng.pick(KeySignature.majorKeys(for: .grade3)).tonic : localRNG.pick(NoteLetter.allCases)
-            let lower = Pitch(letter: lowerLetter, accidental: .natural, octave: baseOctave)
+            let g3Key = rng.pick(KeySignature.keys(for: .grade3))
+            let lowerLetter = grade == .grade3 ? g3Key.tonic : localRNG.pick(NoteLetter.allCases)
+            let lowerAcc: Accidental = grade == .grade3 ? g3Key.tonicAccidental : .natural
+            let lower = Pitch(letter: lowerLetter, accidental: lowerAcc, octave: visibleOctave(for: lowerLetter))
             let stepSpan = Int(localRNG.next() % 7) + 1
             let upperIdx = lower.letter.diatonicIndex + stepSpan
             let upperLetter = NoteLetter.allCases[upperIdx % 7]
             let upperOct = lower.octave + upperIdx / 7
-            let upper = Pitch(letter: upperLetter, accidental: localRNG.pick([.natural, .sharp, .flat]), octave: upperOct)
+            let upperAcc: Accidental = grade == .grade3 ? g3Key.accidental(for: upperLetter) : localRNG.pick([.natural, .sharp, .flat])
+            let upper = Pitch(letter: upperLetter, accidental: upperAcc, octave: upperOct)
             guard upper.midiNumber > lower.midiNumber else { continue }
             let expected = TheoryCalculator.intervalName(from: lower, to: upper)
             let qualityWord = expected.split(separator: " ").first.map(String.init) ?? ""
             guard allowedQualities.contains(qualityWord) else { continue }
 
             let intervalNumber = stepSpan + 1
-            let numLabel = intervalNumber == 8 ? "8ve" : ordinalName(intervalNumber)
-            let family: [String] = [1, 4, 5, 8].contains(intervalNumber)
-                ? (grade == .grade3 ? ["Perfect \(numLabel)", "Major \(numLabel)", "Minor \(numLabel)"] : ["Perfect \(numLabel)", "Augmented \(numLabel)", "Diminished \(numLabel)"])
-                : (grade == .grade3 ? ["Major \(numLabel)", "Minor \(numLabel)", "Perfect \(numLabel)"] : ["Major \(numLabel)", "Minor \(numLabel)", "Augmented \(numLabel)", "Diminished \(numLabel)"])
-            var distractors = family.filter { $0 != expected }
-            let fallbackQualities = ["Major", "Minor", "Perfect", "Augmented", "Diminished"].map { "\($0) \(numLabel)" }
-            for q in fallbackQualities where q != expected && !distractors.contains(q) {
-                distractors.append(q)
-                if distractors.count >= 3 { break }
+            let numLabel = intervalNumber == 8 ? "octave" : ordinalName(intervalNumber)
+            let isPerfectFamily = [1, 4, 5, 8].contains(intervalNumber)
+            let rawPool: [String]
+            if grade == .grade3 {
+                rawPool = isPerfectFamily
+                    ? ["Perfect \(numLabel)", "Major 3rd", "Minor 3rd", "Perfect 4th", "Perfect 5th"]
+                    : ["Major \(numLabel)", "Minor \(numLabel)", "Perfect 4th", "Perfect 5th"]
+            } else {
+                rawPool = isPerfectFamily
+                    ? ["Perfect \(numLabel)", "Augmented \(numLabel)", "Diminished \(numLabel)", "Augmented 4th", "Perfect 5th", "Perfect 4th"]
+                    : ["Major \(numLabel)", "Minor \(numLabel)", "Augmented \(numLabel)", "Diminished \(numLabel)"]
             }
-            let (options, correctIndex) = Grade5QuestionGenerator.shuffleOptions(correct: expected, distractors: Array(distractors.prefix(3)), rng: &rng)
+            var distractors: [String] = []
+            for cand in rawPool where cand != expected && !distractors.contains(cand) {
+                distractors.append(cand)
+                if distractors.count == 3 { break }
+            }
+            let (options, correctIndex) = Grade5QuestionGenerator.shuffleOptions(correct: expected, distractors: distractors, rng: &rng)
             return makeQuestion(
                 id: "g\(grade.rawValue)_int_\(seed)",
                 section: .intervals,
@@ -607,7 +625,8 @@ enum Grade1To4QuestionGenerator {
         }
 
         let deck = CurriculumStore.shared.allTerms.filter { $0.grade <= grade.rawValue }
-        let target = rng.pick(deck)
+        let promptableDeck = deck.filter { !["pause", "repeat marks", "accent"].contains($0.term.lowercased()) }
+        let target = rng.pick(promptableDeck.isEmpty ? deck : promptableDeck)
         let distractorPool = deck.filter { candidate in
             candidate.meaning.lowercased() != target.meaning.lowercased() &&
             (target.confusableGroupIndex == nil || candidate.confusableGroupIndex != target.confusableGroupIndex)
@@ -625,11 +644,14 @@ enum Grade1To4QuestionGenerator {
             }
         }
         let (options, correctIndex) = Grade5QuestionGenerator.shuffleOptions(correct: target.meaning, distractors: distractors, rng: &rng)
+        let termPrompt = target.category == "signs"
+            ? "What does the musical sign \"\(target.term)\" mean?"
+            : "What does the \(target.language) musical term \"\(target.term)\" mean?"
         return makeQuestion(
             id: "g\(grade.rawValue)_term_\(seed)",
             section: .termsAndSigns,
             atomID: "g\(grade.rawValue):terms",
-            prompt: "What does the \(target.language) musical term or sign \"\(target.term)\" mean?",
+            prompt: termPrompt,
             stave: nil,
             options: options,
             correctIndex: correctIndex,
@@ -647,27 +669,27 @@ enum Grade1To4QuestionGenerator {
         rng: inout SeededRNG,
         reason: String?
     ) -> ExerciseQuestion {
-        let items: [(String, String, [String], Clef, KeySignature, [StaveNote])]
+        let items: [(String, String, [String], Clef, KeySignature, [StaveNote], TimeSignature?)]
         switch grade {
         case .grade1:
             items = [
-                ("Which major key is this melody written in?", "G major", ["C major", "F major", "D major"], .treble, KeySignature(tonic: .g, mode: .major, accidentalsCount: 1), [StaveNote(pitches: [Pitch(letter: .g, octave: 4)], duration: 1.0), StaveNote(pitches: [Pitch(letter: .b, octave: 4)], duration: 1.0), StaveNote(pitches: [Pitch(letter: .d, octave: 5)], duration: 2.0)]),
-                ("What is the letter name of the highest note in this excerpt?", "C", ["A", "B", "G"], .treble, KeySignature(tonic: .c, mode: .major, accidentalsCount: 0), [StaveNote(pitches: [Pitch(letter: .g, octave: 4)], duration: 1.0), StaveNote(pitches: [Pitch(letter: .c, octave: 5)], duration: 2.0)]),
+                ("Which major key is this melody written in?", "G major", ["C major", "F major", "D major"], .treble, KeySignature(tonic: .g, mode: .major, accidentalsCount: 1), [StaveNote(pitches: [Pitch(letter: .g, octave: 4)], duration: 1.0), StaveNote(pitches: [Pitch(letter: .b, octave: 4)], duration: 1.0), StaveNote(pitches: [Pitch(letter: .d, octave: 5)], duration: 2.0)], nil),
+                ("What is the letter name of the highest note in this excerpt?", "C", ["A", "B", "G"], .treble, KeySignature(tonic: .c, mode: .major, accidentalsCount: 0), [StaveNote(pitches: [Pitch(letter: .g, octave: 4)], duration: 1.0), StaveNote(pitches: [Pitch(letter: .c, octave: 5)], duration: 2.0)], nil),
             ]
         case .grade2:
             items = [
-                ("In this E minor excerpt, which note is the raised 7th degree?", "D♯", ["C♯", "F♯", "G♯"], .treble, KeySignature(tonic: .e, mode: .minor, accidentalsCount: 1), [StaveNote(pitches: [Pitch(letter: .e, octave: 4)], duration: 1.0), StaveNote(pitches: [Pitch(letter: .d, accidental: .sharp, octave: 4)], duration: 1.0), StaveNote(pitches: [Pitch(letter: .e, octave: 4)], duration: 2.0)]),
-                ("Which relative minor shares this 1-flat key signature?", "D minor", ["A minor", "E minor", "G minor"], .bass, KeySignature(tonic: .d, mode: .minor, accidentalsCount: -1), [StaveNote(pitches: [Pitch(letter: .d, octave: 3)], duration: 2.0), StaveNote(pitches: [Pitch(letter: .a, octave: 3)], duration: 2.0)]),
+                ("In this E minor excerpt, which note is the raised 7th degree?", "D♯", ["C♯", "F♯", "G♯"], .treble, KeySignature(tonic: .e, mode: .minor, accidentalsCount: 1), [StaveNote(pitches: [Pitch(letter: .e, octave: 4)], duration: 1.0), StaveNote(pitches: [Pitch(letter: .d, accidental: .sharp, octave: 4)], duration: 1.0), StaveNote(pitches: [Pitch(letter: .e, octave: 4)], duration: 2.0)], nil),
+                ("Which relative minor shares this 1-flat key signature?", "D minor", ["A minor", "E minor", "G minor"], .bass, KeySignature(tonic: .d, mode: .minor, accidentalsCount: -1), [StaveNote(pitches: [Pitch(letter: .d, octave: 3)], duration: 2.0), StaveNote(pitches: [Pitch(letter: .a, octave: 3)], duration: 2.0)], nil),
             ]
         case .grade3:
             items = [
-                ("How is the time signature of this excerpt classified?", "Compound duple (6/8)", ["Simple triple (3/4)", "Compound triple (9/8)", "Simple duple (2/4)"], .treble, KeySignature(tonic: .e, mode: .major, accidentalsCount: 4), [StaveNote(pitches: [Pitch(letter: .e, octave: 4)], duration: 1.5), StaveNote(pitches: [Pitch(letter: .b, octave: 4)], duration: 1.5)]),
-                ("If this 4-sharp excerpt is in a minor key, what is the tonic?", "C♯ minor", ["E major", "F♯ minor", "G♯ minor"], .treble, KeySignature(tonic: .c, tonicAccidental: .sharp, mode: .minor, accidentalsCount: 4), [StaveNote(pitches: [Pitch(letter: .c, accidental: .sharp, octave: 4)], duration: 2.0), StaveNote(pitches: [Pitch(letter: .g, accidental: .sharp, octave: 4)], duration: 2.0)]),
+                ("How is the time signature of this excerpt classified?", "Compound duple (6/8)", ["Simple triple (3/4)", "Compound triple (9/8)", "Simple duple (2/4)"], .treble, KeySignature(tonic: .e, mode: .major, accidentalsCount: 4), [StaveNote(pitches: [Pitch(letter: .e, octave: 4)], duration: 1.5), StaveNote(pitches: [Pitch(letter: .b, octave: 4)], duration: 1.5)], TimeSignature(6, 8)),
+                ("If this 4-sharp excerpt is in a minor key, what is the key?", "C♯ minor", ["E major", "F♯ minor", "G♯ minor"], .treble, KeySignature(tonic: .c, tonicAccidental: .sharp, mode: .minor, accidentalsCount: 4), [StaveNote(pitches: [Pitch(letter: .c, accidental: .sharp, octave: 4)], duration: 2.0), StaveNote(pitches: [Pitch(letter: .g, accidental: .sharp, octave: 4)], duration: 2.0)], nil),
             ]
         default: // Grade 4
             items = [
-                ("In this viola excerpt written in the alto clef, what is the first note?", "C4 (Middle C)", ["A4", "E4", "G3"], .alto, KeySignature(tonic: .c, mode: .major, accidentalsCount: 0), [StaveNote(pitches: [Pitch(letter: .c, octave: 4)], duration: 2.0), StaveNote(pitches: [Pitch(letter: .g, octave: 4)], duration: 2.0)]),
-                ("In B major (5 sharps), which primary triad is formed by the notes E–G♯–B?", "Subdominant (IV)", ["Tonic (I)", "Dominant (V)", "Supertonic (II)"], .treble, KeySignature(tonic: .b, mode: .major, accidentalsCount: 5), [StaveNote(pitches: [Pitch(letter: .e, octave: 4), Pitch(letter: .g, accidental: .sharp, octave: 4), Pitch(letter: .b, octave: 4)], duration: 4.0)]),
+                ("In this viola excerpt written in the alto clef, what is the first note?", "C4 (Middle C)", ["A4", "E4", "G3"], .alto, KeySignature(tonic: .c, mode: .major, accidentalsCount: 0), [StaveNote(pitches: [Pitch(letter: .c, octave: 4)], duration: 2.0), StaveNote(pitches: [Pitch(letter: .g, octave: 4)], duration: 2.0)], nil),
+                ("In B major (5 sharps), which primary triad is formed by the notes E–G♯–B?", "Subdominant (IV)", ["Tonic (I)", "Dominant (V)", "Supertonic (II)"], .treble, KeySignature(tonic: .b, mode: .major, accidentalsCount: 5), [StaveNote(pitches: [Pitch(letter: .e, octave: 4), Pitch(letter: .g, accidental: .sharp, octave: 4), Pitch(letter: .b, octave: 4)], duration: 4.0)], nil),
             ]
         }
         let chosen = rng.pick(items)
@@ -677,7 +699,7 @@ enum Grade1To4QuestionGenerator {
             section: .musicInContext,
             atomID: "g\(grade.rawValue):context",
             prompt: chosen.0,
-            stave: StaveScore(clef: chosen.3, keySignature: chosen.4, notes: chosen.5),
+            stave: StaveScore(clef: chosen.3, keySignature: chosen.4, timeSignature: chosen.6, notes: chosen.5),
             options: options,
             correctIndex: correctIndex,
             explanation: "Inspecting the clef, key signature, and notes gives \(chosen.1).",

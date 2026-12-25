@@ -57,7 +57,7 @@ struct MusicTheoryCoreTests {
         #expect(store.grade5Lessons.count == 25)
         #expect(store.totalGrade5Atoms >= 100)
         #expect(store.prerequisiteEdges.count == 3)
-        #expect(store.confusableGroups.count == 13)
+        #expect(store.confusableGroups.count == 17)
         #expect(store.allTerms.count >= 100)
     }
 
@@ -117,8 +117,16 @@ struct MusicTheoryCoreTests {
                     if grade == .grade4, let clef = q.stave?.clef {
                         #expect(clef != .tenor)
                     }
-                    if grade <= .grade2 && section == .intervals {
-                        #expect(!q.correctAnswer.contains("Augmented") && !q.correctAnswer.contains("Diminished"))
+                    if grade <= .grade3 && section == .intervals {
+                        #expect(q.options.allSatisfy { !$0.contains("Augmented") && !$0.contains("Diminished") })
+                    }
+                    if section == .intervals {
+                        let hasOctave = q.options.contains { $0.localizedCaseInsensitiveContains("octave") }
+                        let has8veOnly = q.options.contains { $0.localizedCaseInsensitiveContains("8ve") && !$0.localizedCaseInsensitiveContains("octave") }
+                        #expect(!(hasOctave && has8veOnly))
+                    }
+                    if q.prompt.localizedCaseInsensitiveContains("time signature of this excerpt") {
+                        #expect(q.stave?.timeSignature != nil)
                     }
                 }
             }
@@ -126,5 +134,11 @@ struct MusicTheoryCoreTests {
             #expect(paper.totalMarks == 75)
             #expect(paper.durationSeconds == (grade.rawValue <= 3 ? 5400 : 7200))
         }
+
+        // Chromatic unison tie-breaker regression
+        #expect(TheoryCalculator.intervalName(
+            from: Pitch(letter: .c, accidental: .sharp, octave: 4),
+            to: Pitch(letter: .c, accidental: .natural, octave: 4)
+        ) == "Augmented unison")
     }
 }

@@ -128,7 +128,7 @@ public enum ScaleVariant: String, Codable, Sendable {
 public enum TheoryCalculator {
     /// Computes the exact ABRSM interval name between two pitches (supports simple & compound up to 15th).
     public static func intervalName(from lower: Pitch, to upper: Pitch) -> String {
-        let (lo, hi) = lower.diatonicStep <= upper.diatonicStep ? (lower, upper) : (upper, lower)
+        let (lo, hi) = (lower.diatonicStep, lower.midiNumber) <= (upper.diatonicStep, upper.midiNumber) ? (lower, upper) : (upper, lower)
         let diatonicDistance = hi.diatonicStep - lo.diatonicStep + 1 // 1 = unison, 8 = octave, 9 = 9th
         let semitones = hi.midiNumber - lo.midiNumber
 

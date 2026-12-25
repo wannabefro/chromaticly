@@ -3,6 +3,25 @@
   "$confusable_note": "Slugs whose meanings are close enough that offering two of them in one MCQ gives the learner two defensible answers. The generator bars a distractor that shares a group with the answer. Identical meaning strings are already barred in code; this catches the near-misses, such as 'slow' against 'slow and stately'.",
   "confusable_groups": [
     [
+      "allegro",
+      "presto",
+      "vite",
+      "schnell",
+      "vivace_vivo"
+    ],
+    [
+      "legato",
+      "slur"
+    ],
+    [
+      "giocoso",
+      "scherzando"
+    ],
+    [
+      "ruhig",
+      "tranquillo"
+    ],
+    [
       "adagio",
       "lento",
       "largo",
