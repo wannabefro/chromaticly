@@ -183,4 +183,45 @@ struct MusicTheoryCoreTests {
         let imperfect = Grade5QuestionGenerator.generate(forAtomID: "cadence:imperfect", seed: 1)
         #expect(imperfect.diagnosticsByOption.values.first?.highlightNoteIndex == 1)
     }
+
+    @Test("parsePitchClass handles bare, Unicode, ASCII, and double accidentals and rejects invalid text")
+    func pitchClassParsing() {
+        #expect(ExerciseQuestion.parsePitchClass("G")?.letter == .g)
+        #expect(ExerciseQuestion.parsePitchClass("G")?.accidental == .natural)
+        #expect(ExerciseQuestion.parsePitchClass("G♮")?.accidental == .natural)
+        #expect(ExerciseQuestion.parsePitchClass("C♯")?.accidental == .sharp)
+        #expect(ExerciseQuestion.parsePitchClass("C#")?.accidental == .sharp)
+        #expect(ExerciseQuestion.parsePitchClass("B♭")?.accidental == .flat)
+        #expect(ExerciseQuestion.parsePitchClass("Bb")?.accidental == .flat)
+        #expect(ExerciseQuestion.parsePitchClass("C𝄪")?.accidental == .doubleSharp)
+        #expect(ExerciseQuestion.parsePitchClass("E𝄫")?.accidental == .doubleFlat)
+        #expect(ExerciseQuestion.parsePitchClass("Perfect 5th") == nil)
+        #expect(ExerciseQuestion.parsePitchClass("") == nil)
+    }
+
+    @Test("Single-note and clef-transposition generators emit tactile pitch/stave modes")
+    func interactiveModesWired() {
+        let noteQ = Grade5QuestionGenerator.generate(forAtomID: "note_read:tenor:C4", seed: 2)
+        #expect(noteQ.interactionMode == .pitchProduction)
+        #expect(noteQ.expectedPitchName != nil)
+        if let parsed = ExerciseQuestion.parsePitchClass(noteQ.expectedPitchName!) {
+            #expect(noteQ.matchesPitch(letter: parsed.letter, accidental: parsed.accidental))
+        }
+
+        let enharmQ = Grade5QuestionGenerator.generate(forAtomID: "enharmonic:Cx", seed: 5)
+        #expect(enharmQ.interactionMode == .pitchProduction)
+        #expect(enharmQ.expectedPitchName != nil)
+
+        let transQ = Grade5QuestionGenerator.generate(forAtomID: "transpose_instrument:bb", seed: 3)
+        #expect(transQ.interactionMode == .pitchProduction)
+        #expect(transQ.expectedPitchName != nil)
+
+        let clefTransQ = Grade5QuestionGenerator.generate(forAtomID: "transpose:clef", seed: 7)
+        #expect(clefTransQ.interactionMode == .staveNotePlacement)
+        if let target = clefTransQ.staveNoteTarget {
+            #expect(clefTransQ.optionIndex(matchingStaffPosition: target.expectedStaffPosition) == clefTransQ.correctIndex)
+        } else {
+            Issue.record("Expected staveNoteTarget on transpose:clef question")
+        }
+    }
 }

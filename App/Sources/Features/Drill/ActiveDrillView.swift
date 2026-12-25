@@ -22,6 +22,8 @@ public struct ActiveDrillView: View {
     @State private var coachingTask: Task<Void, Never>?
     @State private var activeExplanation: String?
     @State private var activeHighlightNoteIndex: Int?
+    @State private var triedPitches: [String] = []
+    @State private var triedPositions: [Int] = []
     @State private var stepOutcomes: [StepOutcome] = []
     @State private var missedQuestions: [ExerciseQuestion] = []
     @State private var recheckedIDs: Set<String> = []
@@ -137,7 +139,27 @@ public struct ActiveDrillView: View {
                             }
                         }
 
-                        if question.interactionMode == .noteLetterProduction {
+                        if question.interactionMode == .staveNotePlacement, let target = question.staveNoteTarget {
+                            InteractiveStaveNotePad(
+                                target: target,
+                                isResolved: isResolved,
+                                isSuccess: solvedIndex != nil,
+                                triedPositions: triedPositions,
+                                audiationLocked: appState.audiationLockEnabled && !isResolved
+                            ) { pos in
+                                submitStaffPosition(pos, for: question)
+                            }
+                        } else if question.interactionMode == .pitchProduction {
+                            PitchNotePickerPad(
+                                expectedPitchName: question.expectedPitchName ?? question.correctAnswer,
+                                allowDoubleAccidentals: true,
+                                isResolved: isResolved,
+                                triedPitches: triedPitches,
+                                audiationLocked: appState.audiationLockEnabled && !isResolved
+                            ) { letter, accidental in
+                                submitPitch(letter: letter, accidental: accidental, for: question)
+                            }
+                        } else if question.interactionMode == .noteLetterProduction {
                             TactileNoteEntryPad(
                                 options: question.options,
                                 eliminatedIndices: eliminatedIndices,
@@ -279,8 +301,8 @@ public struct ActiveDrillView: View {
                     )
                     .frame(height: 162)
 
-                    if stave.hasPlayableAudio {
-                        let audiationLocked = appState.audiationLockEnabled && solvedIndex == nil && !hasRevealed
+                    if stave.hasPlayableAudio && solvedIndex == nil && !hasRevealed {
+                        let audiationLocked = appState.audiationLockEnabled
                         Button {
                             AudioTheoryPlayer.shared.play(score: stave)
                         } label: {
@@ -368,17 +390,21 @@ public struct ActiveDrillView: View {
             coachingTask?.cancel()
             coachingTask = nil
             ChromaticlyHaptics.success()
-            let cleanFirstTry = eliminatedIndices.isEmpty && !usedHint
-            let hadWrongGuess = !eliminatedIndices.isEmpty
-            solvedIndex = idx
-            if cleanFirstTry && currentIndex < baseCount {
-                firstTryCorrectCount += 1
+            let cleanFirstTry = eliminatedIndices.isEmpty && triedPitches.isEmpty && triedPositions.isEmpty && !usedHint
+            let hadWrongGuess = !eliminatedIndices.isEmpty || !triedPitches.isEmpty || !triedPositions.isEmpty
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction) {
+                solvedIndex = idx
+                if cleanFirstTry && currentIndex < baseCount {
+                    firstTryCorrectCount += 1
+                }
+                stepOutcomes.append(cleanFirstTry ? .firstTry : .retried)
+                appState.recordAnswer(question: question, wasCorrect: !hadWrongGuess, usedHint: usedHint || hadWrongGuess)
+                activeExplanation = hadWrongGuess
+                    ? (lastWrongIndex.flatMap { question.diagnostic(forSelectedIndex: $0)?.deterministicExplanation } ?? question.baseExplanation)
+                    : question.baseExplanation
             }
-            stepOutcomes.append(cleanFirstTry ? .firstTry : .retried)
-            appState.recordAnswer(question: question, wasCorrect: !hadWrongGuess, usedHint: usedHint || hadWrongGuess)
-            activeExplanation = hadWrongGuess
-                ? (lastWrongIndex.flatMap { question.diagnostic(forSelectedIndex: $0)?.deterministicExplanation } ?? question.baseExplanation)
-                : question.baseExplanation
             if let stave = question.stave, appState.audiationLockEnabled {
                 AudioTheoryPlayer.shared.play(score: stave)
             }
@@ -422,10 +448,70 @@ public struct ActiveDrillView: View {
         }
     }
 
+    private func submitPitch(letter: NoteLetter, accidental: Accidental, for question: ExerciseQuestion) {
+        if question.matchesPitch(letter: letter, accidental: accidental) {
+            submitAnswer(question.correctIndex, for: question)
+            return
+        }
+        let label = "\(letter.rawValue)\(accidental == .natural ? "♮" : accidental.symbol)"
+        ChromaticlyHaptics.retry()
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            if !triedPitches.contains(label) {
+                triedPitches.append(label)
+            }
+            if let matched = question.optionIndex(matchingPitch: letter, accidental: accidental) {
+                lastWrongIndex = matched
+            }
+            if triedPitches.count == 1 {
+                let diag = lastWrongIndex.flatMap { question.diagnostic(forSelectedIndex: $0) }
+                    ?? question.diagnosticsByOption.values.first
+                if let diag {
+                    activeHighlightNoteIndex = diag.highlightNoteIndex
+                    requestCoaching(for: diag, question: question, includeSubmittedAnswer: true)
+                }
+            } else {
+                revealAnswer(for: question)
+            }
+        }
+    }
+
+    private func submitStaffPosition(_ position: Int, for question: ExerciseQuestion) {
+        guard let target = question.staveNoteTarget else { return }
+        if position == target.expectedStaffPosition {
+            submitAnswer(question.correctIndex, for: question)
+            return
+        }
+        ChromaticlyHaptics.retry()
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            if !triedPositions.contains(position) {
+                triedPositions.append(position)
+            }
+            if let matched = question.optionIndex(matchingStaffPosition: position) {
+                lastWrongIndex = matched
+            }
+            if triedPositions.count == 1 {
+                let diag = lastWrongIndex.flatMap { question.diagnostic(forSelectedIndex: $0) }
+                    ?? question.diagnosticsByOption.values.first
+                if let diag {
+                    activeHighlightNoteIndex = diag.highlightNoteIndex
+                    requestCoaching(for: diag, question: question, includeSubmittedAnswer: true)
+                }
+            } else {
+                revealAnswer(for: question)
+            }
+        }
+    }
+
     private func advance() {
         coachingTask?.cancel()
         coachingTask = nil
         eliminatedIndices = []
+        triedPitches = []
+        triedPositions = []
         lastWrongIndex = nil
         solvedIndex = nil
         hasRevealed = false

@@ -5,10 +5,22 @@ import SwiftUI
 public struct OnboardingView: View {
     @Environment(AppState.self) private var appState
     @State private var step = 0
-    @State private var hasExamDate = true
+    @State private var pacePreset: PacePreset = .oneMonth
     @State private var chosenDate = Calendar.current.date(byAdding: .day, value: 28, to: Date()) ?? Date()
     @State private var wantsReminders = false
     @State private var runDiagnostic = false
+
+    private enum PacePreset: String, CaseIterable, Identifiable {
+        case oneMonth = "1 month"
+        case threeMonths = "3 months"
+        case custom = "Custom"
+        case selfPaced = "Self-paced"
+        var id: String { rawValue }
+    }
+
+    private var hasExamDate: Bool {
+        pacePreset != .selfPaced
+    }
 
     public init() {}
 
@@ -103,9 +115,9 @@ public struct OnboardingView: View {
                         .padding(.vertical, 3)
                         .background(ChromaticlyColor.cobaltAccent.opacity(0.09), in: Capsule())
                 }
-                miniPreviewRow("Keys & Scales", value: "9 / 15", progress: 0.60, tint: ChromaticlyColor.amberAttention)
+                miniPreviewRow("Keys and scales", value: "9 / 15", progress: 0.60, tint: ChromaticlyColor.amberAttention)
                 miniPreviewRow("Rhythm", value: "8 / 10", progress: 0.80, tint: ChromaticlyColor.sageMastery)
-                miniPreviewRow("Pitch & Transposition", value: "8 / 10", progress: 0.80, tint: ChromaticlyColor.sageMastery)
+                miniPreviewRow("Pitch and transposition", value: "8 / 10", progress: 0.80, tint: ChromaticlyColor.sageMastery)
             }
         }
     }
@@ -133,73 +145,175 @@ public struct OnboardingView: View {
 
     private var setupStep: some View {
         @Bindable var state = appState
+        let chips = topicChips(for: appState.targetGrade)
+        let durationLabel = appState.targetGrade.rawValue <= 3 ? "90 mins" : "2 hrs"
+
         return VStack(alignment: .leading, spacing: ChromaticlySpacing.sectionGap) {
-            Button {
-                withAnimation(.snappy) { step = 0 }
-            } label: {
-                Label("Welcome", systemImage: ChromaticlyIcon.chevronLeft)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(ChromaticlyColor.cobaltAccent)
-            }
-            .buttonStyle(.plain)
-
-            Text("Set your exam target")
-                .font(.system(.title, design: .serif, weight: .bold))
-                .foregroundStyle(ChromaticlyColor.inkPrimary)
-
-            AlabasterCard {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Exam grade")
-                        .font(.subheadline.weight(.semibold))
-                    Picker("Exam grade", selection: $state.targetGrade) {
-                        ForEach(ExamGrade.allCases) { grade in
-                            Text(grade.shortLabel).tag(grade)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    Text(appState.targetGrade.subtitle)
-                        .font(.caption)
-                        .foregroundStyle(ChromaticlyColor.inkSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-
-            AlabasterCard {
-                VStack(alignment: .leading, spacing: 12) {
-                    Toggle("I have an exam date", isOn: $hasExamDate)
-                    if hasExamDate {
-                        DatePicker("Exam date", selection: $chosenDate, in: Date()..., displayedComponents: .date)
-                    }
-                    Divider()
-                    HStack {
-                        Text("Terminology")
-                        Spacer()
-                        Picker("Terminology", selection: $state.terminology) {
-                            Text("UK (crotchet, minim)").tag(TerminologyStandard.uk)
-                            Text("US (quarter, half)").tag(TerminologyStandard.us)
-                        }
-                        .labelsHidden()
-                    }
-                    Divider()
-                    Toggle("Calm daily reminders (6:00 PM)", isOn: $wantsReminders)
-                }
-            }
-
-            AlabasterCard(showStaffWatermark: true) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Your study plan preview")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(ChromaticlyColor.cobaltAccent)
-                    Text("\(appState.targetGrade.title) · \(appState.terminology == .uk ? "UK terms (crotchet, minim, bar)" : "US terms (quarter, half, measure)")")
+            HStack {
+                Button {
+                    withAnimation(.snappy) { step = 0 }
+                } label: {
+                    Image(systemName: ChromaticlyIcon.chevronLeft)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(ChromaticlyColor.inkPrimary)
-                    Text(hasExamDate
-                         ? "Daily pacing tuned toward \(chosenDate.formatted(date: .abbreviated, time: .omitted))."
-                         : "Calm self-paced weekly sessions with no countdown pressure.")
-                        .font(.caption)
-                        .foregroundStyle(ChromaticlyColor.inkSecondary)
+                        .frame(width: 44, height: 44)
+                        .chromaticlyGlassCircle()
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Back to welcome")
+
+                Spacer()
+
+                Text("Step 2 of 2")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(ChromaticlyColor.inkSecondary)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(ChromaticlyColor.alabasterMuted, in: Capsule())
+            }
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Set your exam target")
+                    .font(.system(.title, design: .serif, weight: .bold))
+                    .foregroundStyle(ChromaticlyColor.inkPrimary)
+                Text("Choose your grade and pace. You can change this anytime.")
+                    .font(.subheadline)
+                    .foregroundStyle(ChromaticlyColor.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            AlabasterCard {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack(spacing: 8) {
+                        ForEach(ExamGrade.allCases) { grade in
+                            let isSelected = appState.targetGrade == grade
+                            Button {
+                                ChromaticlyHaptics.tap()
+                                appState.targetGrade = grade
+                            } label: {
+                                Text(grade.shortLabel)
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(isSelected ? .white : ChromaticlyColor.inkPrimary)
+                                    .frame(maxWidth: .infinity, minHeight: 40)
+                                    .background(
+                                        isSelected ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.alabasterMuted,
+                                        in: Capsule()
+                                    )
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(grade.title)
+                        }
+                    }
+
+                    Divider()
+
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(appState.targetGrade.title)
+                            .font(.headline)
+                            .foregroundStyle(ChromaticlyColor.inkPrimary)
+                        Spacer()
+                        Text("75 marks · \(durationLabel)")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(ChromaticlyColor.inkSecondary)
+                    }
+
+                    ChromaticlyFlowLayout(spacing: 8) {
+                        ForEach(chips, id: \.self) { chip in
+                            Text(chip)
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(ChromaticlyColor.inkSecondary)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(ChromaticlyColor.alabasterMuted, in: Capsule())
+                        }
+                    }
                 }
             }
+
+            AlabasterCard {
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack {
+                            Text("Exam date")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(ChromaticlyColor.inkPrimary)
+                            Spacer()
+                            if hasExamDate {
+                                DatePicker("Exam date", selection: $chosenDate, in: Date()..., displayedComponents: .date)
+                                    .labelsHidden()
+                                    .datePickerStyle(.compact)
+                                    .onChange(of: chosenDate) { _, _ in
+                                        if pacePreset != .custom {
+                                            pacePreset = .custom
+                                        }
+                                    }
+                            } else {
+                                Text("No deadline")
+                                    .font(.caption.weight(.medium))
+                                    .foregroundStyle(ChromaticlyColor.inkSecondary)
+                            }
+                        }
+
+                        ChromaticlyFlowLayout(spacing: 8) {
+                            ForEach(PacePreset.allCases) { preset in
+                                let isOn = pacePreset == preset
+                                Button {
+                                    ChromaticlyHaptics.tap()
+                                    pacePreset = preset
+                                    switch preset {
+                                    case .oneMonth:
+                                        chosenDate = Calendar.current.date(byAdding: .day, value: 28, to: Date()) ?? chosenDate
+                                    case .threeMonths:
+                                        chosenDate = Calendar.current.date(byAdding: .day, value: 90, to: Date()) ?? chosenDate
+                                    case .custom, .selfPaced:
+                                        break
+                                    }
+                                } label: {
+                                    Text(preset.rawValue)
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(isOn ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.inkSecondary)
+                                        .padding(.horizontal, 11)
+                                        .frame(minHeight: 34)
+                                        .background(
+                                            isOn ? ChromaticlyColor.cobaltAccent.opacity(0.11) : ChromaticlyColor.alabasterMuted,
+                                            in: Capsule()
+                                        )
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+
+                    Divider()
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Notation terms")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(ChromaticlyColor.inkPrimary)
+                        Picker("Notation terms", selection: $state.terminology) {
+                            Text("UK · Crotchet").tag(TerminologyStandard.uk)
+                            Text("US · Quarter").tag(TerminologyStandard.us)
+                        }
+                        .pickerStyle(.segmented)
+                    }
+
+                    Divider()
+
+                    Toggle("6:00 PM calm reminder", isOn: $wantsReminders)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(ChromaticlyColor.inkPrimary)
+                }
+            }
+        }
+    }
+
+    private func topicChips(for grade: ExamGrade) -> [String] {
+        switch grade {
+        case .grade1: ["Treble & bass", "C, G, D, F major", "Simple time"]
+        case .grade2: ["Triplets", "A, B♭, E♭ major", "A, E, D minor"]
+        case .grade3: ["Compound time", "Octave transposition", "M / m / P intervals"]
+        case .grade4: ["Alto clef", "5♯ / 5♭", "Primary triads"]
+        case .grade5: ["Tenor clef", "6♯ / 6♭", "Cadences & chords"]
         }
     }
 
@@ -218,8 +332,8 @@ public struct OnboardingView: View {
                     .multilineTextAlignment(.center)
             }
         } else {
-            VStack(spacing: 10) {
-                Button("Check my starting score (2 mins)") {
+            VStack(spacing: 6) {
+                Button("Check my starting score · 2 min") {
                     appState.examDate = hasExamDate ? chosenDate : nil
                     if wantsReminders {
                         Task {
@@ -243,7 +357,8 @@ public struct OnboardingView: View {
                 }
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(ChromaticlyColor.cobaltAccent)
-                .frame(maxWidth: .infinity, minHeight: 36)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
             }
         }
     }

@@ -81,7 +81,9 @@ enum Grade1To4QuestionGenerator {
                 socratic: "Count up the scale from the tonic, remembering the key signature of \(key.displayName).",
                 chips: ["Count from the tonic", "Check the key signature", "Walk me through it"]
             ),
-            reason: ctx.reason
+            reason: ctx.reason,
+            interactionMode: .pitchProduction,
+            expectedPitchName: note(degree)
         )
     }
 
@@ -160,7 +162,9 @@ enum Grade1To4QuestionGenerator {
                 },
                 highlightNoteIndex: 0
             ),
-            reason: ctx.reason
+            reason: ctx.reason,
+            interactionMode: .pitchProduction,
+            expectedPitchName: target.pitchClassName
         )
     }
 

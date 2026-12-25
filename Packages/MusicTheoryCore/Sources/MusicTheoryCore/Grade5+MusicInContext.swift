@@ -84,7 +84,7 @@ extension Grade5QuestionGenerator {
                 chips: ["Check clef & key", "Read each note", "Walk me through it"]
             )
         }
-        func make(_ kind: String, prompt: String, correct: String, distractors: [String], feedback: QuestionFactory.Feedback, staveOverride: StaveScore? = nil) -> ExerciseQuestion {
+        func make(_ kind: String, prompt: String, correct: String, distractors: [String], feedback: QuestionFactory.Feedback, staveOverride: StaveScore? = nil, interactionMode: QuestionInteractionMode = .multipleChoice, expectedPitchName: String? = nil) -> ExerciseQuestion {
             QuestionFactory.make(
                 id: "g5_context_\(ctx.seed)",
                 section: .musicInContext,
@@ -95,7 +95,9 @@ extension Grade5QuestionGenerator {
                 distractors: distractors,
                 rng: &rng,
                 feedback: feedback,
-                reason: ctx.reason
+                reason: ctx.reason,
+                interactionMode: interactionMode,
+                expectedPitchName: expectedPitchName
             )
         }
 
@@ -114,7 +116,9 @@ extension Grade5QuestionGenerator {
                 correct: target.pitchClassName,
                 distractors: others.sorted().shuffled(using: &rng) + [misread.pitchClassName, target.letter.rawValue, neighbour.pitchClassName]
                     + (1...7).map { p.key.pitch(ofDegree: $0, tonicOctave: 4).pitchClassName }.shuffled(using: &rng),
-                feedback: readingFeedback(target.pitchClassName, "Find the \(highest ? "highest" : "lowest") notehead on the stave first.")
+                feedback: readingFeedback(target.pitchClassName, "Find the \(highest ? "highest" : "lowest") notehead on the stave first."),
+                interactionMode: .pitchProduction,
+                expectedPitchName: target.pitchClassName
             )
         case 2:
             let m = p.metre
@@ -233,7 +237,9 @@ extension Grade5QuestionGenerator {
                     chips: ["Sounds lower than written", "Count the interval", "Walk me through it"],
                     highlightNoteIndex: 0
                 ),
-                staveOverride: StaveScore(clef: .treble, keySignature: p.key, timeSignature: p.metre.ts, notes: p.notes, instrumentProgram: instrument.audioProgram)
+                staveOverride: StaveScore(clef: .treble, keySignature: p.key, timeSignature: p.metre.ts, notes: p.notes, instrumentProgram: instrument.audioProgram),
+                interactionMode: .pitchProduction,
+                expectedPitchName: concert.pitchClassName
             )
         }
     }

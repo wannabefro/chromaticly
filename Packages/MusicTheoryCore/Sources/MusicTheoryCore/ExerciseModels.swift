@@ -139,6 +139,33 @@ public struct DiagnosticPayload: Codable, Hashable, Sendable {
 public enum QuestionInteractionMode: String, Codable, Hashable, Sendable {
     case multipleChoice
     case noteLetterProduction
+    case pitchProduction
+    case staveNotePlacement
+}
+
+public struct StaveNoteTarget: Codable, Hashable, Sendable {
+    public let targetClef: Clef
+    public let keySignature: KeySignature?
+    public let expectedStaffPosition: Int
+    public let expectedPitch: Pitch
+    public let initialStaffPosition: Int
+    public let sourceStaffPosition: Int?
+
+    public init(
+        targetClef: Clef,
+        keySignature: KeySignature? = nil,
+        expectedStaffPosition: Int,
+        expectedPitch: Pitch,
+        initialStaffPosition: Int = 4,
+        sourceStaffPosition: Int? = nil
+    ) {
+        self.targetClef = targetClef
+        self.keySignature = keySignature
+        self.expectedStaffPosition = expectedStaffPosition
+        self.expectedPitch = expectedPitch
+        self.initialStaffPosition = initialStaffPosition
+        self.sourceStaffPosition = sourceStaffPosition
+    }
 }
 
 public struct ExerciseQuestion: Codable, Hashable, Sendable, Identifiable {
@@ -150,6 +177,8 @@ public struct ExerciseQuestion: Codable, Hashable, Sendable, Identifiable {
     public let options: [String]
     public let correctIndex: Int
     public let interactionMode: QuestionInteractionMode
+    public let expectedPitchName: String?
+    public let staveNoteTarget: StaveNoteTarget?
     public let confusableGroupID: String?
     public let isFoundationRepair: Bool
     public let pedagogicalReason: String?
@@ -166,6 +195,8 @@ public struct ExerciseQuestion: Codable, Hashable, Sendable, Identifiable {
         options: [String],
         correctIndex: Int,
         interactionMode: QuestionInteractionMode = .multipleChoice,
+        expectedPitchName: String? = nil,
+        staveNoteTarget: StaveNoteTarget? = nil,
         confusableGroupID: String? = nil,
         isFoundationRepair: Bool = false,
         pedagogicalReason: String? = nil,
@@ -180,6 +211,8 @@ public struct ExerciseQuestion: Codable, Hashable, Sendable, Identifiable {
         self.options = options
         self.correctIndex = correctIndex
         self.interactionMode = interactionMode
+        self.expectedPitchName = expectedPitchName
+        self.staveNoteTarget = staveNoteTarget
         self.confusableGroupID = confusableGroupID
         self.isFoundationRepair = isFoundationRepair
         self.pedagogicalReason = pedagogicalReason
@@ -195,7 +228,8 @@ public struct ExerciseQuestion: Codable, Hashable, Sendable, Identifiable {
     func retagged(id: String, atomID: String) -> ExerciseQuestion {
         ExerciseQuestion(
             id: id, section: section, atomID: atomID, prompt: prompt, stave: stave, options: options,
-            correctIndex: correctIndex, interactionMode: interactionMode, confusableGroupID: confusableGroupID,
+            correctIndex: correctIndex, interactionMode: interactionMode, expectedPitchName: expectedPitchName,
+            staveNoteTarget: staveNoteTarget, confusableGroupID: confusableGroupID,
             isFoundationRepair: isFoundationRepair, pedagogicalReason: pedagogicalReason, explanation: explanation, diagnosticsByOption: diagnosticsByOption
         )
     }
@@ -224,6 +258,8 @@ public struct ExerciseQuestion: Codable, Hashable, Sendable, Identifiable {
             options: options.map { terminology.localize($0) },
             correctIndex: correctIndex,
             interactionMode: interactionMode,
+            expectedPitchName: expectedPitchName,
+            staveNoteTarget: staveNoteTarget,
             confusableGroupID: confusableGroupID,
             isFoundationRepair: isFoundationRepair,
             pedagogicalReason: pedagogicalReason.map { terminology.localize($0) },
@@ -239,5 +275,52 @@ public struct ExerciseQuestion: Codable, Hashable, Sendable, Identifiable {
     public func diagnostic(forSelectedIndex index: Int) -> DiagnosticPayload? {
         guard index != correctIndex else { return nil }
         return diagnosticsByOption[index]
+    }
+
+    public static func parsePitchClass(_ text: String) -> (letter: NoteLetter, accidental: Accidental)? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let first = trimmed.first,
+              let letter = NoteLetter.allCases.first(where: { $0.rawValue.uppercased() == String(first).uppercased() })
+        else { return nil }
+        let suffix = String(trimmed.dropFirst()).trimmingCharacters(in: .whitespaces)
+        let acc: Accidental? = switch suffix {
+        case "", "♮": .natural
+        case "♯", "#": .sharp
+        case "♭", "b": .flat
+        case "𝄪", "##", "x": .doubleSharp
+        case "𝄫", "bb": .doubleFlat
+        default: nil
+        }
+        guard let acc else { return nil }
+        return (letter, acc)
+    }
+
+    public func matchesPitch(letter: NoteLetter, accidental: Accidental) -> Bool {
+        let targetText = expectedPitchName ?? correctAnswer
+        guard let parsed = Self.parsePitchClass(targetText) else { return false }
+        return parsed.letter == letter && parsed.accidental == accidental
+    }
+
+    public func optionIndex(matchingPitch letter: NoteLetter, accidental: Accidental) -> Int? {
+        options.firstIndex { opt in
+            guard let parsed = Self.parsePitchClass(opt) else { return false }
+            return parsed.letter == letter && parsed.accidental == accidental
+        }
+    }
+
+    public func optionIndex(matchingStaffPosition pos: Int) -> Int? {
+        guard let target = staveNoteTarget else { return nil }
+        if pos == target.expectedStaffPosition {
+            return correctIndex
+        }
+        let desc = "\(target.targetClef.title) clef, \(Clef.describe(position: pos))"
+        if let idx = options.firstIndex(of: desc) {
+            return idx
+        }
+        if let sourcePos = target.sourceStaffPosition, pos == sourcePos {
+            let sameDesc = "\(target.targetClef.title) clef, \(Clef.describe(position: sourcePos))"
+            return options.firstIndex(of: sameDesc)
+        }
+        return nil
     }
 }

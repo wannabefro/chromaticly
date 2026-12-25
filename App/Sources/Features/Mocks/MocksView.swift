@@ -262,9 +262,15 @@ public struct MockExamRunnerView: View {
         .task {
             startLiveActivity()
             while remainingSeconds > 0 && result == nil {
-                try? await Task.sleep(for: .seconds(1))
+                do {
+                    try await Task.sleep(for: .seconds(1))
+                } catch {
+                    return
+                }
+                guard !Task.isCancelled else { return }
                 remainingSeconds -= 1
             }
+            guard !Task.isCancelled else { return }
             if remainingSeconds <= 0 && result == nil {
                 submitPaper()
             }
@@ -281,6 +287,8 @@ public struct MockExamRunnerView: View {
                 HStack {
                     Button("Exit") { showExitConfirm = true }
                         .foregroundStyle(ChromaticlyColor.inkSecondary)
+                        .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
                     Spacer()
                     Button { showNavigator = true } label: {
                         HStack(spacing: 4) {
@@ -289,8 +297,8 @@ public struct MockExamRunnerView: View {
                             Image(systemName: ChromaticlyIcon.questionGrid).font(.caption2)
                         }
                         .foregroundStyle(ChromaticlyColor.inkPrimary)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 44)
                         .chromaticlyGlassPill()
                     }
                     .buttonStyle(.plain)
@@ -298,6 +306,7 @@ public struct MockExamRunnerView: View {
                     Text(formattedTime(remainingSeconds))
                         .font(.subheadline.monospacedDigit().bold())
                         .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                        .frame(minWidth: 52, alignment: .trailing)
                 }
 
                 AlabasterCard {
@@ -313,6 +322,8 @@ public struct MockExamRunnerView: View {
                                 Label(isFlagged ? "Flagged" : "Flag", systemImage: isFlagged ? "flag.fill" : "flag")
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(isFlagged ? ChromaticlyColor.amberAttention : ChromaticlyColor.inkSecondary)
+                                    .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                         }
@@ -325,30 +336,56 @@ public struct MockExamRunnerView: View {
                     }
                 }
 
-                VStack(spacing: 10) {
-                    ForEach(Array(q.options.enumerated()), id: \.offset) { optIdx, opt in
-                        let selected = answers[q.id] == optIdx
-                        Button { answers[q.id] = optIdx } label: {
-                            HStack {
-                                Text(opt)
-                                    .font(.subheadline.weight(.medium))
-                                    .multilineTextAlignment(.leading)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                Spacer()
-                                if selected {
-                                    Image(systemName: ChromaticlyIcon.masteryCheck)
-                                        .foregroundStyle(ChromaticlyColor.cobaltAccent)
-                                }
-                            }
-                            .padding(14)
-                            .background(ChromaticlyColor.cardWhite, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .strokeBorder(selected ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.hairline, lineWidth: selected ? 1.8 : 1)
-                            )
+                Group {
+                    if q.interactionMode == .staveNotePlacement, let target = q.staveNoteTarget {
+                        InteractiveStaveNotePad(
+                            target: target,
+                            isResolved: false,
+                            isSuccess: false,
+                            isMockMode: true
+                        ) { pos in
+                            answers[q.id] = q.optionIndex(matchingStaffPosition: pos) ?? -1
                         }
-                        .buttonStyle(.plain)
-                        .id("\(q.id)_\(optIdx)")
+                    } else if q.interactionMode == .pitchProduction {
+                        PitchNotePickerPad(
+                            expectedPitchName: q.expectedPitchName ?? q.correctAnswer,
+                            allowDoubleAccidentals: true,
+                            isResolved: false,
+                            isMockMode: true
+                        ) { letter, accidental in
+                            if q.matchesPitch(letter: letter, accidental: accidental) {
+                                answers[q.id] = q.correctIndex
+                            } else {
+                                answers[q.id] = q.optionIndex(matchingPitch: letter, accidental: accidental) ?? -1
+                            }
+                        }
+                    } else {
+                        VStack(spacing: 10) {
+                            ForEach(Array(q.options.enumerated()), id: \.offset) { optIdx, opt in
+                                let selected = answers[q.id] == optIdx
+                                Button { answers[q.id] = optIdx } label: {
+                                    HStack {
+                                        Text(opt)
+                                            .font(.subheadline.weight(.medium))
+                                            .multilineTextAlignment(.leading)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                        Spacer()
+                                        if selected {
+                                            Image(systemName: ChromaticlyIcon.masteryCheck)
+                                                .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                                        }
+                                    }
+                                    .padding(14)
+                                    .background(ChromaticlyColor.cardWhite, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                            .strokeBorder(selected ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.hairline, lineWidth: selected ? 1.8 : 1)
+                                    )
+                                }
+                                .buttonStyle(.plain)
+                                .id("\(q.id)_\(optIdx)")
+                            }
+                        }
                     }
                 }
                 .id(q.id)
@@ -376,9 +413,11 @@ public struct MockExamRunnerView: View {
             .padding(.horizontal, ChromaticlySpacing.screenPadding)
             .padding(.vertical, 12)
         }
-        .confirmationDialog("Leave paper?", isPresented: $showExitConfirm, titleVisibility: .visible) {
-            Button("Leave and discard", role: .destructive) { dismiss() }
+        .alert("Leave paper?", isPresented: $showExitConfirm) {
             Button("Keep going", role: .cancel) {}
+            Button("Leave and discard", role: .destructive) { dismiss() }
+        } message: {
+            Text("Your progress on this paper will not be saved.")
         }
         .confirmationDialog(
             "\(unansweredCount) unanswered \(unansweredCount == 1 ? "question" : "questions")",

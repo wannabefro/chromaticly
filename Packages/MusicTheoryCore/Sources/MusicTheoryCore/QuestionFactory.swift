@@ -75,7 +75,9 @@ enum QuestionFactory {
         foundation: Bool = false,
         reason: String?,
         fixedOptions: [String]? = nil,
-        interactionMode: QuestionInteractionMode = .multipleChoice
+        interactionMode: QuestionInteractionMode = .multipleChoice,
+        expectedPitchName: String? = nil,
+        staveNoteTarget: StaveNoteTarget? = nil
     ) -> ExerciseQuestion {
         let options: [String]
         let correctIndex: Int
@@ -108,6 +110,8 @@ enum QuestionFactory {
             options: options,
             correctIndex: correctIndex,
             interactionMode: interactionMode,
+            expectedPitchName: expectedPitchName,
+            staveNoteTarget: staveNoteTarget,
             confusableGroupID: confusableGroupID,
             isFoundationRepair: foundation,
             pedagogicalReason: reason,

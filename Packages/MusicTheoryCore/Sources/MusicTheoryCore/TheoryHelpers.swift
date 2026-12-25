@@ -150,7 +150,7 @@ extension Array {
 
 extension Clef {
     /// Plain-English stave location for a staff position (0 = bottom line … 8 = top line).
-    static func describe(position pos: Int) -> String {
+    public static func describe(position pos: Int) -> String {
         func nth(_ n: Int) -> String {
             switch n {
             case 1: "1st"
@@ -171,7 +171,7 @@ extension Clef {
         }
     }
 
-    func pitch(atPosition pos: Int, accidental: Accidental = .natural) -> Pitch {
+    public func pitch(atPosition pos: Int, accidental: Accidental = .natural) -> Pitch {
         Pitch.fromDiatonicStep(bottomLineDiatonicStep + pos, accidental: accidental)
     }
 

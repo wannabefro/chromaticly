@@ -146,7 +146,9 @@ extension Grade5QuestionGenerator {
                 highlightNoteIndex: 0
             ),
             confusableGroupID: "harmonic_vs_melodic_minor",
-            reason: ctx.reason
+            reason: ctx.reason,
+            interactionMode: form == .harmonic ? .pitchProduction : .multipleChoice,
+            expectedPitchName: form == .harmonic ? sevenUp : nil
         )
     }
 
@@ -190,7 +192,9 @@ extension Grade5QuestionGenerator {
                 rng: &rng,
                 feedback: feedback,
                 confusableGroupID: "technical_degree_names",
-                reason: ctx.reason
+                reason: ctx.reason,
+                interactionMode: .pitchProduction,
+                expectedPitchName: note(degree)
             )
         }
         let distractors = [
@@ -273,7 +277,9 @@ extension Grade5QuestionGenerator {
                     chips: ["One semitone each step", "Max 2 per letter", "Walk me through it"]
                 ),
                 confusableGroupID: "chromatic_spelling",
-                reason: ctx.reason
+                reason: ctx.reason,
+                interactionMode: .pitchProduction,
+                expectedPitchName: target.pitchClassName
             )
         }
 

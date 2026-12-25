@@ -31,7 +31,6 @@ extension Grade5QuestionGenerator {
         distractors += otherClefs.map(misread(as:))
         distractors += [1, -1, 2].map { Pitch(letter: NoteLetter.from(diatonicIndex: target.letter.diatonicIndex + $0), accidental: accidental, octave: 0).pitchClassName }
 
-        let useProduction = !keyed && !ctx.foundation && accidental == .natural && rng.chance(0.33)
         let keyNote = key.map { " The key signature of \($0.displayName) makes every \(target.letter.rawValue) a \(target.pitchClassName)." } ?? ""
         let explanation = "In this clef, \(clef.anchorDescription). Counting lines and spaces from there gives \(target.pitchClassName).\(keyNote)"
         let anchorFirst = clef.anchorDescription.prefix(1).uppercased() + clef.anchorDescription.dropFirst()
@@ -65,8 +64,8 @@ extension Grade5QuestionGenerator {
             confusableGroupID: "alto_vs_tenor_clef",
             foundation: ctx.foundation,
             reason: ctx.reason,
-            fixedOptions: useProduction ? NoteLetter.allCases.map(\.rawValue) : nil,
-            interactionMode: useProduction ? .noteLetterProduction : .multipleChoice
+            interactionMode: .pitchProduction,
+            expectedPitchName: target.pitchClassName
         )
     }
 
@@ -146,7 +145,9 @@ extension Grade5QuestionGenerator {
                 highlightNoteIndex: 0
             ),
             confusableGroupID: "transposing_instruments_bb_a_f",
-            reason: ctx.reason
+            reason: ctx.reason,
+            interactionMode: .pitchProduction,
+            expectedPitchName: result.pitchClassName
         )
     }
 
@@ -190,7 +191,9 @@ extension Grade5QuestionGenerator {
                 highlightNoteIndex: 0
             ),
             confusableGroupID: "enharmonics_double_acc",
-            reason: ctx.reason
+            reason: ctx.reason,
+            interactionMode: .pitchProduction,
+            expectedPitchName: answer.pitchClassName
         )
     }
 
@@ -222,7 +225,7 @@ extension Grade5QuestionGenerator {
             id: "g5_clef_trans_\(ctx.seed)",
             section: .pitchAndTransposition,
             atomID: shift == 0 ? "transpose:clef" : "transpose:octave",
-            prompt: "Where would you write a note \(relation) this \(source.title.lowercased())-clef note, using the \(target.title.lowercased()) clef?",
+            prompt: "Place a note \(relation) this \(source.title.lowercased())-clef note on the \(target.title.lowercased()) stave.",
             stave: StaveScore(clef: source, notes: [StaveNote(pitches: [pitch], duration: 4.0)]),
             correct: option(targetPos),
             distractors: distractors,
@@ -230,7 +233,7 @@ extension Grade5QuestionGenerator {
             feedback: .init(
                 category: .clefMisread,
                 explanation: "This note is \(pitch.displayName), so you need \(moved.displayName). In the \(target.title.lowercased()) clef, \(target.anchorDescription), so \(moved.displayName) goes on the \(Clef.describe(position: targetPos)).",
-                socratic: "Name the note and its octave first (Middle C = C4), then find that exact pitch in the new clef.",
+                socratic: "Name the note and its octave first (Middle C = C4), then place that exact pitch on the target stave.",
                 chips: ["Name the note + octave", "Anchor on Middle C", "Walk me through it"],
                 perOption: { opt in
                     opt == samePlace
@@ -240,7 +243,16 @@ extension Grade5QuestionGenerator {
                 highlightNoteIndex: 0
             ),
             confusableGroupID: "alto_vs_tenor_clef",
-            reason: ctx.reason
+            reason: ctx.reason,
+            interactionMode: .staveNotePlacement,
+            staveNoteTarget: StaveNoteTarget(
+                targetClef: target,
+                keySignature: nil,
+                expectedStaffPosition: targetPos,
+                expectedPitch: moved,
+                initialStaffPosition: 4,
+                sourceStaffPosition: sourcePos
+            )
         )
     }
 }
