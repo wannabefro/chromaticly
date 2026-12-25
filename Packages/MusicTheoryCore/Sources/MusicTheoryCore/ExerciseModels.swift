@@ -184,6 +184,15 @@ public struct ExerciseQuestion: Codable, Hashable, Sendable, Identifiable {
         self.diagnosticsByOption = diagnosticsByOption
     }
 
+    /// Same question under a new identity (used when Grades 1–4 reuse a Grade 5 builder).
+    func retagged(id: String, atomID: String) -> ExerciseQuestion {
+        ExerciseQuestion(
+            id: id, section: section, atomID: atomID, prompt: prompt, stave: stave, options: options,
+            correctIndex: correctIndex, interactionMode: interactionMode, confusableGroupID: confusableGroupID,
+            isFoundationRepair: isFoundationRepair, pedagogicalReason: pedagogicalReason, diagnosticsByOption: diagnosticsByOption
+        )
+    }
+
     public var correctAnswer: String {
         options[correctIndex]
     }

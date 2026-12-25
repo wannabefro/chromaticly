@@ -63,7 +63,8 @@
     ],
     [
       "prima_primo",
-      "come_prima"
+      "come_prima",
+      "a_tempo"
     ],
     [
       "molto",
@@ -79,13 +80,37 @@
     ],
     [
       "sforzando_sforzato",
-      "rinforzando"
+      "rinforzando",
+      "marcato",
+      "marcato_accent",
+      "accent"
     ],
     [
       "moderato",
       "mod_r",
       "m_ssig",
       "comodo_tempo_comodo"
+    ],
+    [
+      "alla_breve",
+      "cut_common_time"
+    ],
+    [
+      "con_brio",
+      "energico",
+      "con_spirito"
+    ],
+    [
+      "sostenuto",
+      "tenuto"
+    ],
+    [
+      "ad_libitum",
+      "rubato_tempo_rubato"
+    ],
+    [
+      "risoluto",
+      "deciso"
     ]
   ],
   "grade_1": {

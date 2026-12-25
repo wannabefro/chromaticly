@@ -29,7 +29,7 @@ public struct Grade5Lesson: Codable, Hashable, Sendable, Identifiable {
         case "intervals": return .intervals
         case "chords": return .chordsAndCadences
         case "terms_signs": return .termsAndSigns
-        case "music_in_context": return .musicInContext
+        case "context", "music_in_context": return .musicInContext
         default: return .keysAndScales
         }
     }
@@ -50,7 +50,7 @@ public struct PrerequisiteEdge: Codable, Hashable, Sendable, Identifiable {
         case "intervals": return .intervals
         case "chords": return .chordsAndCadences
         case "terms_signs": return .termsAndSigns
-        case "music_in_context": return .musicInContext
+        case "context", "music_in_context": return .musicInContext
         default: return .keysAndScales
         }
     }
@@ -64,7 +64,10 @@ public struct DeckTerm: Codable, Hashable, Sendable, Identifiable {
     public let meaning: String
     public let language: String
     public let category: String
-    public let confusableGroupIndex: Int?
+    /// Every confusable group this term belongs to (a term may sit in more than one).
+    public let confusableGroupIndices: [Int]
+
+    public var confusableGroupIndex: Int? { confusableGroupIndices.first }
 }
 
 private struct Grade5LessonsFile: Decodable {
@@ -90,7 +93,7 @@ private struct RawGradeBlock: Decodable {
     let other_terms: [RawTermItem]?
     let signs: [RawTermItem]?
 
-    func flattened(grade: Int, confusableLookup: [String: Int]) -> [DeckTerm] {
+    func flattened(grade: Int, confusableLookup: [String: [Int]]) -> [DeckTerm] {
         var result: [DeckTerm] = []
         let groups: [(String, [RawTermItem]?)] = [
             ("dynamics", dynamics),
@@ -103,10 +106,7 @@ private struct RawGradeBlock: Decodable {
             for item in items {
                 let label = item.term ?? item.sign ?? ""
                 guard !label.isEmpty else { continue }
-                let slug = label
-                    .lowercased()
-                    .replacingOccurrences(of: "[^a-z0-9]+", with: "_", options: .regularExpression)
-                    .trimmingCharacters(in: CharacterSet(charactersIn: "_"))
+                let slug = DeckTerm.slug(for: label)
                 let language: String = switch item.lang {
                 case "fr": "French"
                 case "de": "German"
@@ -120,7 +120,7 @@ private struct RawGradeBlock: Decodable {
                         meaning: item.meaning,
                         language: language,
                         category: item.category ?? defaultCat,
-                        confusableGroupIndex: confusableLookup[slug]
+                        confusableGroupIndices: confusableLookup[slug] ?? []
                     )
                 )
             }
@@ -171,10 +171,10 @@ public final class CurriculumStore: @unchecked Sendable {
            let data = try? Data(contentsOf: url),
            let parsed = try? JSONDecoder().decode(RawTermsDeckFile.self, from: data) {
             self.confusableGroups = parsed.confusable_groups
-            var lookup: [String: Int] = [:]
+            var lookup: [String: [Int]] = [:]
             for (idx, group) in parsed.confusable_groups.enumerated() {
                 for slug in group {
-                    lookup[slug] = idx
+                    lookup[slug, default: []].append(idx)
                 }
             }
             var terms: [DeckTerm] = []

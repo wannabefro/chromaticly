@@ -57,7 +57,7 @@ struct MusicTheoryCoreTests {
         #expect(store.grade5Lessons.count == 25)
         #expect(store.totalGrade5Atoms >= 100)
         #expect(store.prerequisiteEdges.count == 3)
-        #expect(store.confusableGroups.count == 17)
+        #expect(store.confusableGroups.count == 22)
         #expect(store.allTerms.count >= 100)
     }
 

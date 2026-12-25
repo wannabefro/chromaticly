@@ -10,14 +10,26 @@ public struct MockExamPaper: Codable, Sendable, Identifiable {
 
     public var totalMarks: Int { questions.count }
 
-    /// Builds an exact 75-mark mock exam (15 Keys & Scales + 6 × 10 marks) for the given grade.
+    /// Builds an exact 75-mark mock exam (15 Keys & Scales + 6 × 10 marks) for the given grade, with no repeated questions.
     public static func build(grade: ExamGrade = .grade5, seed: UInt64) -> MockExamPaper {
+        struct Fingerprint: Hashable {
+            let prompt: String
+            let answer: String
+            let stave: StaveScore?
+        }
         var questions: [ExerciseQuestion] = []
+        var seen = Set<Fingerprint>()
         var offset: UInt64 = 0
         for section in Grade5Section.dashboardOrder {
             for _ in 0..<section.maxMarks {
                 let qSeed = seed &* 1000 &+ offset &+ 1
-                questions.append(Grade5QuestionGenerator.generate(section: section, grade: grade, seed: qSeed))
+                // Re-roll duplicates by multiples of 840 (lcm of 2–8) so the sub-topic rotation (`seed % n`) is preserved.
+                var question = Grade5QuestionGenerator.generate(section: section, grade: grade, seed: qSeed)
+                for attempt in 1...24 where seen.contains(Fingerprint(prompt: question.prompt, answer: question.correctAnswer, stave: question.stave)) {
+                    question = Grade5QuestionGenerator.generate(section: section, grade: grade, seed: qSeed &+ UInt64(attempt) &* 840_000)
+                }
+                seen.insert(Fingerprint(prompt: question.prompt, answer: question.correctAnswer, stave: question.stave))
+                questions.append(question)
                 offset += 1
             }
         }
