@@ -65,12 +65,15 @@ struct MusicTheoryCoreTests {
     func fullSyllabusGeneratorCoverage() {
         let validIntervalQualities = ["Major", "Minor", "Perfect", "Augmented", "Diminished"]
         for section in Grade5Section.dashboardOrder {
-            for seed in UInt64(1)...UInt64(80) {
+            for seed in UInt64(1)...UInt64(100) {
                 let q = Grade5QuestionGenerator.generate(section: section, seed: seed)
                 #expect(!q.prompt.isEmpty)
                 #expect(q.options.count >= 4)
                 #expect(q.correctIndex >= 0 && q.correctIndex < q.options.count)
-                #expect(Set(q.options).count == q.options.count)
+                #expect(Set(q.options.map { $0.lowercased() }).count == q.options.count)
+                for idx in q.options.indices where idx != q.correctIndex {
+                    #expect(q.diagnostic(forSelectedIndex: idx) != nil)
+                }
                 if section == .intervals {
                     let firstWord = q.correctAnswer.split(separator: " ").first.map(String.init) ?? ""
                     #expect(validIntervalQualities.contains(firstWord))

@@ -198,10 +198,7 @@ public enum Grade5QuestionGenerator {
                 "B♭ and A♭",
                 ["B♮ and A♮", "B♮ and A♭", "B♭ and A♮"],
                 KeySignature(tonic: .c, tonicAccidental: .natural, mode: .minor, accidentalsCount: -3),
-                [
-                    StaveNote(pitches: [Pitch(letter: .b, accidental: .flat, octave: 4)], duration: 2.0),
-                    StaveNote(pitches: [Pitch(letter: .a, accidental: .flat, octave: 4)], duration: 2.0),
-                ]
+                [StaveNote(pitches: [Pitch(letter: .c, accidental: .natural, octave: 5)], duration: 4.0)]
             ),
         ]
         let chosen = rng.pick(cases)
@@ -475,9 +472,9 @@ public enum Grade5QuestionGenerator {
         reason: String?
     ) -> ExerciseQuestion {
         let pairs: [(Pitch, String, [String])] = [
-            (Pitch(letter: .e, accidental: .sharp, octave: 4), "F♮", ["E♮", "F♯", "G𝄫"]),
+            (Pitch(letter: .e, accidental: .sharp, octave: 4), "F♮", ["E♮", "F♯", "E♭"]),
             (Pitch(letter: .c, accidental: .flat, octave: 5), "B♮", ["C♮", "B♭", "A♯"]),
-            (Pitch(letter: .c, accidental: .doubleSharp, octave: 4), "D♮", ["C♯", "D♯", "E𝄫"]),
+            (Pitch(letter: .c, accidental: .doubleSharp, octave: 4), "D♮", ["C♯", "D♯", "D♭"]),
             (Pitch(letter: .b, accidental: .doubleFlat, octave: 4), "A♮", ["B♭", "A♭", "G♯"]),
             (Pitch(letter: .f, accidental: .doubleSharp, octave: 4), "G♮", ["F♯", "G♯", "A♭"]),
         ]
