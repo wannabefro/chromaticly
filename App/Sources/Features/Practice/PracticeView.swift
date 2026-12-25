@@ -108,11 +108,11 @@ public struct PracticeView: View {
                                     Text(lesson.title)
                                         .font(.subheadline.weight(.semibold))
                                         .foregroundStyle(ChromaticlyColor.inkPrimary)
-                                    Text("\(lesson.section.title) · \(lesson.atoms.count) atoms")
+                                    Text("\(lesson.section.title) · \(lesson.atoms.count) topics")
                                         .font(.caption)
                                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                                     if let firstPrereq = prereqs.first {
-                                        Text("Leans on Grade \(firstPrereq.requiresGrade): \(firstPrereq.why)")
+                                        Text("Builds on Grade \(firstPrereq.requiresGrade): \(firstPrereq.why)")
                                             .font(.caption2.weight(.medium))
                                             .foregroundStyle(ChromaticlyColor.amberAttention)
                                     }

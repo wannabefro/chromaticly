@@ -40,10 +40,10 @@ public struct Grade5PaywallView: View {
                                 .foregroundStyle(ChromaticlyColor.inkSecondary)
 
                             Divider()
-                            featureRow("All 7 ABRSM Grade 5 sections + Foundation Repair")
-                            featureRow("FSRS-6 Smart Review & Exam-Date Countdown")
+                            featureRow("Every Grade 5 topic, plus Grade 1–4 refreshers when needed")
+                            featureRow("Spaced-repetition pacing timed to your exam date")
                             featureRow("Unlimited 75-mark timed Mock Papers")
-                            featureRow("Clef Explorer, Transposition Lab & Haptic Pulse Pad")
+                            featureRow("Interactive Clef Explorer, Transposition Lab & Rhythm Pad")
                             featureRow("Family Sharing included · Zero ads or tracking")
                         }
                     }

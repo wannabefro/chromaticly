@@ -182,22 +182,24 @@ public struct ActiveDrillView: View {
                     StaveView(score: stave, showDiagnosticHighlight: isWrong)
                         .frame(height: 155)
 
-                    let audiationLocked = appState.audiationLockEnabled && selectedIndex == nil
-                    Button {
-                        AudioTheoryPlayer.shared.play(score: stave)
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: audiationLocked ? "ear" : "waveform")
-                            Text(audiationLocked ? "Audiation Lock active" : "Listen on \(stave.instrumentProgram)")
+                    if stave.hasPlayableAudio {
+                        let audiationLocked = appState.audiationLockEnabled && selectedIndex == nil
+                        Button {
+                            AudioTheoryPlayer.shared.play(score: stave)
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: audiationLocked ? "ear" : "waveform")
+                                Text(audiationLocked ? "Hear after answering" : "Hear on \(stave.instrumentProgram)")
+                            }
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(audiationLocked ? ChromaticlyColor.inkSecondary : ChromaticlyColor.cobaltAccent)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(ChromaticlyColor.alabasterCanvas, in: Capsule())
                         }
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(audiationLocked ? ChromaticlyColor.inkSecondary : ChromaticlyColor.cobaltAccent)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                        .background(ChromaticlyColor.alabasterCanvas, in: Capsule())
+                        .buttonStyle(.plain)
+                        .disabled(audiationLocked)
                     }
-                    .buttonStyle(.plain)
-                    .disabled(audiationLocked)
                 }
             }
         }

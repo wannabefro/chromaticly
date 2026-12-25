@@ -793,8 +793,7 @@ public enum Grade5QuestionGenerator {
                 notes: [
                     StaveNote(
                         pitches: [lower, upper],
-                        duration: 4.0,
-                        printedAccidental: upper.accidental != .natural ? upper.accidental : (lower.accidental != .natural ? lower.accidental : nil)
+                        duration: 4.0
                     )
                 ]
             ),

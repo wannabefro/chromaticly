@@ -19,10 +19,26 @@ public enum SMuFLGlyph {
     public static let noteheadHalf = "\u{E0A3}"
     public static let noteheadBlack = "\u{E0A4}"
 
+    public static let augDot = "\u{E1E7}"
+    public static let flag8thUp = "\u{E240}"
+    public static let flag8thDown = "\u{E241}"
+
     public static let restWhole = "\u{E4E3}"
     public static let restHalf = "\u{E4E4}"
     public static let restQuarter = "\u{E4E5}"
     public static let restEighth = "\u{E4E6}"
+
+    private static let timeSigDigits: [String] = [
+        "\u{E080}", "\u{E081}", "\u{E082}", "\u{E083}", "\u{E084}",
+        "\u{E085}", "\u{E086}", "\u{E087}", "\u{E088}", "\u{E089}",
+    ]
+
+    public static func timeSignatureGlyphs(for number: Int) -> String {
+        String(number).compactMap { ch in
+            guard let digit = ch.wholeNumberValue, (0...9).contains(digit) else { return nil }
+            return timeSigDigits[digit]
+        }.joined()
+    }
 
     public static func glyph(for accidental: Accidental) -> String {
         switch accidental {
@@ -60,7 +76,7 @@ public enum BravuraFontLoader {
 
 /// Crisp, mobile-first Bravura SMuFL stave renderer on a pure white card.
 /// Supports clefs, key signatures, time signatures, harmonic/melodic notes, ledger lines,
-/// and the amber diagnostic glow ring on error recovery.
+/// dots, flags, collision-free chord accidentals, and the amber diagnostic glow ring.
 public struct StaveView: View {
     public let score: StaveScore
     public let showDiagnosticHighlight: Bool
@@ -82,13 +98,14 @@ public struct StaveView: View {
 
     public var body: some View {
         Canvas { context, size in
-            let staffSpacing: CGFloat = min(14, max(10, size.height / 11.5))
+            let staffSpacing: CGFloat = min(13.5, max(9.5, size.height / 11.5))
             let halfStep = staffSpacing / 2.0
             let staffHeight = staffSpacing * 4.0
             let topLineY = (size.height - staffHeight) / 2.0
             let bottomLineY = topLineY + staffHeight
-            let leftMargin: CGFloat = 20
-            let rightMargin: CGFloat = size.width - 20
+            let leftMargin: CGFloat = 16
+            let rightMargin: CGFloat = size.width - 16
+            let smuflSize = staffSpacing * 4.0
 
             // 1. Five crisp staff lines
             let inkColor = Color(red: 0.09, green: 0.10, blue: 0.12)
@@ -97,12 +114,12 @@ public struct StaveView: View {
                 var path = Path()
                 path.move(to: CGPoint(x: leftMargin, y: y))
                 path.addLine(to: CGPoint(x: rightMargin, y: y))
-                context.stroke(path, with: .color(inkColor.opacity(0.85)), lineWidth: 1.2)
+                context.stroke(path, with: .color(inkColor.opacity(0.85)), lineWidth: 1.15)
             }
 
             var cursorX: CGFloat = leftMargin + 22
 
-            // 2. Clef
+            // 2. Clef (SMuFL origin sits on the reference staff line)
             let clefGlyph: String
             let clefLineOffset: CGFloat
             switch score.clef {
@@ -111,7 +128,7 @@ public struct StaveView: View {
                 clefLineOffset = 1 // G4 line (2nd from bottom)
             case .alto:
                 clefGlyph = SMuFLGlyph.cClef
-                clefLineOffset = 2 // middle line
+                clefLineOffset = 2 // 3rd line
             case .tenor:
                 clefGlyph = SMuFLGlyph.cClef
                 clefLineOffset = 3 // 4th line
@@ -121,31 +138,29 @@ public struct StaveView: View {
             }
 
             let clefY = bottomLineY - clefLineOffset * staffSpacing
-            let smuflSize = staffSpacing * 4.0
             context.draw(
                 Text(clefGlyph).font(BravuraFontLoader.font(size: smuflSize)).foregroundStyle(inkColor),
                 at: CGPoint(x: cursorX, y: clefY),
                 anchor: .center
             )
-            cursorX += 36
+            cursorX += staffSpacing * 2.5
 
-            // 3. Key Signature
-            if let keySig = score.keySignature, keySig.accidentalsCount != 0 {
+            // 3. Key Signature (canonical ABRSM / Behind Bars octave placement)
+            let keyPositions = score.keySignature.map {
+                StaveLayout.keySignatureStaffPositions(for: $0, clef: score.clef)
+            } ?? []
+            if let keySig = score.keySignature, !keyPositions.isEmpty {
                 let isSharps = keySig.accidentalsCount > 0
-                let count = abs(keySig.accidentalsCount)
-                let letters = isSharps
-                    ? Array(KeySignature.sharpOrder.prefix(count))
-                    : Array(KeySignature.flatOrder.prefix(count))
                 let accGlyph = isSharps ? SMuFLGlyph.accidentalSharp : SMuFLGlyph.accidentalFlat
+                let accStepX = staffSpacing * 1.05
 
-                for (idx, letter) in letters.enumerated() {
-                    let pos = keySigStaffPosition(letter: letter, clef: score.clef, isSharp: isSharps)
+                for (idx, pos) in keyPositions.enumerated() {
                     let y = bottomLineY - CGFloat(pos) * halfStep
 
                     if showDiagnosticHighlight, score.highlightKeySigIndex == idx {
-                        let ring = Path(ellipseIn: CGRect(x: cursorX - 14, y: y - 14, width: 28, height: 28))
+                        let ring = Path(ellipseIn: CGRect(x: cursorX - 13, y: y - 13, width: 26, height: 26))
                         context.fill(ring, with: .color(highlightColor.opacity(0.16)))
-                        context.stroke(ring, with: .color(highlightColor), lineWidth: 2.2)
+                        context.stroke(ring, with: .color(highlightColor), lineWidth: 2.0)
                     }
 
                     context.draw(
@@ -153,87 +168,122 @@ public struct StaveView: View {
                         at: CGPoint(x: cursorX, y: y),
                         anchor: .center
                     )
-                    cursorX += 15
+                    cursorX += accStepX
                 }
-                cursorX += 10
+                cursorX += staffSpacing * 0.65
             }
 
-            // 4. Time Signature (if present)
+            // 4. Time Signature (Bravura SMuFL numerals)
             if let ts = score.timeSignature {
-                let tsFont = Font.system(size: staffSpacing * 1.75, weight: .bold, design: .serif)
+                let numGlyphs = SMuFLGlyph.timeSignatureGlyphs(for: ts.numerator)
+                let denGlyphs = SMuFLGlyph.timeSignatureGlyphs(for: ts.denominator)
+                let tsCenterX = cursorX + staffSpacing * 0.6
                 context.draw(
-                    Text("\(ts.numerator)").font(tsFont).foregroundStyle(inkColor),
-                    at: CGPoint(x: cursorX + 6, y: topLineY + staffSpacing),
+                    Text(numGlyphs).font(BravuraFontLoader.font(size: smuflSize)).foregroundStyle(inkColor),
+                    at: CGPoint(x: tsCenterX, y: topLineY + staffSpacing),
                     anchor: .center
                 )
                 context.draw(
-                    Text("\(ts.denominator)").font(tsFont).foregroundStyle(inkColor),
-                    at: CGPoint(x: cursorX + 6, y: topLineY + staffSpacing * 3),
+                    Text(denGlyphs).font(BravuraFontLoader.font(size: smuflSize)).foregroundStyle(inkColor),
+                    at: CGPoint(x: tsCenterX, y: topLineY + staffSpacing * 3),
                     anchor: .center
                 )
-                cursorX += 30
+                cursorX += staffSpacing * 2.2
             }
 
             // 5. Notes / Intervals / Chords
             guard !score.notes.isEmpty else { return }
-            let availableWidth = max(40, rightMargin - cursorX - 24)
+            let noteAreaStart = cursorX + staffSpacing * 0.5
+            let availableWidth = max(40, rightMargin - noteAreaStart - staffSpacing * 1.4)
             let stepX = availableWidth / CGFloat(max(1, score.notes.count))
+            let resolvedAccidentals = StaveLayout.resolvedAccidentals(for: score)
+            let noteheadWidth = staffSpacing * 1.18
 
             for (idx, note) in score.notes.enumerated() {
-                let noteX = cursorX + stepX * (CGFloat(idx) + 0.45)
+                let noteX = noteAreaStart + stepX * (CGFloat(idx) + 0.45)
 
                 if note.isRest {
-                    let restGlyph = note.duration >= 2.0 ? SMuFLGlyph.restHalf : SMuFLGlyph.restQuarter
+                    let restGlyph: String = if note.duration >= 4.0 {
+                        SMuFLGlyph.restWhole
+                    } else if note.duration >= 2.0 {
+                        SMuFLGlyph.restHalf
+                    } else if note.duration >= 1.0 {
+                        SMuFLGlyph.restQuarter
+                    } else {
+                        SMuFLGlyph.restEighth
+                    }
+                    let restY = note.duration >= 4.0
+                        ? topLineY + staffSpacing
+                        : (note.duration >= 2.0 ? topLineY + staffSpacing * 2 : topLineY + staffSpacing * 2)
                     context.draw(
                         Text(restGlyph).font(BravuraFontLoader.font(size: smuflSize)).foregroundStyle(inkColor),
-                        at: CGPoint(x: noteX, y: topLineY + staffSpacing * 2),
+                        at: CGPoint(x: noteX, y: restY),
                         anchor: .center
                     )
                     continue
                 }
 
                 let positions = note.pitches.map { score.clef.staffPosition(for: $0) }
-                let minPos = positions.min() ?? 0
-                let maxPos = positions.max() ?? 0
+                guard let minPos = positions.min(), let maxPos = positions.max() else { continue }
+
+                let isWholeNote = note.duration >= 3.5
+                let isHalfNote = note.duration >= 1.75 && note.duration < 3.5
+                let isDotted = abs(note.duration - 3.0) < 0.05
+                    || abs(note.duration - 1.5) < 0.05
+                    || abs(note.duration - 0.75) < 0.05
+                let isEighth = note.duration < 0.9
+
+                let noteheadGlyph: String = if isWholeNote {
+                    SMuFLGlyph.noteheadWhole
+                } else if isHalfNote {
+                    SMuFLGlyph.noteheadHalf
+                } else {
+                    SMuFLGlyph.noteheadBlack
+                }
+
+                let stemDown = maxPos >= 4
+                let headOffsets = StaveLayout.noteheadHorizontalOffsets(positions: positions, stemDown: stemDown)
+                let noteAccs = idx < resolvedAccidentals.count ? resolvedAccidentals[idx] : []
+                let accColumns = StaveLayout.accidentalColumns(positions: positions, accidentals: noteAccs)
 
                 // Ledger lines below bottom line (pos <= -2) and above top line (pos >= 10)
+                let ledgerHalfWidth = noteheadWidth * 0.85
                 if minPos <= -2 {
                     for p in stride(from: -2, through: minPos, by: -2) {
                         let ly = bottomLineY - CGFloat(p) * halfStep
                         var lPath = Path()
-                        lPath.move(to: CGPoint(x: noteX - 11, y: ly))
-                        lPath.addLine(to: CGPoint(x: noteX + 11, y: ly))
-                        context.stroke(lPath, with: .color(inkColor), lineWidth: 1.2)
+                        lPath.move(to: CGPoint(x: noteX - ledgerHalfWidth, y: ly))
+                        lPath.addLine(to: CGPoint(x: noteX + ledgerHalfWidth, y: ly))
+                        context.stroke(lPath, with: .color(inkColor), lineWidth: 1.15)
                     }
                 }
                 if maxPos >= 10 {
                     for p in stride(from: 10, through: maxPos, by: 2) {
                         let ly = bottomLineY - CGFloat(p) * halfStep
                         var lPath = Path()
-                        lPath.move(to: CGPoint(x: noteX - 11, y: ly))
-                        lPath.addLine(to: CGPoint(x: noteX + 11, y: ly))
-                        context.stroke(lPath, with: .color(inkColor), lineWidth: 1.2)
+                        lPath.move(to: CGPoint(x: noteX - ledgerHalfWidth, y: ly))
+                        lPath.addLine(to: CGPoint(x: noteX + ledgerHalfWidth, y: ly))
+                        context.stroke(lPath, with: .color(inkColor), lineWidth: 1.15)
                     }
                 }
 
-                let noteheadGlyph: String = if note.duration >= 4.0 {
-                    SMuFLGlyph.noteheadWhole
-                } else if note.duration >= 2.0 {
-                    SMuFLGlyph.noteheadHalf
-                } else {
-                    SMuFLGlyph.noteheadBlack
-                }
+                // Draw accidentals, noteheads, and augmentation dots
+                let hasLeftShiftedHead = headOffsets.contains { $0 < 0 }
+                let accidentalBaseX = noteX - noteheadWidth * (hasLeftShiftedHead ? 2.15 : 1.25)
 
-                for pitch in note.pitches {
-                    let pos = score.clef.staffPosition(for: pitch)
+                for pIdx in positions.indices {
+                    let pos = positions[pIdx]
                     let y = bottomLineY - CGFloat(pos) * halfStep
+                    let headX = noteX + headOffsets[pIdx] * noteheadWidth
 
-                    if let printed = note.printedAccidental, printed != .natural {
+                    if pIdx < noteAccs.count, let acc = noteAccs[pIdx] {
+                        let col = pIdx < accColumns.count ? accColumns[pIdx] : 0
+                        let accX = accidentalBaseX - CGFloat(col) * (staffSpacing * 1.05)
                         context.draw(
-                            Text(SMuFLGlyph.glyph(for: printed))
+                            Text(SMuFLGlyph.glyph(for: acc))
                                 .font(BravuraFontLoader.font(size: smuflSize))
                                 .foregroundStyle(inkColor),
-                            at: CGPoint(x: noteX - 16, y: y),
+                            at: CGPoint(x: accX, y: y),
                             anchor: .center
                         )
                     }
@@ -242,25 +292,62 @@ public struct StaveView: View {
                         Text(noteheadGlyph)
                             .font(BravuraFontLoader.font(size: smuflSize))
                             .foregroundStyle(inkColor),
-                        at: CGPoint(x: noteX, y: y),
+                        at: CGPoint(x: headX, y: y),
                         anchor: .center
                     )
+
+                    if isDotted {
+                        // Dots on staff lines sit in the space just above the line
+                        let dotPos = (pos % 2 == 0) ? pos + 1 : pos
+                        let dotY = bottomLineY - CGFloat(dotPos) * halfStep
+                        context.draw(
+                            Text(SMuFLGlyph.augDot)
+                                .font(BravuraFontLoader.font(size: smuflSize))
+                                .foregroundStyle(inkColor),
+                            at: CGPoint(x: headX + noteheadWidth * 0.9, y: dotY),
+                            anchor: .center
+                        )
+                    }
                 }
 
-                // Stem for non-semibreve notes
-                if note.duration < 4.0 {
+                // Stem and optional eighth flag for non-whole notes
+                if !isWholeNote {
                     let topY = bottomLineY - CGFloat(maxPos) * halfStep
                     let bottomY = bottomLineY - CGFloat(minPos) * halfStep
-                    let stemDown = maxPos >= 4
+                    let stemLength = staffSpacing * 3.25
+                    let stemOffsetX = noteheadWidth * 0.46
                     var stem = Path()
                     if stemDown {
-                        stem.move(to: CGPoint(x: noteX - 5.5, y: topY))
-                        stem.addLine(to: CGPoint(x: noteX - 5.5, y: bottomY + staffSpacing * 3.0))
+                        let stemX = noteX - stemOffsetX
+                        let endY = bottomY + stemLength
+                        stem.move(to: CGPoint(x: stemX, y: topY))
+                        stem.addLine(to: CGPoint(x: stemX, y: endY))
+                        context.stroke(stem, with: .color(inkColor), lineWidth: 1.3)
+                        if isEighth {
+                            context.draw(
+                                Text(SMuFLGlyph.flag8thDown)
+                                    .font(BravuraFontLoader.font(size: smuflSize))
+                                    .foregroundStyle(inkColor),
+                                at: CGPoint(x: stemX + staffSpacing * 0.55, y: endY - staffSpacing * 1.4),
+                                anchor: .center
+                            )
+                        }
                     } else {
-                        stem.move(to: CGPoint(x: noteX + 5.5, y: bottomY))
-                        stem.addLine(to: CGPoint(x: noteX + 5.5, y: topY - staffSpacing * 3.0))
+                        let stemX = noteX + stemOffsetX
+                        let endY = topY - stemLength
+                        stem.move(to: CGPoint(x: stemX, y: bottomY))
+                        stem.addLine(to: CGPoint(x: stemX, y: endY))
+                        context.stroke(stem, with: .color(inkColor), lineWidth: 1.3)
+                        if isEighth {
+                            context.draw(
+                                Text(SMuFLGlyph.flag8thUp)
+                                    .font(BravuraFontLoader.font(size: smuflSize))
+                                    .foregroundStyle(inkColor),
+                                at: CGPoint(x: stemX + staffSpacing * 0.45, y: endY + staffSpacing * 1.4),
+                                anchor: .center
+                            )
+                        }
                     }
-                    context.stroke(stem, with: .color(inkColor), lineWidth: 1.4)
                 }
             }
         }
@@ -274,38 +361,5 @@ public struct StaveView: View {
         let keyPart = score.keySignature.map { ", \($0.displayName) key signature" } ?? ""
         let timePart = score.timeSignature.map { ", \($0.display) time signature" } ?? ""
         return "\(clefPart)\(keyPart)\(timePart)"
-    }
-
-    private func keySigStaffPosition(letter: NoteLetter, clef: Clef, isSharp: Bool) -> Int {
-        // Canonical octave placement for ABRSM key signatures
-        let octave: Int
-        switch clef {
-        case .treble:
-            if isSharp {
-                octave = [.f, .c, .g, .d, .e].contains(letter) ? 5 : 4
-            } else {
-                octave = [.b, .e, .d, .c].contains(letter) ? 4 : (letter == .a || letter == .g || letter == .f ? 4 : 5)
-            }
-        case .bass:
-            if isSharp {
-                octave = [.f, .g, .d, .e].contains(letter) ? 3 : (letter == .c ? 3 : 2)
-            } else {
-                octave = [.b, .a, .g, .f].contains(letter) ? 2 : 3
-            }
-        case .alto:
-            if isSharp {
-                octave = [.f, .g, .d, .e].contains(letter) ? 4 : 3
-            } else {
-                octave = 3
-            }
-        case .tenor:
-            if isSharp {
-                octave = [.f, .c, .g, .d].contains(letter) ? 4 : 3
-            } else {
-                octave = [.b, .e, .d, .c].contains(letter) ? 3 : 4
-            }
-        }
-        let pitch = Pitch(letter: letter, octave: octave)
-        return clef.staffPosition(for: pitch)
     }
 }

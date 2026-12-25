@@ -64,6 +64,11 @@ public struct StaveScore: Codable, Hashable, Sendable {
     public let tempoBPM: Int
     public let instrumentProgram: String
 
+    /// True when the score contains at least one sounding note to play aloud.
+    public var hasPlayableAudio: Bool {
+        notes.contains { !$0.isRest && !$0.pitches.isEmpty }
+    }
+
     public init(
         clef: Clef,
         keySignature: KeySignature? = nil,

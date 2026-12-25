@@ -54,9 +54,9 @@ public struct OnboardingView: View {
 
             AlabasterCard {
                 VStack(alignment: .leading, spacing: 10) {
-                    highlight("Every notation card plays aloud")
-                    highlight("Instant Socratic hints when you miss a detail")
-                    highlight("Zero ads, zero tracking, child-safe by design")
+                    highlight("Hear intervals, chords, and melodies played aloud")
+                    highlight("Step-by-step hints that show what you missed on the stave")
+                    highlight("Smart pacing toward your exam date — zero ads or tracking")
                 }
             }
 
@@ -107,7 +107,7 @@ public struct OnboardingView: View {
                     appState.examDate = hasExamDate ? chosenDate : nil
                     runDiagnostic = true
                 } label: {
-                    Text("Take 7-question diagnostic")
+                    Text("Check my starting score (2 mins)")
                         .font(.headline)
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
@@ -116,7 +116,7 @@ public struct OnboardingView: View {
                 }
                 .buttonStyle(.plain)
 
-                Button("Skip diagnostic for now") {
+                Button("Skip for now") {
                     appState.examDate = hasExamDate ? chosenDate : nil
                     appState.hasCompletedOnboarding = true
                 }

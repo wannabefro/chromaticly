@@ -228,7 +228,7 @@ public struct MockExamRunnerView: View {
                         Text(res.band.rawValue)
                             .font(.headline)
                             .foregroundStyle(ChromaticlyColor.cobaltAccent)
-                        Text("60-second Reflection — tag missed marks so FSRS schedules the right fix.")
+                        Text("60-second review — tag what tripped you up so your next session targets it.")
                             .font(.caption)
                             .foregroundStyle(ChromaticlyColor.inkSecondary)
                             .multilineTextAlignment(.center)

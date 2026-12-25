@@ -97,7 +97,7 @@ public struct TodayView: View {
                     activeReviewPlan = appState.smartReviewPlan(count: 8)
                 } label: {
                     HStack(spacing: 6) {
-                        Text("Start 8-min smart review")
+                        Text(summary.projectedTotal == 0 ? "Start 8-minute smart session" : "Continue smart review")
                         Image(systemName: "arrow.right")
                     }
                     .font(.headline)
@@ -114,7 +114,7 @@ public struct TodayView: View {
     private var syllabusMasteryFloorsSection: some View {
         let summary = appState.readiness
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Syllabus mastery floors")
+            Text("Exam breakdown (75 marks)")
                 .font(.headline)
                 .foregroundStyle(ChromaticlyColor.inkPrimary)
 
@@ -158,13 +158,13 @@ public struct TodayView: View {
 
     private func bandSubtitle(for summary: Grade5ReadinessSummary) -> String {
         if summary.projectedTotal == 0 {
-            return "Complete your first review to calibrate your /75 score"
+            return "Answer a few questions to see your projected /75 exam score"
         }
         if let next = summary.nextBandName, summary.marksToNextBand > 0 {
             let unit = summary.marksToNextBand == 1 ? "mark" : "marks"
-            return "Projected \(summary.band.rawValue) — \(summary.marksToNextBand) \(unit) from \(next)"
+            return "On track for \(summary.band.rawValue) — \(summary.marksToNextBand) \(unit) to \(next)"
         }
-        return "Projected Distinction (65+ / 75)"
+        return "On track for Distinction (65+ / 75)"
     }
 }
 

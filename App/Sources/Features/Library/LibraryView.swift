@@ -17,7 +17,7 @@ public struct LibraryView: View {
                         Text("UK (crotchet, minim, bar)").tag(TerminologyStandard.uk)
                         Text("US (quarter, half, measure)").tag(TerminologyStandard.us)
                     }
-                    Toggle("Audiation Lock (hear after answering)", isOn: $state.audiationLockEnabled)
+                    Toggle("Ear training mode (hear after answering)", isOn: $state.audiationLockEnabled)
                     DatePicker(
                         "Target Exam Date",
                         selection: Binding(
