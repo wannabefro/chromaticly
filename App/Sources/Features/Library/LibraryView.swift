@@ -74,10 +74,13 @@ public struct LibraryView: View {
                 }
             }
             .searchable(text: $searchText, prompt: "Search Italian, French, German terms")
+            .scrollContentBackground(.hidden)
+            .background(ChromaticlyColor.alabasterCanvas)
             .navigationTitle("Library")
             .sheet(isPresented: $showPaywall) {
                 Grade5PaywallView()
                     .presentationDetents([.large])
+                    .presentationSizing(.page)
                     .presentationDragIndicator(.visible)
             }
         }

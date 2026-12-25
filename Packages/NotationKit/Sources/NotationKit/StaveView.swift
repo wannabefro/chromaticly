@@ -82,17 +82,20 @@ public struct StaveView: View {
     public let showDiagnosticHighlight: Bool
     public let accentColor: Color
     public let highlightColor: Color
+    public let minHeight: CGFloat
 
     public init(
         score: StaveScore,
         showDiagnosticHighlight: Bool = false,
         accentColor: Color = Color(red: 0.118, green: 0.310, blue: 0.839),
-        highlightColor: Color = Color(red: 0.902, green: 0.569, blue: 0.129)
+        highlightColor: Color = Color(red: 0.902, green: 0.569, blue: 0.129),
+        minHeight: CGFloat = 150
     ) {
         self.score = score
         self.showDiagnosticHighlight = showDiagnosticHighlight
         self.accentColor = accentColor
         self.highlightColor = highlightColor
+        self.minHeight = minHeight
         BravuraFontLoader.ensureRegistered()
     }
 
@@ -351,7 +354,7 @@ public struct StaveView: View {
                 }
             }
         }
-        .frame(minHeight: 150)
+        .frame(minHeight: minHeight)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityDescription)
     }

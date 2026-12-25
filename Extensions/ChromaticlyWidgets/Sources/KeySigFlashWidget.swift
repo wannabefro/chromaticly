@@ -26,12 +26,23 @@ public struct KeySigFlashProvider: TimelineProvider {
         completion(Timeline(entries: [entry], policy: .after(next)))
     }
 
+    private static let keyBank: [(KeySignature, [String], String)] = [
+        (KeySignature(tonic: .f, tonicAccidental: .sharp, mode: .minor, accidentalsCount: 3), ["A major", "F♯ minor", "C♯ minor"], "Which minor key?"),
+        (KeySignature(tonic: .a, tonicAccidental: .flat, mode: .major, accidentalsCount: -4), ["A♭ major", "E♭ major", "D♭ major"], "Which major key?"),
+        (KeySignature(tonic: .e, tonicAccidental: .natural, mode: .major, accidentalsCount: 4), ["E major", "A major", "B major"], "Which major key?"),
+        (KeySignature(tonic: .c, tonicAccidental: .natural, mode: .minor, accidentalsCount: -3), ["C minor", "G minor", "F minor"], "Which minor key?"),
+        (KeySignature(tonic: .b, tonicAccidental: .natural, mode: .major, accidentalsCount: 5), ["B major", "F♯ major", "E major"], "Which major key?"),
+        (KeySignature(tonic: .d, tonicAccidental: .flat, mode: .major, accidentalsCount: -5), ["D♭ major", "A♭ major", "G♭ major"], "Which major key?"),
+    ]
+
     private func makeEntry(for date: Date) -> KeySigFlashEntry {
-        let key = KeySignature(tonic: .f, tonicAccidental: .sharp, mode: .minor, accidentalsCount: 3)
+        let hour = Calendar.current.component(.hour, from: date)
+        let idx = (hour / 4) % Self.keyBank.count
+        let item = Self.keyBank[idx]
         return KeySigFlashEntry(
             date: date,
-            keySignature: key,
-            options: ["A major", "F♯ minor", "C♯ minor"]
+            keySignature: item.0,
+            options: item.1
         )
     }
 }
@@ -54,30 +65,38 @@ public struct KeySigFlashWidget: Widget {
 
     public init() {}
 
+    private static let cobalt = Color(red: 0.118, green: 0.310, blue: 0.839)
+    private static let alabaster = Color(red: 0.969, green: 0.965, blue: 0.953)
+
     public var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: KeySigFlashProvider()) { entry in
             HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 6) {
-                    StaveView(score: StaveScore(clef: .treble, keySignature: entry.keySignature, notes: []))
-                        .frame(height: 82)
-                    Text("Which minor key?")
+                VStack(alignment: .leading, spacing: 4) {
+                    StaveView(
+                        score: StaveScore(clef: .treble, keySignature: entry.keySignature, notes: []),
+                        minHeight: 72
+                    )
+                    .frame(height: 76)
+                    .background(Color.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    Text(entry.keySignature.mode == .minor ? "Which minor key?" : "Which major key?")
                         .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color(red: 0.098, green: 0.106, blue: 0.122))
                 }
                 VStack(spacing: 6) {
                     ForEach(entry.options, id: \.self) { opt in
                         Button(intent: AnswerWidgetKeyIntent(choice: opt)) {
                             Text(opt)
-                                .font(.caption.weight(.medium))
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 5)
-                                .background(Color.blue.opacity(0.08), in: Capsule())
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(Self.cobalt)
+                                .frame(maxWidth: .infinity, minHeight: 28)
+                                .background(Self.cobalt.opacity(0.10), in: Capsule())
                         }
                         .buttonStyle(.plain)
                     }
                 }
                 .frame(width: 108)
             }
-            .containerBackground(.white, for: .widget)
+            .containerBackground(Self.alabaster, for: .widget)
         }
         .configurationDisplayName("Key Signature Flash")
         .description("Quick Grade 5 key signature practice right from your Home Screen.")

@@ -140,18 +140,20 @@ public struct ActiveDrillView: View {
                     Image(systemName: "xmark")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(ChromaticlyColor.inkPrimary)
-                        .frame(width: 36, height: 36)
-                        .background(ChromaticlyColor.cardWhite, in: Circle())
-                        .overlay(Circle().strokeBorder(ChromaticlyColor.hairline, lineWidth: 1))
+                        .frame(width: 44, height: 44)
+                        .chromaticlyGlassCircle()
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Close drill")
 
                 Spacer()
-                Text("\(question.section.title) · Question \(currentIndex + 1) of \(questions.count)")
+                Text("\(question.section.title) · \(currentIndex + 1) of \(questions.count)")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(ChromaticlyColor.inkPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                 Spacer()
-                Color.clear.frame(width: 36, height: 36)
+                Color.clear.frame(width: 44, height: 44)
             }
 
             GeometryReader { geo in
@@ -193,8 +195,8 @@ public struct ActiveDrillView: View {
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(audiationLocked ? ChromaticlyColor.inkSecondary : ChromaticlyColor.cobaltAccent)
                             .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                            .background(ChromaticlyColor.alabasterCanvas, in: Capsule())
+                            .padding(.vertical, 9)
+                            .chromaticlyGlassPill()
                         }
                         .buttonStyle(.plain)
                         .disabled(audiationLocked)
@@ -281,86 +283,100 @@ public struct ActiveDrillView: View {
         }
     }
 
+    @ViewBuilder
     private func optionsGrid(for question: ExerciseQuestion) -> some View {
-        let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+        let useSingleColumn = question.options.contains { $0.count > 18 }
         let optionLetters = ["A", "B", "C", "D"]
-        return LazyVGrid(columns: columns, spacing: 12) {
-            ForEach(Array(question.options.enumerated()), id: \.offset) { idx, option in
-                let isSelected = selectedIndex == idx
-                let isCorrect = idx == question.correctIndex
-                let isRevealed = selectedIndex != nil
-
-                let borderColor: Color = if !isRevealed {
-                    ChromaticlyColor.hairline
-                } else if isCorrect {
-                    ChromaticlyColor.sageMastery
-                } else if isSelected {
-                    ChromaticlyColor.coralError
-                } else {
-                    ChromaticlyColor.hairline
+        if useSingleColumn {
+            VStack(spacing: 10) {
+                ForEach(Array(question.options.enumerated()), id: \.offset) { idx, option in
+                    optionButton(idx: idx, option: option, question: question, optionLetters: optionLetters)
                 }
-
-                let fillColor: Color = if isRevealed && isSelected && !isCorrect {
-                    ChromaticlyColor.coralError.opacity(0.08)
-                } else if isRevealed && isCorrect {
-                    ChromaticlyColor.sageMastery.opacity(0.10)
-                } else {
-                    ChromaticlyColor.cardWhite
+            }
+        } else {
+            let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+            LazyVGrid(columns: columns, spacing: 12) {
+                ForEach(Array(question.options.enumerated()), id: \.offset) { idx, option in
+                    optionButton(idx: idx, option: option, question: question, optionLetters: optionLetters)
                 }
-
-                let letterBadgeBg: Color = if isRevealed && isCorrect {
-                    ChromaticlyColor.sageMastery
-                } else if isRevealed && isSelected && !isCorrect {
-                    ChromaticlyColor.coralError
-                } else {
-                    ChromaticlyColor.alabasterMuted
-                }
-                let letterBadgeFg: Color = (isRevealed && (isCorrect || isSelected)) ? .white : ChromaticlyColor.inkSecondary
-
-                Button {
-                    submitAnswer(idx, for: question)
-                } label: {
-                    HStack(spacing: 10) {
-                        if idx < optionLetters.count {
-                            Text(optionLetters[idx])
-                                .font(.caption.bold())
-                                .foregroundStyle(letterBadgeFg)
-                                .frame(width: 24, height: 24)
-                                .background(letterBadgeBg, in: Circle())
-                        }
-                        Text(option)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(
-                                isRevealed && isSelected && !isCorrect
-                                    ? ChromaticlyColor.coralError
-                                    : ChromaticlyColor.inkPrimary
-                            )
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .minimumScaleFactor(0.85)
-                        Spacer(minLength: 4)
-                        if isRevealed && isSelected && !isCorrect {
-                            Image(systemName: "xmark")
-                                .font(.caption.bold())
-                                .foregroundStyle(ChromaticlyColor.coralError)
-                        } else if isRevealed && isCorrect {
-                            Image(systemName: "checkmark")
-                                .font(.caption.bold())
-                                .foregroundStyle(ChromaticlyColor.sageMastery)
-                        }
-                    }
-                    .padding(14)
-                    .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-                    .background(fillColor, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .strokeBorder(borderColor, lineWidth: isSelected || (isRevealed && isCorrect) ? 1.8 : 1)
-                    )
-                }
-                .buttonStyle(.plain)
-                .disabled(selectedIndex != nil)
             }
         }
+    }
+
+    private func optionButton(idx: Int, option: String, question: ExerciseQuestion, optionLetters: [String]) -> some View {
+        let isSelected = selectedIndex == idx
+        let isCorrect = idx == question.correctIndex
+        let isRevealed = selectedIndex != nil
+
+        let borderColor: Color = if !isRevealed {
+            ChromaticlyColor.hairline
+        } else if isCorrect {
+            ChromaticlyColor.sageMastery
+        } else if isSelected {
+            ChromaticlyColor.coralError
+        } else {
+            ChromaticlyColor.hairline
+        }
+
+        let fillColor: Color = if isRevealed && isSelected && !isCorrect {
+            ChromaticlyColor.coralError.opacity(0.08)
+        } else if isRevealed && isCorrect {
+            ChromaticlyColor.sageMastery.opacity(0.10)
+        } else {
+            ChromaticlyColor.cardWhite
+        }
+
+        let letterBadgeBg: Color = if isRevealed && isCorrect {
+            ChromaticlyColor.sageMastery
+        } else if isRevealed && isSelected && !isCorrect {
+            ChromaticlyColor.coralError
+        } else {
+            ChromaticlyColor.alabasterMuted
+        }
+        let letterBadgeFg: Color = (isRevealed && (isCorrect || isSelected)) ? .white : ChromaticlyColor.inkSecondary
+
+        return Button {
+            submitAnswer(idx, for: question)
+        } label: {
+            HStack(spacing: 10) {
+                if idx < optionLetters.count {
+                    Text(optionLetters[idx])
+                        .font(.caption.bold())
+                        .foregroundStyle(letterBadgeFg)
+                        .frame(width: 24, height: 24)
+                        .background(letterBadgeBg, in: Circle())
+                }
+                Text(option)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(
+                        isRevealed && isSelected && !isCorrect
+                            ? ChromaticlyColor.coralError
+                            : ChromaticlyColor.inkPrimary
+                    )
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .minimumScaleFactor(0.9)
+                Spacer(minLength: 4)
+                if isRevealed && isSelected && !isCorrect {
+                    Image(systemName: "xmark")
+                        .font(.caption.bold())
+                        .foregroundStyle(ChromaticlyColor.coralError)
+                } else if isRevealed && isCorrect {
+                    Image(systemName: "checkmark")
+                        .font(.caption.bold())
+                        .foregroundStyle(ChromaticlyColor.sageMastery)
+                }
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .background(fillColor, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(borderColor, lineWidth: isSelected || (isRevealed && isCorrect) ? 1.8 : 1)
+            )
+        }
+        .buttonStyle(.plain)
+        .disabled(selectedIndex != nil)
     }
 
     private func socraticCard(
@@ -395,13 +411,38 @@ public struct ActiveDrillView: View {
     }
 
     private var sessionCompleteView: some View {
-        VStack(spacing: 20) {
+        let pct = questions.isEmpty ? 0 : Int((Double(scoreCount) / Double(questions.count)) * 100)
+        return VStack(spacing: 20) {
             Spacer()
             ClefMedallion(glyph: SMuFLGlyph.gClef, size: 78)
             Text("Review complete")
-                .font(.title2.bold())
+                .font(.system(.title2, design: .serif, weight: .bold))
                 .foregroundStyle(ChromaticlyColor.inkPrimary)
-            Text("\(scoreCount) of \(questions.count) correct — your Readiness Dashboard is updated.")
+
+            AlabasterCard(showStaffWatermark: true) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Score")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(ChromaticlyColor.inkSecondary)
+                        Text("\(scoreCount) / \(questions.count)")
+                            .font(.title.monospacedDigit().bold())
+                            .foregroundStyle(ChromaticlyColor.inkPrimary)
+                    }
+                    Spacer()
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text("Accuracy")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(ChromaticlyColor.inkSecondary)
+                        Text("\(pct)%")
+                            .font(.title.monospacedDigit().bold())
+                            .foregroundStyle(pct >= 67 ? ChromaticlyColor.sageMastery : ChromaticlyColor.amberAttention)
+                    }
+                }
+            }
+            .padding(.horizontal, 12)
+
+            Text("Your Readiness Dashboard is updated.")
                 .font(.subheadline)
                 .foregroundStyle(ChromaticlyColor.inkSecondary)
                 .multilineTextAlignment(.center)
@@ -410,7 +451,7 @@ public struct ActiveDrillView: View {
                 dismiss()
             }
             .buttonStyle(ChromaticlyPrimaryButtonStyle())
-            .padding(.horizontal, 24)
+            .padding(.horizontal, 12)
             Spacer()
         }
         .padding()
@@ -451,22 +492,20 @@ private struct FlowLayoutChips: View {
     let onTap: (String) -> Void
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(chips, id: \.self) { chip in
-                    Button {
-                        onTap(chip)
-                    } label: {
-                        Text(chip)
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(ChromaticlyColor.inkPrimary)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                            .background(ChromaticlyColor.alabasterCanvas, in: Capsule())
-                            .overlay(Capsule().strokeBorder(ChromaticlyColor.hairline, lineWidth: 1))
-                    }
-                    .buttonStyle(.plain)
+        ChromaticlyFlowLayout(spacing: 8) {
+            ForEach(chips, id: \.self) { chip in
+                Button {
+                    onTap(chip)
+                } label: {
+                    Text(chip)
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(ChromaticlyColor.inkPrimary)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(ChromaticlyColor.alabasterCanvas, in: Capsule())
+                        .overlay(Capsule().strokeBorder(ChromaticlyColor.hairline, lineWidth: 1))
                 }
+                .buttonStyle(.plain)
             }
         }
     }

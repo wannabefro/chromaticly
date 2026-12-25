@@ -10,6 +10,7 @@ import SwiftUI
 public struct TodayView: View {
     @Environment(AppState.self) private var appState
     @State private var activeReviewPlan: [ReviewTarget]?
+    @State private var sectionDrill: Grade5Section?
 
     public init() {}
 
@@ -41,21 +42,31 @@ public struct TodayView: View {
                     )
                 }
             }
+            .fullScreenCover(item: $sectionDrill) { section in
+                ActiveDrillView(
+                    title: "\(appState.targetGrade.title) · \(section.title)",
+                    sections: Array(repeating: section, count: 6),
+                    grade: appState.targetGrade,
+                    seedOffset: UInt64(section.hashValue & 0xFFFF)
+                )
+            }
         }
     }
 
     private var headerRow: some View {
-        HStack(alignment: .center, spacing: 12) {
-            ClefMedallion(glyph: SMuFLGlyph.gClef, size: 44)
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(alignment: .center, spacing: 10) {
+            ClefMedallion(glyph: SMuFLGlyph.gClef, size: 40)
+            VStack(alignment: .leading, spacing: 1) {
                 Text("Chromaticly")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(ChromaticlyColor.cobaltAccent)
                 Text("\(appState.targetGrade.title) Readiness")
-                    .font(.title2.bold())
+                    .font(.title3.bold())
                     .foregroundStyle(ChromaticlyColor.inkPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
             }
-            Spacer()
+            Spacer(minLength: 4)
             Menu {
                 ForEach(ExamGrade.allCases) { grade in
                     Button {
@@ -69,7 +80,7 @@ public struct TodayView: View {
                     }
                 }
             } label: {
-                HStack(spacing: 4) {
+                HStack(spacing: 3) {
                     Text(appState.targetGrade.shortLabel)
                         .font(.caption.weight(.bold))
                     Image(systemName: "chevron.down")
@@ -81,10 +92,10 @@ public struct TodayView: View {
                 .background(ChromaticlyColor.cobaltAccent.opacity(0.10), in: Capsule())
             }
             if let days = appState.daysUntilExam {
-                Label("\(days)d left", systemImage: "calendar")
-                    .font(.caption.weight(.semibold))
+                Label("\(days)d", systemImage: "calendar")
+                    .font(.caption.monospacedDigit().weight(.semibold))
                     .foregroundStyle(ChromaticlyColor.cobaltAccent)
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .background(ChromaticlyColor.cobaltAccent.opacity(0.10), in: Capsule())
             }
@@ -141,47 +152,54 @@ public struct TodayView: View {
                 .foregroundStyle(ChromaticlyColor.inkPrimary)
 
             AlabasterCard {
-                VStack(spacing: 14) {
-                    ForEach(summary.sections) { item in
-                        let barColor: Color = if item.section == .keysAndScales {
-                            ChromaticlyColor.cobaltAccent
-                        } else if item.isBelowFloor {
-                            ChromaticlyColor.amberAttention
-                        } else {
-                            ChromaticlyColor.sageMastery
-                        }
-                        HStack(spacing: 12) {
-                            SectionGlyphBadge(section: item.section, tint: barColor)
+                VStack(spacing: 12) {
+                    ForEach(Array(summary.sections.enumerated()), id: \.element.id) { idx, item in
+                        if idx > 0 { Divider() }
+                        let barColor: Color = item.isBelowFloor
+                            ? ChromaticlyColor.amberAttention
+                            : ChromaticlyColor.sageMastery
+                        Button {
+                            sectionDrill = item.section
+                        } label: {
+                            HStack(spacing: 12) {
+                                SectionGlyphBadge(section: item.section, tint: barColor)
 
-                            VStack(alignment: .leading, spacing: 6) {
-                                HStack(alignment: .firstTextBaseline) {
-                                    Text(item.section.title)
-                                        .font(.subheadline.weight(.medium))
-                                        .foregroundStyle(ChromaticlyColor.inkPrimary)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                    Spacer(minLength: 8)
-                                    Text(item.fractionText)
-                                        .font(.subheadline.monospacedDigit().weight(.semibold))
-                                        .foregroundStyle(ChromaticlyColor.inkPrimary)
-                                }
-                                GeometryReader { geo in
-                                    let fraction = CGFloat(item.projectedMarks) / CGFloat(max(1, item.maxMarks))
-                                    let floorFraction = CGFloat(item.masteryFloor) / CGFloat(max(1, item.maxMarks))
-                                    ZStack(alignment: .leading) {
-                                        Capsule()
-                                            .fill(ChromaticlyColor.hairline)
-                                        Capsule()
-                                            .fill(barColor)
-                                            .frame(width: max(6, geo.size.width * fraction))
-                                        Rectangle()
-                                            .fill(ChromaticlyColor.inkSecondary.opacity(0.35))
-                                            .frame(width: 1.5, height: 10)
-                                            .offset(x: geo.size.width * floorFraction)
+                                VStack(alignment: .leading, spacing: 6) {
+                                    HStack(alignment: .firstTextBaseline) {
+                                        Text(item.section.title)
+                                            .font(.subheadline.weight(.medium))
+                                            .foregroundStyle(ChromaticlyColor.inkPrimary)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                        Spacer(minLength: 8)
+                                        Text(item.fractionText)
+                                            .font(.subheadline.monospacedDigit().weight(.semibold))
+                                            .foregroundStyle(item.isBelowFloor ? ChromaticlyColor.amberAttention : ChromaticlyColor.inkPrimary)
                                     }
+                                    GeometryReader { geo in
+                                        let fraction = CGFloat(item.projectedMarks) / CGFloat(max(1, item.maxMarks))
+                                        let floorFraction = CGFloat(item.masteryFloor) / CGFloat(max(1, item.maxMarks))
+                                        ZStack(alignment: .leading) {
+                                            Capsule()
+                                                .fill(ChromaticlyColor.hairline)
+                                            Capsule()
+                                                .fill(barColor)
+                                                .frame(width: max(6, geo.size.width * fraction))
+                                            Rectangle()
+                                                .fill(ChromaticlyColor.inkSecondary.opacity(0.4))
+                                                .frame(width: 1.5, height: 10)
+                                                .offset(x: geo.size.width * floorFraction)
+                                        }
+                                    }
+                                    .frame(height: 6)
                                 }
-                                .frame(height: 6)
+
+                                Image(systemName: "chevron.right")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(ChromaticlyColor.inkSecondary.opacity(0.7))
                             }
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
                     }
                 }
             }
@@ -194,7 +212,7 @@ public struct TodayView: View {
         }
         if let next = summary.nextBandName, summary.marksToNextBand > 0 {
             let unit = summary.marksToNextBand == 1 ? "mark" : "marks"
-            return "On track for \(summary.band.rawValue) — \(summary.marksToNextBand) \(unit) to \(next)"
+            return "On track for \(summary.band.rawValue): \(summary.marksToNextBand) \(unit) to \(next)"
         }
         return "On track for Distinction (65+ / 75)"
     }
@@ -205,9 +223,18 @@ private struct ReadinessArcGauge: View {
     let total: Int
     let bandLabel: String
 
+    private let thresholds: [(marks: Int, label: String)] = [
+        (50, "50"),
+        (60, "60"),
+        (65, "65"),
+    ]
+
     var body: some View {
-        let progress = min(1.0, max(0.0, Double(score) / Double(max(1, total))))
-        ZStack(alignment: .bottom) {
+        let safeTotal = Double(max(1, total))
+        let progress = min(1.0, max(0.0, Double(score) / safeTotal))
+        let radius: CGFloat = 92
+
+        ZStack(alignment: .top) {
             ZStack {
                 Circle()
                     .trim(from: 0.0, to: 0.5)
@@ -218,9 +245,28 @@ private struct ReadinessArcGauge: View {
                     .trim(from: 0.0, to: 0.5 * progress)
                     .stroke(ChromaticlyColor.cobaltAccent, style: StrokeStyle(lineWidth: 14, lineCap: .round))
                     .rotationEffect(.degrees(180))
+
+                ForEach(thresholds, id: \.marks) { mark in
+                    let angle = Angle.degrees(180.0 + (Double(mark.marks) / safeTotal) * 180.0)
+                    let rad = angle.radians
+                    let tickX = cos(rad) * radius
+                    let tickY = sin(rad) * radius
+                    let labelX = cos(rad) * (radius + 20)
+                    let labelY = sin(rad) * (radius + 20)
+
+                    Circle()
+                        .fill(score >= mark.marks ? Color.white : ChromaticlyColor.inkSecondary.opacity(0.6))
+                        .frame(width: 4, height: 4)
+                        .offset(x: tickX, y: tickY)
+
+                    Text(mark.label)
+                        .font(.system(size: 10, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(ChromaticlyColor.inkSecondary)
+                        .offset(x: labelX, y: labelY)
+                }
             }
-            .frame(width: 196, height: 196)
-            .offset(y: 90)
+            .frame(width: radius * 2, height: radius * 2)
+            .offset(y: 26)
 
             VStack(spacing: 4) {
                 Text("\(score) / \(total)")
@@ -232,12 +278,10 @@ private struct ReadinessArcGauge: View {
                     .foregroundStyle(ChromaticlyColor.cobaltAccent)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 3)
-                    .background(ChromaticlyColor.cobaltAccent.opacity(0.09), in: Capsule())
+                    .background(ChromaticlyColor.cobaltAccent.opacity(0.12), in: Capsule())
             }
-            .padding(.bottom, 6)
+            .padding(.top, radius - 14)
         }
-        .frame(width: 220, height: 122)
-        .clipped()
-        .padding(.top, 4)
+        .frame(width: 260, height: radius + 54, alignment: .top)
     }
 }

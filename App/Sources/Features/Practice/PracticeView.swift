@@ -10,6 +10,7 @@ public struct PracticeView: View {
     @State private var showClefExplorer = false
     @State private var showTranspositionLab = false
     @State private var showMeterPad = false
+    @State private var showAllLessons = false
 
     public init() {}
 
@@ -18,7 +19,7 @@ public struct PracticeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: ChromaticlySpacing.sectionGap) {
                     Text("Practice")
-                        .font(.title.bold())
+                        .font(.system(.title, design: .serif, weight: .bold))
                         .foregroundStyle(ChromaticlyColor.inkPrimary)
 
                     DuoAdaptiveSplitView {
@@ -91,15 +92,18 @@ public struct PracticeView: View {
     }
 
     private var grade5LessonsSection: some View {
-        let lessons = CurriculumStore.shared.grade5Lessons
+        let allLessons = CurriculumStore.shared.grade5Lessons
+        let visibleLessons = showAllLessons ? allLessons : Array(allLessons.prefix(4))
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Grade 5 study guides (\(lessons.count) lessons)")
+            Text(appState.targetGrade == .grade5
+                 ? "Grade 5 study guides (\(allLessons.count) lessons)"
+                 : "Study guides (\(allLessons.count) Grade 5 reference lessons)")
                 .font(.headline)
                 .foregroundStyle(ChromaticlyColor.inkPrimary)
 
             AlabasterCard {
                 VStack(spacing: 12) {
-                    ForEach(Array(lessons.enumerated()), id: \.element.id) { idx, lesson in
+                    ForEach(Array(visibleLessons.enumerated()), id: \.element.id) { idx, lesson in
                         if idx > 0 { Divider() }
                         let prereqs = CurriculumStore.shared.prerequisites(forLessonID: lesson.id)
                         Button {
@@ -126,6 +130,27 @@ public struct PracticeView: View {
                                 Spacer()
                                 Image(systemName: "play.circle.fill")
                                     .font(.title3)
+                                    .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    if allLessons.count > 4 {
+                        Divider()
+                        Button {
+                            withAnimation(.snappy) {
+                                showAllLessons.toggle()
+                            }
+                        } label: {
+                            HStack {
+                                Text(showAllLessons ? "Show fewer lessons" : "Show all \(allLessons.count) lessons")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                                Spacer()
+                                Image(systemName: showAllLessons ? "chevron.up" : "chevron.down")
+                                    .font(.caption.weight(.semibold))
                                     .foregroundStyle(ChromaticlyColor.cobaltAccent)
                             }
                             .contentShape(Rectangle())
@@ -294,32 +319,52 @@ public struct ClefExplorerView: View {
 
                 let c4Y = topY + 5.0 * spacing
                 let smuflSize = spacing * 4.0
-                if selectedClef == .alto || selectedClef == .tenor {
+                switch selectedClef {
+                case .treble:
+                    context.draw(
+                        Text(SMuFLGlyph.gClef)
+                            .font(BravuraFontLoader.font(size: smuflSize))
+                            .foregroundStyle(ChromaticlyColor.cobaltAccent),
+                        at: CGPoint(x: leftX + 34, y: topY + 3.0 * spacing),
+                        anchor: .center
+                    )
+                case .alto, .tenor:
                     context.draw(
                         Text(SMuFLGlyph.cClef)
                             .font(BravuraFontLoader.font(size: smuflSize))
                             .foregroundStyle(ChromaticlyColor.cobaltAccent),
-                        at: CGPoint(x: leftX + 36, y: c4Y),
+                        at: CGPoint(x: leftX + 34, y: c4Y),
+                        anchor: .center
+                    )
+                case .bass:
+                    context.draw(
+                        Text(SMuFLGlyph.fClef)
+                            .font(BravuraFontLoader.font(size: smuflSize))
+                            .foregroundStyle(ChromaticlyColor.cobaltAccent),
+                        at: CGPoint(x: leftX + 34, y: topY + 7.0 * spacing),
                         anchor: .center
                     )
                 }
 
+                let noteX = size.width * 0.44
                 context.draw(
                     Text(SMuFLGlyph.noteheadWhole)
                         .font(BravuraFontLoader.font(size: smuflSize))
                         .foregroundStyle(ChromaticlyColor.inkPrimary),
-                    at: CGPoint(x: size.width * 0.56, y: c4Y),
+                    at: CGPoint(x: noteX, y: c4Y),
                     anchor: .center
                 )
 
-                let labelRect = CGRect(x: leftX + 68, y: c4Y - 24, width: 94, height: 20)
+                let pillWidth: CGFloat = 104
+                let pillX = min(rightX - pillWidth, noteX + 20)
+                let labelRect = CGRect(x: pillX, y: c4Y - 11, width: pillWidth, height: 22)
                 context.fill(
-                    Path(roundedRect: labelRect, cornerRadius: 10),
+                    Path(roundedRect: labelRect, cornerRadius: 11),
                     with: .color(ChromaticlyColor.cobaltAccent)
                 )
                 context.draw(
                     Text("Middle C (C4)")
-                        .font(.caption.bold())
+                        .font(.caption2.bold())
                         .foregroundStyle(.white),
                     at: CGPoint(x: labelRect.midX, y: labelRect.midY),
                     anchor: .center
@@ -330,7 +375,7 @@ public struct ClefExplorerView: View {
     }
 
     private var keyboardStrip: some View {
-        let notes: [(String, Pitch, Bool)] = [
+        let whiteNotes: [(String, Pitch, Bool)] = [
             ("C4", Pitch(letter: .c, octave: 4), true),
             ("D4", Pitch(letter: .d, octave: 4), false),
             ("E4", Pitch(letter: .e, octave: 4), false),
@@ -340,32 +385,63 @@ public struct ClefExplorerView: View {
             ("B4", Pitch(letter: .b, octave: 4), false),
             ("C5", Pitch(letter: .c, octave: 5), false),
         ]
+        let blackNotes: [(Int, Pitch)] = [
+            (0, Pitch(letter: .c, accidental: .sharp, octave: 4)),
+            (1, Pitch(letter: .d, accidental: .sharp, octave: 4)),
+            (3, Pitch(letter: .f, accidental: .sharp, octave: 4)),
+            (4, Pitch(letter: .g, accidental: .sharp, octave: 4)),
+            (5, Pitch(letter: .a, accidental: .sharp, octave: 4)),
+        ]
         return AlabasterCard {
-            HStack(spacing: 4) {
-                ForEach(notes, id: \.0) { label, pitch, isMiddleC in
-                    Button {
-                        AudioTheoryPlayer.shared.playSinglePitch(pitch)
-                    } label: {
-                        VStack {
-                            Spacer()
-                            Text(label)
-                                .font(.caption2.bold())
-                                .foregroundStyle(isMiddleC ? .white : ChromaticlyColor.inkPrimary)
-                                .padding(.bottom, 8)
+            GeometryReader { geo in
+                let gap: CGFloat = 3
+                let whiteCount = CGFloat(whiteNotes.count)
+                let whiteWidth = (geo.size.width - gap * (whiteCount - 1)) / whiteCount
+                let blackWidth = whiteWidth * 0.62
+
+                ZStack(alignment: .topLeading) {
+                    HStack(spacing: gap) {
+                        ForEach(whiteNotes, id: \.0) { label, pitch, isMiddleC in
+                            Button {
+                                AudioTheoryPlayer.shared.playSinglePitch(pitch)
+                            } label: {
+                                VStack {
+                                    Spacer()
+                                    Text(label)
+                                        .font(.caption2.bold())
+                                        .foregroundStyle(isMiddleC ? .white : ChromaticlyColor.inkPrimary)
+                                        .padding(.bottom, 10)
+                                }
+                                .frame(width: whiteWidth, height: 128)
+                                .background(
+                                    isMiddleC ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.alabasterCanvas,
+                                    in: RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .strokeBorder(ChromaticlyColor.hairline, lineWidth: 1)
+                                )
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .frame(maxWidth: .infinity, minHeight: 96)
-                        .background(
-                            isMiddleC ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.alabasterCanvas,
-                            in: RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .strokeBorder(ChromaticlyColor.hairline, lineWidth: 1)
-                        )
                     }
-                    .buttonStyle(.plain)
+
+                    ForEach(blackNotes, id: \.0) { seamIdx, pitch in
+                        let seamX = CGFloat(seamIdx + 1) * (whiteWidth + gap) - gap / 2.0
+                        Button {
+                            AudioTheoryPlayer.shared.playSinglePitch(pitch)
+                        } label: {
+                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                .fill(Color(red: 0.12, green: 0.13, blue: 0.16))
+                                .frame(width: blackWidth, height: 78)
+                                .shadow(color: Color.black.opacity(0.22), radius: 3, x: 0, y: 2)
+                        }
+                        .buttonStyle(.plain)
+                        .offset(x: seamX - blackWidth / 2.0)
+                    }
                 }
             }
+            .frame(height: 128)
         }
     }
 }
@@ -390,12 +466,15 @@ public struct TranspositionLabView: View {
         let written = instrument.writtenFromConcert(concertNote)
         ScrollView {
             VStack(spacing: ChromaticlySpacing.sectionGap) {
-                Picker("Instrument", selection: $instrument) {
-                    ForEach(TheoryCalculator.TransposingInstrument.allCases) { inst in
-                        Text(inst.rawValue).tag(inst)
+                AlabasterCard {
+                    Picker("Instrument", selection: $instrument) {
+                        ForEach(TheoryCalculator.TransposingInstrument.allCases) { inst in
+                            Text(inst.rawValue).tag(inst)
+                        }
                     }
+                    .pickerStyle(.menu)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .pickerStyle(.menu)
 
                 DuoAdaptiveSplitView {
                     AlabasterCard {
@@ -431,7 +510,7 @@ public struct TranspositionLabView: View {
                                     Text(pitch.pitchClassName)
                                         .font(.subheadline.bold())
                                         .foregroundStyle(concertNote == pitch ? .white : ChromaticlyColor.inkPrimary)
-                                        .frame(maxWidth: .infinity, minHeight: 40)
+                                        .frame(maxWidth: .infinity, minHeight: 44)
                                         .background(
                                             concertNote == pitch ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.alabasterCanvas,
                                             in: RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -454,6 +533,7 @@ public struct TranspositionLabView: View {
 public struct IrregularMeterPadView: View {
     @State private var selectedTime = TimeSignature(5, 4)
     @State private var grouping: [Int] = [3, 2]
+    @State private var activeBeat: Int?
 
     private let metres: [TimeSignature] = [
         TimeSignature(5, 4),
@@ -463,6 +543,13 @@ public struct IrregularMeterPadView: View {
     ]
 
     public init() {}
+
+    private var groupingOptions: [[Int]] {
+        if selectedTime.numerator == 5 {
+            return [[3, 2], [2, 3]]
+        }
+        return [[2, 2, 3], [3, 2, 2], [2, 3, 2]]
+    }
 
     public var body: some View {
         ScrollView {
@@ -475,6 +562,30 @@ public struct IrregularMeterPadView: View {
                 .pickerStyle(.segmented)
                 .onChange(of: selectedTime) { _, newValue in
                     grouping = newValue.defaultGrouping
+                    activeBeat = nil
+                }
+
+                HStack(spacing: 8) {
+                    ForEach(groupingOptions, id: \.self) { opt in
+                        let label = opt.map(String.init).joined(separator: " + ")
+                        let isSelected = grouping == opt
+                        Button {
+                            grouping = opt
+                            activeBeat = nil
+                        } label: {
+                            Text(label)
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(isSelected ? .white : ChromaticlyColor.inkPrimary)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 8)
+                                .background(
+                                    isSelected ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.cardWhite,
+                                    in: Capsule()
+                                )
+                                .overlay(Capsule().strokeBorder(ChromaticlyColor.hairline, lineWidth: isSelected ? 0 : 1))
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
 
                 AlabasterCard {
@@ -486,28 +597,29 @@ public struct IrregularMeterPadView: View {
                         HStack(spacing: 10) {
                             ForEach(0..<selectedTime.numerator, id: \.self) { beat in
                                 let isAccent = isBeatAccented(beat, grouping: grouping)
+                                let isActive = activeBeat == beat
                                 Circle()
-                                    .fill(isAccent ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.cobaltAccent.opacity(0.25))
-                                    .frame(width: isAccent ? 38 : 28, height: isAccent ? 38 : 28)
+                                    .fill(isActive
+                                          ? ChromaticlyColor.amberAttention
+                                          : (isAccent ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.cobaltAccent.opacity(0.25)))
+                                    .frame(width: isAccent ? 40 : 30, height: isAccent ? 40 : 30)
+                                    .scaleEffect(isActive ? 1.18 : 1.0)
+                                    .animation(.spring(response: 0.2, dampingFraction: 0.65), value: isActive)
                                     .overlay(
                                         Text("\(beat + 1)")
                                             .font(.caption.bold())
-                                            .foregroundStyle(isAccent ? .white : ChromaticlyColor.inkPrimary)
+                                            .foregroundStyle(isAccent || isActive ? .white : ChromaticlyColor.inkPrimary)
                                     )
                             }
                         }
 
                         Button {
                             AudioTheoryPlayer.shared.playIrregularPulse(grouping: grouping)
+                            Task { await animatePulse() }
                         } label: {
                             Label("Feel the beat pulse", systemImage: "iphone.radiowaves.left.and.right")
-                                .font(.headline)
-                                .foregroundStyle(.white)
-                                .frame(maxWidth: .infinity)
-                                .frame(minHeight: 50)
-                                .background(ChromaticlyColor.cobaltAccent, in: Capsule())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(ChromaticlyPrimaryButtonStyle())
                     }
                 }
             }
@@ -516,6 +628,16 @@ public struct IrregularMeterPadView: View {
         }
         .background(ChromaticlyColor.alabasterCanvas)
         .navigationTitle("Irregular Meter")
+    }
+
+    @MainActor
+    private func animatePulse() async {
+        let totalBeats = selectedTime.numerator
+        for beat in 0..<totalBeats {
+            activeBeat = beat
+            try? await Task.sleep(for: .milliseconds(360))
+        }
+        activeBeat = nil
     }
 
     private func isBeatAccented(_ beat: Int, grouping: [Int]) -> Bool {

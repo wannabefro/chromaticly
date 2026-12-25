@@ -34,7 +34,7 @@ public struct MocksView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: ChromaticlySpacing.sectionGap) {
                     Text("Mocks")
-                        .font(.title.bold())
+                        .font(.system(.title, design: .serif, weight: .bold))
                         .foregroundStyle(ChromaticlyColor.inkPrimary)
 
                     DuoAdaptiveSplitView {
@@ -48,10 +48,10 @@ public struct MocksView: View {
                                     .padding(.vertical, 4)
                                     .background(ChromaticlyColor.cobaltAccent.opacity(0.08), in: Capsule())
 
-                                Text("ABRSM \(appState.targetGrade.title) Mock Paper")
+                                Text("\(appState.targetGrade.title) Mock Paper")
                                     .font(.title3.bold())
                                     .foregroundStyle(ChromaticlyColor.inkPrimary)
-                                Text("Full exam conditions: no hints, no coaching, and no timer pauses — just like exam day.")
+                                Text("Aligned to ABRSM exam conditions: no hints, no coaching, and no timer pauses.")
                                     .font(.subheadline)
                                     .foregroundStyle(ChromaticlyColor.inkSecondary)
 
@@ -71,6 +71,12 @@ public struct MocksView: View {
                                     Text("No completed papers yet.")
                                         .font(.subheadline)
                                         .foregroundStyle(ChromaticlyColor.inkSecondary)
+                                    Divider()
+                                    HStack(spacing: 12) {
+                                        bandPill("50", "Pass", tint: ChromaticlyColor.cobaltAccent)
+                                        bandPill("60", "Merit", tint: ChromaticlyColor.sageMastery)
+                                        bandPill("65", "Distinction", tint: ChromaticlyColor.amberAttention)
+                                    }
                                 } else {
                                     ForEach(pastResults, id: \.paperID) { res in
                                         HStack {
@@ -98,6 +104,21 @@ public struct MocksView: View {
             }
         }
     }
+
+    private func bandPill(_ score: String, _ label: String, tint: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(score)
+                .font(.caption.monospacedDigit().bold())
+                .foregroundStyle(tint)
+            Text(label)
+                .font(.caption2)
+                .foregroundStyle(ChromaticlyColor.inkSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 8)
+        .padding(.horizontal, 10)
+        .background(tint.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
 }
 
 public struct MockExamRunnerView: View {
@@ -111,6 +132,8 @@ public struct MockExamRunnerView: View {
     @State private var result: MockExamResult?
     @State private var reflectionTags: [String: MistakeReflectionTag] = [:]
     @State private var activity: Activity<MockExamActivityAttributes>?
+    @State private var showExitConfirm = false
+    @State private var showNavigator = false
 
     public init(paper: MockExamPaper, onFinish: @escaping (MockExamResult) -> Void) {
         self.paper = paper
@@ -149,11 +172,24 @@ public struct MockExamRunnerView: View {
         return ScrollView {
             VStack(spacing: ChromaticlySpacing.sectionGap) {
                 HStack {
-                    Button("Exit") { dismiss() }
+                    Button("Exit") { showExitConfirm = true }
                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                     Spacer()
-                    Text("Question \(index + 1) / \(paper.totalMarks)")
-                        .font(.subheadline.monospacedDigit().weight(.semibold))
+                    Button {
+                        showNavigator = true
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text("Q\(index + 1) / \(paper.totalMarks)")
+                                .font(.subheadline.monospacedDigit().weight(.semibold))
+                            Image(systemName: "square.grid.2x2")
+                                .font(.caption2)
+                        }
+                        .foregroundStyle(ChromaticlyColor.inkPrimary)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .chromaticlyGlassPill()
+                    }
+                    .buttonStyle(.plain)
                     Spacer()
                     Text(formattedTime(remainingSeconds))
                         .font(.subheadline.monospacedDigit().bold())
@@ -205,23 +241,75 @@ public struct MockExamRunnerView: View {
                 }
                 .id(q.id)
 
-                HStack {
+                HStack(spacing: 12) {
                     if index > 0 {
                         Button("Previous") { index -= 1 }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(ChromaticlySecondaryButtonStyle())
                     }
-                    Spacer()
                     if index + 1 < paper.questions.count {
                         Button("Next") { index += 1 }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(ChromaticlyPrimaryButtonStyle())
                     } else {
                         Button("Submit paper") { submitPaper() }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(ChromaticlyPrimaryButtonStyle())
                     }
                 }
             }
             .padding(.horizontal, ChromaticlySpacing.screenPadding)
             .padding(.vertical, 12)
+        }
+        .confirmationDialog("Leave mock paper?", isPresented: $showExitConfirm, titleVisibility: .visible) {
+            Button("Leave and discard", role: .destructive) { dismiss() }
+            Button("Keep going", role: .cancel) {}
+        } message: {
+            Text("Your timer and answers for this session will not be saved.")
+        }
+        .sheet(isPresented: $showNavigator) {
+            questionNavigatorSheet
+                .presentationDetents([.medium])
+                .presentationContentInteraction(.scrolls)
+                .presentationDragIndicator(.visible)
+        }
+    }
+
+    private var questionNavigatorSheet: some View {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 6)
+        return NavigationStack {
+            ScrollView {
+                LazyVGrid(columns: columns, spacing: 8) {
+                    ForEach(Array(paper.questions.enumerated()), id: \.offset) { idx, q in
+                        let isAnswered = answers[q.id] != nil
+                        let isCurrent = idx == index
+                        Button {
+                            index = idx
+                            showNavigator = false
+                        } label: {
+                            Text("\(idx + 1)")
+                                .font(.caption.monospacedDigit().bold())
+                                .foregroundStyle(isCurrent || isAnswered ? .white : ChromaticlyColor.inkPrimary)
+                                .frame(maxWidth: .infinity, minHeight: 40)
+                                .background(
+                                    isCurrent ? ChromaticlyColor.cobaltAccent : (isAnswered ? ChromaticlyColor.sageMastery : ChromaticlyColor.cardWhite),
+                                    in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .strokeBorder(ChromaticlyColor.hairline, lineWidth: isCurrent || isAnswered ? 0 : 1)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding()
+            }
+            .background(ChromaticlyColor.alabasterCanvas)
+            .navigationTitle("Jump to question")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { showNavigator = false }
+                }
+            }
         }
     }
 

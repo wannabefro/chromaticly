@@ -1,3 +1,4 @@
+import NotationKit
 import RevenueCat
 import RevenueCatUI
 import SwiftUI
@@ -22,7 +23,13 @@ public struct Grade5PaywallView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppState.self) private var appState
     @State private var offerings: Offerings?
+    @State private var selectedFallbackTier: FallbackTier = .lifetime
     @State private var isLoading = false
+
+    private enum FallbackTier {
+        case lifetime
+        case sprint
+    }
 
     public init() {}
 
@@ -30,23 +37,17 @@ public struct Grade5PaywallView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: ChromaticlySpacing.sectionGap) {
-                    AlabasterCard {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("Grades 1–5 Lifetime Pass")
-                                .font(.title2.bold())
-                                .foregroundStyle(ChromaticlyColor.inkPrimary)
-                            Text("Everything needed to pass ABRSM Music Theory Grades 1–5 — for less than a single private lesson.")
-                                .font(.subheadline)
-                                .foregroundStyle(ChromaticlyColor.inkSecondary)
-
-                            Divider()
-                            featureRow("Every Grades 1–5 topic, plus targeted refreshers when needed")
-                            featureRow("Smart daily pacing timed to your exam date")
-                            featureRow("Unlimited 75-mark timed Mock Papers")
-                            featureRow("Interactive Clef Explorer, Transposition Lab & Rhythm Pad")
-                            featureRow("Family Sharing included · Zero ads or tracking")
-                        }
+                    VStack(spacing: 10) {
+                        ClefMedallion(glyph: SMuFLGlyph.gClef, size: 58)
+                        Text("Grades 1–5 Lifetime Pass")
+                            .font(.system(.title2, design: .serif, weight: .bold))
+                            .foregroundStyle(ChromaticlyColor.inkPrimary)
+                        Text("Less than one £40/hr private theory lesson.")
+                            .font(.subheadline)
+                            .foregroundStyle(ChromaticlyColor.inkSecondary)
+                            .multilineTextAlignment(.center)
                     }
+                    .padding(.top, 4)
 
                     if let current = offerings?.current {
                         ForEach(current.availablePackages) { pkg in
@@ -73,16 +74,47 @@ public struct Grade5PaywallView: View {
                             .buttonStyle(.plain)
                         }
                     } else {
-                        AlabasterCard {
-                            VStack(spacing: 8) {
-                                Text("Grades 1–5 Pass · £24.99 one-time")
-                                    .font(.headline)
-                                Text("3-Month Exam Sprint · £14.99")
-                                    .font(.subheadline)
-                                    .foregroundStyle(ChromaticlyColor.inkSecondary)
+                        VStack(spacing: 12) {
+                            planCard(
+                                title: "Lifetime Pass",
+                                price: "£24.99",
+                                priceNote: "one-time",
+                                subtitle: "All Grades 1–5 · Share with up to 5 family members",
+                                badge: "MOST POPULAR · FAMILY SHARING",
+                                isSelected: selectedFallbackTier == .lifetime
+                            ) {
+                                selectedFallbackTier = .lifetime
                             }
-                            .frame(maxWidth: .infinity)
+
+                            planCard(
+                                title: "3-Month Exam Sprint",
+                                price: "£14.99",
+                                priceNote: "once",
+                                subtitle: "Focused pre-exam prep · No auto-renewal",
+                                badge: nil,
+                                isSelected: selectedFallbackTier == .sprint
+                            ) {
+                                selectedFallbackTier = .sprint
+                            }
                         }
+                    }
+
+                    AlabasterCard {
+                        VStack(alignment: .leading, spacing: 10) {
+                            featureRow("All Grades 1–5 topics & targeted refreshers")
+                            featureRow("Unlimited 75-mark timed mock papers")
+                            featureRow("Interactive Clef, Transposition & Meter Labs")
+                            featureRow("Zero ads · Zero cross-app tracking")
+                        }
+                    }
+
+                    if offerings?.current == nil {
+                        Button(selectedFallbackTier == .lifetime
+                               ? "Unlock Lifetime Pass — £24.99"
+                               : "Start 3-Month Sprint — £14.99") {
+                            Task { await loadOfferings() }
+                        }
+                        .buttonStyle(ChromaticlyPrimaryButtonStyle())
                     }
 
                     Button("Restore purchases") {
@@ -101,6 +133,7 @@ public struct Grade5PaywallView: View {
             }
             .background(ChromaticlyColor.alabasterCanvas)
             .navigationTitle("Upgrade")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Close") { dismiss() }
@@ -110,6 +143,59 @@ public struct Grade5PaywallView: View {
                 await loadOfferings()
             }
         }
+    }
+
+    private func planCard(
+        title: String,
+        price: String,
+        priceNote: String,
+        subtitle: String,
+        badge: String?,
+        isSelected: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 6) {
+                if let badge {
+                    Text(badge)
+                        .font(.caption2.weight(.bold))
+                        .tracking(0.6)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 3)
+                        .background(ChromaticlyColor.cobaltAccent, in: Capsule())
+                }
+                HStack(alignment: .firstTextBaseline) {
+                    Text(title)
+                        .font(.headline)
+                        .foregroundStyle(ChromaticlyColor.inkPrimary)
+                    Spacer()
+                    VStack(alignment: .trailing, spacing: 0) {
+                        Text(price)
+                            .font(.headline.monospacedDigit().bold())
+                            .foregroundStyle(ChromaticlyColor.inkPrimary)
+                        Text(priceNote)
+                            .font(.caption2)
+                            .foregroundStyle(ChromaticlyColor.inkSecondary)
+                    }
+                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(isSelected ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.hairline)
+                        .padding(.leading, 4)
+                }
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundStyle(ChromaticlyColor.inkSecondary)
+                    .multilineTextAlignment(.leading)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(ChromaticlyColor.cardWhite, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(isSelected ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.hairline, lineWidth: isSelected ? 2 : 1)
+            )
+        }
+        .buttonStyle(.plain)
     }
 
     private func featureRow(_ text: String) -> some View {
