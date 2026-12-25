@@ -4,7 +4,7 @@ import SwiftUI
 
 public struct StartDailyTheorySprintIntent: AppIntent {
     public static let title: LocalizedStringResource = "Start Daily Theory Sprint"
-    public static let description = IntentDescription("Opens Chromaticly directly into your Grade 5 smart review.")
+    public static let description = IntentDescription("Opens Chromaticly directly into your smart review.")
     public static let openAppWhenRun: Bool = true
 
     public init() {}
@@ -18,8 +18,8 @@ public struct ChromaticlyShortcuts: AppShortcutsProvider {
     public static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: StartDailyTheorySprintIntent(),
-            phrases: ["Start \(.applicationName) Grade 5 review"],
-            shortTitle: "Grade 5 Review",
+            phrases: ["Start \(.applicationName) smart review"],
+            shortTitle: "Smart Review",
             systemImageName: "music.note"
         )
     }

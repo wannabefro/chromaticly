@@ -98,7 +98,7 @@ public struct TodayView: View {
                 ReadinessArcGauge(
                     score: summary.projectedTotal,
                     total: summary.maxTotal,
-                    bandLabel: summary.projectedTotal == 0 ? "Calibrating" : summary.band.rawValue
+                    bandLabel: summary.projectedTotal == 0 ? "Ready to start" : summary.band.rawValue
                 )
 
                 VStack(spacing: 6) {

@@ -302,7 +302,7 @@ public struct MockExamRunnerView: View {
 
     private func startLiveActivity() {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
-        let attrs = MockExamActivityAttributes(paperTitle: "Grade 5 Mock")
+        let attrs = MockExamActivityAttributes(paperTitle: "\(paper.grade.title) Mock")
         let state = MockExamActivityAttributes.ContentState(sectionIndex: 1, totalSections: 7, remainingSeconds: remainingSeconds)
         activity = try? Activity.request(attributes: attrs, content: .init(state: state, staleDate: nil))
     }

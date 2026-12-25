@@ -213,7 +213,7 @@ public struct ActiveDrillView: View {
                     }
                 } label: {
                     HStack {
-                        Label("Worked example · \(lesson.title)", systemImage: "lightbulb.fill")
+                        Label("Quick guide · \(lesson.title)", systemImage: "lightbulb.fill")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(ChromaticlyColor.cobaltAccent)
                             .multilineTextAlignment(.leading)

@@ -32,16 +32,16 @@ public struct Grade5PaywallView: View {
                 VStack(spacing: ChromaticlySpacing.sectionGap) {
                     AlabasterCard {
                         VStack(alignment: .leading, spacing: 10) {
-                            Text("Grade 5 Lifetime Pass")
+                            Text("Grades 1–5 Lifetime Pass")
                                 .font(.title2.bold())
                                 .foregroundStyle(ChromaticlyColor.inkPrimary)
-                            Text("Everything needed to pass the 75-mark ABRSM Grade 5 online exam — for less than a single private lesson.")
+                            Text("Everything needed to pass ABRSM Music Theory Grades 1–5 — for less than a single private lesson.")
                                 .font(.subheadline)
                                 .foregroundStyle(ChromaticlyColor.inkSecondary)
 
                             Divider()
-                            featureRow("Every Grade 5 topic, plus Grade 1–4 refreshers when needed")
-                            featureRow("Spaced-repetition pacing timed to your exam date")
+                            featureRow("Every Grades 1–5 topic, plus targeted refreshers when needed")
+                            featureRow("Smart daily pacing timed to your exam date")
                             featureRow("Unlimited 75-mark timed Mock Papers")
                             featureRow("Interactive Clef Explorer, Transposition Lab & Rhythm Pad")
                             featureRow("Family Sharing included · Zero ads or tracking")
@@ -75,7 +75,7 @@ public struct Grade5PaywallView: View {
                     } else {
                         AlabasterCard {
                             VStack(spacing: 8) {
-                                Text("Grade 5 Pass · £24.99 one-time")
+                                Text("Grades 1–5 Pass · £24.99 one-time")
                                     .font(.headline)
                                 Text("3-Month Exam Sprint · £14.99")
                                     .font(.subheadline)

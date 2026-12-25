@@ -28,12 +28,12 @@ public struct LibraryView: View {
                     )
                 }
 
-                Section("Grade 5 Pass") {
+                Section("Full Access") {
                     Button {
                         showPaywall = true
                     } label: {
                         HStack {
-                            Text(appState.isGrade5Unlocked ? "Grade 5 Pass active" : "Unlock full Grade 5 Pass")
+                            Text(appState.isGrade5Unlocked ? "Grades 1–5 Pass active" : "Unlock Grades 1–5 Pass")
                             Spacer()
                             Image(systemName: appState.isGrade5Unlocked ? "checkmark.seal.fill" : "chevron.right")
                                 .foregroundStyle(ChromaticlyColor.cobaltAccent)
@@ -65,7 +65,7 @@ public struct LibraryView: View {
                 }
 
                 Section("About & Compliance") {
-                    Text("Chromaticly is aligned to the ABRSM Grade 5 Music Theory syllabus. Chromaticly is an independent app and is not affiliated with, endorsed by, or sponsored by the Associated Board of the Royal Schools of Music.")
+                    Text("Chromaticly is aligned to the ABRSM Music Theory Grades 1–5 syllabus. Chromaticly is an independent app and is not affiliated with, endorsed by, or sponsored by the Associated Board of the Royal Schools of Music.")
                         .font(.caption)
                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                     Text("Zero ads. Zero cross-app tracking. All study progress stays on your device.")

@@ -80,7 +80,7 @@ public struct PracticeView: View {
                     Divider()
                     labRow(
                         title: "Irregular Meter Pulse Pad",
-                        subtitle: "Feel 5/4, 7/4, 5/8, and 7/8 groupings with haptics",
+                        subtitle: "Feel 5/4, 7/4, 5/8, and 7/8 beat groupings",
                         icon: "metronome"
                     ) {
                         showMeterPad = true
@@ -93,7 +93,7 @@ public struct PracticeView: View {
     private var grade5LessonsSection: some View {
         let lessons = CurriculumStore.shared.grade5Lessons
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Grade 5 curriculum (\(lessons.count) lessons)")
+            Text("Grade 5 study guides (\(lessons.count) lessons)")
                 .font(.headline)
                 .foregroundStyle(ChromaticlyColor.inkPrimary)
 
@@ -156,7 +156,7 @@ public struct PracticeView: View {
                                     Text(section.title)
                                         .font(.subheadline.weight(.semibold))
                                         .foregroundStyle(ChromaticlyColor.inkPrimary)
-                                    Text("\(section.maxMarks) marks on Grade 5 paper")
+                                    Text("\(section.maxMarks) marks on \(appState.targetGrade.title) paper")
                                         .font(.caption)
                                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                                 }
@@ -500,7 +500,7 @@ public struct IrregularMeterPadView: View {
                         Button {
                             AudioTheoryPlayer.shared.playIrregularPulse(grouping: grouping)
                         } label: {
-                            Label("Feel pulse with Haptics", systemImage: "iphone.radiowaves.left.and.right")
+                            Label("Feel the beat pulse", systemImage: "iphone.radiowaves.left.and.right")
                                 .font(.headline)
                                 .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity)
