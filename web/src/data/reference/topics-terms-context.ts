@@ -22,49 +22,22 @@ export const TERMS_CONTEXT_TOPICS: ReferenceTopic[] = [
     sections: [
       {
         id: "ornaments",
-        heading: "The 6 ABRSM Ornaments (Written-Out → Sign)",
-        tables: [
-          {
-            caption: "Ornaments Tested in Grades 4 and 5",
-            display: "cards",
-            headers: ["Ornament", "Written-Out Pattern (on C)", "Key Visual Cue", "Timing Character"],
-            rows: [
-              ["Trill (tr)", "C–D–C–D–C–D…", "Letters 'tr' (often with wavy line)", "Rapid alternation with the note above"],
-              ["Turn", "D–C–B–C", "Horizontal S-curve above note", "Curls above → main → below → main"],
-              ["Upper mordent", "C–D–C", "Short zig-zag (no vertical line)", "Single quick flick UP to note above and back"],
-              ["Lower mordent", "C–B–C", "Short zig-zag WITH vertical slash", "Single quick flick DOWN to note below and back"],
-              ["Acciaccatura", "Very quick B before C", "Small grace note WITH diagonal slash", "Crushed in as fast as possible before/on the beat"],
-              ["Appoggiatura", "Leaning D (takes half of C)", "Small grace note, NO slash", "Leans on the beat; steals time from main note"],
-            ],
-          },
+        heading: "Grade 5 Shortcut: Written-Out Pattern → Symbol",
+        bullets: [
+          "Rapid repeated alternation with the note above (C–D–C–D…) → Trill (tr).",
+          "Four-note curl around the main note (above–main–below–main, D–C–B–C) → Turn.",
+          "One quick flick UP and back (C–D–C) → Upper mordent (no slash); one quick flick DOWN and back (C–B–C) → Lower mordent (vertical slash).",
+          "Single tiny grace note before the main note: diagonal slash through stem → Acciaccatura (crushed fast); NO slash → Appoggiatura (leans on the beat).",
         ],
-        tip: "At Grade 5, you are only asked to replace written-out ornamentation with its symbol (never asked to write out ornaments yourself). Spot the direction of the first note: up–main–down–main = turn; single flick up = upper mordent; single flick down = lower mordent.",
+        tip: "At Grade 5, you are only asked to replace written-out ornamentation with its symbol (never asked to write out ornaments yourself).",
       },
       {
         id: "signs",
         heading: "Essential Score, Articulation & Repeat Signs (Grades 1–5)",
-        tables: [
-          {
-            caption: "Key Musical Signs Appearing in Exam Excerpts",
-            display: "specimen",
-            headers: ["Sign", "Name", "Meaning", "Grade"],
-            rows: [
-              ["< / >", "Crescendo / diminuendo hairpin", "Gradually get louder / quieter", "G1"],
-              ["Slur vs Tie", "Slur / Tie", "Slur connects different pitches smoothly; tie joins identical pitches into one held value", "G1"],
-              ["Dot above/below", "Staccato", "Detached, shorter than full value", "G1"],
-              [">", "Accent", "Play with emphasis", "G1"],
-              ["𝄐", "Pause (fermata)", "Hold the note or rest longer than written", "G1"],
-              ["C / ¢", "Common time / Cut common time", "4/4 (four crotchet beats) / 2/2 (two minim beats)", "G1 / G2"],
-              ["^", "Marcato accent", "Strong accent on the note", "G2"],
-              ["— (line)", "Tenuto (ten.)", "Hold for its full value (slight emphasis)", "G2"],
-              ["Dot + slur", "Portato", "Slightly detached under a slur", "G2"],
-              ["▼ / ▲", "Staccatissimo", "Very short and detached", "G2"],
-              ["8va / 8vb", "Ottava", "Perform one octave higher / lower than written", "G2"],
-              ["1. / 2.", "First- & second-time bars", "Play bar 1 first time only; jump to bar 2 on repeat", "G2"],
-              ["D.C. / D.S.", "Da capo / Dal segno", "Repeat from the beginning / from the sign (𝄋)", "G1 / G2"],
-            ],
-          },
+        paragraphs: [
+          "Each card below draws the exact symbol as it appears on sheet music alongside the grade it enters the syllabus.",
         ],
+        customBlock: "musical-signs",
       },
     ],
     miniQuiz: [
@@ -196,8 +169,8 @@ export const TERMS_CONTEXT_TOPICS: ReferenceTopic[] = [
         heading: "Vocal Types & SATB 4-Part Short Score Rules (Grade 5)",
         tables: [
           {
-            caption: "Standard Vocal Ranges (Highest to Lowest)",
-            display: "cards",
+            caption: "Standard Vocal Ranges & SATB Short-Score Position",
+            display: "vocal-ladder",
             headers: ["Voice Group", "Voice Types (High → Low)", "SATB Short-Score Position", "Stem Direction"],
             rows: [
               ["Higher voices", "Soprano → Mezzo-soprano → Contralto (Alto)", "Treble stave (Soprano top, Alto bottom)", "Soprano UP / Alto DOWN"],

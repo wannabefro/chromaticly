@@ -11,6 +11,9 @@ import OrnamentContoursVisual from "../../components/visuals/OrnamentContoursVis
 import OrchestraSatbVisual from "../../components/visuals/OrchestraSatbVisual.astro";
 import ReferenceMiniQuiz from "../../components/visuals/ReferenceMiniQuiz.astro";
 import VisualDataBlock from "../../components/visuals/VisualDataBlock.astro";
+import ClefCheatSheetVisual from "../../components/visuals/ClefCheatSheetVisual.astro";
+import MusicalSignsVisual from "../../components/visuals/MusicalSignsVisual.astro";
+import NoteValuesVisual from "../../components/visuals/NoteValuesVisual.astro";
 import { REFERENCE_TOPICS, type ReferenceTopic } from "../../data/reference";
 
 export function getStaticPaths() {
@@ -68,6 +71,10 @@ const toc = [
           {section.paragraphs?.map((p) => (
             <p>{p}</p>
           ))}
+
+          {section.customBlock === "clef-cheat-sheet" && <ClefCheatSheetVisual />}
+          {section.customBlock === "musical-signs" && <MusicalSignsVisual />}
+          {section.customBlock === "note-values" && <NoteValuesVisual />}
 
           {section.bullets && (
             <ul>

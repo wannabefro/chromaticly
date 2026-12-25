@@ -8,7 +8,16 @@ export type ReferenceBlockStyle =
   | "metre-families"
   | "harmony-keys"
   | "family-groups"
-  | "compact-grid";
+  | "compact-grid"
+  | "semitone-ruler"
+  | "degree-list"
+  | "transposer-rows"
+  | "vocal-ladder";
+
+export type ReferenceCustomBlock =
+  | "clef-cheat-sheet"
+  | "musical-signs"
+  | "note-values";
 
 export interface ReferenceTable {
   caption?: string;
@@ -27,6 +36,7 @@ export interface ReferenceStave {
 export interface ReferenceSection {
   id: string;
   heading: string;
+  customBlock?: ReferenceCustomBlock;
   paragraphs?: string[];
   bullets?: string[];
   tables?: ReferenceTable[];

@@ -235,7 +235,7 @@ export const PITCH_TOPICS: ReferenceTopic[] = [
         tables: [
           {
             caption: "Scale Degree Numbers, Technical Names & Examples",
-            display: "compact-grid",
+            display: "degree-list",
             headers: ["Degree", "Technical Name", "In C Major", "In A Minor (Harmonic)", "Role"],
             rows: [
               ["1st", "Tonic", "C", "A", "Home note; tonal centre"],
@@ -344,46 +344,11 @@ export const PITCH_TOPICS: ReferenceTopic[] = [
     sections: [
       {
         id: "four-clefs",
-        heading: "All Four Clefs Compared Side by Side",
-        tables: [
-          {
-            caption: "Treble, Bass, Alto & Tenor Clef Reference",
-            display: "specimen",
-            headers: ["Clef", "Symbol Type", "Anchor Line", "Middle C (C4) Position", "Lines (Bottom → Top)", "Spaces (Bottom → Top)", "Main Instruments"],
-            rows: [
-              ["Treble", "G clef", "2nd line = G4", "1st ledger line below stave", "E4 G4 B4 D5 F5", "F4 A4 C5 E5", "Violin, flute, oboe, clarinet, trumpet, right-hand piano"],
-              ["Bass", "F clef", "4th line = F3", "1st ledger line above stave", "G2 B2 D3 F3 A3", "A2 C3 E3 G3", "Cello, double bass, bassoon, trombone, tuba, left-hand piano"],
-              ["Alto", "C clef", "3rd line = C4", "3rd (middle) line", "F3 A3 C4 E4 G4", "G3 B3 D4 F4", "Viola (standard clef)"],
-              ["Tenor", "C clef", "4th line = C4", "4th line from bottom", "D3 F3 A3 C4 E4", "E3 G3 B3 D4", "Cello, bassoon, trombone (high passages)"],
-            ],
-          },
+        heading: "All Four Clefs — Lines, Spaces & Landmarks",
+        paragraphs: [
+          "Read each stave directly: cobalt badges sit ON the five lines, sage badges sit IN the four spaces, and the solid cobalt line marks each clef's fixed anchor pitch.",
         ],
-        staves: [
-          {
-            caption: "Middle C (C4) in Treble & Bass Clef",
-            abc: "X:1\nL:1/1\nK:C clef=treble\nC |]",
-            note: "Treble: 1st ledger line below the stave.",
-            staffwidth: 240,
-          },
-          {
-            caption: "Middle C (C4) in Bass Clef",
-            abc: "X:1\nL:1/1\nK:C clef=bass\nc |]",
-            note: "Bass: 1st ledger line above the stave.",
-            staffwidth: 240,
-          },
-          {
-            caption: "Middle C (C4) in Alto Clef",
-            abc: "X:1\nL:1/1\nK:C clef=alto\nC |]",
-            note: "Alto: directly on the 3rd (middle) line.",
-            staffwidth: 240,
-          },
-          {
-            caption: "Middle C (C4) in Tenor Clef",
-            abc: "X:1\nL:1/1\nK:C clef=tenor\nC |]",
-            note: "Tenor: directly on the 4th line.",
-            staffwidth: 240,
-          },
-        ],
+        customBlock: "clef-cheat-sheet",
       },
       {
         id: "clef-switching",
@@ -501,11 +466,11 @@ export const PITCH_TOPICS: ReferenceTopic[] = [
     sections: [
       {
         id: "chart",
-        heading: "Transposing Instruments Reference Table",
+        heading: "Transposing Instruments Quick Reference",
         tables: [
           {
-            caption: "Common Orchestral Transposing Instruments",
-            display: "compact-grid",
+            caption: "Grouped by Transposition Behaviour",
+            display: "transposer-rows",
             headers: ["Instrument", "Family", "Written C Sounds As", "Written → Sounding", "Sounding → Written", "Key Sig Shift (to Written)"],
             rows: [
               ["Clarinet in B♭", "Woodwind", "B♭", "Down major 2nd (2 st)", "Up major 2nd (2 st)", "Add 2 sharps / remove 2 flats"],

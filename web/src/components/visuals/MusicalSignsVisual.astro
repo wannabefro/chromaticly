@@ -1,0 +1,126 @@
+---
+const SIGNS = [
+  { name: "Crescendo & Diminuendo Hairpins", grade: "G1", meaning: "Gradually get louder (<) or quieter (>).", id: "hairpins" },
+  { name: "Slur vs Tie", grade: "G1", meaning: "Slur links different pitches smoothly; tie merges identical pitches into one held note.", id: "slur-tie" },
+  { name: "Staccato Dot", grade: "G1", meaning: "Play detached and shorter than the full written value.", id: "staccato" },
+  { name: "Accent (>)", grade: "G1", meaning: "Give the note a clear, crisp emphasis.", id: "accent" },
+  { name: "Pause (Fermata)", grade: "G1", meaning: "Hold the note or rest longer than its written value.", id: "fermata" },
+  { name: "Common & Cut Common Time", grade: "G1 / G2", meaning: "C = 4/4 (four crotchet beats); ¢ = 2/2 (two minim beats).", id: "common" },
+  { name: "Marcato Accent (^)", grade: "G2", meaning: "A strong, pointed accent on the note.", id: "marcato" },
+  { name: "Tenuto (ten.)", grade: "G2", meaning: "Hold for the note's full value, often with gentle weight.", id: "tenuto" },
+  { name: "Portato", grade: "G2", meaning: "Gently detached yet phrased together under a slur.", id: "portato" },
+  { name: "Staccatissimo", grade: "G2", meaning: "Very short, crisp, and sharply detached.", id: "staccatissimo" },
+  { name: "Ottava (8va / 8vb)", grade: "G2", meaning: "Perform one octave higher (above stave) or lower (below).", id: "ottava" },
+  { name: "1st- & 2nd-Time Bars", grade: "G2", meaning: "Play bar 1 on the first pass; skip to bar 2 on the repeat.", id: "volta" },
+];
+---
+<div class="signs-svg-grid">
+  {SIGNS.map((s) => (
+    <article class="sign-card">
+      <div class="sign-plate" aria-hidden="true">
+        {s.id === "hairpins" && (
+          <svg viewBox="0 0 180 56">
+            <polyline points="14,28 78,16" fill="none" stroke="#1E4FD6" stroke-width="2.4" stroke-linecap="round" />
+            <polyline points="14,28 78,40" fill="none" stroke="#1E4FD6" stroke-width="2.4" stroke-linecap="round" />
+            <polyline points="102,16 166,28" fill="none" stroke="#A65F07" stroke-width="2.4" stroke-linecap="round" />
+            <polyline points="102,40 166,28" fill="none" stroke="#A65F07" stroke-width="2.4" stroke-linecap="round" />
+          </svg>
+        )}
+        {s.id === "slur-tie" && (
+          <svg viewBox="0 0 180 56">
+            <ellipse cx="32" cy="36" rx="7" ry="5" fill="#18181B" />
+            <ellipse cx="68" cy="24" rx="7" ry="5" fill="#18181B" />
+            <path d="M 32 45 Q 50 56 68 33" fill="none" stroke="#1E4FD6" stroke-width="2.2" />
+            <text x="50" y="13" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1E4FD6">SLUR</text>
+            <line x1="90" y1="10" x2="90" y2="48" stroke="#E2DFD7" stroke-width="1" />
+            <ellipse cx="114" cy="30" rx="7" ry="5" fill="#18181B" />
+            <ellipse cx="148" cy="30" rx="7" ry="5" fill="#18181B" />
+            <path d="M 114 39 Q 131 50 148 39" fill="none" stroke="#2E6F4E" stroke-width="2.2" />
+            <text x="131" y="13" text-anchor="middle" font-size="8.5" font-weight="700" fill="#2E6F4E">TIE</text>
+          </svg>
+        )}
+        {s.id === "staccato" && (
+          <svg viewBox="0 0 180 56">
+            <line x1="97" y1="8" x2="97" y2="30" stroke="#18181B" stroke-width="2" />
+            <ellipse cx="90" cy="30" rx="8" ry="5.5" fill="#18181B" transform="rotate(-16 90 30)" />
+            <circle cx="90" cy="44" r="3.4" fill="#1E4FD6" />
+          </svg>
+        )}
+        {s.id === "accent" && (
+          <svg viewBox="0 0 180 56">
+            <polyline points="74,10 106,18 74,26" fill="none" stroke="#A65F07" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+            <ellipse cx="90" cy="40" rx="8" ry="5.5" fill="#18181B" transform="rotate(-16 90 40)" />
+          </svg>
+        )}
+        {s.id === "fermata" && (
+          <svg viewBox="0 0 180 56">
+            <path d="M 62 38 A 28 24 0 0 1 118 38" fill="none" stroke="#1E4FD6" stroke-width="3.2" stroke-linecap="round" />
+            <circle cx="90" cy="32" r="4.2" fill="#1E4FD6" />
+            <line x1="56" y1="44" x2="124" y2="44" stroke="#E2DFD7" stroke-width="1.4" />
+          </svg>
+        )}
+        {s.id === "common" && (
+          <svg viewBox="0 0 180 56">
+            <text x="64" y="40" text-anchor="middle" font-size="36" font-weight="700" font-family="Georgia, serif" fill="#18181B">C</text>
+            <line x1="90" y1="12" x2="90" y2="44" stroke="#E2DFD7" stroke-width="1" />
+            <text x="118" y="40" text-anchor="middle" font-size="36" font-weight="700" font-family="Georgia, serif" fill="#1E4FD6">¢</text>
+          </svg>
+        )}
+        {s.id === "marcato" && (
+          <svg viewBox="0 0 180 56">
+            <polyline points="78,24 90,8 102,24" fill="none" stroke="#A65F07" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            <ellipse cx="90" cy="40" rx="8" ry="5.5" fill="#18181B" transform="rotate(-16 90 40)" />
+          </svg>
+        )}
+        {s.id === "tenuto" && (
+          <svg viewBox="0 0 180 56">
+            <line x1="72" y1="16" x2="108" y2="16" stroke="#1E4FD6" stroke-width="3.2" stroke-linecap="round" />
+            <ellipse cx="90" cy="36" rx="8" ry="5.5" fill="#18181B" transform="rotate(-16 90 36)" />
+          </svg>
+        )}
+        {s.id === "portato" && (
+          <svg viewBox="0 0 180 56">
+            <path d="M 52 18 Q 90 4 128 18" fill="none" stroke="#2E6F4E" stroke-width="2.2" />
+            <circle cx="64" cy="24" r="3" fill="#2E6F4E" />
+            <circle cx="90" cy="24" r="3" fill="#2E6F4E" />
+            <circle cx="116" cy="24" r="3" fill="#2E6F4E" />
+            <ellipse cx="64" cy="38" rx="6.5" ry="4.5" fill="#18181B" />
+            <ellipse cx="90" cy="38" rx="6.5" ry="4.5" fill="#18181B" />
+            <ellipse cx="116" cy="38" rx="6.5" ry="4.5" fill="#18181B" />
+          </svg>
+        )}
+        {s.id === "staccatissimo" && (
+          <svg viewBox="0 0 180 56">
+            <polygon points="84,8 96,8 90,26" fill="#A65F07" />
+            <ellipse cx="90" cy="40" rx="8" ry="5.5" fill="#18181B" transform="rotate(-16 90 40)" />
+          </svg>
+        )}
+        {s.id === "ottava" && (
+          <svg viewBox="0 0 180 56">
+            <text x="34" y="34" font-size="22" font-style="italic" font-weight="700" font-family="Georgia, serif" fill="#1E4FD6">8va</text>
+            <polyline points="72,26 154,26 154,38" fill="none" stroke="#1E4FD6" stroke-width="2.2" stroke-dasharray="5 4" />
+          </svg>
+        )}
+        {s.id === "volta" && (
+          <svg viewBox="0 0 180 56">
+            <polyline points="22,42 22,16 86,16 86,28" fill="none" stroke="#18181B" stroke-width="2" />
+            <text x="30" y="31" font-size="13" font-weight="700" fill="#18181B">1.</text>
+            <line x1="88" y1="22" x2="88" y2="48" stroke="#18181B" stroke-width="2" />
+            <circle cx="80" cy="32" r="2.2" fill="#18181B" />
+            <circle cx="80" cy="40" r="2.2" fill="#18181B" />
+            <polyline points="96,42 96,16 158,16" fill="none" stroke="#1E4FD6" stroke-width="2" />
+            <text x="104" y="31" font-size="13" font-weight="700" fill="#1E4FD6">2.</text>
+          </svg>
+        )}
+      </div>
+
+      <div class="sign-meta">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+          <strong>{s.name}</strong>
+          <span class="grade-badge">{s.grade}</span>
+        </div>
+        <p>{s.meaning}</p>
+      </div>
+    </article>
+  ))}
+</div>

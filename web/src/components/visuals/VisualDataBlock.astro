@@ -38,6 +38,15 @@ const metreBuckets = mode === "metre-families"
     ]
   : [];
 
+// Transposer rows partition
+const transGroups = mode === "transposer-rows"
+  ? [
+      { label: "Sounds Lower Than Written", tone: "amber", rows: table.rows.filter((r) => r[3].toLowerCase().includes("down") && !r[3].toLowerCase().includes("octave")) },
+      { label: "Octave Transposers", tone: "cobalt", rows: table.rows.filter((r) => r[3].toLowerCase().includes("octave")) },
+      { label: "Concert Pitch (Non-Transposing)", tone: "sage", rows: table.rows.filter((r) => r[3].toLowerCase().includes("no change")) },
+    ].filter((g) => g.rows.length > 0)
+  : [];
+
 const familyTone = (name: string) =>
   name === "Strings" ? "amber" : name === "Woodwind" ? "sage" : name === "Brass" ? "cobalt" : "ink";
 
@@ -55,6 +64,9 @@ function parseFormula(text: string): string[] {
   if (text.includes("notes")) return [text];
   return text.replace(/\(from bottom up\)/i, "").split(/\s*–\s*/).map((s) => s.trim()).filter(Boolean);
 }
+
+const degreeTone = (deg: string) =>
+  deg.startsWith("1") || deg.startsWith("5") ? "cobalt" : deg.startsWith("4") ? "sage" : deg.startsWith("7") ? "amber" : "stone";
 
 const isSingleGlyph = (val: string) => val.length <= 7 && !val.includes(",");
 ---
@@ -120,6 +132,105 @@ const isSingleGlyph = (val: string) => val.length <= 7 && !val.includes(",");
     </div>
   )}
 
+  {mode === "semitone-ruler" && (
+    <div class="semi-ruler">
+      {table.rows.map((r) => {
+        const semi = parseInt(r[0], 10) || 0;
+        const pct = Math.max(4, Math.round((semi / 12) * 100));
+        const fam = r[3].toLowerCase();
+        const tone = fam.includes("altered") ? "amber" : fam.includes("perfect") ? "cobalt" : "sage";
+        return (
+          <div class="semi-row">
+            <span class={`semi-num tone-${tone}`}>{r[0]} st</span>
+            <div class="semi-track">
+              <div class={`semi-bar tone-${tone}`} style={`width:${pct}%;`}></div>
+            </div>
+            <strong class="semi-name">{r[1]}</strong>
+            <span class="semi-ex">{r[2]}</span>
+          </div>
+        );
+      })}
+      <div class="semi-legend">
+        <span><i class="legend-dot cobalt"></i> Perfect family (1st, 4th, 5th, 8th)</span>
+        <span><i class="legend-dot sage"></i> Major / Minor family (2nd, 3rd, 6th, 7th)</span>
+        <span><i class="legend-dot amber"></i> Tritone (6 semitones)</span>
+      </div>
+    </div>
+  )}
+
+  {mode === "degree-list" && (
+    <div class="degree-list">
+      {table.rows.map((r) => (
+        <div class={`degree-row tone-${degreeTone(r[0])}`}>
+          <span class="degree-pos">{r[0]}</span>
+          <strong class="degree-name">{r[1]}</strong>
+          <div class="degree-exs">
+            <span class="deg-chip maj">C maj: <strong>{r[2]}</strong></span>
+            <span class="deg-chip min">A min: <strong>{r[3]}</strong></span>
+          </div>
+          <span class="degree-role">{r[4]}</span>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {mode === "transposer-rows" && (
+    <div class="trans-groups">
+      {transGroups.map((g) => (
+        <div class={`trans-group tone-${g.tone}`}>
+          <div class="trans-group-head">{g.label}</div>
+          <div class="trans-spec-head" aria-hidden="true">
+            <span>Instrument</span>
+            <span>Written C →</span>
+            <span>Written → Sounding</span>
+            <span>Sounding → Written</span>
+            <span>Key Shift</span>
+          </div>
+          {g.rows.map((r) => (
+            <div class="trans-spec-row">
+              <div class="ts-inst">
+                <strong>{r[0]}</strong>
+                <small>{r[1]}</small>
+              </div>
+              <span class="ts-c">{r[2]}</span>
+              <span class="ts-dir">{r[3]}</span>
+              <span class="ts-dir">{r[4]}</span>
+              <span class="grade-badge">{r[5]}</span>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  )}
+
+  {mode === "vocal-ladder" && (
+    <div class="vocal-ladder">
+      <div class="vocal-panel cobalt">
+        <div class="vocal-panel-head">
+          <strong>Treble Stave — Higher Voices</strong>
+          <span class="grade-badge">SATB Top Pair</span>
+        </div>
+        <div class="vocal-tiers">
+          <div class="vocal-tier"><span class="vt-name">Soprano</span><span class="vt-stem up">↑ Stems UP</span></div>
+          <div class="vocal-tier mid"><span class="vt-name">Mezzo-soprano</span><span class="vt-note">Middle higher voice</span></div>
+          <div class="vocal-tier"><span class="vt-name">Contralto (Alto)</span><span class="vt-stem down">↓ Stems DOWN</span></div>
+        </div>
+      </div>
+
+      <div class="vocal-panel amber">
+        <div class="vocal-panel-head">
+          <strong>Bass Stave — Lower Voices</strong>
+          <span class="grade-badge amber">SATB Bottom Pair</span>
+        </div>
+        <div class="vocal-tiers">
+          <div class="vocal-tier"><span class="vt-name">Tenor</span><span class="vt-stem up">↑ Stems UP</span></div>
+          <div class="vocal-tier mid"><span class="vt-name">Baritone</span><span class="vt-note">Middle lower voice</span></div>
+          <div class="vocal-tier"><span class="vt-name">Bass</span><span class="vt-stem down">↓ Stems DOWN</span></div>
+        </div>
+      </div>
+    </div>
+  )}
+
   {mode === "formula-cards" && (
     <div class="formula-card-grid">
       {table.rows.map((r) => {
@@ -151,21 +262,16 @@ const isSingleGlyph = (val: string) => val.length <= 7 && !val.includes(",");
         <div class="specimen-card">
           <div class="specimen-head">
             <span class={`specimen-glyph${isSingleGlyph(r[0]) ? " is-big" : ""}`}>{r[0]}</span>
-            {table.headers.length >= 4 && r[3]?.match(/^G\d/) && <span class="grade-badge">{r[3]}</span>}
+            <span class="specimen-sub">{r[1]}</span>
           </div>
-          {table.headers.length >= 2 && <div class="specimen-title">{r[1]}</div>}
-          <dl class="vblock-dl">
-            {r.slice(2).map((cell, ci) => {
-              const header = table.headers[ci + 2];
-              if (cell.match(/^G\d/) && ci === 1) return null;
-              return (
-                <div>
-                  <dt>{header}</dt>
-                  <dd>{cell}</dd>
-                </div>
-              );
-            })}
-          </dl>
+          {r[2] && <p class="specimen-effect">{r[2]}</p>}
+          {r.length > 3 && (
+            <div class="specimen-chips">
+              {r.slice(3).map((cell) => (
+                <span class="specimen-chip">{cell}</span>
+              ))}
+            </div>
+          )}
         </div>
       ))}
     </div>
@@ -205,12 +311,12 @@ const isSingleGlyph = (val: string) => val.length <= 7 && !val.includes(",");
             <span class="pair-a">{r[0]}</span>
             <span class="pair-arrow" aria-hidden="true">⇄</span>
             <span class="pair-b">{r[1]}</span>
+            {r.length === 3 && <span class="pair-badge">{r[2]}</span>}
           </div>
-          {r.length >= 3 && (
-            <div class="pair-meta">
-              {r.slice(2).map((val, ci) => (
-                <span><strong>{table.headers[ci + 2]}:</strong> {val}</span>
-              ))}
+          {r.length >= 4 && (
+            <div class="pair-inline">
+              <span class="grade-badge">{r[2]}</span>
+              <span>{r[3]}</span>
             </div>
           )}
         </div>
@@ -298,14 +404,7 @@ const isSingleGlyph = (val: string) => val.length <= 7 && !val.includes(",");
             <span class="compact-badge">{r[0]}</span>
             <strong class="compact-title">{r[1]}</strong>
           </div>
-          <dl class="vblock-dl compact">
-            {r.slice(2).map((cell, ci) => (
-              <div>
-                <dt>{table.headers[ci + 2]}</dt>
-                <dd>{cell}</dd>
-              </div>
-            ))}
-          </dl>
+          <p class="compact-note">{r.slice(2).join(" • ")}</p>
         </div>
       ))}
     </div>
@@ -316,14 +415,9 @@ const isSingleGlyph = (val: string) => val.length <= 7 && !val.includes(",");
       {table.rows.map((r) => (
         <div class="vblock-card">
           <div class="vblock-card-title">{r[0]}</div>
-          <dl class="vblock-dl">
-            {r.slice(1).map((cell, ci) => (
-              <div>
-                <dt>{table.headers[ci + 1]}</dt>
-                <dd>{cell}</dd>
-              </div>
-            ))}
-          </dl>
+          {r.slice(1).map((cell, ci) => (
+            <p class={ci === 0 ? "vblock-card-line" : "vblock-card-sub"}>{cell}</p>
+          ))}
         </div>
       ))}
     </div>

@@ -22,23 +22,11 @@ export const RHYTHM_HARMONY_TOPICS: ReferenceTopic[] = [
     sections: [
       {
         id: "note-values",
-        heading: "UK vs US Note Values & Rest Rules",
-        tables: [
-          {
-            caption: "Complete Note & Rest Value Table (Grades 1–5)",
-            display: "specimen",
-            headers: ["UK Name", "US Name", "Crotchet Beats (in 4/4)", "Grade", "Key Rule / Rest Placement"],
-            rows: [
-              ["Breve", "Double whole note", "8 beats", "G4", "Box filling the entire 3rd space between lines 3 and 4"],
-              ["Semibreve", "Whole note", "4 beats", "G1", "Hangs BELOW the 4th line; also used for any whole-bar rest"],
-              ["Minim", "Half note", "2 beats", "G1", "Sits ON the 3rd line"],
-              ["Crotchet", "Quarter note", "1 beat", "G1", "Standard beat unit in 2/4, 3/4, 4/4, 5/4"],
-              ["Quaver", "Eighth note", "1/2 beat", "G1", "1 flag/beam; 3 quavers = 1 dotted crotchet beat in 6/8"],
-              ["Semiquaver", "Sixteenth note", "1/4 beat", "G1", "2 flags/beams"],
-              ["Demisemiquaver", "Thirty-second note", "1/8 beat", "G3", "3 flags/beams"],
-            ],
-          },
+        heading: "UK vs US Note Values & Rest Placement",
+        paragraphs: [
+          "Compare each note head directly alongside its rest on a 5-line stave. Notice how the semibreve rest hangs BELOW line 4 while the minim rest sits ON TOP of line 3.",
         ],
+        customBlock: "note-values",
         tip: "Single dot adds half the note's value (e.g., dotted crotchet = 1½ beats). Double dot (Grade 4+) adds half plus a quarter (e.g., double-dotted minim = 2 + 1 + ½ = 3½ beats).",
       },
       {
@@ -175,8 +163,8 @@ export const RHYTHM_HARMONY_TOPICS: ReferenceTopic[] = [
         heading: "Complete Simple Intervals Chart (0–12 Semitones)",
         tables: [
           {
-            caption: "Simple Intervals from Unison to Octave",
-            display: "compact-grid",
+            caption: "Simple Intervals from Unison to Octave (Proportional Semitone Ruler)",
+            display: "semitone-ruler",
             headers: ["Semitones", "Interval Name", "Example from C4", "Family"],
             rows: [
               ["0", "Perfect unison (1st)", "C4 → C4", "Perfect"],
@@ -354,18 +342,9 @@ export const RHYTHM_HARMONY_TOPICS: ReferenceTopic[] = [
       },
       {
         id: "inversions",
-        heading: "Chord Inversions: a, b, and c",
-        tables: [
-          {
-            caption: "Root Position, First Inversion & Second Inversion",
-            display: "cards",
-            headers: ["Position", "ABRSM Symbol", "Lowest (Bass) Note", "Example in C Major (Chord I)", "Common Exam Usage"],
-            rows: [
-              ["Root position", "a (e.g. Ia, Va)", "Root of the triad", "C in bass (C–E–G)", "Default ending chord; strongest stability"],
-              ["1st inversion", "b (e.g. Ib, IIb)", "3rd of the triad", "E in bass (E–G–C)", "Smooth bass lines; IIb → V"],
-              ["2nd inversion", "c (e.g. Ic)", "5th of the triad", "G in bass (G–C–E)", "Cadential 6/4 approach: Ic → Va → Ia"],
-            ],
-          },
+        heading: "How to Spot Any Inversion (a, b, or c) in Seconds",
+        paragraphs: [
+          "The visual stacks at the top of this page show why only the bass (lowest) note determines the inversion. Use this 4-step shortcut on every Grade 5 chord question:",
         ],
         workedExample: {
           title: "Worked Example: Naming an Inverted Chord",
@@ -380,18 +359,12 @@ export const RHYTHM_HARMONY_TOPICS: ReferenceTopic[] = [
       },
       {
         id: "cadences",
-        heading: "Perfect, Plagal & Imperfect Cadences",
-        tables: [
-          {
-            caption: "The Three ABRSM Grade 5 Cadences",
-            display: "cards",
-            headers: ["Cadence", "Progression", "Musical Feel", "Typical Approach"],
-            rows: [
-              ["Perfect", "V → I (Va → Ia)", "Finished full stop (strongest resolution)", "Often preceded by Ic, IV, or IIb (e.g., Ic–V–I)"],
-              ["Plagal", "IV → I", "Warm 'Amen' ending at the close of a hymn", "Subdominant resolving directly to tonic"],
-              ["Imperfect", "I → V, II → V, or IV → V", "Unfinished comma (leaves a question)", "Any phrase ending on chord V"],
-            ],
-          },
+        heading: "Cadence Recognition in Real Score Excerpts",
+        bullets: [
+          "Always work out BOTH chords at the end of a phrase—never guess from the final chord alone.",
+          "Ends on chord V? It is always Imperfect (whether preceded by I, II, or IV).",
+          "Ends on chord I? Check the chord before: V → I is Perfect; IV → I is Plagal ('Amen').",
+          "Classic Grade 5 formula: Ic → Va → Ia (notice the bass holds G from Ic into Va before stepping home to C).",
         ],
         staves: [
           {

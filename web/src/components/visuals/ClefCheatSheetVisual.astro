@@ -1,0 +1,154 @@
+---
+// Annotated 2x2 stave maps showing exact Lines & Spaces on the stave itself.
+// Lines bottom -> top: y = 92 (L1), 74 (L2), 56 (L3), 38 (L4), 20 (L5)
+// Spaces bottom -> top: y = 83 (S1), 65 (S2), 47 (S3), 29 (S4)
+const LINE_YS = [92, 74, 56, 38, 20];
+const SPACE_YS = [83, 65, 47, 29];
+
+const CLEF_SHEETS = [
+  {
+    name: "Treble Clef",
+    kind: "G clef",
+    grade: "G1+",
+    anchorText: "2nd line = G4",
+    anchorLineIdx: 1,
+    symbol: "𝄞",
+    symY: 84,
+    symSize: 78,
+    middleC: "1st ledger line below stave",
+    lines: ["E4", "G4", "B4", "D5", "F5"],
+    spaces: ["F4", "A4", "C5", "E5"],
+    mnemonicLines: "Every Good Boy Deserves Football",
+    mnemonicSpaces: "FACE",
+    instruments: ["Violin", "Flute", "Oboe", "Clarinet", "Trumpet", "Piano RH"],
+  },
+  {
+    name: "Bass Clef",
+    kind: "F clef",
+    grade: "G1+",
+    anchorText: "4th line = F3",
+    anchorLineIdx: 3,
+    symbol: "𝄢",
+    symY: 66,
+    symSize: 66,
+    middleC: "1st ledger line above stave",
+    lines: ["G2", "B2", "D3", "F3", "A3"],
+    spaces: ["A2", "C3", "E3", "G3"],
+    mnemonicLines: "Good Boys Deserve Football Always",
+    mnemonicSpaces: "All Cows Eat Grass",
+    instruments: ["Cello", "Double bass", "Bassoon", "Trombone", "Tuba", "Piano LH"],
+  },
+  {
+    name: "Alto Clef",
+    kind: "C clef",
+    grade: "G4+",
+    anchorText: "3rd line = C4",
+    anchorLineIdx: 2,
+    symbol: "𝄡",
+    symY: 79,
+    symSize: 68,
+    middleC: "Directly on 3rd (middle) line",
+    lines: ["F3", "A3", "C4", "E4", "G4"],
+    spaces: ["G3", "B3", "D4", "F4"],
+    mnemonicLines: "F – A – C – E – G",
+    mnemonicSpaces: "Good Boys Do Fine",
+    instruments: ["Viola (primary clef)"],
+  },
+  {
+    name: "Tenor Clef",
+    kind: "C clef",
+    grade: "G5",
+    anchorText: "4th line = C4",
+    anchorLineIdx: 3,
+    symbol: "𝄡",
+    symY: 61,
+    symSize: 68,
+    middleC: "Directly on 4th line",
+    lines: ["D3", "F3", "A3", "C4", "E4"],
+    spaces: ["E3", "G3", "B3", "D4"],
+    mnemonicLines: "D – F – A – C – E",
+    mnemonicSpaces: "E – G – B – D",
+    instruments: ["Cello (high)", "Bassoon (high)", "Trombone (high)"],
+  },
+];
+---
+<div class="clef-cheat-grid">
+  {CLEF_SHEETS.map((c) => (
+    <article class="clef-cheat-card">
+      <div class="clef-cheat-head">
+        <div>
+          <span class="clef-cheat-kind">{c.kind}</span>
+          <h3>{c.name}</h3>
+        </div>
+        <div style="display:flex; gap:0.35rem; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
+          <span class="clef-anchor-pill">{c.anchorText}</span>
+          <span class="grade-badge">{c.grade}</span>
+        </div>
+      </div>
+
+      <svg viewBox="0 0 360 116" class="clef-cheat-svg" role="img" aria-label={`${c.name} lines ${c.lines.join(" ")} and spaces ${c.spaces.join(" ")}`}>
+        <!-- Column labels -->
+        <text x="155" y="10" text-anchor="middle" font-size="8.5" font-weight="800" letter-spacing="0.06em" fill="#1E4FD6">LINES</text>
+        <text x="278" y="10" text-anchor="middle" font-size="8.5" font-weight="800" letter-spacing="0.06em" fill="#2E6F4E">SPACES</text>
+
+        <!-- Stave lines -->
+        {LINE_YS.map((y, idx) => (
+          <line
+            x1="14"
+            y1={y}
+            x2="346"
+            y2={y}
+            stroke={idx === c.anchorLineIdx ? "#1E4FD6" : "#18181B"}
+            stroke-width={idx === c.anchorLineIdx ? "2" : "1.15"}
+            opacity={idx === c.anchorLineIdx ? "0.75" : "0.52"}
+          />
+        ))}
+
+        <!-- Vertical divider between lines & spaces readout -->
+        <line x1="220" y1="16" x2="220" y2="96" stroke="#E2DFD7" stroke-width="1" stroke-dasharray="3 3" />
+
+        <!-- Clef symbol -->
+        <text x="22" y={c.symY} font-size={c.symSize} fill="#18181B" font-family="'Apple Symbols', 'Bravura', 'Noto Music', serif">{c.symbol}</text>
+
+        <!-- Line notehead badges positioned physically ON each line -->
+        {c.lines.map((note, i) => {
+          const y = LINE_YS[i];
+          const x = 104 + i * 24;
+          const isAnchor = i === c.anchorLineIdx;
+          return (
+            <g>
+              <ellipse cx={x} cy={y} rx="11.5" ry="7.4" fill={isAnchor ? "#1E4FD6" : "#FFFFFF"} stroke="#1E4FD6" stroke-width="1.6" />
+              <text x={x} y={y + 3} text-anchor="middle" font-size="8.3" font-weight="800" fill={isAnchor ? "#FFFFFF" : "#1E4FD6"}>{note}</text>
+            </g>
+          );
+        })}
+
+        <!-- Space notehead badges positioned physically IN each space -->
+        {c.spaces.map((note, i) => {
+          const y = SPACE_YS[i];
+          const x = 242 + i * 24;
+          return (
+            <g>
+              <ellipse cx={x} cy={y} rx="11.5" ry="7.2" fill="#EEF7F2" stroke="#2E6F4E" stroke-width="1.4" />
+              <text x={x} y={y + 3} text-anchor="middle" font-size="8.3" font-weight="800" fill="#2E6F4E">{note}</text>
+            </g>
+          );
+        })}
+      </svg>
+
+      <div class="clef-mnemonics">
+        <span><i class="legend-dot cobalt"></i><strong>Lines:</strong> {c.lines.join(" ")} <em>({c.mnemonicLines})</em></span>
+        <span><i class="legend-dot sage"></i><strong>Spaces:</strong> {c.spaces.join(" ")} <em>({c.mnemonicSpaces})</em></span>
+      </div>
+
+      <div class="clef-cheat-foot">
+        <span class="clef-c4-note"><strong>Middle C:</strong> {c.middleC}</span>
+        <div class="clef-inst-chips">
+          {c.instruments.map((inst) => (
+            <span>{inst}</span>
+          ))}
+        </div>
+      </div>
+    </article>
+  ))}
+</div>
