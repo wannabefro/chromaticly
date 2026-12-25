@@ -122,7 +122,7 @@ public struct TodayView: View {
         let pills = appState.sessionPreviewPills(for: previewPlan)
         let delta = appState.weeklyMarksDelta
 
-        return AlabasterCard(showStaffWatermark: true) {
+        return AlabasterCard {
             VStack(spacing: 14) {
                 Button {
                     showProgressSheet = true

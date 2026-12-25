@@ -19,6 +19,7 @@ public struct ActiveDrillView: View {
     @State private var usedHint = false
     @State private var coaching: SocraticCoachingResponse?
     @State private var activeExplanation: String?
+    @State private var activeHighlightNoteIndex: Int?
     @State private var stepOutcomes: [StepOutcome] = []
     @State private var missedQuestions: [ExerciseQuestion] = []
     @State private var recheckedIDs: Set<String> = []
@@ -139,6 +140,15 @@ public struct ActiveDrillView: View {
                             ) { idx in
                                 submitAnswer(idx, for: question)
                             }
+                        } else if BeatGroupingPad.matches(question.options) {
+                            BeatGroupingPad(
+                                options: question.options,
+                                eliminatedIndices: eliminatedIndices,
+                                solvedIndex: solvedIndex ?? (hasRevealed ? question.correctIndex : nil),
+                                revealDisabled: isResolved
+                            ) { idx in
+                                submitAnswer(idx, for: question)
+                            }
                         } else {
                             CleanChoicePad(
                                 options: question.options,
@@ -235,8 +245,12 @@ public struct ActiveDrillView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 if let stave = question.stave {
-                    StaveView(score: stave, showDiagnosticHighlight: showDiagnostic)
-                        .frame(height: 162)
+                    StaveView(
+                        score: stave,
+                        showDiagnosticHighlight: showDiagnostic,
+                        highlightNoteIndex: activeHighlightNoteIndex
+                    )
+                    .frame(height: 162)
 
                     if stave.hasPlayableAudio {
                         let audiationLocked = appState.audiationLockEnabled && solvedIndex == nil && !hasRevealed
@@ -274,8 +288,10 @@ public struct ActiveDrillView: View {
     }
 
     private func triggerHint(for question: ExerciseQuestion) {
+        ChromaticlyHaptics.tap()
         usedHint = true
         let fallbackDiag = question.diagnosticsByOption.values.first
+        activeHighlightNoteIndex = fallbackDiag?.highlightNoteIndex
         guard let diag = fallbackDiag else {
             coaching = SocraticCoachingResponse(
                 headline: "Take a closer look",
@@ -285,6 +301,12 @@ public struct ActiveDrillView: View {
             )
             return
         }
+        coaching = SocraticCoachingResponse(
+            headline: "Take a closer look",
+            prompt: diag.socraticPrompt,
+            chips: diag.reasoningChips,
+            usedAppleIntelligence: false
+        )
         Task {
             coaching = await coachingEngine.coach(for: diag)
         }
@@ -294,6 +316,7 @@ public struct ActiveDrillView: View {
         let isCorrect = idx == question.correctIndex
 
         if isCorrect {
+            ChromaticlyHaptics.success()
             let cleanFirstTry = eliminatedIndices.isEmpty && !usedHint
             solvedIndex = idx
             if cleanFirstTry && currentIndex < baseCount {
@@ -309,9 +332,17 @@ public struct ActiveDrillView: View {
         }
 
         // True Socratic Retry: 1st miss dims only that option and keeps remaining choices live.
+        ChromaticlyHaptics.retry()
         eliminatedIndices.insert(idx)
         if eliminatedIndices.count == 1 {
             if let diag = question.diagnostic(forSelectedIndex: idx) {
+                activeHighlightNoteIndex = diag.highlightNoteIndex
+                coaching = SocraticCoachingResponse(
+                    headline: "Take a closer look",
+                    prompt: diag.socraticPrompt,
+                    chips: diag.reasoningChips,
+                    usedAppleIntelligence: false
+                )
                 Task {
                     coaching = await coachingEngine.coach(for: diag)
                 }
@@ -345,6 +376,7 @@ public struct ActiveDrillView: View {
         usedHint = false
         coaching = nil
         activeExplanation = nil
+        activeHighlightNoteIndex = nil
         if currentIndex + 1 < queue.count {
             currentIndex += 1
         } else {

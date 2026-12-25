@@ -58,6 +58,7 @@ struct CleanChoicePad: View {
         }
 
         return Button {
+            ChromaticlyHaptics.tap()
             onSelect(idx)
         } label: {
             HStack(spacing: 8) {
@@ -180,6 +181,105 @@ struct TactileNoteEntryPad: View {
                 .buttonStyle(ChromaticlyPrimaryButtonStyle())
                 .disabled(selectedIndex == nil)
                 .opacity(selectedIndex == nil ? 0.45 : 1.0)
+            }
+        }
+    }
+}
+
+/// Tactile grouped-beat selector rendered automatically for irregular metre grouping options (e.g. "3 + 2", "2 + 3").
+struct BeatGroupingPad: View {
+    let options: [String]
+    let eliminatedIndices: Set<Int>
+    let solvedIndex: Int?
+    let revealDisabled: Bool
+    let onSelect: (Int) -> Void
+
+    static func matches(_ options: [String]) -> Bool {
+        guard options.count >= 2 else { return false }
+        return options.allSatisfy { opt in
+            let parts = opt.split(separator: "+").map { $0.trimmingCharacters(in: .whitespaces) }
+            return parts.count >= 2 && parts.allSatisfy { Int($0) != nil }
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 10) {
+            ForEach(Array(options.enumerated()), id: \.offset) { idx, opt in
+                let groups = opt.split(separator: "+").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }
+                let isEliminated = eliminatedIndices.contains(idx)
+                let isSolved = solvedIndex == idx
+
+                let borderColor: Color = if isSolved {
+                    ChromaticlyColor.sageMastery
+                } else if isEliminated {
+                    ChromaticlyColor.coralError.opacity(0.75)
+                } else {
+                    ChromaticlyColor.hairline
+                }
+
+                let barTint: Color = if isSolved {
+                    ChromaticlyColor.sageMastery
+                } else if isEliminated {
+                    ChromaticlyColor.coralError.opacity(0.6)
+                } else {
+                    ChromaticlyColor.cobaltAccent
+                }
+
+                Button {
+                    ChromaticlyHaptics.tap()
+                    AudioTheoryPlayer.shared.playIrregularPulse(grouping: groups)
+                    onSelect(idx)
+                } label: {
+                    HStack(spacing: 10) {
+                        HStack(spacing: 8) {
+                            ForEach(Array(groups.enumerated()), id: \.offset) { gIdx, size in
+                                if gIdx > 0 {
+                                    Rectangle()
+                                        .fill(ChromaticlyColor.hairline)
+                                        .frame(width: 1.5, height: 30)
+                                }
+                                VStack(spacing: 4) {
+                                    Capsule()
+                                        .fill(barTint)
+                                        .frame(height: 3)
+                                    HStack(spacing: 4) {
+                                        ForEach(0..<size, id: \.self) { bIdx in
+                                            Circle()
+                                                .fill(bIdx == 0 ? barTint : barTint.opacity(0.24))
+                                                .frame(width: bIdx == 0 ? 10 : 7, height: bIdx == 0 ? 10 : 7)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Spacer()
+                        Text(opt)
+                            .font(.subheadline.monospacedDigit().bold())
+                            .foregroundStyle(isEliminated ? ChromaticlyColor.coralError : ChromaticlyColor.inkPrimary)
+                        if isSolved {
+                            Image(systemName: "checkmark.circle.fill")
+                                .foregroundStyle(ChromaticlyColor.sageMastery)
+                        } else if isEliminated {
+                            Image(systemName: "xmark")
+                                .font(.caption.bold())
+                                .foregroundStyle(ChromaticlyColor.coralError)
+                        }
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 12)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .background(
+                        isSolved ? ChromaticlyColor.sageMastery.opacity(0.11) : ChromaticlyColor.cardWhite,
+                        in: RoundedRectangle(cornerRadius: 15, style: .continuous)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 15, style: .continuous)
+                            .strokeBorder(borderColor, lineWidth: isSolved || isEliminated ? 1.8 : 1)
+                    )
+                    .opacity(isEliminated ? 0.72 : 1.0)
+                }
+                .buttonStyle(.plain)
+                .disabled(isEliminated || revealDisabled)
             }
         }
     }

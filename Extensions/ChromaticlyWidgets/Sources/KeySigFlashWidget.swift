@@ -74,7 +74,8 @@ public struct KeySigFlashWidget: Widget {
                 VStack(alignment: .leading, spacing: 4) {
                     StaveView(
                         score: StaveScore(clef: .treble, keySignature: entry.keySignature, notes: []),
-                        minHeight: 72
+                        minHeight: 72,
+                        forceLightInk: true
                     )
                     .frame(height: 76)
                     .background(Color.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))

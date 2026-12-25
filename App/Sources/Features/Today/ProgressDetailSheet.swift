@@ -68,7 +68,7 @@ public struct ProgressDetailSheet: View {
                     Text("Complete two sessions to chart your readiness over time.")
                         .font(.subheadline)
                         .foregroundStyle(ChromaticlyColor.inkSecondary)
-                        .frame(maxWidth: .infinity, minHeight: 150, alignment: .center)
+                        .frame(maxWidth: .infinity, minHeight: 84, alignment: .center)
                         .multilineTextAlignment(.center)
                 } else {
                     Chart {

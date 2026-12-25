@@ -53,6 +53,7 @@ public struct ChromaticlyPianoKeyboard: View {
                         let isHighlighted = highlightedPitch?.midiNumber == pitch.midiNumber
                         let isAnchor = anchorPitch?.midiNumber == pitch.midiNumber
                         Button {
+                            ChromaticlyHaptics.tap()
                             onSelect(pitch)
                         } label: {
                             VStack {
@@ -82,6 +83,7 @@ public struct ChromaticlyPianoKeyboard: View {
                     let isHighlighted = highlightedPitch?.midiNumber == pitch.midiNumber
                     let seamX = CGFloat(seamIdx + 1) * (whiteWidth + gap) - gap / 2.0
                     Button {
+                        ChromaticlyHaptics.tap()
                         onSelect(pitch)
                     } label: {
                         RoundedRectangle(cornerRadius: 6, style: .continuous)

@@ -1,3 +1,4 @@
+import AudioKitEngine
 import MusicTheoryCore
 import NotationKit
 import SwiftUI
@@ -10,19 +11,19 @@ public struct LibraryView: View {
 
     private let languages = ["All", "Italian", "French", "German"]
 
-    private let circleKeys: [(label: String, major: String, minor: String, accidentals: Int, desc: String)] = [
-        ("C", "C major", "A minor", 0, "No sharps or flats"),
-        ("G", "G major", "E minor", 1, "1 sharp (F♯)"),
-        ("D", "D major", "B minor", 2, "2 sharps (F♯, C♯)"),
-        ("A", "A major", "F♯ minor", 3, "3 sharps (F♯, C♯, G♯)"),
-        ("E", "E major", "C♯ minor", 4, "4 sharps (F♯–D♯)"),
-        ("B", "B major", "G♯ minor", 5, "5 sharps (F♯–A♯)"),
-        ("F♯", "F♯ major", "D♯ minor", 6, "6 sharps (F♯–E♯)"),
-        ("D♭", "D♭ major", "B♭ minor", -5, "5 flats (B♭–G♭)"),
-        ("A♭", "A♭ major", "F minor", -4, "4 flats (B♭–D♭)"),
-        ("E♭", "E♭ major", "C minor", -3, "3 flats (B♭, E♭, A♭)"),
-        ("B♭", "B♭ major", "G minor", -2, "2 flats (B♭, E♭)"),
-        ("F", "F major", "D minor", -1, "1 flat (B♭)"),
+    private let circleKeys: [(label: String, letter: NoteLetter, acc: Accidental, major: String, minor: String, accidentals: Int, desc: String)] = [
+        ("C", .c, .natural, "C major", "A minor", 0, "No sharps or flats"),
+        ("G", .g, .natural, "G major", "E minor", 1, "1 sharp (F♯)"),
+        ("D", .d, .natural, "D major", "B minor", 2, "2 sharps (F♯, C♯)"),
+        ("A", .a, .natural, "A major", "F♯ minor", 3, "3 sharps (F♯, C♯, G♯)"),
+        ("E", .e, .natural, "E major", "C♯ minor", 4, "4 sharps (F♯–D♯)"),
+        ("B", .b, .natural, "B major", "G♯ minor", 5, "5 sharps (F♯–A♯)"),
+        ("F♯", .f, .sharp, "F♯ major", "D♯ minor", 6, "6 sharps (F♯–E♯)"),
+        ("D♭", .d, .flat, "D♭ major", "B♭ minor", -5, "5 flats (B♭–G♭)"),
+        ("A♭", .a, .flat, "A♭ major", "F minor", -4, "4 flats (B♭–D♭)"),
+        ("E♭", .e, .flat, "E♭ major", "C minor", -3, "3 flats (B♭, E♭, A♭)"),
+        ("B♭", .b, .flat, "B♭ major", "G minor", -2, "2 flats (B♭, E♭)"),
+        ("F", .f, .natural, "F major", "D minor", -1, "1 flat (B♭)"),
     ]
 
     public init() {}
@@ -52,7 +53,7 @@ public struct LibraryView: View {
 
     private var circleOfFifthsCard: some View {
         let item = circleKeys[selectedKeyIndex]
-        let keySig = KeySignature(tonic: .c, tonicAccidental: .natural, mode: .major, accidentalsCount: item.accidentals)
+        let keySig = KeySignature(tonic: item.letter, tonicAccidental: item.acc, mode: .major, accidentalsCount: item.accidentals)
 
         return AlabasterCard {
             VStack(spacing: 12) {
@@ -84,7 +85,24 @@ public struct LibraryView: View {
                             let isSelected = idx == selectedKeyIndex
 
                             Button {
+                                ChromaticlyHaptics.tap()
                                 selectedKeyIndex = idx
+                                let picked = circleKeys[idx]
+                                let keySig = KeySignature(tonic: picked.letter, tonicAccidental: picked.acc, mode: .major, accidentalsCount: picked.accidentals)
+                                let root = Pitch(letter: picked.letter, accidental: picked.acc, octave: 4)
+                                let thirdLetter = NoteLetter.from(diatonicIndex: picked.letter.diatonicIndex + 2)
+                                let fifthLetter = NoteLetter.from(diatonicIndex: picked.letter.diatonicIndex + 4)
+                                let thirdOct = thirdLetter.diatonicIndex < picked.letter.diatonicIndex ? 5 : 4
+                                let fifthOct = fifthLetter.diatonicIndex < picked.letter.diatonicIndex ? 5 : 4
+                                let third = Pitch(letter: thirdLetter, accidental: keySig.accidental(for: thirdLetter), octave: thirdOct)
+                                let fifth = Pitch(letter: fifthLetter, accidental: keySig.accidental(for: fifthLetter), octave: fifthOct)
+                                AudioTheoryPlayer.shared.play(
+                                    score: StaveScore(
+                                        clef: .treble,
+                                        notes: [StaveNote(pitches: [root, third, fifth], duration: 2.0)],
+                                        tempoBPM: 72
+                                    )
+                                )
                             } label: {
                                 Text(circleKeys[idx].label)
                                     .font(.caption2.bold())

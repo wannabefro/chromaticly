@@ -80,6 +80,28 @@ public enum ChromaticlySpacing {
     public static let cardRadius: CGFloat = 20
 }
 
+/// Subtle tactile haptics tailored for a calm conservatory study experience.
+@MainActor
+public enum ChromaticlyHaptics {
+    public static func tap() {
+        #if canImport(UIKit)
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        #endif
+    }
+
+    public static func success() {
+        #if canImport(UIKit)
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        #endif
+    }
+
+    public static func retry() {
+        #if canImport(UIKit)
+        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        #endif
+    }
+}
+
 /// Adaptive two-pane container for **iPhone Duo** and iPad regular width.
 /// - Compact / Outer Cover / Standard iPhone: stacks `primary` above `secondary`.
 /// - Unfolded iPhone Duo / Regular width: uses iOS 27.1 `ArrangementView(.split)`
@@ -217,6 +239,7 @@ public struct ClefMedallion: View {
                 .font(BravuraFontLoader.font(size: size * 0.44))
                 .foregroundStyle(ChromaticlyColor.cobaltAccent)
         }
+        .frame(width: size, height: size)
     }
 }
 
@@ -395,5 +418,7 @@ public struct SectionGlyphBadge: View {
                     .foregroundStyle(tint)
             }
         }
+        .frame(width: 32, height: 32)
+        .clipped()
     }
 }

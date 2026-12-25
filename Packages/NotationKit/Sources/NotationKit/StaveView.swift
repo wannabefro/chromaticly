@@ -78,24 +78,35 @@ public enum BravuraFontLoader {
 /// Supports clefs, key signatures, time signatures, harmonic/melodic notes, ledger lines,
 /// dots, flags, collision-free chord accidentals, and the amber diagnostic glow ring.
 public struct StaveView: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     public let score: StaveScore
     public let showDiagnosticHighlight: Bool
     public let accentColor: Color
     public let highlightColor: Color
     public let minHeight: CGFloat
+    public let highlightNoteIndex: Int?
+    public let previewPitch: Pitch?
+    public let forceLightInk: Bool
 
     public init(
         score: StaveScore,
         showDiagnosticHighlight: Bool = false,
         accentColor: Color = Color(red: 0.118, green: 0.310, blue: 0.839),
         highlightColor: Color = Color(red: 0.902, green: 0.569, blue: 0.129),
-        minHeight: CGFloat = 150
+        minHeight: CGFloat = 150,
+        highlightNoteIndex: Int? = nil,
+        previewPitch: Pitch? = nil,
+        forceLightInk: Bool = false
     ) {
         self.score = score
         self.showDiagnosticHighlight = showDiagnosticHighlight
         self.accentColor = accentColor
         self.highlightColor = highlightColor
         self.minHeight = minHeight
+        self.highlightNoteIndex = highlightNoteIndex
+        self.previewPitch = previewPitch
+        self.forceLightInk = forceLightInk
         BravuraFontLoader.ensureRegistered()
     }
 
@@ -110,8 +121,10 @@ public struct StaveView: View {
             let rightMargin: CGFloat = size.width - 16
             let smuflSize = staffSpacing * 4.0
 
-            // 1. Five crisp staff lines
-            let inkColor = Color(red: 0.09, green: 0.10, blue: 0.12)
+            // 1. Five crisp staff lines (adaptive ink for Light & Dark Mode)
+            let inkColor: Color = (forceLightInk || colorScheme == .light)
+                ? Color(red: 0.09, green: 0.10, blue: 0.12)
+                : Color(red: 0.94, green: 0.95, blue: 0.97)
             for line in 0..<5 {
                 let y = bottomLineY - CGFloat(line) * staffSpacing
                 var path = Path()
@@ -270,6 +283,18 @@ public struct StaveView: View {
                     }
                 }
 
+                // Diagnostic amber halo for highlighted notes during Socratic retry
+                if showDiagnosticHighlight && (note.isHighlighted || highlightNoteIndex == idx) {
+                    let topY = bottomLineY - CGFloat(maxPos) * halfStep
+                    let botY = bottomLineY - CGFloat(minPos) * halfStep
+                    let centerY = (topY + botY) / 2.0
+                    let ringH = max(staffSpacing * 2.5, (botY - topY) + staffSpacing * 2.0)
+                    let ringW = max(staffSpacing * 2.5, noteheadWidth * 2.3)
+                    let ring = Path(ellipseIn: CGRect(x: noteX - ringW / 2, y: centerY - ringH / 2, width: ringW, height: ringH))
+                    context.fill(ring, with: .color(highlightColor.opacity(0.18)))
+                    context.stroke(ring, with: .color(highlightColor), lineWidth: 2.2)
+                }
+
                 // Draw accidentals, noteheads, and augmentation dots
                 let hasLeftShiftedHead = headOffsets.contains { $0 < 0 }
                 let accidentalBaseX = noteX - noteheadWidth * (hasLeftShiftedHead ? 2.15 : 1.25)
@@ -352,6 +377,51 @@ public struct StaveView: View {
                         }
                     }
                 }
+            }
+
+            // 6. Optional translucent cobalt ghost preview note (for tactile piano/note input)
+            if let previewPitch {
+                let pPos = score.clef.staffPosition(for: previewPitch)
+                let py = bottomLineY - CGFloat(pPos) * halfStep
+                let px = min(rightMargin - staffSpacing * 2.0, noteAreaStart + availableWidth * 0.72)
+                let ledgerHalfWidth = noteheadWidth * 0.85
+
+                if pPos <= -2 {
+                    for p in stride(from: -2, through: pPos, by: -2) {
+                        let ly = bottomLineY - CGFloat(p) * halfStep
+                        var lPath = Path()
+                        lPath.move(to: CGPoint(x: px - ledgerHalfWidth, y: ly))
+                        lPath.addLine(to: CGPoint(x: px + ledgerHalfWidth, y: ly))
+                        context.stroke(lPath, with: .color(accentColor.opacity(0.7)), lineWidth: 1.15)
+                    }
+                }
+                if pPos >= 10 {
+                    for p in stride(from: 10, through: pPos, by: 2) {
+                        let ly = bottomLineY - CGFloat(p) * halfStep
+                        var lPath = Path()
+                        lPath.move(to: CGPoint(x: px - ledgerHalfWidth, y: ly))
+                        lPath.addLine(to: CGPoint(x: px + ledgerHalfWidth, y: ly))
+                        context.stroke(lPath, with: .color(accentColor.opacity(0.7)), lineWidth: 1.15)
+                    }
+                }
+
+                if previewPitch.accidental != .natural {
+                    context.draw(
+                        Text(SMuFLGlyph.glyph(for: previewPitch.accidental))
+                            .font(BravuraFontLoader.font(size: smuflSize))
+                            .foregroundStyle(accentColor.opacity(0.85)),
+                        at: CGPoint(x: px - noteheadWidth * 1.25, y: py),
+                        anchor: .center
+                    )
+                }
+
+                context.draw(
+                    Text(SMuFLGlyph.noteheadWhole)
+                        .font(BravuraFontLoader.font(size: smuflSize))
+                        .foregroundStyle(accentColor.opacity(0.85)),
+                    at: CGPoint(x: px, y: py),
+                    anchor: .center
+                )
             }
         }
         .frame(minHeight: minHeight)
