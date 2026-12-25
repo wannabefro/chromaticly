@@ -60,4 +60,17 @@ struct MusicTheoryCoreTests {
         #expect(store.confusableGroups.count == 13)
         #expect(store.allTerms.count >= 100)
     }
+
+    @Test("All 7 Grade 5 sections generate valid, non-duplicate options across syllabus sub-topics")
+    func fullSyllabusGeneratorCoverage() {
+        for section in Grade5Section.dashboardOrder {
+            for seed in UInt64(1)...UInt64(12) {
+                let q = Grade5QuestionGenerator.generate(section: section, seed: seed)
+                #expect(!q.prompt.isEmpty)
+                #expect(q.options.count >= 4)
+                #expect(q.correctIndex >= 0 && q.correctIndex < q.options.count)
+                #expect(Set(q.options).count == q.options.count)
+            }
+        }
+    }
 }

@@ -5,6 +5,13 @@ options:
     iOS: "26.0"
   xcodeVersion: "27.3"
   createIntermediateGroups: true
+  knownRegions:
+    - en
+    - en-GB
+    - fr
+    - de
+    - es
+    - ja
 
 settings:
   base:

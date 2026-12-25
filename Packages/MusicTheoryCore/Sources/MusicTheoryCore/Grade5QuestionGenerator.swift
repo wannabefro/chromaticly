@@ -32,7 +32,7 @@ public struct TermEntry: Codable, Hashable, Sendable, Identifiable {
 }
 
 public enum Grade5QuestionGenerator {
-    /// Generates a deterministic Grade 5 question for any of the 7 exam sections.
+    /// Generates a deterministic Grade 5 question covering the full official ABRSM Grade 5 syllabus.
     public static func generate(
         section: Grade5Section,
         seed: UInt64,
@@ -42,21 +42,46 @@ public enum Grade5QuestionGenerator {
         var rng = SeededRNG(seed: seed)
         switch section {
         case .keysAndScales:
-            return generateKeySignatureQuestion(seed: seed, rng: &rng, foundation: includeFoundationRepair, reason: pedagogicalReason)
+            switch seed % 4 {
+            case 0: return generateKeySignatureQuestion(seed: seed, rng: &rng, foundation: includeFoundationRepair, reason: pedagogicalReason)
+            case 1: return generateMinorScaleQuestion(seed: seed, rng: &rng, reason: pedagogicalReason)
+            case 2: return generateTechnicalDegreeQuestion(seed: seed, rng: &rng, reason: pedagogicalReason)
+            default: return generateChromaticScaleQuestion(seed: seed, rng: &rng, reason: pedagogicalReason)
+            }
         case .pitchAndTransposition:
-            if includeFoundationRepair || seed % 2 == 0 {
-                return generateTenorClefNoteQuestion(seed: seed, rng: &rng, foundation: includeFoundationRepair, reason: pedagogicalReason)
-            } else {
-                return generateTransposingInstrumentQuestion(seed: seed, rng: &rng, reason: pedagogicalReason)
+            if includeFoundationRepair {
+                return generateTenorClefNoteQuestion(seed: seed, rng: &rng, foundation: true, reason: pedagogicalReason)
+            }
+            switch seed % 4 {
+            case 0: return generateTenorClefNoteQuestion(seed: seed, rng: &rng, foundation: false, reason: pedagogicalReason)
+            case 1: return generateTransposingInstrumentQuestion(seed: seed, rng: &rng, reason: pedagogicalReason)
+            case 2: return generateEnharmonicQuestion(seed: seed, rng: &rng, reason: pedagogicalReason)
+            default: return generateClefTranspositionQuestion(seed: seed, rng: &rng, reason: pedagogicalReason)
             }
         case .rhythm:
-            return generateIrregularMetreQuestion(seed: seed, rng: &rng, reason: pedagogicalReason)
+            switch seed % 4 {
+            case 0: return generateIrregularMetreQuestion(seed: seed, rng: &rng, reason: pedagogicalReason)
+            case 1: return generateTupletEquivalenceQuestion(seed: seed, rng: &rng, reason: pedagogicalReason)
+            case 2: return generateValueRewritingQuestion(seed: seed, rng: &rng, reason: pedagogicalReason)
+            default: return generateBarCompletionQuestion(seed: seed, rng: &rng, reason: pedagogicalReason)
+            }
         case .intervals:
             return generateIntervalQuestion(seed: seed, rng: &rng, foundation: includeFoundationRepair, reason: pedagogicalReason)
         case .chordsAndCadences:
-            return generateChordInversionQuestion(seed: seed, rng: &rng, reason: pedagogicalReason)
+            if seed % 2 == 0 {
+                return generateChordInversionQuestion(seed: seed, rng: &rng, reason: pedagogicalReason)
+            } else {
+                return generateCadenceQuestion(seed: seed, rng: &rng, reason: pedagogicalReason)
+            }
         case .termsAndSigns:
-            return generateTermsQuestion(seed: seed, rng: &rng, foundation: includeFoundationRepair, reason: pedagogicalReason)
+            if includeFoundationRepair {
+                return generateTermsQuestion(seed: seed, rng: &rng, foundation: true, reason: pedagogicalReason)
+            }
+            switch seed % 3 {
+            case 0: return generateTermsQuestion(seed: seed, rng: &rng, foundation: false, reason: pedagogicalReason)
+            case 1: return generateOrnamentQuestion(seed: seed, rng: &rng, reason: pedagogicalReason)
+            default: return generateInstrumentKnowledgeQuestion(seed: seed, rng: &rng, reason: pedagogicalReason)
+            }
         case .musicInContext:
             return generateMusicInContextQuestion(seed: seed, rng: &rng, reason: pedagogicalReason)
         }
@@ -79,6 +104,7 @@ public enum Grade5QuestionGenerator {
     }
 
     // MARK: - 1. Keys & Scales (15 marks)
+
     private static func generateKeySignatureQuestion(
         seed: UInt64,
         rng: inout SeededRNG,
@@ -140,14 +166,192 @@ public enum Grade5QuestionGenerator {
         )
     }
 
+    private static func generateMinorScaleQuestion(
+        seed: UInt64,
+        rng: inout SeededRNG,
+        reason: String?
+    ) -> ExerciseQuestion {
+        let cases: [(String, String, [String], KeySignature, [StaveNote])] = [
+            (
+                "In D♯ harmonic minor, which accidental is needed on the 7th degree (leading note)?",
+                "C𝄪 (C double-sharp)",
+                ["C♯", "C♮", "D♮"],
+                KeySignature(tonic: .d, tonicAccidental: .sharp, mode: .minor, accidentalsCount: 6),
+                [StaveNote(pitches: [Pitch(letter: .c, accidental: .doubleSharp, octave: 5)], duration: 4.0, printedAccidental: .doubleSharp)]
+            ),
+            (
+                "In F♯ melodic minor ascending, which two notes are raised compared with the key signature?",
+                "D♯ and E♯",
+                ["D♮ and E♮", "D♯ and E♮", "C𝄪 and D♯"],
+                KeySignature(tonic: .f, tonicAccidental: .sharp, mode: .minor, accidentalsCount: 3),
+                [
+                    StaveNote(pitches: [Pitch(letter: .d, accidental: .sharp, octave: 4)], duration: 2.0, printedAccidental: .sharp),
+                    StaveNote(pitches: [Pitch(letter: .e, accidental: .sharp, octave: 4)], duration: 2.0, printedAccidental: .sharp),
+                ]
+            ),
+            (
+                "In E♭ harmonic minor, what is the raised 7th degree?",
+                "D♮",
+                ["D♭", "D♯", "C♮"],
+                KeySignature(tonic: .e, tonicAccidental: .flat, mode: .minor, accidentalsCount: -6),
+                [StaveNote(pitches: [Pitch(letter: .d, accidental: .natural, octave: 5)], duration: 4.0, printedAccidental: .natural)]
+            ),
+            (
+                "In C minor melodic descending, how are the 7th and 6th degrees written?",
+                "B♭ and A♭",
+                ["B♮ and A♮", "B♮ and A♭", "B♭ and A♮"],
+                KeySignature(tonic: .c, tonicAccidental: .natural, mode: .minor, accidentalsCount: -3),
+                [
+                    StaveNote(pitches: [Pitch(letter: .b, accidental: .flat, octave: 4)], duration: 2.0),
+                    StaveNote(pitches: [Pitch(letter: .a, accidental: .flat, octave: 4)], duration: 2.0),
+                ]
+            ),
+        ]
+        let chosen = rng.pick(cases)
+        let (options, correctIndex) = shuffleOptions(correct: chosen.1, distractors: chosen.2, rng: &rng)
+        var diagnostics: [Int: DiagnosticPayload] = [:]
+        for (i, opt) in options.enumerated() where i != correctIndex {
+            diagnostics[i] = DiagnosticPayload(
+                errorCategory: .keySignatureOmission,
+                section: .keysAndScales,
+                expectedAnswer: chosen.1,
+                submittedAnswer: opt,
+                deterministicExplanation: "Harmonic minor raises the 7th by a semitone; melodic minor raises 6th & 7th ascending and restores the key signature descending (\(chosen.1)).",
+                socraticPrompt: "Check whether the scale is harmonic or melodic, and whether the key signature already has a sharp or flat on that letter.",
+                reasoningChips: ["Harmonic = raised 7th", "Melodic ascending vs descending", "Walk me through it"],
+                highlightNoteIndex: 0
+            )
+        }
+        return ExerciseQuestion(
+            id: "g5_minor_scale_\(seed)",
+            section: .keysAndScales,
+            atomID: "minor_scale:\(seed % 4)",
+            prompt: chosen.0,
+            stave: StaveScore(clef: .treble, keySignature: chosen.3, notes: chosen.4),
+            options: options,
+            correctIndex: correctIndex,
+            confusableGroupID: "harmonic_vs_melodic_minor",
+            isFoundationRepair: false,
+            pedagogicalReason: reason,
+            diagnosticsByOption: diagnostics
+        )
+    }
+
+    private static func generateTechnicalDegreeQuestion(
+        seed: UInt64,
+        rng: inout SeededRNG,
+        reason: String?
+    ) -> ExerciseQuestion {
+        let degrees = [
+            (1, "Tonic"), (2, "Supertonic"), (3, "Mediant"), (4, "Subdominant"),
+            (5, "Dominant"), (6, "Submediant"), (7, "Leading note"),
+        ]
+        let keys: [(String, [String])] = [
+            ("F♯ major", ["F♯", "G♯", "A♯", "B", "C♯", "D♯", "E♯"]),
+            ("G♭ major", ["G♭", "A♭", "B♭", "C♭", "D♭", "E♭", "F"]),
+            ("B major", ["B", "C♯", "D♯", "E", "F♯", "G♯", "A♯"]),
+            ("D♭ major", ["D♭", "E♭", "F", "G♭", "A♭", "B♭", "C"]),
+        ]
+        let chosenKey = rng.pick(keys)
+        let degIdx = Int(rng.next() % 7)
+        let degreeName = degrees[degIdx].1
+        let correctNote = chosenKey.1[degIdx]
+
+        var distractors: [String] = []
+        while distractors.count < 3 {
+            let cand = rng.pick(chosenKey.1)
+            if cand != correctNote && !distractors.contains(cand) {
+                distractors.append(cand)
+            }
+        }
+        let (options, correctIndex) = shuffleOptions(correct: correctNote, distractors: distractors, rng: &rng)
+        var diagnostics: [Int: DiagnosticPayload] = [:]
+        for (i, opt) in options.enumerated() where i != correctIndex {
+            diagnostics[i] = DiagnosticPayload(
+                errorCategory: .keySignatureOmission,
+                section: .keysAndScales,
+                expectedAnswer: correctNote,
+                submittedAnswer: opt,
+                deterministicExplanation: "In \(chosenKey.0), degree \(degIdx + 1) (\(degreeName)) is \(correctNote).",
+                socraticPrompt: "Count up from the tonic (\(chosenKey.1[0])) using the key signature of \(chosenKey.0) to degree \(degIdx + 1).",
+                reasoningChips: ["Count from tonic", "Check key signature", "Walk me through it"]
+            )
+        }
+        return ExerciseQuestion(
+            id: "g5_degree_\(seed)",
+            section: .keysAndScales,
+            atomID: "degree:\(degreeName)",
+            prompt: "What is the \(degreeName.lowercased()) note of \(chosenKey.0)?",
+            stave: nil,
+            options: options,
+            correctIndex: correctIndex,
+            confusableGroupID: "technical_degree_names",
+            isFoundationRepair: false,
+            pedagogicalReason: reason,
+            diagnosticsByOption: diagnostics
+        )
+    }
+
+    private static func generateChromaticScaleQuestion(
+        seed: UInt64,
+        rng: inout SeededRNG,
+        reason: String?
+    ) -> ExerciseQuestion {
+        let cases: [(String, String, [String])] = [
+            (
+                "Which rule must a correctly written chromatic scale always follow?",
+                "No letter name may appear more than twice in a row",
+                ["Every note must use sharps ascending", "Every note must use flats ascending", "Each letter name appears only once"]
+            ),
+            (
+                "In a chromatic scale starting on C, which spelling avoids three G's in a row (F♯ – ? – G♯)?",
+                "G♮",
+                ["F𝄪", "A𝄫", "G♭"]
+            ),
+            (
+                "Which note correctly fills the chromatic step between A♭ and B♭ without repeating a letter three times?",
+                "A♮",
+                ["G𝄪", "B𝄫", "A♯"]
+            ),
+        ]
+        let chosen = rng.pick(cases)
+        let (options, correctIndex) = shuffleOptions(correct: chosen.1, distractors: chosen.2, rng: &rng)
+        var diagnostics: [Int: DiagnosticPayload] = [:]
+        for (i, opt) in options.enumerated() where i != correctIndex {
+            diagnostics[i] = DiagnosticPayload(
+                errorCategory: .enharmonicMisspelling,
+                section: .keysAndScales,
+                expectedAnswer: chosen.1,
+                submittedAnswer: opt,
+                deterministicExplanation: "A chromatic scale has 12 semitones and never uses the same letter name three times in succession (\(chosen.1)).",
+                socraticPrompt: "Check the adjacent letters—does your choice cause the same letter to appear three times in a row?",
+                reasoningChips: ["Max 2 per letter", "Check adjacent notes", "Walk me through it"]
+            )
+        }
+        return ExerciseQuestion(
+            id: "g5_chromatic_\(seed)",
+            section: .keysAndScales,
+            atomID: "chromatic:spelling",
+            prompt: chosen.0,
+            stave: nil,
+            options: options,
+            correctIndex: correctIndex,
+            confusableGroupID: "chromatic_spelling",
+            isFoundationRepair: false,
+            pedagogicalReason: reason,
+            diagnosticsByOption: diagnostics
+        )
+    }
+
     // MARK: - 2. Pitch & Transposition (10 marks)
+
     private static func generateTenorClefNoteQuestion(
         seed: UInt64,
         rng: inout SeededRNG,
         foundation: Bool,
         reason: String?
     ) -> ExerciseQuestion {
-        let clef: Clef = foundation ? rng.pick([.treble, .bass, .alto]) : .tenor
+        let clef: Clef = foundation ? rng.pick([.treble, .bass, .alto]) : rng.pick([.tenor, .alto])
         let noteOptions: [Pitch] = [
             Pitch(letter: .c, octave: 4),
             Pitch(letter: .d, octave: 4),
@@ -268,7 +472,90 @@ public enum Grade5QuestionGenerator {
         )
     }
 
+    private static func generateEnharmonicQuestion(
+        seed: UInt64,
+        rng: inout SeededRNG,
+        reason: String?
+    ) -> ExerciseQuestion {
+        let pairs: [(Pitch, String, [String])] = [
+            (Pitch(letter: .e, accidental: .sharp, octave: 4), "F♮", ["E♮", "F♯", "G𝄫"]),
+            (Pitch(letter: .c, accidental: .flat, octave: 5), "B♮", ["C♮", "B♭", "A♯"]),
+            (Pitch(letter: .c, accidental: .doubleSharp, octave: 4), "D♮", ["C♯", "D♯", "E𝄫"]),
+            (Pitch(letter: .b, accidental: .doubleFlat, octave: 4), "A♮", ["B♭", "A♭", "G♯"]),
+            (Pitch(letter: .f, accidental: .doubleSharp, octave: 4), "G♮", ["F♯", "G♯", "A♭"]),
+        ]
+        let chosen = rng.pick(pairs)
+        let (options, correctIndex) = shuffleOptions(correct: chosen.1, distractors: chosen.2, rng: &rng)
+        var diagnostics: [Int: DiagnosticPayload] = [:]
+        for (i, opt) in options.enumerated() where i != correctIndex {
+            diagnostics[i] = DiagnosticPayload(
+                errorCategory: .enharmonicMisspelling,
+                section: .pitchAndTransposition,
+                expectedAnswer: chosen.1,
+                submittedAnswer: opt,
+                deterministicExplanation: "\(chosen.0.displayName) has the exact same sounding pitch as \(chosen.1).",
+                socraticPrompt: "Picture a piano keyboard—remember E–F and B–C have no black key between them, and double sharps/flats move two semitones.",
+                reasoningChips: ["Check semitone steps", "Picture the keyboard", "Walk me through it"],
+                highlightNoteIndex: 0
+            )
+        }
+        return ExerciseQuestion(
+            id: "g5_enharmonic_\(seed)",
+            section: .pitchAndTransposition,
+            atomID: "enharmonic:\(chosen.0.pitchClassName)",
+            prompt: "Which note is enharmonically equivalent to \(chosen.0.pitchClassName)?",
+            stave: StaveScore(clef: .treble, notes: [StaveNote(pitches: [chosen.0], duration: 4.0, printedAccidental: chosen.0.accidental)]),
+            options: options,
+            correctIndex: correctIndex,
+            confusableGroupID: "enharmonics_double_acc",
+            isFoundationRepair: false,
+            pedagogicalReason: reason,
+            diagnosticsByOption: diagnostics
+        )
+    }
+
+    private static func generateClefTranspositionQuestion(
+        seed: UInt64,
+        rng: inout SeededRNG,
+        reason: String?
+    ) -> ExerciseQuestion {
+        let cases: [(Clef, Pitch, String, [String])] = [
+            (.tenor, Pitch(letter: .c, octave: 4), "Treble clef, one ledger line below the stave", ["Treble clef, 3rd space", "Bass clef, 2nd space", "Alto clef, 4th line"]),
+            (.alto, Pitch(letter: .c, octave: 4), "Bass clef, one ledger line above the stave", ["Bass clef, 2nd space", "Treble clef, 3rd space", "Tenor clef, 3rd line"]),
+            (.treble, Pitch(letter: .g, octave: 4), "Alto clef, top space (above 4th line)", ["Alto clef, 2nd line", "Bass clef, 4th line", "Tenor clef, 2nd line"]),
+        ]
+        let chosen = rng.pick(cases)
+        let (options, correctIndex) = shuffleOptions(correct: chosen.2, distractors: chosen.3, rng: &rng)
+        var diagnostics: [Int: DiagnosticPayload] = [:]
+        for (i, opt) in options.enumerated() where i != correctIndex {
+            diagnostics[i] = DiagnosticPayload(
+                errorCategory: .clefMisread,
+                section: .pitchAndTransposition,
+                expectedAnswer: chosen.2,
+                submittedAnswer: opt,
+                deterministicExplanation: "Track Middle C (C4) across clefs: \(chosen.1.displayName) in \(chosen.0.title.lowercased()) clef sounds at the same pitch as \(chosen.2).",
+                socraticPrompt: "Anchor on Middle C (C4) in both clefs—does your chosen position sit on the same octave?",
+                reasoningChips: ["Locate Middle C", "Check octave register", "Walk me through it"],
+                highlightNoteIndex: 0
+            )
+        }
+        return ExerciseQuestion(
+            id: "g5_clef_trans_\(seed)",
+            section: .pitchAndTransposition,
+            atomID: "clef_trans:\(chosen.0.rawValue)",
+            prompt: "Which position sounds at the exact same pitch (not an octave higher or lower) as this \(chosen.0.title.lowercased())-clef note?",
+            stave: StaveScore(clef: chosen.0, notes: [StaveNote(pitches: [chosen.1], duration: 4.0)]),
+            options: options,
+            correctIndex: correctIndex,
+            confusableGroupID: "alto_vs_tenor_clef",
+            isFoundationRepair: false,
+            pedagogicalReason: reason,
+            diagnosticsByOption: diagnostics
+        )
+    }
+
     // MARK: - 3. Rhythm (10 marks)
+
     private static func generateIrregularMetreQuestion(
         seed: UInt64,
         rng: inout SeededRNG,
@@ -317,61 +604,181 @@ public enum Grade5QuestionGenerator {
         )
     }
 
+    private static func generateTupletEquivalenceQuestion(
+        seed: UInt64,
+        rng: inout SeededRNG,
+        reason: String?
+    ) -> ExerciseQuestion {
+        let cases: [(String, String, [String])] = [
+            ("In 6/8 time, a duplet of two quavers takes the time of how many normal quavers?", "3 quavers (one dotted crotchet)", ["2 quavers", "4 quavers", "6 quavers"]),
+            ("In 3/4 time, a quintuplet of five semiquavers takes the time of how many normal semiquavers?", "4 semiquavers (one crotchet)", ["5 semiquavers", "3 semiquavers", "6 semiquavers"]),
+            ("In 9/8 time, a quadruplet of four quavers fills one dotted-crotchet beat, equal to how many normal quavers?", "3 quavers", ["4 quavers", "2 quavers", "6 quavers"]),
+        ]
+        let chosen = rng.pick(cases)
+        let (options, correctIndex) = shuffleOptions(correct: chosen.1, distractors: chosen.2, rng: &rng)
+        var diagnostics: [Int: DiagnosticPayload] = [:]
+        for (i, opt) in options.enumerated() where i != correctIndex {
+            diagnostics[i] = DiagnosticPayload(
+                errorCategory: .irregularBeaming,
+                section: .rhythm,
+                expectedAnswer: chosen.1,
+                submittedAnswer: opt,
+                deterministicExplanation: "Duplets in compound time play 2 in the time of 3; quintuplets in simple time play 5 in the time of 4 (\(chosen.1)).",
+                socraticPrompt: "Compare the tuplet number against the normal beat subdivision of the time signature.",
+                reasoningChips: ["Compound = 3 per beat", "Simple = 2 or 4 per beat", "Walk me through it"]
+            )
+        }
+        return ExerciseQuestion(
+            id: "g5_tuplet_\(seed)",
+            section: .rhythm,
+            atomID: "tuplet:equivalence",
+            prompt: chosen.0,
+            stave: nil,
+            options: options,
+            correctIndex: correctIndex,
+            confusableGroupID: "duplet_triplet_quintuplet",
+            isFoundationRepair: false,
+            pedagogicalReason: reason,
+            diagnosticsByOption: diagnostics
+        )
+    }
+
+    private static func generateValueRewritingQuestion(
+        seed: UInt64,
+        rng: inout SeededRNG,
+        reason: String?
+    ) -> ExerciseQuestion {
+        let cases: [(String, String, [String])] = [
+            ("If a passage in 3/4 time is rewritten in notes of half the value, what is the new time signature?", "3/8", ["3/2", "6/8", "3/16"]),
+            ("If a passage in 6/8 time is rewritten in notes of twice the value, what is the new time signature?", "6/4", ["6/16", "3/4", "12/8"]),
+            ("When rewriting in double note values, what does a dotted crotchet become?", "A dotted minim", ["A dotted quaver", "A minim", "A breve"]),
+            ("When rewriting in half note values, what does a semibreve become?", "A minim", ["A crotchet", "A breve", "A dotted minim"]),
+        ]
+        let chosen = rng.pick(cases)
+        let (options, correctIndex) = shuffleOptions(correct: chosen.1, distractors: chosen.2, rng: &rng)
+        var diagnostics: [Int: DiagnosticPayload] = [:]
+        for (i, opt) in options.enumerated() where i != correctIndex {
+            diagnostics[i] = DiagnosticPayload(
+                errorCategory: .irregularBeaming,
+                section: .rhythm,
+                expectedAnswer: chosen.1,
+                submittedAnswer: opt,
+                deterministicExplanation: "Halving note values doubles the bottom number of the time signature; doubling note values halves the bottom number (\(chosen.1)).",
+                socraticPrompt: "Keep the number of beats per bar (top number) the same—only the beat unit changes.",
+                reasoningChips: ["Top number stays same", "Half value = double denominator", "Walk me through it"]
+            )
+        }
+        return ExerciseQuestion(
+            id: "g5_rewrite_\(seed)",
+            section: .rhythm,
+            atomID: "rhythm:value_rewrite",
+            prompt: chosen.0,
+            stave: nil,
+            options: options,
+            correctIndex: correctIndex,
+            confusableGroupID: "value_rewriting",
+            isFoundationRepair: false,
+            pedagogicalReason: reason,
+            diagnosticsByOption: diagnostics
+        )
+    }
+
+    private static func generateBarCompletionQuestion(
+        seed: UInt64,
+        rng: inout SeededRNG,
+        reason: String?
+    ) -> ExerciseQuestion {
+        let cases: [(TimeSignature, String, String, [String])] = [
+            (TimeSignature(5, 8), "A bar of 5/8 contains one dotted crotchet. Which single rest completes the bar?", "Crotchet rest (2 quavers)", ["Quaver rest", "Dotted crotchet rest", "Minim rest"]),
+            (TimeSignature(7, 8), "A bar of 7/8 contains a minim. Which rest value is needed to complete the bar?", "Dotted crotchet rest (3 quavers)", ["Crotchet rest", "Quaver rest", "Minim rest"]),
+            (TimeSignature(3, 2), "A bar of 3/2 contains a dotted minim. Which rest completes the bar?", "Dotted minim rest", ["Minim rest", "Semibreve rest", "Crotchet rest"]),
+        ]
+        let chosen = rng.pick(cases)
+        let (options, correctIndex) = shuffleOptions(correct: chosen.2, distractors: chosen.3, rng: &rng)
+        var diagnostics: [Int: DiagnosticPayload] = [:]
+        for (i, opt) in options.enumerated() where i != correctIndex {
+            diagnostics[i] = DiagnosticPayload(
+                errorCategory: .irregularBeaming,
+                section: .rhythm,
+                expectedAnswer: chosen.2,
+                submittedAnswer: opt,
+                deterministicExplanation: "Subtract the sounding beats from \(chosen.0.display) to find the exact remaining duration: \(chosen.2).",
+                socraticPrompt: "Convert everything into the bottom-number unit (e.g. quavers in \(chosen.0.display)) and subtract.",
+                reasoningChips: ["Count total beats", "Convert to bottom unit", "Walk me through it"]
+            )
+        }
+        return ExerciseQuestion(
+            id: "g5_bar_complete_\(seed)",
+            section: .rhythm,
+            atomID: "rhythm:bar_completion",
+            prompt: chosen.1,
+            stave: StaveScore(clef: .treble, timeSignature: chosen.0, notes: [StaveNote(pitches: [Pitch(letter: .g, octave: 4)], duration: 1.5)]),
+            options: options,
+            correctIndex: correctIndex,
+            confusableGroupID: "rest_completion",
+            isFoundationRepair: false,
+            pedagogicalReason: reason,
+            diagnosticsByOption: diagnostics
+        )
+    }
+
     // MARK: - 4. Intervals (10 marks)
+
     private static func generateIntervalQuestion(
         seed: UInt64,
         rng: inout SeededRNG,
         foundation: Bool,
         reason: String?
     ) -> ExerciseQuestion {
-        let keySig = KeySignature(tonic: .f, tonicAccidental: .natural, mode: .major, accidentalsCount: -1)
-        let pairs: [(Pitch, Pitch, String, [String])] = [
-            (
-                Pitch(letter: .b, accidental: .flat, octave: 4),
-                Pitch(letter: .e, octave: 5),
-                "Augmented 4th",
-                ["Perfect 4th", "Major 3rd", "Diminished 5th"]
-            ),
-            (
-                Pitch(letter: .f, octave: 4),
-                Pitch(letter: .a, octave: 5),
-                "Major 10th",
-                ["Minor 10th", "Major 3rd", "Perfect 11th"]
-            ),
-            (
-                Pitch(letter: .d, octave: 4),
-                Pitch(letter: .c, octave: 5),
-                "Minor 7th",
-                ["Major 7th", "Minor 6th", "Diminished 7th"]
-            ),
-            (
-                Pitch(letter: .c, octave: 4),
-                Pitch(letter: .e, accidental: .flat, octave: 5),
-                "Minor 10th",
-                ["Major 10th", "Minor 9th", "Augmented 9th"]
-            ),
-        ]
-        let chosen = rng.pick(pairs)
-        let useFKeySig = chosen.0.letter == .b && chosen.0.accidental == .flat
-        let (options, correctIndex) = shuffleOptions(correct: chosen.2, distractors: chosen.3, rng: &rng)
+        let clef: Clef = foundation ? .treble : rng.pick([.treble, .bass, .alto, .tenor])
+        let baseOctave = clef == .bass ? 3 : 4
+        let lowerLetters: [NoteLetter] = [.c, .d, .e, .f, .g, .a, .b]
+        let lowerLetter = rng.pick(lowerLetters)
+        let lowerAcc: Accidental = rng.pick([.natural, .flat, .sharp])
+        let lower = Pitch(letter: lowerLetter, accidental: lowerAcc, octave: baseOctave)
 
+        // Generate simple (2nd..7th) or compound (9th..14th) intervals algorithmically
+        let maxStepSpan = foundation ? 6 : 13
+        let stepSpan = 1 + Int(rng.next() % UInt64(maxStepSpan))
+        let upperRaw = lower.diatonicStep + stepSpan
+        let upperLetter = NoteLetter.from(diatonicIndex: upperRaw)
+        let upperOctave = upperRaw / 7
+        let upperAcc: Accidental = rng.pick([.natural, .flat, .sharp])
+        let upper = Pitch(letter: upperLetter, accidental: upperAcc, octave: upperOctave)
+
+        let expected = TheoryCalculator.intervalName(from: lower, to: upper)
+        let numberPart = expected.split(separator: " ").last.map(String.init) ?? "4th"
+        let qualities = ["Major", "Minor", "Perfect", "Augmented", "Diminished"]
+        var distractors: [String] = []
+        for q in qualities where "\(q) \(numberPart)" != expected && distractors.count < 3 {
+            if ["4th", "5th", "8th", "11th", "12th", "15th"].contains(numberPart) {
+                if ["Perfect", "Augmented", "Diminished"].contains(q) {
+                    distractors.append("\(q) \(numberPart)")
+                }
+            } else {
+                if ["Major", "Minor", "Augmented", "Diminished"].contains(q) {
+                    distractors.append("\(q) \(numberPart)")
+                }
+            }
+        }
+        while distractors.count < 3 {
+            let cand = "\(rng.pick(qualities)) \(numberPart)"
+            if cand != expected && !distractors.contains(cand) {
+                distractors.append(cand)
+            }
+        }
+
+        let (options, correctIndex) = shuffleOptions(correct: expected, distractors: distractors, rng: &rng)
         var diagnostics: [Int: DiagnosticPayload] = [:]
         for (i, opt) in options.enumerated() where i != correctIndex {
             diagnostics[i] = DiagnosticPayload(
-                errorCategory: useFKeySig ? .keySignatureOmission : .compoundIntervalArithmetic,
+                errorCategory: .compoundIntervalArithmetic,
                 section: .intervals,
-                expectedAnswer: chosen.2,
+                expectedAnswer: expected,
                 submittedAnswer: opt,
-                deterministicExplanation: useFKeySig
-                    ? "The key signature makes B into B♭. From B♭ up to E is 6 semitones (an Augmented 4th, not a Perfect 4th)."
-                    : "Count both the letter span and semitones from \(chosen.0.displayName) to \(chosen.1.displayName): \(chosen.2).",
-                socraticPrompt: useFKeySig
-                    ? "Count carefully from the bottom note—does the key signature alter that B before you measure the distance to E?"
-                    : "Check whether the top note sits more than an octave above the bottom note.",
-                reasoningChips: useFKeySig
-                    ? ["Check the key signature", "Count semitones from B♭", "Walk me through it"]
-                    : ["Reduce by an octave", "Check major/minor quality", "Walk me through it"],
-                highlightKeySigIndex: useFKeySig ? 0 : nil,
+                deterministicExplanation: "In \(clef.title.lowercased()) clef, \(lower.displayName) up to \(upper.displayName) spans \(stepSpan + 1) letter names and \(upper.midiNumber - lower.midiNumber) semitones = \(expected).",
+                socraticPrompt: "First check the clef and letter span (is it compound, over an octave?), then count the semitones carefully.",
+                reasoningChips: ["Check the clef", "Reduce by an octave", "Walk me through it"],
                 highlightNoteIndex: 0
             )
         }
@@ -379,19 +786,17 @@ public enum Grade5QuestionGenerator {
         return ExerciseQuestion(
             id: "g5_interval_\(seed)",
             section: .intervals,
-            atomID: "interval:\(chosen.2)",
-            prompt: "Name this harmonic interval.",
+            atomID: "interval:\(expected)",
+            prompt: "Name this harmonic interval in the \(clef.title.lowercased()) clef.",
             stave: StaveScore(
-                clef: .treble,
-                keySignature: useFKeySig ? keySig : nil,
+                clef: clef,
                 notes: [
                     StaveNote(
-                        pitches: [chosen.0, chosen.1],
+                        pitches: [lower, upper],
                         duration: 4.0,
-                        printedAccidental: (!useFKeySig && chosen.1.accidental != .natural) ? chosen.1.accidental : nil
+                        printedAccidental: upper.accidental != .natural ? upper.accidental : (lower.accidental != .natural ? lower.accidental : nil)
                     )
-                ],
-                highlightKeySigIndex: useFKeySig ? 0 : nil
+                ]
             ),
             options: options,
             correctIndex: correctIndex,
@@ -403,28 +808,32 @@ public enum Grade5QuestionGenerator {
     }
 
     // MARK: - 5. Chords & Cadences (10 marks)
+
     private static func generateChordInversionQuestion(
         seed: UInt64,
         rng: inout SeededRNG,
         reason: String?
     ) -> ExerciseQuestion {
-        let cases: [(String, [Pitch], String, [String])] = [
-            ("C major", [Pitch(letter: .e, octave: 4), Pitch(letter: .g, octave: 4), Pitch(letter: .c, octave: 5)], "Ib", ["Ia", "Ic", "Vb"]),
-            ("C major", [Pitch(letter: .g, octave: 4), Pitch(letter: .c, octave: 5), Pitch(letter: .e, octave: 5)], "Ic", ["Ia", "Ib", "Va"]),
-            ("G major", [Pitch(letter: .f, accidental: .sharp, octave: 4), Pitch(letter: .a, octave: 4), Pitch(letter: .d, octave: 5)], "Vb", ["Va", "Vc", "IVb"]),
-            ("F major", [Pitch(letter: .f, octave: 4), Pitch(letter: .b, accidental: .flat, octave: 4), Pitch(letter: .d, octave: 5)], "IVc", ["IVa", "IVb", "Ic"]),
+        let cases: [(String, KeySignature?, [Pitch], String, [String])] = [
+            ("C major", nil, [Pitch(letter: .e, octave: 4), Pitch(letter: .g, octave: 4), Pitch(letter: .c, octave: 5)], "Ib", ["Ia", "Ic", "Vb"]),
+            ("C major", nil, [Pitch(letter: .g, octave: 4), Pitch(letter: .c, octave: 5), Pitch(letter: .e, octave: 5)], "Ic", ["Ia", "Ib", "Va"]),
+            ("C major", nil, [Pitch(letter: .f, octave: 4), Pitch(letter: .a, octave: 4), Pitch(letter: .d, octave: 5)], "IIb", ["IIa", "IIc", "IVb"]),
+            ("G major", KeySignature(tonic: .g, mode: .major, accidentalsCount: 1), [Pitch(letter: .f, accidental: .sharp, octave: 4), Pitch(letter: .a, octave: 4), Pitch(letter: .d, octave: 5)], "Vb", ["Va", "Vc", "IVb"]),
+            ("F major", KeySignature(tonic: .f, mode: .major, accidentalsCount: -1), [Pitch(letter: .f, octave: 4), Pitch(letter: .b, accidental: .flat, octave: 4), Pitch(letter: .d, octave: 5)], "IVc", ["IVa", "IVb", "Ic"]),
+            ("A minor", nil, [Pitch(letter: .g, accidental: .sharp, octave: 4), Pitch(letter: .b, octave: 4), Pitch(letter: .e, octave: 5)], "Vb", ["Va", "Vc", "IIb"]),
+            ("D minor", KeySignature(tonic: .d, mode: .minor, accidentalsCount: -1), [Pitch(letter: .g, octave: 4), Pitch(letter: .b, accidental: .flat, octave: 4), Pitch(letter: .e, octave: 5)], "IIb", ["IIa", "IIc", "IVb"]),
         ]
         let chosen = rng.pick(cases)
-        let (options, correctIndex) = shuffleOptions(correct: chosen.2, distractors: chosen.3, rng: &rng)
+        let (options, correctIndex) = shuffleOptions(correct: chosen.3, distractors: chosen.4, rng: &rng)
 
         var diagnostics: [Int: DiagnosticPayload] = [:]
         for (i, opt) in options.enumerated() where i != correctIndex {
             diagnostics[i] = DiagnosticPayload(
                 errorCategory: .chordInversionConfusion,
                 section: .chordsAndCadences,
-                expectedAnswer: chosen.2,
+                expectedAnswer: chosen.3,
                 submittedAnswer: opt,
-                deterministicExplanation: "Stack the triad into 3rds to find the root, then check which chord member is in the bass: root = a, 3rd = b, 5th = c (\(chosen.2)).",
+                deterministicExplanation: "Stack the triad into 3rds to find the root (I, II, IV, or V), then check the bass note: root = a, 3rd = b, 5th = c (\(chosen.3)).",
                 socraticPrompt: "Look at the lowest note first—is it the root, the 3rd, or the 5th of the triad?",
                 reasoningChips: ["Find the root in 3rds", "Check the bass note", "Walk me through it"],
                 highlightNoteIndex: 0
@@ -434,9 +843,9 @@ public enum Grade5QuestionGenerator {
         return ExerciseQuestion(
             id: "g5_chord_\(seed)",
             section: .chordsAndCadences,
-            atomID: "chord:\(chosen.2)",
+            atomID: "chord:\(chosen.3)",
             prompt: "In \(chosen.0), identify this chord and its inversion.",
-            stave: StaveScore(clef: .treble, notes: [StaveNote(pitches: chosen.1, duration: 4.0)]),
+            stave: StaveScore(clef: .treble, keySignature: chosen.1, notes: [StaveNote(pitches: chosen.2, duration: 4.0)]),
             options: options,
             correctIndex: correctIndex,
             confusableGroupID: "chord_inversions_abc",
@@ -446,7 +855,75 @@ public enum Grade5QuestionGenerator {
         )
     }
 
-    // MARK: - 6. Terms & Signs (10 marks)
+    private static func generateCadenceQuestion(
+        seed: UInt64,
+        rng: inout SeededRNG,
+        reason: String?
+    ) -> ExerciseQuestion {
+        let cases: [(String, KeySignature?, [StaveNote], String, [String])] = [
+            (
+                "In C major, name the cadence formed by these two chords (V → I).",
+                nil,
+                [
+                    StaveNote(pitches: [Pitch(letter: .g, octave: 4), Pitch(letter: .b, octave: 4), Pitch(letter: .d, octave: 5)], duration: 2.0),
+                    StaveNote(pitches: [Pitch(letter: .c, octave: 4), Pitch(letter: .e, octave: 4), Pitch(letter: .g, octave: 4)], duration: 2.0),
+                ],
+                "Perfect cadence (V–I)",
+                ["Plagal cadence (IV–I)", "Imperfect cadence (ends on V)", "Interrupted cadence (V–VI)"]
+            ),
+            (
+                "In C major, name the cadence formed by these two chords (IV → I).",
+                nil,
+                [
+                    StaveNote(pitches: [Pitch(letter: .f, octave: 4), Pitch(letter: .a, octave: 4), Pitch(letter: .c, octave: 5)], duration: 2.0),
+                    StaveNote(pitches: [Pitch(letter: .c, octave: 4), Pitch(letter: .e, octave: 4), Pitch(letter: .g, octave: 4)], duration: 2.0),
+                ],
+                "Plagal cadence (IV–I)",
+                ["Perfect cadence (V–I)", "Imperfect cadence (ends on V)", "Interrupted cadence (V–VI)"]
+            ),
+            (
+                "In G major, name the cadence formed by these two chords (I → V).",
+                KeySignature(tonic: .g, mode: .major, accidentalsCount: 1),
+                [
+                    StaveNote(pitches: [Pitch(letter: .g, octave: 4), Pitch(letter: .b, octave: 4), Pitch(letter: .d, octave: 5)], duration: 2.0),
+                    StaveNote(pitches: [Pitch(letter: .d, octave: 4), Pitch(letter: .f, accidental: .sharp, octave: 4), Pitch(letter: .a, octave: 4)], duration: 2.0),
+                ],
+                "Imperfect cadence (ends on V)",
+                ["Perfect cadence (V–I)", "Plagal cadence (IV–I)", "Interrupted cadence (V–VI)"]
+            ),
+        ]
+        let chosen = rng.pick(cases)
+        let (options, correctIndex) = shuffleOptions(correct: chosen.3, distractors: chosen.4, rng: &rng)
+        var diagnostics: [Int: DiagnosticPayload] = [:]
+        for (i, opt) in options.enumerated() where i != correctIndex {
+            diagnostics[i] = DiagnosticPayload(
+                errorCategory: .cadenceMisidentification,
+                section: .chordsAndCadences,
+                expectedAnswer: chosen.3,
+                submittedAnswer: opt,
+                deterministicExplanation: "Identify both chord roots relative to the tonic: V–I = Perfect, IV–I = Plagal, anything ending on V = Imperfect (\(chosen.3)).",
+                socraticPrompt: "Check the second chord first—does the phrase finish on the tonic (I) or the dominant (V)?",
+                reasoningChips: ["Check final chord (I vs V)", "Identify first chord", "Walk me through it"],
+                highlightNoteIndex: 1
+            )
+        }
+        return ExerciseQuestion(
+            id: "g5_cadence_\(seed)",
+            section: .chordsAndCadences,
+            atomID: "cadence:\(chosen.3)",
+            prompt: chosen.0,
+            stave: StaveScore(clef: .treble, keySignature: chosen.1, notes: chosen.2),
+            options: options,
+            correctIndex: correctIndex,
+            confusableGroupID: "cadences_perfect_plagal_imperfect",
+            isFoundationRepair: false,
+            pedagogicalReason: reason,
+            diagnosticsByOption: diagnostics
+        )
+    }
+
+    // MARK: - 6. Terms, Signs & Instruments (10 marks)
+
     private static func generateTermsQuestion(
         seed: UInt64,
         rng: inout SeededRNG,
@@ -504,26 +981,9 @@ public enum Grade5QuestionGenerator {
             ("morendo", "dying", ["broadly", "reinforcing, with more emphasis", "at choice, freely"]),
             ("langsam", "slow", ["lively", "fast", "at a moderate speed"]),
             ("schnell", "fast", ["slow", "sad", "tenderly"]),
-            ("smorzando", "muffling, damping the tone", ["dying", "with vigour", "suddenly"]),
-            ("attacca", "go straight on to the next section", ["at choice, freely", "broadly", "returning to the original speed"]),
-            ("ruhig", "peaceful", ["agitated", "lively", "fast"]),
         ]
         let chosen = rng.pick(bank)
         let (options, correctIndex) = shuffleOptions(correct: chosen.1, distractors: chosen.2, rng: &rng)
-
-        var diagnostics: [Int: DiagnosticPayload] = [:]
-        for (i, opt) in options.enumerated() where i != correctIndex {
-            diagnostics[i] = DiagnosticPayload(
-                errorCategory: .termConfusion,
-                section: .termsAndSigns,
-                expectedAnswer: chosen.1,
-                submittedAnswer: opt,
-                deterministicExplanation: "\"\(chosen.0)\" means \"\(chosen.1)\".",
-                socraticPrompt: "Pair the root word of \"\(chosen.0)\" with its character—is it about speed, volume, or mood?",
-                reasoningChips: ["Speed vs mood", "Compare German/Italian", "Walk me through it"]
-            )
-        }
-
         return ExerciseQuestion(
             id: "g5_terms_\(seed)",
             section: .termsAndSigns,
@@ -532,14 +992,95 @@ public enum Grade5QuestionGenerator {
             stave: nil,
             options: options,
             correctIndex: correctIndex,
-            confusableGroupID: "grade5_terms_de_it",
             isFoundationRepair: foundation,
+            pedagogicalReason: reason,
+            diagnosticsByOption: [:]
+        )
+    }
+
+    private static func generateOrnamentQuestion(
+        seed: UInt64,
+        rng: inout SeededRNG,
+        reason: String?
+    ) -> ExerciseQuestion {
+        let cases: [(String, String, [String])] = [
+            ("Which ornament is written as a small quaver with a diagonal stroke through its stem and played as quickly as possible before the beat?", "Acciaccatura", ["Appoggiatura", "Upper mordent", "Turn"]),
+            ("Which ornament takes half the value of the main note (or two-thirds of a dotted note) and leans on the beat?", "Appoggiatura", ["Acciaccatura", "Trill", "Lower mordent"]),
+            ("Which ornament alternates rapidly between the written note and the note above it?", "Trill (tr)", ["Turn", "Lower mordent", "Acciaccatura"]),
+            ("Which ornament plays: note above → main note → note below → main note?", "Turn", ["Upper mordent", "Lower mordent", "Appoggiatura"]),
+        ]
+        let chosen = rng.pick(cases)
+        let (options, correctIndex) = shuffleOptions(correct: chosen.1, distractors: chosen.2, rng: &rng)
+        var diagnostics: [Int: DiagnosticPayload] = [:]
+        for (i, opt) in options.enumerated() where i != correctIndex {
+            diagnostics[i] = DiagnosticPayload(
+                errorCategory: .termConfusion,
+                section: .termsAndSigns,
+                expectedAnswer: chosen.1,
+                submittedAnswer: opt,
+                deterministicExplanation: "\(chosen.1): \(chosen.0)",
+                socraticPrompt: "Distinguish crushed grace notes (acciaccatura) from leaning beat-taking notes (appoggiatura) and 4-note turns.",
+                reasoningChips: ["Acciaccatura vs Appoggiatura", "Count notes in ornament", "Walk me through it"]
+            )
+        }
+        return ExerciseQuestion(
+            id: "g5_ornament_\(seed)",
+            section: .termsAndSigns,
+            atomID: "ornament:\(chosen.1)",
+            prompt: chosen.0,
+            stave: nil,
+            options: options,
+            correctIndex: correctIndex,
+            confusableGroupID: "ornaments_grade5",
+            isFoundationRepair: false,
+            pedagogicalReason: reason,
+            diagnosticsByOption: diagnostics
+        )
+    }
+
+    private static func generateInstrumentKnowledgeQuestion(
+        seed: UInt64,
+        rng: inout SeededRNG,
+        reason: String?
+    ) -> ExerciseQuestion {
+        let cases: [(String, String, [String])] = [
+            ("Which woodwind instrument uses a single reed?", "Clarinet", ["Oboe", "Bassoon", "Flute"]),
+            ("Which brass instrument normally reads music in the bass clef and is non-transposing?", "Trombone", ["Horn in F", "Trumpet in B♭", "Clarinet in A"]),
+            ("Which string instrument reads primarily in the alto clef?", "Viola", ["Violin", "Cello", "Double bass"]),
+            ("What does \"con sordino\" instruct an orchestral player to do?", "Play with a mute", ["Play with the bow", "Pluck the strings", "Play an octave higher"]),
+            ("Which percussion instrument produces definite pitch?", "Timpani", ["Side drum", "Cymbals", "Triangle"]),
+        ]
+        let chosen = rng.pick(cases)
+        let (options, correctIndex) = shuffleOptions(correct: chosen.1, distractors: chosen.2, rng: &rng)
+        var diagnostics: [Int: DiagnosticPayload] = [:]
+        for (i, opt) in options.enumerated() where i != correctIndex {
+            diagnostics[i] = DiagnosticPayload(
+                errorCategory: .termConfusion,
+                section: .termsAndSigns,
+                expectedAnswer: chosen.1,
+                submittedAnswer: opt,
+                deterministicExplanation: "\(chosen.1) is the correct orchestral answer.",
+                socraticPrompt: "Group the instrument by family (woodwind reed type, string clef, or definite vs indefinite percussion).",
+                reasoningChips: ["Check instrument family", "Check clef / reed", "Walk me through it"]
+            )
+        }
+        return ExerciseQuestion(
+            id: "g5_instrument_\(seed)",
+            section: .termsAndSigns,
+            atomID: "instrument:\(chosen.1)",
+            prompt: chosen.0,
+            stave: nil,
+            options: options,
+            correctIndex: correctIndex,
+            confusableGroupID: "orchestral_instruments",
+            isFoundationRepair: false,
             pedagogicalReason: reason,
             diagnosticsByOption: diagnostics
         )
     }
 
     // MARK: - 7. Music in Context (10 marks)
+
     private static func generateMusicInContextQuestion(
         seed: UInt64,
         rng: inout SeededRNG,
@@ -558,15 +1099,38 @@ public enum Grade5QuestionGenerator {
                 ]
             ),
             (
-                "In this Schubert-style excerpt in B♭ major, which instrument plays at the written pitch shown?",
-                "Clarinet in B♭ (sounds a major 2nd lower)",
-                ["Horn in F", "Oboe", "Bassoon"],
+                "In this excerpt written for Clarinet in B♭, what is the sounding pitch of the first written note (C5)?",
+                "B♭4 (a major 2nd lower)",
+                ["D5 (a major 2nd higher)", "C5 (concert pitch)", "A4 (a minor 3rd lower)"],
                 .treble,
                 KeySignature(tonic: .c, tonicAccidental: .natural, mode: .major, accidentalsCount: 0),
                 [
                     StaveNote(pitches: [Pitch(letter: .c, octave: 5)], duration: 1.0),
                     StaveNote(pitches: [Pitch(letter: .d, octave: 5)], duration: 1.0),
                     StaveNote(pitches: [Pitch(letter: .e, octave: 5)], duration: 2.0),
+                ]
+            ),
+            (
+                "If this three-sharp passage is in a minor key, what is the tonic?",
+                "F♯ minor",
+                ["A major", "C♯ minor", "D minor"],
+                .treble,
+                KeySignature(tonic: .f, tonicAccidental: .sharp, mode: .minor, accidentalsCount: 3),
+                [
+                    StaveNote(pitches: [Pitch(letter: .f, accidental: .sharp, octave: 4)], duration: 1.0),
+                    StaveNote(pitches: [Pitch(letter: .a, octave: 4)], duration: 1.0),
+                    StaveNote(pitches: [Pitch(letter: .c, accidental: .sharp, octave: 5)], duration: 2.0),
+                ]
+            ),
+            (
+                "In this cello excerpt written in the tenor clef, what is the name of the first note?",
+                "D4",
+                ["B4", "G3", "C4"],
+                .tenor,
+                KeySignature(tonic: .c, tonicAccidental: .natural, mode: .major, accidentalsCount: 0),
+                [
+                    StaveNote(pitches: [Pitch(letter: .d, octave: 4)], duration: 2.0),
+                    StaveNote(pitches: [Pitch(letter: .c, octave: 4)], duration: 2.0),
                 ]
             ),
         ]
@@ -579,17 +1143,17 @@ public enum Grade5QuestionGenerator {
                 section: .musicInContext,
                 expectedAnswer: chosen.1,
                 submittedAnswer: opt,
-                deterministicExplanation: "Check the key signature and harmonic motion in the score excerpt: \(chosen.1).",
-                socraticPrompt: "Look at the key signature and the final chord's root before choosing.",
-                reasoningChips: ["Check the key signature", "Inspect the final chord", "Walk me through it"],
-                highlightNoteIndex: 1
+                deterministicExplanation: "Check the clef, key signature, and harmonic motion in the score excerpt: \(chosen.1).",
+                socraticPrompt: "Look at the clef, key signature, and final notes together before choosing.",
+                reasoningChips: ["Check clef & key sig", "Inspect the melody/chords", "Walk me through it"],
+                highlightNoteIndex: 0
             )
         }
 
         return ExerciseQuestion(
             id: "g5_context_\(seed)",
             section: .musicInContext,
-            atomID: "context:excerpt_\(seed % 2)",
+            atomID: "context:excerpt_\(seed % 4)",
             prompt: chosen.0,
             stave: StaveScore(clef: chosen.3, keySignature: chosen.4, notes: chosen.5),
             options: options,

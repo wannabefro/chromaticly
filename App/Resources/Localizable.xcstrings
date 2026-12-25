@@ -1,0 +1,123 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Today" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Heute" } },
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Today" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Hoy" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Aujourd'hui" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "今日" } }
+      }
+    },
+    "Practice" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Üben" } },
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Practice" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Práctica" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Pratique" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "練習" } }
+      }
+    },
+    "Mocks" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Prüfungen" } },
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Mocks" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Simulacros" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Examens" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "模擬試験" } }
+      }
+    },
+    "Library" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Bibliothek" } },
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Library" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Biblioteca" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Bibliothèque" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ライブラリ" } }
+      }
+    },
+    "Grade 5 Readiness" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Grade 5 Bereitschaft" } },
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Grade 5 Readiness" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Preparación Grado 5" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Préparation Grade 5" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "グレード5達成度" } }
+      }
+    },
+    "Start 8-min smart review" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "8-Minuten-Wiederholung starten" } },
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Start 8-min smart review" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Iniciar repaso de 8 min" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Lancer la révision de 8 min" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "8分スマート復習を始める" } }
+      }
+    },
+    "Syllabus mastery floors" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Lehrplan-Mindestziele" } },
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Syllabus mastery floors" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Objetivos del temario" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Seuils du programme" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "シラバス到達目標" } }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Weiter" } },
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Continue" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Continuar" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Continuer" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "続ける" } }
+      }
+    },
+    "Finish session" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Sitzung beenden" } },
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Finish session" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Finalizar sesión" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Terminer la session" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "セッションを終了" } }
+      }
+    },
+    "Get Started" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Los geht's" } },
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Get Started" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Empezar" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Commencer" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "始める" } }
+      }
+    },
+    "Begin 75-mark paper" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "75-Punkte-Prüfung starten" } },
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Begin 75-mark paper" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Iniciar examen de 75 puntos" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Commencer l'épreuve (75 pts)" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "75点模擬試験を始める" } }
+      }
+    },
+    "Interactive labs" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Interaktive Labore" } },
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Interactive labs" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Laboratorios interactivos" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ateliers interactifs" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "インタラクティブ実験室" } }
+      }
+    },
+    "Restore purchases" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Käufe wiederherstellen" } },
+        "en-GB" : { "stringUnit" : { "state" : "translated", "value" : "Restore purchases" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Restaurar compras" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Restaurer les achats" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "購入を復元" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}
