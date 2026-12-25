@@ -1,0 +1,214 @@
+import Foundation
+
+public struct LessonConcept: Codable, Hashable, Sendable {
+    public let title: String
+    public let body: String
+}
+
+public struct LessonTeach: Codable, Hashable, Sendable {
+    public let objectives: [String]
+    public let concept: LessonConcept
+    public let smartTip: String
+    public let didYouKnow: String?
+}
+
+public struct Grade5Lesson: Codable, Hashable, Sendable, Identifiable {
+    public let id: String
+    public let title: String
+    public let strand: String
+    public let atoms: [String]
+    public let templates: [String]
+    public let teach: LessonTeach
+    public let unlocks: String?
+
+    public var section: Grade5Section {
+        switch strand {
+        case "scales_keys": return .keysAndScales
+        case "pitch": return .pitchAndTransposition
+        case "rhythm": return .rhythm
+        case "intervals": return .intervals
+        case "chords": return .chordsAndCadences
+        case "terms_signs": return .termsAndSigns
+        case "music_in_context": return .musicInContext
+        default: return .keysAndScales
+        }
+    }
+}
+
+public struct PrerequisiteEdge: Codable, Hashable, Sendable, Identifiable {
+    public var id: String { "\(lesson)_\(requiresStrand)_\(requiresGrade)" }
+    public let lesson: String
+    public let requiresStrand: String
+    public let requiresGrade: Int
+    public let why: String
+
+    public var requiredSection: Grade5Section {
+        switch requiresStrand {
+        case "scales_keys": return .keysAndScales
+        case "pitch": return .pitchAndTransposition
+        case "rhythm": return .rhythm
+        case "intervals": return .intervals
+        case "chords": return .chordsAndCadences
+        case "terms_signs": return .termsAndSigns
+        case "music_in_context": return .musicInContext
+        default: return .keysAndScales
+        }
+    }
+}
+
+public struct DeckTerm: Codable, Hashable, Sendable, Identifiable {
+    public var id: String { "\(grade)_\(term)" }
+    public let grade: Int
+    public let term: String
+    public let abbr: String?
+    public let meaning: String
+    public let language: String
+    public let category: String
+    public let confusableGroupIndex: Int?
+}
+
+private struct Grade5LessonsFile: Decodable {
+    let lessons: [Grade5Lesson]
+}
+
+private struct PrerequisitesFile: Decodable {
+    let edges: [PrerequisiteEdge]
+}
+
+private struct RawTermItem: Decodable {
+    let term: String?
+    let sign: String?
+    let abbr: String?
+    let meaning: String
+    let lang: String?
+    let category: String?
+}
+
+private struct RawGradeBlock: Decodable {
+    let dynamics: [RawTermItem]?
+    let tempo: [RawTermItem]?
+    let other_terms: [RawTermItem]?
+    let signs: [RawTermItem]?
+
+    func flattened(grade: Int, confusableLookup: [String: Int]) -> [DeckTerm] {
+        var result: [DeckTerm] = []
+        let groups: [(String, [RawTermItem]?)] = [
+            ("dynamics", dynamics),
+            ("tempo", tempo),
+            ("other", other_terms),
+            ("signs", signs),
+        ]
+        for (defaultCat, items) in groups {
+            guard let items else { continue }
+            for item in items {
+                let label = item.term ?? item.sign ?? ""
+                guard !label.isEmpty else { continue }
+                let slug = label
+                    .lowercased()
+                    .replacingOccurrences(of: "[^a-z0-9]+", with: "_", options: .regularExpression)
+                    .trimmingCharacters(in: CharacterSet(charactersIn: "_"))
+                let language: String = switch item.lang {
+                case "fr": "French"
+                case "de": "German"
+                default: "Italian"
+                }
+                result.append(
+                    DeckTerm(
+                        grade: grade,
+                        term: label,
+                        abbr: item.abbr,
+                        meaning: item.meaning,
+                        language: language,
+                        category: item.category ?? defaultCat,
+                        confusableGroupIndex: confusableLookup[slug]
+                    )
+                )
+            }
+        }
+        return result
+    }
+}
+
+private struct RawTermsDeckFile: Decodable {
+    let confusable_groups: [[String]]
+    let grade_1: RawGradeBlock?
+    let grade_2: RawGradeBlock?
+    let grade_3: RawGradeBlock?
+    let grade_4: RawGradeBlock?
+    let grade_5: RawGradeBlock?
+}
+
+public final class CurriculumStore: @unchecked Sendable {
+    public static let shared = CurriculumStore()
+
+    public let grade5Lessons: [Grade5Lesson]
+    public let prerequisiteEdges: [PrerequisiteEdge]
+    public let allTerms: [DeckTerm]
+    public let confusableGroups: [[String]]
+
+    public var totalGrade5Atoms: Int {
+        Set(grade5Lessons.flatMap(\.atoms)).count
+    }
+
+    public init() {
+        if let url = Bundle.module.url(forResource: "grade5-lessons", withExtension: "json"),
+           let data = try? Data(contentsOf: url),
+           let parsed = try? JSONDecoder().decode(Grade5LessonsFile.self, from: data) {
+            self.grade5Lessons = parsed.lessons
+        } else {
+            self.grade5Lessons = []
+        }
+
+        if let url = Bundle.module.url(forResource: "prerequisites", withExtension: "json"),
+           let data = try? Data(contentsOf: url),
+           let parsed = try? JSONDecoder().decode(PrerequisitesFile.self, from: data) {
+            self.prerequisiteEdges = parsed.edges
+        } else {
+            self.prerequisiteEdges = []
+        }
+
+        if let url = Bundle.module.url(forResource: "terms-signs-deck", withExtension: "json"),
+           let data = try? Data(contentsOf: url),
+           let parsed = try? JSONDecoder().decode(RawTermsDeckFile.self, from: data) {
+            self.confusableGroups = parsed.confusable_groups
+            var lookup: [String: Int] = [:]
+            for (idx, group) in parsed.confusable_groups.enumerated() {
+                for slug in group {
+                    lookup[slug] = idx
+                }
+            }
+            var terms: [DeckTerm] = []
+            if let g1 = parsed.grade_1 { terms.append(contentsOf: g1.flattened(grade: 1, confusableLookup: lookup)) }
+            if let g2 = parsed.grade_2 { terms.append(contentsOf: g2.flattened(grade: 2, confusableLookup: lookup)) }
+            if let g3 = parsed.grade_3 { terms.append(contentsOf: g3.flattened(grade: 3, confusableLookup: lookup)) }
+            if let g4 = parsed.grade_4 { terms.append(contentsOf: g4.flattened(grade: 4, confusableLookup: lookup)) }
+            if let g5 = parsed.grade_5 { terms.append(contentsOf: g5.flattened(grade: 5, confusableLookup: lookup)) }
+            self.allTerms = terms
+        } else {
+            self.confusableGroups = []
+            self.allTerms = []
+        }
+    }
+
+    public func lessons(for section: Grade5Section) -> [Grade5Lesson] {
+        grade5Lessons.filter { $0.section == section }
+    }
+
+    public func lesson(containingAtom atomID: String) -> Grade5Lesson? {
+        grade5Lessons.first { $0.atoms.contains(atomID) }
+    }
+
+    public func prerequisites(forLessonID lessonID: String) -> [PrerequisiteEdge] {
+        prerequisiteEdges.filter { $0.lesson == lessonID }
+    }
+
+    public func prerequisites(forAtomID atomID: String) -> [PrerequisiteEdge] {
+        guard let lesson = lesson(containingAtom: atomID) else { return [] }
+        return prerequisites(forLessonID: lesson.id)
+    }
+
+    public func atomCount(for section: Grade5Section) -> Int {
+        let count = Set(lessons(for: section).flatMap(\.atoms)).count
+        return max(4, count)
+    }
+}

@@ -46,6 +46,26 @@ public struct SectionReadiness: Codable, Sendable, Identifiable {
     public var fractionText: String { "\(projectedMarks) / \(maxMarks)" }
 }
 
+public struct ReviewTarget: Codable, Hashable, Sendable, Identifiable {
+    public var id: String { "\(section.rawValue)_\(atomID ?? "gen")_\(isFoundationRepair)_\(reason ?? "")" }
+    public let section: Grade5Section
+    public let atomID: String?
+    public let isFoundationRepair: Bool
+    public let reason: String?
+
+    public init(
+        section: Grade5Section,
+        atomID: String? = nil,
+        isFoundationRepair: Bool = false,
+        reason: String? = nil
+    ) {
+        self.section = section
+        self.atomID = atomID
+        self.isFoundationRepair = isFoundationRepair
+        self.reason = reason
+    }
+}
+
 public struct Grade5ReadinessSummary: Codable, Sendable {
     public let projectedTotal: Int
     public let maxTotal: Int
@@ -99,7 +119,8 @@ public final class StudyScheduler: @unchecked Sendable {
         return updated
     }
 
-    /// Computes projected /75 readiness and per-section floors from current study card states.
+    /// Computes projected /75 readiness and per-section floors from current study card states,
+    /// weighting both syllabus atom coverage and memory strength rather than inflating from 1 lucky answer.
     public static func computeReadiness(from states: [StudyCardState]) -> Grade5ReadinessSummary {
         var sectionResults: [SectionReadiness] = []
         var total = 0
@@ -110,8 +131,14 @@ public final class StudyScheduler: @unchecked Sendable {
             if sectionCards.isEmpty {
                 projected = 0
             } else {
-                let avgAccuracy = sectionCards.map(\.accuracy).reduce(0, +) / Double(sectionCards.count)
-                projected = min(section.maxMarks, max(0, Int((avgAccuracy * Double(section.maxMarks)).rounded())))
+                let targetAtoms = Double(min(8, CurriculumStore.shared.atomCount(for: section)))
+                let coverage = min(1.0, Double(sectionCards.count) / max(1.0, targetAtoms))
+                let avgStrength = sectionCards.map { cardState -> Double in
+                    let base = cardState.accuracy
+                    // First-attempt single-rep mastery is discounted slightly until verified across spaced reps.
+                    return cardState.card.reps >= 2 ? base : base * 0.85
+                }.reduce(0, +) / Double(sectionCards.count)
+                projected = min(section.maxMarks, max(0, Int((coverage * avgStrength * Double(section.maxMarks)).rounded())))
             }
             total += projected
             sectionResults.append(
@@ -147,34 +174,70 @@ public final class StudyScheduler: @unchecked Sendable {
         )
     }
 
-    /// Builds an interleaved 8-minute smart review queue prioritising due FSRS cards and weak/confusable sections.
-    public static func nextSmartReviewQueue(
+    /// Builds an interleaved SOTA review plan with automatic Grade 1–4 Foundation Repair
+    /// (from `prerequisites.json`) and contrastive confusable-group pairing.
+    public static func nextSmartReviewPlan(
         from states: [StudyCardState],
         count: Int = 8,
         now: Date = Date()
-    ) -> [Grade5Section] {
-        let dueCards = states.filter { $0.card.due <= now }
-        var queue: [Grade5Section] = []
+    ) -> [ReviewTarget] {
+        var plan: [ReviewTarget] = []
 
-        let sortedDue = dueCards.sorted { $0.card.due < $1.card.due }
-        for card in sortedDue where queue.count < count {
-            // Interleave: avoid repeating the exact same section back-to-back when alternatives exist.
-            if queue.last != card.section || sortedDue.allSatisfy({ $0.section == card.section }) {
-                queue.append(card.section)
+        // 1. Inject Foundation Repair for struggling atoms that lean on Grade 1–4 prerequisites.
+        let struggling = states.filter { $0.card.lapses > 0 || ($0.attempts > 0 && $0.accuracy < 0.65) }
+        for card in struggling where plan.count < count {
+            let prereqs = CurriculumStore.shared.prerequisites(forAtomID: card.atomID)
+            for edge in prereqs where plan.count < count {
+                plan.append(
+                    ReviewTarget(
+                        section: edge.requiredSection,
+                        atomID: nil,
+                        isFoundationRepair: true,
+                        reason: "Foundation Repair (Grade \(edge.requiresGrade)): \(edge.why)"
+                    )
+                )
+            }
+            if let groupID = card.confusableGroupID, plan.count < count {
+                plan.append(
+                    ReviewTarget(
+                        section: card.section,
+                        atomID: card.atomID,
+                        isFoundationRepair: false,
+                        reason: "Contrastive pair: \(groupID.replacingOccurrences(of: "_", with: " "))"
+                    )
+                )
             }
         }
 
+        // 2. Interleaved due FSRS cards.
+        let dueCards = states.filter { $0.card.due <= now }.sorted { $0.card.due < $1.card.due }
+        for card in dueCards where plan.count < count {
+            if plan.last?.section != card.section || dueCards.allSatisfy({ $0.section == card.section }) {
+                plan.append(ReviewTarget(section: card.section, atomID: card.atomID))
+            }
+        }
+
+        // 3. Fill remaining slots from weakest sections, interleaved.
         let readiness = computeReadiness(from: states)
         let weakestFirst = readiness.sections
             .sorted { (Double($0.projectedMarks) / Double($0.maxMarks)) < (Double($1.projectedMarks) / Double($1.maxMarks)) }
             .map(\.section)
 
         var idx = 0
-        while queue.count < count {
+        while plan.count < count {
             let candidate = weakestFirst[idx % weakestFirst.count]
-            queue.append(candidate)
+            plan.append(ReviewTarget(section: candidate))
             idx += 1
         }
-        return queue
+        return plan
+    }
+
+    /// Convenience wrapper returning ordered sections for smart review.
+    public static func nextSmartReviewQueue(
+        from states: [StudyCardState],
+        count: Int = 8,
+        now: Date = Date()
+    ) -> [Grade5Section] {
+        nextSmartReviewPlan(from: states, count: count, now: now).map(\.section)
     }
 }

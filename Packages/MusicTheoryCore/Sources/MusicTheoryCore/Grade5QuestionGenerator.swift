@@ -36,36 +36,54 @@ public enum Grade5QuestionGenerator {
     public static func generate(
         section: Grade5Section,
         seed: UInt64,
-        includeFoundationRepair: Bool = false
+        includeFoundationRepair: Bool = false,
+        pedagogicalReason: String? = nil
     ) -> ExerciseQuestion {
         var rng = SeededRNG(seed: seed)
         switch section {
         case .keysAndScales:
-            return generateKeySignatureQuestion(seed: seed, rng: &rng, foundation: includeFoundationRepair)
+            return generateKeySignatureQuestion(seed: seed, rng: &rng, foundation: includeFoundationRepair, reason: pedagogicalReason)
         case .pitchAndTransposition:
-            if seed % 2 == 0 {
-                return generateTenorClefNoteQuestion(seed: seed, rng: &rng, foundation: includeFoundationRepair)
+            if includeFoundationRepair || seed % 2 == 0 {
+                return generateTenorClefNoteQuestion(seed: seed, rng: &rng, foundation: includeFoundationRepair, reason: pedagogicalReason)
             } else {
-                return generateTransposingInstrumentQuestion(seed: seed, rng: &rng)
+                return generateTransposingInstrumentQuestion(seed: seed, rng: &rng, reason: pedagogicalReason)
             }
         case .rhythm:
-            return generateIrregularMetreQuestion(seed: seed, rng: &rng)
+            return generateIrregularMetreQuestion(seed: seed, rng: &rng, reason: pedagogicalReason)
         case .intervals:
-            return generateIntervalQuestion(seed: seed, rng: &rng)
+            return generateIntervalQuestion(seed: seed, rng: &rng, foundation: includeFoundationRepair, reason: pedagogicalReason)
         case .chordsAndCadences:
-            return generateChordInversionQuestion(seed: seed, rng: &rng)
+            return generateChordInversionQuestion(seed: seed, rng: &rng, reason: pedagogicalReason)
         case .termsAndSigns:
-            return generateTermsQuestion(seed: seed, rng: &rng)
+            return generateTermsQuestion(seed: seed, rng: &rng, foundation: includeFoundationRepair, reason: pedagogicalReason)
         case .musicInContext:
-            return generateMusicInContextQuestion(seed: seed, rng: &rng)
+            return generateMusicInContextQuestion(seed: seed, rng: &rng, reason: pedagogicalReason)
         }
+    }
+
+    /// Generates a targeted question for a specific curriculum atom ID (e.g. from `grade5-lessons.json`).
+    public static func generate(
+        forAtomID atomID: String,
+        seed: UInt64,
+        isFoundationRepair: Bool = false,
+        pedagogicalReason: String? = nil
+    ) -> ExerciseQuestion {
+        let section = CurriculumStore.shared.lesson(containingAtom: atomID)?.section ?? .keysAndScales
+        return generate(
+            section: section,
+            seed: seed,
+            includeFoundationRepair: isFoundationRepair,
+            pedagogicalReason: pedagogicalReason
+        )
     }
 
     // MARK: - 1. Keys & Scales (15 marks)
     private static func generateKeySignatureQuestion(
         seed: UInt64,
         rng: inout SeededRNG,
-        foundation: Bool
+        foundation: Bool,
+        reason: String?
     ) -> ExerciseQuestion {
         let pool = foundation
             ? KeySignature.allGrade5Keys.filter { abs($0.accidentalsCount) <= 3 }
@@ -117,6 +135,7 @@ public enum Grade5QuestionGenerator {
             correctIndex: correctIndex,
             confusableGroupID: "relative_major_minor",
             isFoundationRepair: foundation,
+            pedagogicalReason: reason,
             diagnosticsByOption: diagnostics
         )
     }
@@ -125,7 +144,8 @@ public enum Grade5QuestionGenerator {
     private static func generateTenorClefNoteQuestion(
         seed: UInt64,
         rng: inout SeededRNG,
-        foundation: Bool
+        foundation: Bool,
+        reason: String?
     ) -> ExerciseQuestion {
         let clef: Clef = foundation ? rng.pick([.treble, .bass, .alto]) : .tenor
         let noteOptions: [Pitch] = [
@@ -154,7 +174,15 @@ public enum Grade5QuestionGenerator {
             distractors.append(rng.pick(otherLetters.filter { !distractors.contains($0) }))
         }
 
-        let (options, correctIndex) = shuffleOptions(correct: target.pitchClassName, distractors: distractors, rng: &rng)
+        let useProduction = !foundation && (seed % 3 == 1)
+        let options: [String]
+        let correctIndex: Int
+        if useProduction {
+            options = NoteLetter.allCases.map(\.rawValue)
+            correctIndex = options.firstIndex(of: target.pitchClassName) ?? 0
+        } else {
+            (options, correctIndex) = shuffleOptions(correct: target.pitchClassName, distractors: distractors, rng: &rng)
+        }
         var diagnostics: [Int: DiagnosticPayload] = [:]
         for (i, opt) in options.enumerated() where i != correctIndex {
             diagnostics[i] = DiagnosticPayload(
@@ -177,15 +205,18 @@ public enum Grade5QuestionGenerator {
             stave: StaveScore(clef: clef, notes: [StaveNote(pitches: [target], duration: 4.0)]),
             options: options,
             correctIndex: correctIndex,
+            interactionMode: useProduction ? .noteLetterProduction : .multipleChoice,
             confusableGroupID: "alto_vs_tenor_clef",
             isFoundationRepair: foundation,
+            pedagogicalReason: reason,
             diagnosticsByOption: diagnostics
         )
     }
 
     private static func generateTransposingInstrumentQuestion(
         seed: UInt64,
-        rng: inout SeededRNG
+        rng: inout SeededRNG,
+        reason: String?
     ) -> ExerciseQuestion {
         let instrument = rng.pick(TheoryCalculator.TransposingInstrument.allCases)
         let concertNotes: [Pitch] = [
@@ -232,6 +263,7 @@ public enum Grade5QuestionGenerator {
             correctIndex: correctIndex,
             confusableGroupID: "transposing_instruments_bb_a_f",
             isFoundationRepair: false,
+            pedagogicalReason: reason,
             diagnosticsByOption: diagnostics
         )
     }
@@ -239,7 +271,8 @@ public enum Grade5QuestionGenerator {
     // MARK: - 3. Rhythm (10 marks)
     private static func generateIrregularMetreQuestion(
         seed: UInt64,
-        rng: inout SeededRNG
+        rng: inout SeededRNG,
+        reason: String?
     ) -> ExerciseQuestion {
         let cases: [(TimeSignature, String, [String])] = [
             (TimeSignature(5, 4), "Irregular quintuple", ["Simple duple", "Compound duple", "Irregular septuple"]),
@@ -279,6 +312,7 @@ public enum Grade5QuestionGenerator {
             correctIndex: correctIndex,
             confusableGroupID: "simple_compound_irregular",
             isFoundationRepair: false,
+            pedagogicalReason: reason,
             diagnosticsByOption: diagnostics
         )
     }
@@ -286,7 +320,9 @@ public enum Grade5QuestionGenerator {
     // MARK: - 4. Intervals (10 marks)
     private static func generateIntervalQuestion(
         seed: UInt64,
-        rng: inout SeededRNG
+        rng: inout SeededRNG,
+        foundation: Bool,
+        reason: String?
     ) -> ExerciseQuestion {
         let keySig = KeySignature(tonic: .f, tonicAccidental: .natural, mode: .major, accidentalsCount: -1)
         let pairs: [(Pitch, Pitch, String, [String])] = [
@@ -360,7 +396,8 @@ public enum Grade5QuestionGenerator {
             options: options,
             correctIndex: correctIndex,
             confusableGroupID: "compound_intervals",
-            isFoundationRepair: false,
+            isFoundationRepair: foundation,
+            pedagogicalReason: reason,
             diagnosticsByOption: diagnostics
         )
     }
@@ -368,7 +405,8 @@ public enum Grade5QuestionGenerator {
     // MARK: - 5. Chords & Cadences (10 marks)
     private static func generateChordInversionQuestion(
         seed: UInt64,
-        rng: inout SeededRNG
+        rng: inout SeededRNG,
+        reason: String?
     ) -> ExerciseQuestion {
         let cases: [(String, [Pitch], String, [String])] = [
             ("C major", [Pitch(letter: .e, octave: 4), Pitch(letter: .g, octave: 4), Pitch(letter: .c, octave: 5)], "Ib", ["Ia", "Ic", "Vb"]),
@@ -403,6 +441,7 @@ public enum Grade5QuestionGenerator {
             correctIndex: correctIndex,
             confusableGroupID: "chord_inversions_abc",
             isFoundationRepair: false,
+            pedagogicalReason: reason,
             diagnosticsByOption: diagnostics
         )
     }
@@ -410,8 +449,57 @@ public enum Grade5QuestionGenerator {
     // MARK: - 6. Terms & Signs (10 marks)
     private static func generateTermsQuestion(
         seed: UInt64,
-        rng: inout SeededRNG
+        rng: inout SeededRNG,
+        foundation: Bool,
+        reason: String?
     ) -> ExerciseQuestion {
+        let allTerms = CurriculumStore.shared.allTerms
+        if !allTerms.isEmpty {
+            let pool = foundation
+                ? allTerms.filter { $0.grade <= 4 }
+                : (allTerms.filter { $0.grade == 5 }.isEmpty ? allTerms : allTerms.filter { $0.grade == 5 })
+            let target = rng.pick(pool)
+            let distractorPool = allTerms.filter { candidate in
+                candidate.meaning.lowercased() != target.meaning.lowercased()
+                    && (target.confusableGroupIndex == nil || candidate.confusableGroupIndex != target.confusableGroupIndex)
+            }
+            var distractors: [String] = []
+            var guardCount = 0
+            while distractors.count < 3 && guardCount < 40 && !distractorPool.isEmpty {
+                guardCount += 1
+                let cand = rng.pick(distractorPool).meaning
+                if !distractors.contains(cand) {
+                    distractors.append(cand)
+                }
+            }
+            let (options, correctIndex) = shuffleOptions(correct: target.meaning, distractors: distractors, rng: &rng)
+            var diagnostics: [Int: DiagnosticPayload] = [:]
+            for (i, opt) in options.enumerated() where i != correctIndex {
+                diagnostics[i] = DiagnosticPayload(
+                    errorCategory: .termConfusion,
+                    section: .termsAndSigns,
+                    expectedAnswer: target.meaning,
+                    submittedAnswer: opt,
+                    deterministicExplanation: "\"\(target.term)\" (\(target.language), Grade \(target.grade)) means \"\(target.meaning)\".",
+                    socraticPrompt: "Think about \(target.language) expression and tempo roots—does \"\(target.term)\" describe speed, dynamics, or character?",
+                    reasoningChips: ["Speed vs mood", "Language clue", "Walk me through it"]
+                )
+            }
+            return ExerciseQuestion(
+                id: "g5_terms_\(seed)",
+                section: .termsAndSigns,
+                atomID: "term:\(target.term)",
+                prompt: "What does the musical term \"\(target.term)\" mean?",
+                stave: nil,
+                options: options,
+                correctIndex: correctIndex,
+                confusableGroupID: target.confusableGroupIndex.map { "terms_group_\($0)" },
+                isFoundationRepair: foundation,
+                pedagogicalReason: reason,
+                diagnosticsByOption: diagnostics
+            )
+        }
+
         let bank: [(String, String, [String])] = [
             ("morendo", "dying", ["broadly", "reinforcing, with more emphasis", "at choice, freely"]),
             ("langsam", "slow", ["lively", "fast", "at a moderate speed"]),
@@ -445,7 +533,8 @@ public enum Grade5QuestionGenerator {
             options: options,
             correctIndex: correctIndex,
             confusableGroupID: "grade5_terms_de_it",
-            isFoundationRepair: false,
+            isFoundationRepair: foundation,
+            pedagogicalReason: reason,
             diagnosticsByOption: diagnostics
         )
     }
@@ -453,7 +542,8 @@ public enum Grade5QuestionGenerator {
     // MARK: - 7. Music in Context (10 marks)
     private static func generateMusicInContextQuestion(
         seed: UInt64,
-        rng: inout SeededRNG
+        rng: inout SeededRNG,
+        reason: String?
     ) -> ExerciseQuestion {
         let questions: [(String, String, [String], Clef, KeySignature, [StaveNote])] = [
             (
@@ -506,6 +596,7 @@ public enum Grade5QuestionGenerator {
             correctIndex: correctIndex,
             confusableGroupID: nil,
             isFoundationRepair: false,
+            pedagogicalReason: reason,
             diagnosticsByOption: diagnostics
         )
     }

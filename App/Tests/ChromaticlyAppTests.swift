@@ -15,6 +15,7 @@ struct ChromaticlyAppTests {
 
         let q = Grade5QuestionGenerator.generate(section: .keysAndScales, seed: 1)
         state.recordAnswer(question: q, wasCorrect: true)
-        #expect(state.readiness.projectedTotal == 15)
+        #expect(state.readiness.projectedTotal > 0)
+        #expect(state.readiness.projectedTotal < 5)
     }
 }

@@ -21,7 +21,10 @@ public struct PracticeView: View {
                         .foregroundStyle(ChromaticlyColor.inkPrimary)
 
                     DuoAdaptiveSplitView {
-                        tactileLabsSection
+                        VStack(spacing: ChromaticlySpacing.sectionGap) {
+                            tactileLabsSection
+                            grade5LessonsSection
+                        }
                     } secondary: {
                         sectionDrillsList
                     }
@@ -79,6 +82,49 @@ public struct PracticeView: View {
                         icon: "metronome"
                     ) {
                         showMeterPad = true
+                    }
+                }
+            }
+        }
+    }
+
+    private var grade5LessonsSection: some View {
+        let lessons = CurriculumStore.shared.grade5Lessons
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("Grade 5 curriculum (\(lessons.count) lessons)")
+                .font(.headline)
+                .foregroundStyle(ChromaticlyColor.inkPrimary)
+
+            AlabasterCard {
+                VStack(spacing: 12) {
+                    ForEach(Array(lessons.enumerated()), id: \.element.id) { idx, lesson in
+                        if idx > 0 { Divider() }
+                        let prereqs = CurriculumStore.shared.prerequisites(forLessonID: lesson.id)
+                        Button {
+                            drillRequest = DrillRequest(section: lesson.section, title: lesson.title)
+                        } label: {
+                            HStack(alignment: .top, spacing: 10) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(lesson.title)
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(ChromaticlyColor.inkPrimary)
+                                    Text("\(lesson.section.title) · \(lesson.atoms.count) atoms")
+                                        .font(.caption)
+                                        .foregroundStyle(ChromaticlyColor.inkSecondary)
+                                    if let firstPrereq = prereqs.first {
+                                        Text("Leans on Grade \(firstPrereq.requiresGrade): \(firstPrereq.why)")
+                                            .font(.caption2.weight(.medium))
+                                            .foregroundStyle(ChromaticlyColor.amberAttention)
+                                    }
+                                }
+                                Spacer()
+                                Image(systemName: "play.circle.fill")
+                                    .font(.title3)
+                                    .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
             }

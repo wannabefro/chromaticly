@@ -6,19 +6,6 @@ public struct LibraryView: View {
     @State private var searchText = ""
     @State private var showPaywall = false
 
-    private let terms: [(String, String, String)] = [
-        ("morendo", "dying", "Italian"),
-        ("smorzando", "muffling, damping the tone", "Italian"),
-        ("rinforzando", "reinforcing, with more emphasis", "Italian"),
-        ("attacca", "go straight on to the next section", "Italian"),
-        ("langsam", "slow", "German"),
-        ("lebhaft", "lively", "German"),
-        ("mässig", "at a moderate speed", "German"),
-        ("schnell", "fast", "German"),
-        ("ruhig", "peaceful", "German"),
-        ("a niente", "to nothing", "Italian"),
-    ]
-
     public init() {}
 
     public var body: some View {
@@ -54,18 +41,23 @@ public struct LibraryView: View {
                     }
                 }
 
-                Section("Grade 5 Terms & Signs") {
-                    ForEach(filteredTerms, id: \.0) { term, meaning, lang in
+                Section("ABRSM Grades 1–5 Terms & Signs (\(filteredTerms.count))") {
+                    ForEach(filteredTerms) { item in
                         VStack(alignment: .leading, spacing: 2) {
                             HStack {
-                                Text(term)
+                                Text(item.term)
                                     .font(.headline)
+                                if let abbr = item.abbr, !abbr.isEmpty {
+                                    Text("(\(abbr))")
+                                        .font(.caption.italic())
+                                        .foregroundStyle(ChromaticlyColor.inkSecondary)
+                                }
                                 Spacer()
-                                Text(lang)
+                                Text("G\(item.grade) · \(item.language)")
                                     .font(.caption)
                                     .foregroundStyle(ChromaticlyColor.inkSecondary)
                             }
-                            Text(meaning)
+                            Text(item.meaning)
                                 .font(.subheadline)
                                 .foregroundStyle(ChromaticlyColor.inkSecondary)
                         }
@@ -91,9 +83,14 @@ public struct LibraryView: View {
         }
     }
 
-    private var filteredTerms: [(String, String, String)] {
-        guard !searchText.isEmpty else { return terms }
+    private var filteredTerms: [DeckTerm] {
+        let all = CurriculumStore.shared.allTerms
+        guard !searchText.isEmpty else { return all }
         let q = searchText.lowercased()
-        return terms.filter { $0.0.lowercased().contains(q) || $0.1.lowercased().contains(q) }
+        return all.filter {
+            $0.term.lowercased().contains(q)
+                || $0.meaning.lowercased().contains(q)
+                || $0.language.lowercased().contains(q)
+        }
     }
 }

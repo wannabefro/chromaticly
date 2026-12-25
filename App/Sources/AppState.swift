@@ -97,6 +97,14 @@ public final class AppState {
         StudyScheduler.nextSmartReviewQueue(from: cardStates, count: count)
     }
 
+    public func smartReviewPlan(count: Int = 8) -> [ReviewTarget] {
+        StudyScheduler.nextSmartReviewPlan(from: cardStates, count: count)
+    }
+
+    public func hasSeenAtom(_ atomID: String) -> Bool {
+        cardStates.contains { $0.atomID == atomID && $0.attempts > 0 }
+    }
+
     private func persistCards() {
         if let data = try? JSONEncoder().encode(cardStates) {
             UserDefaults.standard.set(data, forKey: "chromaticly.cardStates")

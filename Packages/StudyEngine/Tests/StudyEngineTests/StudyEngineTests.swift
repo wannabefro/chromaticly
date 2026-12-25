@@ -1,4 +1,5 @@
 import Foundation
+import FSRS
 import Testing
 @testable import StudyEngine
 @testable import MusicTheoryCore
@@ -14,22 +15,51 @@ struct StudyEngineTests {
         #expect(StudyScheduler.targetRetention(daysUntilExam: 3) == 0.93)
     }
 
-    @Test("Readiness summary computes exact /75 score and next band gap")
+    @Test("Readiness summary weights syllabus coverage + memory strength instead of inflating 1/1")
     func readinessCalculation() {
-        let states = Grade5Section.dashboardOrder.map { section in
-            StudyCardState(
-                id: section.rawValue,
-                section: section,
-                atomID: "seed",
-                attempts: 10,
-                correctCount: section == .keysAndScales ? 9 : 9 // 14/15 + 6*9/10 = 68 -> Distinction
-            )
+        let singleCard = [
+            StudyCardState(id: "k1", section: .keysAndScales, atomID: "key_sig:F#_major", attempts: 1, correctCount: 1)
+        ]
+        let singleSummary = StudyScheduler.computeReadiness(from: singleCard)
+        #expect(singleSummary.projectedTotal > 0)
+        #expect(singleSummary.projectedTotal < 5)
+
+        var fullStates: [StudyCardState] = []
+        for section in Grade5Section.dashboardOrder {
+            let target = min(8, CurriculumStore.shared.atomCount(for: section))
+            for i in 0..<target {
+                var card = Card()
+                card.reps = 2
+                fullStates.append(
+                    StudyCardState(
+                        id: "\(section.rawValue)_\(i)",
+                        section: section,
+                        atomID: "atom_\(i)",
+                        card: card,
+                        attempts: 10,
+                        correctCount: 9
+                    )
+                )
+            }
         }
-        let summary = StudyScheduler.computeReadiness(from: states)
-        #expect(summary.maxTotal == 75)
-        #expect(summary.projectedTotal == 68)
-        #expect(summary.band == .distinction)
-        #expect(summary.marksToNextBand == 0)
+        let fullSummary = StudyScheduler.computeReadiness(from: fullStates)
+        #expect(fullSummary.maxTotal == 75)
+        #expect(fullSummary.projectedTotal == 68)
+        #expect(fullSummary.band == .distinction)
+        #expect(fullSummary.marksToNextBand == 0)
+    }
+
+    @Test("Smart review plan injects Foundation Repair from prerequisites.json on struggling atoms")
+    func foundationRepairInjection() {
+        let atom = CurriculumStore.shared.grade5Lessons.first(where: { $0.id == "transposing-instruments-5" })?.atoms.first
+            ?? "transposing:Clarinet in Bb"
+        var card = Card()
+        card.lapses = 1
+        let struggling = [
+            StudyCardState(id: "s1", section: .pitchAndTransposition, atomID: atom, card: card, attempts: 2, correctCount: 0)
+        ]
+        let plan = StudyScheduler.nextSmartReviewPlan(from: struggling, count: 6)
+        #expect(plan.contains(where: { $0.isFoundationRepair }))
     }
 
     @Test("FSRS-6 review schedules future due date on correct answer")

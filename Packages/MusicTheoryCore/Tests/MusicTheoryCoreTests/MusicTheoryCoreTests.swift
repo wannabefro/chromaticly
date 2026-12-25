@@ -50,4 +50,14 @@ struct MusicTheoryCoreTests {
         #expect(ExamBand.forScore(64) == .merit)
         #expect(ExamBand.forScore(65) == .distinction)
     }
+
+    @Test("CurriculumStore loads 25 Grade 5 lessons, prerequisites, and full Grades 1-5 terms deck")
+    func curriculumStoreDecoding() {
+        let store = CurriculumStore.shared
+        #expect(store.grade5Lessons.count == 25)
+        #expect(store.totalGrade5Atoms >= 100)
+        #expect(store.prerequisiteEdges.count == 3)
+        #expect(store.confusableGroups.count == 13)
+        #expect(store.allTerms.count >= 100)
+    }
 }

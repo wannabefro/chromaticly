@@ -2,9 +2,11 @@ import AudioKitEngine
 import CoachingEngine
 import MusicTheoryCore
 import NotationKit
+import StudyEngine
 import SwiftUI
 
 /// Screen 2: Active Drill & Micro-Socratic Error Recovery (Apple Intelligence + Deterministic Fallback)
+/// Includes Worked-Example "Teach" cards for unseen atoms, Foundation Repair badges, and Generative Note Production.
 public struct ActiveDrillView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppState.self) private var appState
@@ -18,15 +20,39 @@ public struct ActiveDrillView: View {
     @State private var chipFollowUpText: String?
     @State private var scoreCount = 0
     @State private var isFinished = false
+    @State private var showTeachCard = false
 
     private let coachingEngine = CoachingEngine()
 
     public init(title: String, sections: [Grade5Section], seedOffset: UInt64 = 100) {
         self.title = title
+        let base = UInt64(Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 1000))
         self.questions = sections.enumerated().map { idx, section in
             Grade5QuestionGenerator.generate(
                 section: section,
-                seed: seedOffset + UInt64(idx) * 17 + UInt64(Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 1000))
+                seed: seedOffset + UInt64(idx) * 17 + base
+            )
+        }
+    }
+
+    public init(title: String, plan: [ReviewTarget], seedOffset: UInt64 = 200) {
+        self.title = title
+        let base = UInt64(Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 1000))
+        self.questions = plan.enumerated().map { idx, target in
+            let seed = seedOffset + UInt64(idx) * 17 + base
+            if let atomID = target.atomID {
+                return Grade5QuestionGenerator.generate(
+                    forAtomID: atomID,
+                    seed: seed,
+                    isFoundationRepair: target.isFoundationRepair,
+                    pedagogicalReason: target.reason
+                )
+            }
+            return Grade5QuestionGenerator.generate(
+                section: target.section,
+                seed: seed,
+                includeFoundationRepair: target.isFoundationRepair,
+                pedagogicalReason: target.reason
             )
         }
     }
@@ -51,10 +77,38 @@ public struct ActiveDrillView: View {
                 topProgressHeader(for: question)
 
                 DuoAdaptiveSplitView {
-                    notationAndPromptCard(for: question)
+                    VStack(spacing: ChromaticlySpacing.sectionGap) {
+                        if let reason = question.pedagogicalReason {
+                            HStack(spacing: 6) {
+                                Image(systemName: question.isFoundationRepair ? "wrench.and.screwdriver.fill" : "arrow.triangle.2.circlepath")
+                                    .font(.caption)
+                                Text(reason)
+                                    .font(.caption.weight(.semibold))
+                            }
+                            .foregroundStyle(question.isFoundationRepair ? ChromaticlyColor.amberAttention : ChromaticlyColor.cobaltAccent)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(
+                                (question.isFoundationRepair ? ChromaticlyColor.amberAttention : ChromaticlyColor.cobaltAccent).opacity(0.10),
+                                in: Capsule()
+                            )
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+
+                        if let lesson = CurriculumStore.shared.lesson(containingAtom: question.atomID),
+                           !appState.hasSeenAtom(question.atomID) {
+                            workedExampleBanner(lesson)
+                        }
+
+                        notationAndPromptCard(for: question)
+                    }
                 } secondary: {
                     VStack(spacing: ChromaticlySpacing.sectionGap) {
-                        optionsGrid(for: question)
+                        if question.interactionMode == .noteLetterProduction {
+                            noteLetterProductionStrip(for: question)
+                        } else {
+                            optionsGrid(for: question)
+                        }
                         if let coaching, let sel = selectedIndex, sel != question.correctIndex {
                             socraticCard(coaching, question: question, selectedIdx: sel)
                         }
@@ -144,6 +198,81 @@ public struct ActiveDrillView: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(audiationLocked)
+                }
+            }
+        }
+    }
+
+    private func workedExampleBanner(_ lesson: Grade5Lesson) -> some View {
+        AlabasterCard {
+            VStack(alignment: .leading, spacing: 8) {
+                Button {
+                    withAnimation(.snappy) {
+                        showTeachCard.toggle()
+                    }
+                } label: {
+                    HStack {
+                        Label("Worked example · \(lesson.title)", systemImage: "lightbulb.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                        Spacer()
+                        Image(systemName: showTeachCard ? "chevron.up" : "chevron.down")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(ChromaticlyColor.inkSecondary)
+                    }
+                }
+                .buttonStyle(.plain)
+
+                if showTeachCard {
+                    Text(lesson.teach.concept.body)
+                        .font(.caption)
+                        .foregroundStyle(ChromaticlyColor.inkPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("Tip: \(lesson.teach.smartTip)")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                }
+            }
+        }
+    }
+
+    private func noteLetterProductionStrip(for question: ExerciseQuestion) -> some View {
+        AlabasterCard {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Produce the note name")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(ChromaticlyColor.inkSecondary)
+                HStack(spacing: 6) {
+                    ForEach(Array(question.options.enumerated()), id: \.offset) { idx, letter in
+                        let isSelected = selectedIndex == idx
+                        let isCorrect = idx == question.correctIndex
+                        let isRevealed = selectedIndex != nil
+
+                        let bg: Color = if isRevealed && isCorrect {
+                            ChromaticlyColor.sageMastery
+                        } else if isRevealed && isSelected && !isCorrect {
+                            ChromaticlyColor.coralError
+                        } else {
+                            ChromaticlyColor.alabasterCanvas
+                        }
+                        let fg: Color = (isRevealed && (isCorrect || isSelected)) ? .white : ChromaticlyColor.inkPrimary
+
+                        Button {
+                            submitAnswer(idx, for: question)
+                        } label: {
+                            Text(letter)
+                                .font(.headline.bold())
+                                .foregroundStyle(fg)
+                                .frame(maxWidth: .infinity, minHeight: 58)
+                                .background(bg, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .strokeBorder(ChromaticlyColor.hairline, lineWidth: 1)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(selectedIndex != nil)
+                    }
                 }
             }
         }
@@ -295,6 +424,7 @@ public struct ActiveDrillView: View {
         selectedIndex = nil
         coaching = nil
         chipFollowUpText = nil
+        showTeachCard = false
         if currentIndex + 1 < questions.count {
             currentIndex += 1
         } else {

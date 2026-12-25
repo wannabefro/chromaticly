@@ -9,7 +9,7 @@ import SwiftUI
 /// the left pane and the 7 Syllabus Mastery Floors sit cleanly on the right pane across the hinge.
 public struct TodayView: View {
     @Environment(AppState.self) private var appState
-    @State private var activeDrillSections: [Grade5Section]?
+    @State private var activeReviewPlan: [ReviewTarget]?
 
     public init() {}
 
@@ -30,13 +30,13 @@ public struct TodayView: View {
             }
             .background(ChromaticlyColor.alabasterCanvas)
             .fullScreenCover(isPresented: Binding(
-                get: { activeDrillSections != nil },
-                set: { if !$0 { activeDrillSections = nil } }
+                get: { activeReviewPlan != nil },
+                set: { if !$0 { activeReviewPlan = nil } }
             )) {
-                if let sections = activeDrillSections {
+                if let plan = activeReviewPlan {
                     ActiveDrillView(
                         title: "Smart review",
-                        sections: sections
+                        plan: plan
                     )
                 }
             }
@@ -94,7 +94,7 @@ public struct TodayView: View {
                 }
 
                 Button {
-                    activeDrillSections = appState.smartReviewSections(count: 8)
+                    activeReviewPlan = appState.smartReviewPlan(count: 8)
                 } label: {
                     HStack(spacing: 6) {
                         Text("Start 8-min smart review")

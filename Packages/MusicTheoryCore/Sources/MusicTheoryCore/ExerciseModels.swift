@@ -131,6 +131,11 @@ public struct DiagnosticPayload: Codable, Hashable, Sendable {
     }
 }
 
+public enum QuestionInteractionMode: String, Codable, Hashable, Sendable {
+    case multipleChoice
+    case noteLetterProduction
+}
+
 public struct ExerciseQuestion: Codable, Hashable, Sendable, Identifiable {
     public let id: String
     public let section: Grade5Section
@@ -139,10 +144,40 @@ public struct ExerciseQuestion: Codable, Hashable, Sendable, Identifiable {
     public let stave: StaveScore?
     public let options: [String]
     public let correctIndex: Int
+    public let interactionMode: QuestionInteractionMode
     public let confusableGroupID: String?
     public let isFoundationRepair: Bool
+    public let pedagogicalReason: String?
     /// Precomputed deterministic diagnostic per distractor index.
     public let diagnosticsByOption: [Int: DiagnosticPayload]
+
+    public init(
+        id: String,
+        section: Grade5Section,
+        atomID: String,
+        prompt: String,
+        stave: StaveScore?,
+        options: [String],
+        correctIndex: Int,
+        interactionMode: QuestionInteractionMode = .multipleChoice,
+        confusableGroupID: String? = nil,
+        isFoundationRepair: Bool = false,
+        pedagogicalReason: String? = nil,
+        diagnosticsByOption: [Int: DiagnosticPayload]
+    ) {
+        self.id = id
+        self.section = section
+        self.atomID = atomID
+        self.prompt = prompt
+        self.stave = stave
+        self.options = options
+        self.correctIndex = correctIndex
+        self.interactionMode = interactionMode
+        self.confusableGroupID = confusableGroupID
+        self.isFoundationRepair = isFoundationRepair
+        self.pedagogicalReason = pedagogicalReason
+        self.diagnosticsByOption = diagnosticsByOption
+    }
 
     public var correctAnswer: String {
         options[correctIndex]
