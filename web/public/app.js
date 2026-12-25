@@ -20,13 +20,13 @@
           btn.classList.add("correct");
           demoFeedback.className = "hint-box success";
           demoFeedback.innerHTML =
-            "<strong>Correct: B♭4 (a major 2nd lower).</strong> Clarinet in B♭ sounds a major 2nd lower than written—so written C5 sounds B♭4. Deterministic engine verified.";
+            "<strong>Correct: B♭4 (a major 2nd lower).</strong> Clarinet in B♭ sounds a major 2nd lower than written—so written C5 sounds B♭4.";
         } else {
           btn.classList.add("wrong");
           demoFeedback.className = "hint-box";
           const hint = btn.getAttribute("data-hint") || "Does a Clarinet in B♭ sound higher or lower than written?";
           demoFeedback.innerHTML =
-            "<strong>Socratic Hint:</strong> " + hint;
+            "<strong>Guided Hint:</strong> " + hint;
         }
         demoFeedback.hidden = false;
       });

@@ -1,10 +1,10 @@
 # Chromaticly
 
-> Chromaticly is a native iOS & iPadOS music theory mastery app built specifically for the ABRSM Grade 5 Online Music Theory exam (75-mark paper), combining a deterministic music-theory engine, crisp full-size SMuFL notation, FSRS-6 spaced repetition, and child-safe on-device coaching.
+> Chromaticly is a native iPhone & iPad music theory mastery app built specifically for the ABRSM Grade 5 Online Music Theory exam (75-mark paper), combining rule-verified music theory, crisp full-size sheet music notation, smart revision scheduling, and child-safe on-device hints.
 
 ## Core Product & Pages
-- [Homepage — Grade 5 Music Theory for iPhone & iPad](https://chromaticly.com/): Overview of the Grade 5 prerequisite, crisp mobile SMuFL notation, interactive Socratic hint demo, and App Store download.
-- [How It Works — Deterministic Engine & Apple Intelligence](https://chromaticly.com/how-it-works.html): Architecture of the deterministic music engine, FSRS-6 retention scheduling, and full offline/under-13 Child Account support.
+- [Homepage — Grade 5 Music Theory for iPhone & iPad](https://chromaticly.com/): Overview of the Grade 5 prerequisite, crisp mobile sheet music, interactive guided hint demo, and App Store download.
+- [How It Works — Accurate Music Theory & Smart Revision](https://chromaticly.com/how-it-works.html): Rule-verified music theory accuracy, smart memory scheduling, and full offline/under-13 Child Account support.
 - [Pricing — Free Starter, Grade 5 Pass & Family Sharing](https://chromaticly.com/pricing.html): Transparent pricing (£14.99 3-Month Exam Sprint, £24.99 Lifetime Pass with Family Sharing, zero ads, zero lives/energy limits).
 - [For Teachers & Schools — Apple School Manager](https://chromaticly.com/teachers.html): Multiseat volume purchasing, Grade 1–8 syllabus alignment checklists, sample Teacher Readiness Report, and UK GDPR / DPIA pack.
 - [Parents & Child Safety Hub](https://chromaticly.com/parents-safety.html): UK ICO Children's Code compliance, zero cross-app tracking, zero server retention, calm weekly mastery targets, and Screen Time / Ask to Buy support.
