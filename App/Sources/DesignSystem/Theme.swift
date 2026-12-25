@@ -238,6 +238,7 @@ public struct ClefMedallion: View {
             Text(glyph)
                 .font(BravuraFontLoader.font(size: size * 0.44))
                 .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                .accessibilityHidden(true)
         }
         .frame(width: size, height: size)
     }
@@ -420,5 +421,6 @@ public struct SectionGlyphBadge: View {
         }
         .frame(width: 32, height: 32)
         .clipped()
+        .accessibilityHidden(true)
     }
 }

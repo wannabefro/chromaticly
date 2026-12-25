@@ -14,6 +14,7 @@ public struct ActiveDrillView: View {
     @State private var queue: [ExerciseQuestion]
     @State private var currentIndex = 0
     @State private var eliminatedIndices: Set<Int> = []
+    @State private var lastWrongIndex: Int?
     @State private var solvedIndex: Int?
     @State private var hasRevealed = false
     @State private var usedHint = false
@@ -108,7 +109,8 @@ public struct ActiveDrillView: View {
         }
     }
 
-    private func drillBody(for question: ExerciseQuestion) -> some View {
+    private func drillBody(for rawQuestion: ExerciseQuestion) -> some View {
+        let question = rawQuestion.applying(terminology: appState.terminology)
         let isResolved = solvedIndex != nil || hasRevealed
         let showDiagnostic = !eliminatedIndices.isEmpty || usedHint || hasRevealed
         let lesson = CurriculumStore.shared.lesson(containingAtom: question.atomID)
@@ -128,6 +130,7 @@ public struct ActiveDrillView: View {
                             ) {
                                 revealAnswer(for: question)
                             }
+                            .transition(.opacity)
                         }
 
                         if question.interactionMode == .noteLetterProduction {
@@ -180,7 +183,8 @@ public struct ActiveDrillView: View {
         }
         .sheet(item: $teachLesson) { lesson in
             MicroLessonView(lesson: lesson, startsDrillOnFinish: false)
-                .presentationDetents([.medium])
+                .presentationDetents([.large])
+                .presentationSizing(.page)
                 .presentationDragIndicator(.visible)
         }
     }
@@ -231,10 +235,17 @@ public struct ActiveDrillView: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(question.isFoundationRepair ? ChromaticlyColor.amberAttention : ChromaticlyColor.inkSecondary)
                     Spacer()
-                    if let lesson, !appState.hasSeenAtom(question.atomID) {
-                        Button("Quick rule") { teachLesson = lesson }
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                    if let lesson {
+                        Button {
+                            teachLesson = lesson
+                        } label: {
+                            Text("Quick rule")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
 
@@ -264,7 +275,7 @@ public struct ActiveDrillView: View {
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(audiationLocked ? ChromaticlyColor.inkSecondary : ChromaticlyColor.cobaltAccent)
                             .padding(.horizontal, 14)
-                            .padding(.vertical, 9)
+                            .frame(minHeight: 44)
                             .chromaticlyGlassPill()
                         }
                         .buttonStyle(.plain)
@@ -318,13 +329,16 @@ public struct ActiveDrillView: View {
         if isCorrect {
             ChromaticlyHaptics.success()
             let cleanFirstTry = eliminatedIndices.isEmpty && !usedHint
+            let hadWrongGuess = !eliminatedIndices.isEmpty
             solvedIndex = idx
             if cleanFirstTry && currentIndex < baseCount {
                 firstTryCorrectCount += 1
             }
             stepOutcomes.append(cleanFirstTry ? .firstTry : .retried)
-            appState.recordAnswer(question: question, wasCorrect: true, usedHint: !cleanFirstTry)
-            activeExplanation = question.diagnosticsByOption.values.first?.deterministicExplanation
+            appState.recordAnswer(question: question, wasCorrect: !hadWrongGuess, usedHint: usedHint || hadWrongGuess)
+            activeExplanation = hadWrongGuess
+                ? (lastWrongIndex.flatMap { question.diagnostic(forSelectedIndex: $0)?.deterministicExplanation } ?? question.baseExplanation)
+                : question.baseExplanation
             if let stave = question.stave, appState.audiationLockEnabled {
                 AudioTheoryPlayer.shared.play(score: stave)
             }
@@ -334,6 +348,7 @@ public struct ActiveDrillView: View {
         // True Socratic Retry: 1st miss dims only that option and keeps remaining choices live.
         ChromaticlyHaptics.retry()
         eliminatedIndices.insert(idx)
+        lastWrongIndex = idx
         if eliminatedIndices.count == 1 {
             if let diag = question.diagnostic(forSelectedIndex: idx) {
                 activeHighlightNoteIndex = diag.highlightNoteIndex
@@ -356,7 +371,7 @@ public struct ActiveDrillView: View {
         hasRevealed = true
         stepOutcomes.append(.missed)
         appState.recordAnswer(question: question, wasCorrect: false, usedHint: usedHint)
-        activeExplanation = question.diagnosticsByOption.values.first?.deterministicExplanation
+        activeExplanation = lastWrongIndex.flatMap { question.diagnostic(forSelectedIndex: $0)?.deterministicExplanation } ?? question.baseExplanation
         if !missedQuestions.contains(where: { $0.id == question.id }) {
             missedQuestions.append(question)
         }
@@ -371,6 +386,7 @@ public struct ActiveDrillView: View {
 
     private func advance() {
         eliminatedIndices = []
+        lastWrongIndex = nil
         solvedIndex = nil
         hasRevealed = false
         usedHint = false

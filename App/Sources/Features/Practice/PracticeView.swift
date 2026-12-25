@@ -42,7 +42,8 @@ public struct PracticeView: View {
             .navigationDestination(isPresented: $showMeterPad) { IrregularMeterPadView() }
             .sheet(item: $selectedLesson) { lesson in
                 MicroLessonView(lesson: lesson)
-                    .presentationDetents([.medium])
+                    .presentationDetents([.large])
+                    .presentationSizing(.page)
                     .presentationDragIndicator(.visible)
             }
             .fullScreenCover(item: $drillRequest) { req in
@@ -50,7 +51,7 @@ public struct PracticeView: View {
                     title: req.title,
                     sections: Array(repeating: req.section, count: 6),
                     grade: appState.targetGrade,
-                    seedOffset: UInt64(req.section.hashValue & 0xFFFF)
+                    seedOffset: req.seedOffset
                 )
             }
         }
@@ -246,14 +247,25 @@ private struct DrillRequest: Identifiable {
     let id = UUID()
     let section: Grade5Section
     let title: String
+    let seedOffset: UInt64 = UInt64.random(in: 1...999_999)
 }
 
 /// Interactive 11-Line Grand Staff C-Clef Explorer with full 4-clef support and tactile piano.
 public struct ClefExplorerView: View {
     @State private var selectedClef: Clef = .tenor
     @State private var lastPitch: Pitch = .middleC
+    @State private var baseOctave: Int = 4
 
     public init() {}
+
+    private var clefExplanation: String {
+        switch selectedClef {
+        case .treble: "Treble (G) clef fixes G4 on the 2nd line; Middle C (C4) sits on the first ledger line below."
+        case .alto: "Alto (C) clef fixes Middle C (C4) on the middle (3rd) line — used mainly by the viola."
+        case .tenor: "Tenor (C) clef fixes Middle C (C4) on the 4th line — used for high cello, bassoon, and trombone passages."
+        case .bass: "Bass (F) clef fixes F3 on the 4th line; Middle C (C4) sits on the first ledger line above."
+        }
+    }
 
     public var body: some View {
         ScrollView {
@@ -270,14 +282,29 @@ public struct ClefExplorerView: View {
                 } secondary: {
                     VStack(spacing: ChromaticlySpacing.sectionGap) {
                         AlabasterCard {
-                            Text("Middle C (C4) always aligns with the centre of the C-clef.")
+                            Text(clefExplanation)
                                 .font(.subheadline)
                                 .foregroundStyle(ChromaticlyColor.inkPrimary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         AlabasterCard {
-                            ChromaticlyPianoKeyboard(highlightedPitch: lastPitch) { pitch in
-                                lastPitch = pitch
-                                AudioTheoryPlayer.shared.playSinglePitch(pitch)
+                            VStack(spacing: 10) {
+                                HStack {
+                                    Text("Octave")
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(ChromaticlyColor.inkSecondary)
+                                    Spacer()
+                                    Picker("Octave", selection: $baseOctave) {
+                                        Text("C3–C4").tag(3)
+                                        Text("C4–C5").tag(4)
+                                    }
+                                    .pickerStyle(.segmented)
+                                    .frame(width: 150)
+                                }
+                                ChromaticlyPianoKeyboard(highlightedPitch: lastPitch, baseOctave: baseOctave) { pitch in
+                                    lastPitch = pitch
+                                    AudioTheoryPlayer.shared.playSinglePitch(pitch)
+                                }
                             }
                         }
                     }
@@ -291,6 +318,7 @@ public struct ClefExplorerView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
+                    lastPitch = .middleC
                     AudioTheoryPlayer.shared.playSinglePitch(.middleC)
                 } label: {
                     Label("Play C4", systemImage: ChromaticlyIcon.audioPlay)
@@ -323,7 +351,7 @@ public struct ClefExplorerView: View {
                     line.move(to: CGPoint(x: leftX, y: y))
                     line.addLine(to: CGPoint(x: rightX, y: y))
                     if idx == 5 {
-                        context.stroke(line, with: .color(ChromaticlyColor.cobaltAccent), lineWidth: 2.0)
+                        context.stroke(line, with: .color(ChromaticlyColor.cobaltAccent.opacity(0.65)), lineWidth: 1.8)
                     } else {
                         context.stroke(
                             line,
@@ -354,17 +382,33 @@ public struct ClefExplorerView: View {
                 }
 
                 let noteX = size.width * 0.44
+                let stepsFromC4 = lastPitch.diatonicStep - Pitch.middleC.diatonicStep
+                let clampedSteps = max(-9, min(9, stepsFromC4))
+                let noteY = c4Y - CGFloat(clampedSteps) * (spacing / 2.0)
+
+                if lastPitch.accidental != .natural {
+                    context.draw(
+                        Text(SMuFLGlyph.glyph(for: lastPitch.accidental))
+                            .font(BravuraFontLoader.font(size: smuflSize))
+                            .foregroundStyle(ChromaticlyColor.cobaltAccent),
+                        at: CGPoint(x: noteX - 20, y: noteY), anchor: .center
+                    )
+                }
+
                 context.draw(
-                    Text(SMuFLGlyph.noteheadWhole).font(BravuraFontLoader.font(size: smuflSize)).foregroundStyle(ChromaticlyColor.inkPrimary),
-                    at: CGPoint(x: noteX, y: c4Y), anchor: .center
+                    Text(SMuFLGlyph.noteheadWhole)
+                        .font(BravuraFontLoader.font(size: smuflSize))
+                        .foregroundStyle(lastPitch.midiNumber == Pitch.middleC.midiNumber ? ChromaticlyColor.inkPrimary : ChromaticlyColor.cobaltAccent),
+                    at: CGPoint(x: noteX, y: noteY), anchor: .center
                 )
 
-                let pillWidth: CGFloat = 104
+                let pillText = lastPitch.midiNumber == Pitch.middleC.midiNumber ? "Middle C (C4)" : lastPitch.displayName
+                let pillWidth: CGFloat = pillText.count > 6 ? 104 : 58
                 let pillX = min(rightX - pillWidth, noteX + 20)
-                let labelRect = CGRect(x: pillX, y: c4Y - 11, width: pillWidth, height: 22)
+                let labelRect = CGRect(x: pillX, y: noteY - 11, width: pillWidth, height: 22)
                 context.fill(Path(roundedRect: labelRect, cornerRadius: 11), with: .color(ChromaticlyColor.cobaltAccent))
                 context.draw(
-                    Text("Middle C (C4)").font(.caption2.bold()).foregroundStyle(.white),
+                    Text(pillText).font(.caption2.bold()).foregroundStyle(.white),
                     at: CGPoint(x: labelRect.midX, y: labelRect.midY), anchor: .center
                 )
             }
@@ -380,33 +424,64 @@ public struct TranspositionLabView: View {
     private let candidates: [Pitch] = [
         Pitch(letter: .c, octave: 4),
         Pitch(letter: .d, octave: 4),
+        Pitch(letter: .e, accidental: .flat, octave: 4),
         Pitch(letter: .e, octave: 4),
         Pitch(letter: .f, octave: 4),
+        Pitch(letter: .f, accidental: .sharp, octave: 4),
         Pitch(letter: .g, octave: 4),
         Pitch(letter: .a, octave: 4),
         Pitch(letter: .b, accidental: .flat, octave: 4),
+        Pitch(letter: .b, octave: 4),
     ]
 
     public init() {}
+
+    private var intervalDescription: String {
+        switch instrument.writtenAboveConcert.semitones {
+        case 2: "Written a major 2nd higher than concert"
+        case 3: "Written a minor 3rd higher than concert"
+        default: "Written a perfect 5th higher than concert"
+        }
+    }
 
     public var body: some View {
         let written = instrument.writtenFromConcert(concertNote)
         ScrollView {
             VStack(spacing: ChromaticlySpacing.sectionGap) {
                 AlabasterCard {
-                    Picker("Instrument", selection: $instrument) {
-                        ForEach(TheoryCalculator.TransposingInstrument.allCases) { inst in
-                            Text(inst.rawValue).tag(inst)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Picker("Instrument", selection: $instrument) {
+                            ForEach(TheoryCalculator.TransposingInstrument.allCases) { inst in
+                                Text(inst.rawValue).tag(inst)
+                            }
                         }
+                        .pickerStyle(.menu)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
+                        Text("\(intervalDescription) · \(concertNote.pitchClassName) major → \(written.pitchClassName) major")
+                            .font(.caption)
+                            .foregroundStyle(ChromaticlyColor.inkSecondary)
                     }
-                    .pickerStyle(.menu)
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
                 DuoAdaptiveSplitView {
                     AlabasterCard {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("Concert · \(concertNote.displayName)").font(.headline)
+                            HStack {
+                                Text("Concert · \(concertNote.displayName)").font(.headline)
+                                Spacer()
+                                Button {
+                                    AudioTheoryPlayer.shared.playSinglePitch(concertNote)
+                                } label: {
+                                    Label("Hear", systemImage: ChromaticlyIcon.audioPlay)
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                                        .padding(.horizontal, 12)
+                                        .frame(minHeight: 36)
+                                        .chromaticlyGlassPill()
+                                }
+                                .buttonStyle(.plain)
+                            }
                             StaveView(score: StaveScore(clef: .treble, notes: [StaveNote(pitches: [concertNote], duration: 4.0)]))
                                 .frame(height: 135)
                         }
@@ -424,7 +499,7 @@ public struct TranspositionLabView: View {
                 }
 
                 AlabasterCard {
-                    HStack(spacing: 8) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 8) {
                         ForEach(candidates, id: \.self) { pitch in
                             Button {
                                 concertNote = pitch

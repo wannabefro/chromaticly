@@ -8,6 +8,8 @@ public struct LibraryView: View {
     @State private var searchText = ""
     @State private var selectedLanguage: String = "All"
     @State private var selectedKeyIndex: Int = 9 // E♭ major / C minor
+    @State private var useGbEnharmonic = false
+    @State private var previewClef: Clef = .treble
 
     private let languages = ["All", "Italian", "French", "German"]
 
@@ -18,7 +20,7 @@ public struct LibraryView: View {
         ("A", .a, .natural, "A major", "F♯ minor", 3, "3 sharps (F♯, C♯, G♯)"),
         ("E", .e, .natural, "E major", "C♯ minor", 4, "4 sharps (F♯–D♯)"),
         ("B", .b, .natural, "B major", "G♯ minor", 5, "5 sharps (F♯–A♯)"),
-        ("F♯", .f, .sharp, "F♯ major", "D♯ minor", 6, "6 sharps (F♯–E♯)"),
+        ("F♯/G♭", .f, .sharp, "F♯ major", "D♯ minor", 6, "6 sharps (F♯–E♯)"),
         ("D♭", .d, .flat, "D♭ major", "B♭ minor", -5, "5 flats (B♭–G♭)"),
         ("A♭", .a, .flat, "A♭ major", "F minor", -4, "4 flats (B♭–D♭)"),
         ("E♭", .e, .flat, "E♭ major", "C minor", -3, "3 flats (B♭, E♭, A♭)"),
@@ -27,6 +29,35 @@ public struct LibraryView: View {
     ]
 
     public init() {}
+
+    private var matchingKeys: [(major: String, minor: String, desc: String, letter: NoteLetter, acc: Accidental, accidentals: Int)] {
+        let q = searchText.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !q.isEmpty else { return [] }
+        let gbEntry = (major: "G♭ major", minor: "E♭ minor", desc: "6 flats (B♭–C♭)", letter: NoteLetter.g, acc: Accidental.flat, accidentals: -6)
+        let base = circleKeys.map { item -> (major: String, minor: String, desc: String, letter: NoteLetter, acc: Accidental, accidentals: Int) in
+            if item.accidentals == 6 {
+                return (major: "F♯ major", minor: "D♯ minor", desc: item.desc, letter: item.letter, acc: item.acc, accidentals: 6)
+            }
+            return (major: item.major, minor: item.minor, desc: item.desc, letter: item.letter, acc: item.acc, accidentals: item.accidentals)
+        } + [gbEntry]
+        return base.filter {
+            $0.major.lowercased().contains(q)
+                || $0.minor.lowercased().contains(q)
+                || $0.desc.lowercased().contains(q)
+                || ($0.major.replacingOccurrences(of: "♯", with: "#").replacingOccurrences(of: "♭", with: "b").lowercased().contains(q))
+                || ($0.minor.replacingOccurrences(of: "♯", with: "#").replacingOccurrences(of: "♭", with: "b").lowercased().contains(q))
+        }
+    }
+
+    private var showClefQuickMatch: Bool {
+        let q = searchText.lowercased()
+        return ["clef", "treble", "bass", "alto", "tenor"].contains { q.contains($0) }
+    }
+
+    private var showTransposeQuickMatch: Bool {
+        let q = searchText.lowercased()
+        return ["transpose", "clarinet", "horn", "trumpet"].contains { q.contains($0) }
+    }
 
     public var body: some View {
         NavigationStack {
@@ -39,6 +70,42 @@ public struct LibraryView: View {
                     if searchText.isEmpty {
                         circleOfFifthsCard
                         quickRefRow
+                    } else {
+                        if showClefQuickMatch || showTransposeQuickMatch {
+                            quickRefRow
+                        }
+                        if !matchingKeys.isEmpty {
+                            AlabasterCard {
+                                VStack(spacing: 12) {
+                                    Text("Matching keys")
+                                        .font(.headline)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                    ForEach(Array(matchingKeys.enumerated()), id: \.offset) { idx, key in
+                                        if idx > 0 { Divider() }
+                                        VStack(alignment: .leading, spacing: 6) {
+                                            HStack {
+                                                Text("\(key.major) / \(key.minor)")
+                                                    .font(.subheadline.weight(.semibold))
+                                                    .foregroundStyle(ChromaticlyColor.inkPrimary)
+                                                Spacer()
+                                                Text(key.desc)
+                                                    .font(.caption)
+                                                    .foregroundStyle(ChromaticlyColor.inkSecondary)
+                                            }
+                                            StaveView(
+                                                score: StaveScore(
+                                                    clef: previewClef,
+                                                    keySignature: KeySignature(tonic: key.letter, tonicAccidental: key.acc, mode: .major, accidentalsCount: key.accidentals),
+                                                    notes: []
+                                                ),
+                                                minHeight: 70
+                                            )
+                                            .frame(height: 74)
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
 
                     termsCard
@@ -52,15 +119,25 @@ public struct LibraryView: View {
     }
 
     private var circleOfFifthsCard: some View {
-        let item = circleKeys[selectedKeyIndex]
-        let keySig = KeySignature(tonic: item.letter, tonicAccidental: item.acc, mode: .major, accidentalsCount: item.accidentals)
+        let raw = circleKeys[selectedKeyIndex]
+        let isSixAccidental = raw.accidentals == 6
+        let isGbActive = isSixAccidental && useGbEnharmonic
+        let displayMajor = isGbActive ? "G♭ major" : raw.major
+        let displayMinor = isGbActive ? "E♭ minor" : raw.minor
+        let displayDesc = isGbActive ? "6 flats (B♭–C♭)" : raw.desc
+        let keySig = KeySignature(
+            tonic: isGbActive ? .g : raw.letter,
+            tonicAccidental: isGbActive ? .flat : raw.acc,
+            mode: .major,
+            accidentalsCount: isGbActive ? -6 : raw.accidentals
+        )
 
         return AlabasterCard {
             VStack(spacing: 12) {
                 GeometryReader { geo in
-                    let size = min(geo.size.width, 210)
+                    let size = min(geo.size.width, 232)
                     let center = CGPoint(x: geo.size.width / 2, y: size / 2)
-                    let radius = size * 0.39
+                    let radius = size * 0.40
 
                     ZStack {
                         Circle()
@@ -69,10 +146,10 @@ public struct LibraryView: View {
                             .position(center)
 
                         VStack(spacing: 1) {
-                            Text(item.major)
+                            Text(displayMajor)
                                 .font(.caption.bold())
                                 .foregroundStyle(ChromaticlyColor.inkPrimary)
-                            Text(item.minor)
+                            Text(displayMinor)
                                 .font(.caption2)
                                 .foregroundStyle(ChromaticlyColor.cobaltAccent)
                         }
@@ -88,14 +165,18 @@ public struct LibraryView: View {
                                 ChromaticlyHaptics.tap()
                                 selectedKeyIndex = idx
                                 let picked = circleKeys[idx]
-                                let keySig = KeySignature(tonic: picked.letter, tonicAccidental: picked.acc, mode: .major, accidentalsCount: picked.accidentals)
-                                let root = Pitch(letter: picked.letter, accidental: picked.acc, octave: 4)
-                                let thirdLetter = NoteLetter.from(diatonicIndex: picked.letter.diatonicIndex + 2)
-                                let fifthLetter = NoteLetter.from(diatonicIndex: picked.letter.diatonicIndex + 4)
-                                let thirdOct = thirdLetter.diatonicIndex < picked.letter.diatonicIndex ? 5 : 4
-                                let fifthOct = fifthLetter.diatonicIndex < picked.letter.diatonicIndex ? 5 : 4
-                                let third = Pitch(letter: thirdLetter, accidental: keySig.accidental(for: thirdLetter), octave: thirdOct)
-                                let fifth = Pitch(letter: fifthLetter, accidental: keySig.accidental(for: fifthLetter), octave: fifthOct)
+                                let gb = picked.accidentals == 6 && useGbEnharmonic
+                                let pLetter: NoteLetter = gb ? .g : picked.letter
+                                let pAcc: Accidental = gb ? .flat : picked.acc
+                                let pCount = gb ? -6 : picked.accidentals
+                                let kSig = KeySignature(tonic: pLetter, tonicAccidental: pAcc, mode: .major, accidentalsCount: pCount)
+                                let root = Pitch(letter: pLetter, accidental: pAcc, octave: 4)
+                                let thirdLetter = NoteLetter.from(diatonicIndex: pLetter.diatonicIndex + 2)
+                                let fifthLetter = NoteLetter.from(diatonicIndex: pLetter.diatonicIndex + 4)
+                                let thirdOct = thirdLetter.diatonicIndex < pLetter.diatonicIndex ? 5 : 4
+                                let fifthOct = fifthLetter.diatonicIndex < pLetter.diatonicIndex ? 5 : 4
+                                let third = Pitch(letter: thirdLetter, accidental: kSig.accidental(for: thirdLetter), octave: thirdOct)
+                                let fifth = Pitch(letter: fifthLetter, accidental: kSig.accidental(for: fifthLetter), octave: fifthOct)
                                 AudioTheoryPlayer.shared.play(
                                     score: StaveScore(
                                         clef: .treble,
@@ -104,25 +185,43 @@ public struct LibraryView: View {
                                     )
                                 )
                             } label: {
-                                Text(circleKeys[idx].label)
+                                Text(circleKeys[idx].accidentals == 6 ? (useGbEnharmonic ? "G♭" : "F♯") : circleKeys[idx].label)
                                     .font(.caption2.bold())
                                     .foregroundStyle(isSelected ? .white : ChromaticlyColor.inkPrimary)
-                                    .frame(width: 30, height: 30)
+                                    .frame(width: 34, height: 34)
                                     .background(isSelected ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.cardWhite, in: Circle())
                                     .overlay(Circle().strokeBorder(isSelected ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.hairline, lineWidth: 1))
+                                    .frame(width: 44, height: 44)
+                                    .contentShape(Circle())
                             }
                             .buttonStyle(.plain)
+                            .accessibilityLabel(circleKeys[idx].accidentals == 6 ? "F sharp or G flat major" : circleKeys[idx].major)
                             .position(x: x, y: y)
                         }
                     }
                 }
-                .frame(height: 210)
+                .frame(height: 232)
 
-                Text(item.desc)
+                if isSixAccidental {
+                    Picker("Enharmonic spelling", selection: $useGbEnharmonic) {
+                        Text("F♯ major (6♯)").tag(false)
+                        Text("G♭ major (6♭)").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                }
+
+                Text(displayDesc)
                     .font(.caption)
                     .foregroundStyle(ChromaticlyColor.inkSecondary)
 
-                StaveView(score: StaveScore(clef: .treble, keySignature: keySig, notes: []), minHeight: 74)
+                Picker("Preview clef", selection: $previewClef) {
+                    ForEach(Clef.allCases) { clef in
+                        Text(clef.title).tag(clef)
+                    }
+                }
+                .pickerStyle(.segmented)
+
+                StaveView(score: StaveScore(clef: previewClef, keySignature: keySig, notes: []), minHeight: 74)
                     .frame(height: 78)
             }
         }
@@ -172,13 +271,18 @@ public struct LibraryView: View {
             HStack(spacing: 6) {
                 ForEach(languages, id: \.self) { lang in
                     let active = selectedLanguage == lang
-                    Button(lang) { selectedLanguage = lang }
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(active ? .white : ChromaticlyColor.inkSecondary)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(active ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.cardWhite, in: Capsule())
-                        .overlay(Capsule().strokeBorder(ChromaticlyColor.hairline, lineWidth: active ? 0 : 1))
+                    Button {
+                        selectedLanguage = lang
+                    } label: {
+                        Text(lang)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(active ? .white : ChromaticlyColor.inkSecondary)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 36)
+                            .background(active ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.cardWhite, in: Capsule())
+                            .overlay(Capsule().strokeBorder(ChromaticlyColor.hairline, lineWidth: active ? 0 : 1))
+                    }
+                    .buttonStyle(.plain)
                 }
             }
 

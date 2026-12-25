@@ -72,10 +72,12 @@ struct CleanChoicePad: View {
                 if isSolved {
                     Image(systemName: ChromaticlyIcon.masteryCheck)
                         .foregroundStyle(ChromaticlyColor.sageMastery)
+                        .animation(nil, value: isSolved)
                 } else if isEliminated {
                     Image(systemName: ChromaticlyIcon.dismiss)
                         .font(.caption.bold())
                         .foregroundStyle(ChromaticlyColor.coralError.opacity(0.85))
+                        .animation(nil, value: isEliminated)
                 }
             }
             .padding(.horizontal, 16)

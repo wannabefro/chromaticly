@@ -2,45 +2,56 @@ import AudioKitEngine
 import MusicTheoryCore
 import SwiftUI
 
-/// Reusable 1-octave tactile piano keyboard (C4–C5) with raised dark black keys.
+/// Reusable 1-octave tactile piano keyboard with authentic light ivory keys and dark raised sharps.
 public struct ChromaticlyPianoKeyboard: View {
     public let highlightedPitch: Pitch?
     public let anchorPitch: Pitch?
     public let height: CGFloat
+    public let baseOctave: Int
     public let onSelect: (Pitch) -> Void
 
-    private let whiteNotes: [(String, Pitch)] = [
-        ("C4", Pitch(letter: .c, octave: 4)),
-        ("D4", Pitch(letter: .d, octave: 4)),
-        ("E4", Pitch(letter: .e, octave: 4)),
-        ("F4", Pitch(letter: .f, octave: 4)),
-        ("G4", Pitch(letter: .g, octave: 4)),
-        ("A4", Pitch(letter: .a, octave: 4)),
-        ("B4", Pitch(letter: .b, octave: 4)),
-        ("C5", Pitch(letter: .c, octave: 5)),
-    ]
+    private var whiteNotes: [(String, Pitch)] {
+        [
+            ("C\(baseOctave)", Pitch(letter: .c, octave: baseOctave)),
+            ("D\(baseOctave)", Pitch(letter: .d, octave: baseOctave)),
+            ("E\(baseOctave)", Pitch(letter: .e, octave: baseOctave)),
+            ("F\(baseOctave)", Pitch(letter: .f, octave: baseOctave)),
+            ("G\(baseOctave)", Pitch(letter: .g, octave: baseOctave)),
+            ("A\(baseOctave)", Pitch(letter: .a, octave: baseOctave)),
+            ("B\(baseOctave)", Pitch(letter: .b, octave: baseOctave)),
+            ("C\(baseOctave + 1)", Pitch(letter: .c, octave: baseOctave + 1)),
+        ]
+    }
 
-    private let blackNotes: [(Int, Pitch)] = [
-        (0, Pitch(letter: .c, accidental: .sharp, octave: 4)),
-        (1, Pitch(letter: .d, accidental: .sharp, octave: 4)),
-        (3, Pitch(letter: .f, accidental: .sharp, octave: 4)),
-        (4, Pitch(letter: .g, accidental: .sharp, octave: 4)),
-        (5, Pitch(letter: .a, accidental: .sharp, octave: 4)),
-    ]
+    private var blackNotes: [(Int, Pitch)] {
+        [
+            (0, Pitch(letter: .c, accidental: .sharp, octave: baseOctave)),
+            (1, Pitch(letter: .d, accidental: .sharp, octave: baseOctave)),
+            (3, Pitch(letter: .f, accidental: .sharp, octave: baseOctave)),
+            (4, Pitch(letter: .g, accidental: .sharp, octave: baseOctave)),
+            (5, Pitch(letter: .a, accidental: .sharp, octave: baseOctave)),
+        ]
+    }
 
     public init(
         highlightedPitch: Pitch? = Pitch(letter: .c, octave: 4),
         anchorPitch: Pitch? = nil,
         height: CGFloat = 128,
+        baseOctave: Int = 4,
         onSelect: @escaping (Pitch) -> Void = { AudioTheoryPlayer.shared.playSinglePitch($0) }
     ) {
         self.highlightedPitch = highlightedPitch
         self.anchorPitch = anchorPitch
         self.height = height
+        self.baseOctave = baseOctave
         self.onSelect = onSelect
     }
 
     public var body: some View {
+        let ivory = Color(red: 0.96, green: 0.96, blue: 0.95)
+        let darkInk = Color(red: 0.12, green: 0.13, blue: 0.16)
+        let ebony = Color(red: 0.10, green: 0.11, blue: 0.14)
+
         GeometryReader { geo in
             let gap: CGFloat = 3
             let whiteCount = CGFloat(whiteNotes.count)
@@ -60,22 +71,23 @@ public struct ChromaticlyPianoKeyboard: View {
                                 Spacer()
                                 Text(label)
                                     .font(.caption2.bold())
-                                    .foregroundStyle(isHighlighted ? .white : ChromaticlyColor.inkPrimary)
+                                    .foregroundStyle(isHighlighted ? .white : darkInk)
                                     .padding(.bottom, 10)
                             }
                             .frame(width: whiteWidth, height: height)
                             .background(
                                 isHighlighted
                                     ? ChromaticlyColor.cobaltAccent
-                                    : (isAnchor ? ChromaticlyColor.cobaltAccent.opacity(0.14) : ChromaticlyColor.alabasterCanvas),
+                                    : (isAnchor ? ChromaticlyColor.cobaltAccent.opacity(0.22) : ivory),
                                 in: RoundedRectangle(cornerRadius: 8, style: .continuous)
                             )
                             .overlay(
                                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .strokeBorder(ChromaticlyColor.hairline, lineWidth: 1)
+                                    .strokeBorder(Color.black.opacity(0.14), lineWidth: 1)
                             )
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel(pitch.displayName)
                     }
                 }
 
@@ -87,12 +99,17 @@ public struct ChromaticlyPianoKeyboard: View {
                         onSelect(pitch)
                     } label: {
                         RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .fill(isHighlighted ? ChromaticlyColor.cobaltAccent : Color(red: 0.12, green: 0.13, blue: 0.16))
+                            .fill(isHighlighted ? ChromaticlyColor.cobaltAccent : ebony)
                             .frame(width: blackWidth, height: height * 0.61)
-                            .shadow(color: Color.black.opacity(0.22), radius: 3, x: 0, y: 2)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .strokeBorder(Color.white.opacity(0.16), lineWidth: 0.75)
+                            )
+                            .shadow(color: Color.black.opacity(0.28), radius: 3, x: 0, y: 2)
                     }
                     .buttonStyle(.plain)
                     .offset(x: seamX - blackWidth / 2.0)
+                    .accessibilityLabel(pitch.displayName)
                 }
             }
         }

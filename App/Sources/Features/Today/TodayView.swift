@@ -46,7 +46,7 @@ public struct TodayView: View {
                     title: section.title,
                     sections: Array(repeating: section, count: 6),
                     grade: appState.targetGrade,
-                    seedOffset: UInt64(section.hashValue & 0xFFFF)
+                    seedOffset: UInt64.random(in: 1...999_999)
                 )
             }
             .sheet(isPresented: $showProgressSheet) {
@@ -163,7 +163,7 @@ public struct TodayView: View {
                     activeReviewPlan = previewPlan
                 } label: {
                     HStack(spacing: 6) {
-                        Text(summary.projectedTotal == 0 ? "Start 8-min session" : "Continue session")
+                        Text(summary.projectedTotal == 0 ? "Start 8-question session" : "Start smart session")
                         Image(systemName: ChromaticlyIcon.arrowRight)
                     }
                 }

@@ -28,9 +28,16 @@ public struct MocksView: View {
     @State private var mode: MockMode = .mini
     @State private var activePaper: MockExamPaper?
 
-    private enum MockMode: String, CaseIterable {
-        case mini = "Mini · 20m"
-        case full = "Full · 2h"
+    private enum MockMode: CaseIterable {
+        case mini
+        case full
+
+        func label(for grade: ExamGrade) -> String {
+            switch self {
+            case .mini: "Mini · 20m"
+            case .full: grade.rawValue <= 3 ? "Full · 90m" : "Full · 2h"
+            }
+        }
     }
 
     public init() {}
@@ -54,7 +61,11 @@ public struct MocksView: View {
             }
             .background(ChromaticlyColor.alabasterCanvas)
             .fullScreenCover(item: $activePaper) { paper in
-                MockExamRunnerView(paper: paper) { result in
+                MockExamRunnerView(paper: paper) { result, answers in
+                    for q in paper.questions {
+                        let wasCorrect = answers[q.id] == q.correctIndex
+                        appState.recordAnswer(question: q, wasCorrect: wasCorrect, usedHint: false)
+                    }
                     appState.recordMockResult(result)
                     activePaper = nil
                 }
@@ -67,7 +78,7 @@ public struct MocksView: View {
             VStack(alignment: .leading, spacing: 14) {
                 Picker("Length", selection: $mode) {
                     ForEach(MockMode.allCases, id: \.self) { m in
-                        Text(m.rawValue).tag(m)
+                        Text(m.label(for: appState.targetGrade)).tag(m)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -152,7 +163,7 @@ public struct MocksView: View {
 
     private func buildPaper() -> MockExamPaper {
         let seed = UInt64(Date().timeIntervalSince1970)
-        let full = MockExamPaper.build(grade: appState.targetGrade, seed: seed)
+        let full = MockExamPaper.build(grade: appState.targetGrade, seed: seed, terminology: appState.terminology)
         guard mode == .mini else { return full }
         var miniQuestions: [ExerciseQuestion] = []
         for section in Grade5Section.dashboardOrder {
@@ -187,18 +198,20 @@ public struct MocksView: View {
 public struct MockExamRunnerView: View {
     @Environment(\.dismiss) private var dismiss
     let paper: MockExamPaper
-    let onFinish: (MockExamResult) -> Void
+    let onFinish: (MockExamResult, [String: Int]) -> Void
 
     @State private var index = 0
     @State private var answers: [String: Int] = [:]
+    @State private var flaggedIDs: Set<String> = []
     @State private var remainingSeconds: Int
     @State private var result: MockExamResult?
     @State private var reflectionTags: [String: MistakeReflectionTag] = [:]
     @State private var activity: Activity<MockExamActivityAttributes>?
     @State private var showExitConfirm = false
+    @State private var showSubmitConfirm = false
     @State private var showNavigator = false
 
-    public init(paper: MockExamPaper, onFinish: @escaping (MockExamResult) -> Void) {
+    public init(paper: MockExamPaper, onFinish: @escaping (MockExamResult, [String: Int]) -> Void) {
         self.paper = paper
         self.onFinish = onFinish
         self._remainingSeconds = State(initialValue: paper.durationSeconds)
@@ -230,6 +243,8 @@ public struct MockExamRunnerView: View {
 
     private var examBody: some View {
         let q = paper.questions[index]
+        let isFlagged = flaggedIDs.contains(q.id)
+        let unansweredCount = paper.questions.filter { answers[$0.id] == nil }.count
         return ScrollView {
             VStack(spacing: ChromaticlySpacing.sectionGap) {
                 HStack {
@@ -256,9 +271,20 @@ public struct MockExamRunnerView: View {
 
                 AlabasterCard {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text(q.section.title)
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(ChromaticlyColor.inkSecondary)
+                        HStack {
+                            Text(q.section.title)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(ChromaticlyColor.inkSecondary)
+                            Spacer()
+                            Button {
+                                if isFlagged { flaggedIDs.remove(q.id) } else { flaggedIDs.insert(q.id) }
+                            } label: {
+                                Label(isFlagged ? "Flagged" : "Flag", systemImage: isFlagged ? "flag.fill" : "flag")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(isFlagged ? ChromaticlyColor.amberAttention : ChromaticlyColor.inkSecondary)
+                            }
+                            .buttonStyle(.plain)
+                        }
                         Text(q.prompt)
                             .font(.headline)
                             .fixedSize(horizontal: false, vertical: true)
@@ -305,8 +331,14 @@ public struct MockExamRunnerView: View {
                         Button("Next") { index += 1 }
                             .buttonStyle(ChromaticlyPrimaryButtonStyle())
                     } else {
-                        Button("Submit") { submitPaper() }
-                            .buttonStyle(ChromaticlyPrimaryButtonStyle())
+                        Button("Submit") {
+                            if unansweredCount > 0 {
+                                showSubmitConfirm = true
+                            } else {
+                                submitPaper()
+                            }
+                        }
+                        .buttonStyle(ChromaticlyPrimaryButtonStyle())
                     }
                 }
             }
@@ -316,6 +348,14 @@ public struct MockExamRunnerView: View {
         .confirmationDialog("Leave paper?", isPresented: $showExitConfirm, titleVisibility: .visible) {
             Button("Leave and discard", role: .destructive) { dismiss() }
             Button("Keep going", role: .cancel) {}
+        }
+        .confirmationDialog(
+            "\(unansweredCount) unanswered \(unansweredCount == 1 ? "question" : "questions")",
+            isPresented: $showSubmitConfirm,
+            titleVisibility: .visible
+        ) {
+            Button("Submit anyway") { submitPaper() }
+            Button("Keep checking", role: .cancel) {}
         }
         .sheet(isPresented: $showNavigator) {
             questionNavigatorSheet
@@ -333,22 +373,31 @@ public struct MockExamRunnerView: View {
                     ForEach(Array(paper.questions.enumerated()), id: \.offset) { idx, q in
                         let isAnswered = answers[q.id] != nil
                         let isCurrent = idx == index
+                        let isFlagged = flaggedIDs.contains(q.id)
                         Button {
                             index = idx
                             showNavigator = false
                         } label: {
-                            Text("\(idx + 1)")
-                                .font(.caption.monospacedDigit().bold())
-                                .foregroundStyle(isCurrent || isAnswered ? .white : ChromaticlyColor.inkPrimary)
-                                .frame(maxWidth: .infinity, minHeight: 40)
-                                .background(
-                                    isCurrent ? ChromaticlyColor.cobaltAccent : (isAnswered ? ChromaticlyColor.sageMastery : ChromaticlyColor.cardWhite),
-                                    in: RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                )
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                        .strokeBorder(ChromaticlyColor.hairline, lineWidth: isCurrent || isAnswered ? 0 : 1)
-                                )
+                            ZStack(alignment: .topTrailing) {
+                                Text("\(idx + 1)")
+                                    .font(.caption.monospacedDigit().bold())
+                                    .foregroundStyle(isCurrent || isAnswered ? .white : ChromaticlyColor.inkPrimary)
+                                    .frame(maxWidth: .infinity, minHeight: 40)
+                                    .background(
+                                        isCurrent ? ChromaticlyColor.cobaltAccent : (isAnswered ? ChromaticlyColor.sageMastery : ChromaticlyColor.cardWhite),
+                                        in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    )
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                            .strokeBorder(isFlagged ? ChromaticlyColor.amberAttention : ChromaticlyColor.hairline, lineWidth: isFlagged ? 2 : (isCurrent || isAnswered ? 0 : 1))
+                                    )
+                                if isFlagged {
+                                    Image(systemName: "flag.fill")
+                                        .font(.system(size: 8))
+                                        .foregroundStyle(ChromaticlyColor.amberAttention)
+                                        .padding(4)
+                                }
+                            }
                         }
                         .buttonStyle(.plain)
                     }
@@ -380,11 +429,60 @@ public struct MockExamRunnerView: View {
                     .frame(maxWidth: .infinity)
                 }
 
-                ForEach(res.missedQuestions.prefix(5)) { q in
+                AlabasterCard {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Section breakdown")
+                            .font(.headline)
+                            .foregroundStyle(ChromaticlyColor.inkPrimary)
+                        ForEach(Grade5Section.dashboardOrder) { section in
+                            let maxForPaper = max(1, paper.questions.filter { $0.section == section }.count)
+                            let got = res.sectionScores[section] ?? 0
+                            let pct = Double(got) / Double(maxForPaper)
+                            HStack {
+                                Text(section.title)
+                                    .font(.subheadline)
+                                    .foregroundStyle(ChromaticlyColor.inkPrimary)
+                                Spacer()
+                                Text("\(got) / \(maxForPaper)")
+                                    .font(.subheadline.monospacedDigit().weight(.semibold))
+                                    .foregroundStyle(pct >= 0.7 ? ChromaticlyColor.sageMastery : ChromaticlyColor.amberAttention)
+                            }
+                        }
+                    }
+                }
+
+                if !res.missedQuestions.isEmpty {
+                    Text("Missed questions (\(res.missedQuestions.count))")
+                        .font(.headline)
+                        .foregroundStyle(ChromaticlyColor.inkPrimary)
+                }
+
+                ForEach(res.missedQuestions) { q in
+                    let chosenText = answers[q.id].flatMap { q.options.indices.contains($0) ? q.options[$0] : nil } ?? "Skipped"
                     AlabasterCard {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(q.prompt).font(.subheadline.weight(.semibold))
-                            Text(q.correctAnswer).font(.caption).foregroundStyle(ChromaticlyColor.sageMastery)
+                            Text(q.section.title)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(ChromaticlyColor.inkSecondary)
+                            Text(q.prompt)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(ChromaticlyColor.inkPrimary)
+                            if let stave = q.stave {
+                                StaveView(score: stave, minHeight: 115)
+                                    .frame(height: 122)
+                            }
+                            Text("Your answer: \(chosenText)")
+                                .font(.caption)
+                                .foregroundStyle(ChromaticlyColor.coralError)
+                            Text("Correct: \(q.correctAnswer)")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(ChromaticlyColor.sageMastery)
+                            if !q.baseExplanation.isEmpty {
+                                Text(q.baseExplanation)
+                                    .font(.caption)
+                                    .foregroundStyle(ChromaticlyColor.inkSecondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                             ChromaticlyFlowLayout(spacing: 8) {
                                 ForEach(MistakeReflectionTag.allCases) { tag in
                                     let active = reflectionTags[q.id] == tag
@@ -400,7 +498,7 @@ public struct MockExamRunnerView: View {
                     }
                 }
 
-                Button("Save") { onFinish(res) }
+                Button("Save") { onFinish(res, answers) }
                     .buttonStyle(ChromaticlyPrimaryButtonStyle())
             }
             .padding(.horizontal, ChromaticlySpacing.screenPadding)

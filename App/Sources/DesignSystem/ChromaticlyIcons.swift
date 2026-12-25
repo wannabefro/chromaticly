@@ -80,5 +80,6 @@ public struct LabIconView: View {
         }
         .frame(width: size + 4, height: size + 4)
         .clipped()
+        .accessibilityHidden(true)
     }
 }

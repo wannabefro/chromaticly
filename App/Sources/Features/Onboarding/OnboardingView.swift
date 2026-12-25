@@ -103,7 +103,7 @@ public struct OnboardingView: View {
                         .padding(.vertical, 3)
                         .background(ChromaticlyColor.cobaltAccent.opacity(0.09), in: Capsule())
                 }
-                miniPreviewRow("Keys & Scales", value: "11 / 15", progress: 0.73, tint: ChromaticlyColor.amberAttention)
+                miniPreviewRow("Keys & Scales", value: "9 / 15", progress: 0.60, tint: ChromaticlyColor.amberAttention)
                 miniPreviewRow("Rhythm", value: "8 / 10", progress: 0.80, tint: ChromaticlyColor.sageMastery)
                 miniPreviewRow("Pitch & Transposition", value: "8 / 10", progress: 0.80, tint: ChromaticlyColor.sageMastery)
             }
@@ -171,9 +171,14 @@ public struct OnboardingView: View {
                         DatePicker("Exam date", selection: $chosenDate, in: Date()..., displayedComponents: .date)
                     }
                     Divider()
-                    Picker("Terminology", selection: $state.terminology) {
-                        Text("UK (crotchet, minim)").tag(TerminologyStandard.uk)
-                        Text("US (quarter, half)").tag(TerminologyStandard.us)
+                    HStack {
+                        Text("Terminology")
+                        Spacer()
+                        Picker("Terminology", selection: $state.terminology) {
+                            Text("UK (crotchet, minim)").tag(TerminologyStandard.uk)
+                            Text("US (quarter, half)").tag(TerminologyStandard.us)
+                        }
+                        .labelsHidden()
                     }
                     Divider()
                     Toggle("Calm daily reminders (6:00 PM)", isOn: $wantsReminders)

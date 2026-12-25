@@ -22,9 +22,14 @@ struct SocraticRetryBanner: View {
                     .foregroundStyle(ChromaticlyColor.inkPrimary)
                 Spacer()
                 if canReveal {
-                    Button("Reveal", action: onReveal)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                    Button(action: onReveal) {
+                        Text("Reveal")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
             }
 
@@ -70,8 +75,8 @@ struct DockedPayoffDrawer: View {
                         Label("Hear", systemImage: ChromaticlyIcon.audioPlay)
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(ChromaticlyColor.cobaltAccent)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 44)
                             .chromaticlyGlassPill()
                     }
                     .buttonStyle(.plain)

@@ -300,7 +300,8 @@ public final class AppState {
             if counts[target.section] == nil { order.append(target.section) }
             counts[target.section, default: 0] += 1
         }
-        return order.prefix(3).map { section in
+        let top = Array(order.prefix(3))
+        var pills = top.map { section in
             let n = counts[section] ?? 0
             let short: String = switch section {
             case .keysAndScales: "Keys"
@@ -313,6 +314,11 @@ public final class AppState {
             }
             return "\(n) \(short)"
         }
+        let shownSum = top.reduce(0) { $0 + (counts[$1] ?? 0) }
+        if plan.count > shownSum {
+            pills.append("+\(plan.count - shownSum) more")
+        }
+        return pills
     }
 
     public func smartReviewSections(count: Int = 8) -> [Grade5Section] {
