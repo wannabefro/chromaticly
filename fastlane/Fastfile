@@ -99,23 +99,33 @@ platform :ios do
   end
 
   private_lane :upload_dsyms_if_configured do |options|
-    token = ENV["POSTHOG_CLI_TOKEN"].to_s.strip
-    project_id = ENV["POSTHOG_PROJECT_ID"].to_s.strip
-    host = ENV["POSTHOG_HOST"].to_s.strip
-    host = "https://us.i.posthog.com" if host.empty?
-    dsym_zip = options[:dsym_path].to_s
+    archive = File.expand_path(options[:archive_path] || ARCHIVE_PATH, File.expand_path("..", __dir__))
+    dsym_dir = File.join(archive, "dSYMs")
+    info_plist = File.join(archive, "Products/Applications/Chromaticly.app/Info.plist")
 
-    next if token.empty? || project_id.empty? || dsym_zip.empty? || !File.exist?(dsym_zip)
+    next unless Dir.exist?(dsym_dir)
 
-    if system("which posthog-cli > /dev/null 2>&1")
-      sh(
-        "POSTHOG_CLI_TOKEN=#{Shellwords.escape(token)} " \
-        "posthog-cli sourcemap upload --host #{Shellwords.escape(host)} " \
-        "--project-id #{Shellwords.escape(project_id)} #{Shellwords.escape(dsym_zip)}"
-      )
-    else
-      UI.important("POSTHOG_CLI_TOKEN is set, but posthog-cli is not installed; skipping dSYM upload.")
+    unless system("which posthog-cli > /dev/null 2>&1")
+      UI.important("posthog-cli is not installed; skipping dSYM upload.")
+      next
     end
+
+    api_key = ENV["POSTHOG_CLI_API_KEY"].to_s.strip
+    project_id = ENV["POSTHOG_CLI_PROJECT_ID"].to_s.strip
+    creds_path = File.expand_path("~/.posthog/credentials.json")
+    has_creds = (!api_key.empty? && !project_id.empty?) || File.exist?(creds_path)
+
+    unless has_creds
+      UI.important("PostHog CLI credentials not configured (run `posthog-cli login` or set POSTHOG_CLI_API_KEY & POSTHOG_CLI_PROJECT_ID); skipping dSYM upload.")
+      next
+    end
+
+    host = ENV["POSTHOG_CLI_HOST"].to_s.strip
+    host = "https://us.posthog.com" if host.empty?
+
+    cmd = ["posthog-cli", "--host", host, "dsym", "upload", "--directory", dsym_dir, "--main-dsym", "Chromaticly.app.dSYM"]
+    cmd += ["--info-plist", info_plist] if File.exist?(info_plist)
+    sh(cmd.map { |arg| Shellwords.escape(arg) }.join(" "))
   end
 
   private_lane :resolve_connected_device_id do |options|
@@ -246,7 +256,7 @@ platform :ios do
       skip_waiting_for_build_processing: true
     )
 
-    upload_dsyms_if_configured(dsym_path: File.expand_path("../build/Chromaticly.app.dSYM.zip", __dir__))
+    upload_dsyms_if_configured(archive_path: ARCHIVE_PATH)
   end
 
   desc "Build a verified Release .xcarchive and .ipa locally without uploading to App Store Connect"
@@ -309,6 +319,6 @@ platform :ios do
       force: true
     )
 
-    upload_dsyms_if_configured(dsym_path: File.expand_path("../build/Chromaticly.app.dSYM.zip", __dir__))
+    upload_dsyms_if_configured(archive_path: ARCHIVE_PATH)
   end
 end
