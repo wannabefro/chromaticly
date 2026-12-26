@@ -41,3 +41,6 @@ web/.astro/
 # App Store marketing generated captures & final composites
 marketing/appstore/raw/
 marketing/appstore/rendered/
+marketing/appstore/*.mp4
+fastlane/metadata/review_information/phone_number.txt
+fastlane/metadata/review_information/email_address.txt

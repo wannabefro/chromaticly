@@ -1,0 +1,24 @@
+Thank you for reviewing Chromaticly.
+
+SIGN-IN & DEMO ACCOUNT
+No sign-in, account creation, or demo credentials are required. All progress is stored on-device and optionally synced to the user's own iCloud Key-Value Store.
+
+STEP-BY-STEP TESTING GUIDE
+1. Onboarding: Select any grade (Grades 1-5) and study pace (or self-paced), then finish onboarding to reach Today.
+2. Today & Daily Session: Review the projected /75 readiness dial and tap "Start 8-question session" (1 free daily session is included without purchase). Answer using the engraved SMuFL stave pads, stacked time signature pads, or serif Roman numeral inversion pads, then tap Hear for piano playback or Hints for guided feedback.
+3. Learn Tab: Open the free Clefs Lab to explore treble, bass, alto, and tenor clefs interactively. Two preview Study Guides are also unlocked for free.
+4. Mocks Tab: Launch the free 20-minute Mini Paper to test timed mock exams across all 7 syllabus sections (including the optional Live Activity countdown timer on Lock Screen / Dynamic Island).
+5. In-App Purchases & Restore Purchases: Tap any locked lab, section drill, or full 75-mark mock paper to open the Grades 1-5 Pass paywall. Both products are non-auto-renewing:
+   - com.chromaticly.app.lifetime (Non-Consumable one-time purchase with Family Sharing)
+   - com.chromaticly.app.sprint_3m (Non-Renewing 3-month subscription, no auto-renewal)
+   Restore Purchases is directly visible on both the paywall and Settings.
+6. Settings: Tap the gear icon on Today to toggle an optional exam date, opt into calm local study reminders, switch UK/US notation terms, and open Privacy Policy, Terms, and Support links.
+
+ENTITLEMENTS & PERMISSIONS CONTEXT
+- iCloud Key-Value Storage (com.apple.developer.ubiquity-kvstore-identifier): Syncs the user's own study progress across their Apple devices without requiring an account or server database.
+- Local Notifications (optional): Calm daily study reminder and exam countdown milestones; skipped automatically when the user has already practiced.
+- Live Activities (NSSupportsLiveActivities): Optional countdown timer shown during timed mock exams.
+- Anonymous Crash Diagnostics: Uses PostHog US Cloud strictly for crash/exception tracking with person profiles, geo-IP, session replay, surveys, and autocapture disabled. No ads, no tracking, no third-party ad SDKs.
+
+CONTENT & BRANDING
+All questions are procedurally generated originals and repertoire excerpts are public domain. Chromaticly is an independent study app aligned to the ABRSM Grades 1-5 Music Theory syllabus and is not affiliated with or endorsed by ABRSM.

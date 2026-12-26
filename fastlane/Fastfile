@@ -48,23 +48,54 @@ platform :ios do
   end
 
   private_lane :verify_archive_entitlements do |options|
+    ipa_path = File.expand_path(options[:ipa_path] || File.join(IPA_DIR, "Chromaticly.ipa"), File.expand_path("..", __dir__))
     archive = File.expand_path(options[:archive_path] || ARCHIVE_PATH, File.expand_path("..", __dir__))
-    app_path = File.join(archive, "Products/Applications/Chromaticly.app")
+
+    tmp_dir = nil
+    if File.exist?(ipa_path)
+      tmp_dir = File.expand_path("../build/ipa_verify", __dir__)
+      sh("rm -rf #{Shellwords.escape(tmp_dir)} && mkdir -p #{Shellwords.escape(tmp_dir)}")
+      sh("unzip -q #{Shellwords.escape(ipa_path)} -d #{Shellwords.escape(tmp_dir)}")
+      app_path = File.join(tmp_dir, "Payload/Chromaticly.app")
+      source_label = File.basename(ipa_path)
+    else
+      app_path = File.join(archive, "Products/Applications/Chromaticly.app")
+      source_label = File.basename(archive)
+    end
     widget_path = File.join(app_path, "PlugIns/ChromaticlyWidgets.appex")
 
-    UI.user_error!("Archive app bundle not found at #{app_path}") unless Dir.exist?(app_path)
+    UI.user_error!("App bundle not found at #{app_path}") unless Dir.exist?(app_path)
 
     app_entitlements = sh("codesign -d --entitlements :- #{Shellwords.escape(app_path)} 2>/dev/null")
     unless app_entitlements.include?("com.apple.developer.ubiquity-kvstore-identifier")
       UI.user_error!("Missing com.apple.developer.ubiquity-kvstore-identifier on Chromaticly.app")
     end
-    if app_entitlements.include?("<key>get-task-allow</key><true/>") || app_entitlements.match?(/<key>get-task-allow<\/key>\s*<true\/>/)
-      UI.user_error!("Release archive Chromaticly.app must not contain get-task-allow = true")
+    if app_entitlements.match?(/<key>get-task-allow<\/key>\s*<true\/>/)
+      UI.user_error!("Release #{source_label} Chromaticly.app must not contain get-task-allow = true")
     end
 
     UI.user_error!("Widget extension not found at #{widget_path}") unless Dir.exist?(widget_path)
     widget_entitlements = sh("codesign -d --entitlements :- #{Shellwords.escape(widget_path)} 2>/dev/null")
-    UI.message("Verified Chromaticly.app and ChromaticlyWidgets.appex entitlements (#{widget_entitlements.length} bytes widget plist).")
+    if widget_entitlements.match?(/<key>get-task-allow<\/key>\s*<true\/>/)
+      UI.user_error!("Release #{source_label} ChromaticlyWidgets.appex must not contain get-task-allow = true")
+    end
+
+    widget_sig = sh("codesign -dv #{Shellwords.escape(widget_path)} 2>&1")
+    if widget_sig.include?("Signature=adhoc")
+      UI.user_error!("ChromaticlyWidgets.appex is ad-hoc signed; must match parent Apple Distribution signature.")
+    end
+
+    binary_path = File.join(app_path, "Chromaticly")
+    forbidden_debug = ["StoreScreenshotHarnessView", "applyStoreScreenshotFixture", "ReviewDemoWalkthroughView", "EngravingQAShowcaseView"]
+    binary_strings = `strings #{Shellwords.escape(binary_path)}`
+    forbidden_debug.each do |sym|
+      if binary_strings.include?(sym)
+        UI.user_error!("Forbidden debug symbol '#{sym}' found in Release binary #{binary_path}")
+      end
+    end
+
+    sh("rm -rf #{Shellwords.escape(tmp_dir)}") if tmp_dir
+    UI.message("Verified #{source_label}: Chromaticly.app and ChromaticlyWidgets.appex entitlements, signatures, and zero debug symbols.")
   end
 
   private_lane :upload_dsyms_if_configured do |options|
@@ -218,6 +249,37 @@ platform :ios do
     upload_dsyms_if_configured(dsym_path: File.expand_path("../build/Chromaticly.app.dSYM.zip", __dir__))
   end
 
+  desc "Build a verified Release .xcarchive and .ipa locally without uploading to App Store Connect"
+  lane :prepare_review do
+    api_key = load_asc_api_key
+    prepare_project
+
+    get_certificates(api_key: api_key, development: false)
+    profiles_dir = File.expand_path("../build/profiles", __dir__)
+    sh("mkdir -p #{Shellwords.escape(profiles_dir)}")
+    [APP_ID, WIDGET_APP_ID].each do |identifier|
+      get_provisioning_profile(
+        api_key: api_key,
+        app_identifier: identifier,
+        development: false,
+        output_path: profiles_dir
+      )
+    end
+
+    build_app(
+      project: PROJECT_PATH,
+      scheme: SCHEME,
+      configuration: "Release",
+      export_method: "app-store",
+      archive_path: ARCHIVE_PATH,
+      output_directory: IPA_DIR,
+      output_name: "Chromaticly.ipa",
+      clean: true
+    )
+
+    verify_archive_entitlements(archive_path: ARCHIVE_PATH)
+  end
+
   desc "Build, verify entitlements, and upload to App Store Connect (automatic release; submit:true to submit for review)"
   lane :release do |options|
     api_key = load_asc_api_key
@@ -242,8 +304,8 @@ platform :ios do
       ipa: File.join(IPA_DIR, "Chromaticly.ipa"),
       automatic_release: true,
       submit_for_review: options[:submit] == true,
-      skip_screenshots: true,
-      skip_metadata: true,
+      skip_screenshots: options[:skip_screenshots] == true,
+      skip_metadata: options[:skip_metadata] == true,
       force: true
     )
 
