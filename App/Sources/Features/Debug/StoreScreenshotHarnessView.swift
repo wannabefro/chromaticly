@@ -73,7 +73,7 @@ public struct StoreScreenshotHarnessView: View {
                     DuoAdaptiveSplitView {
                         AlabasterCard {
                             VStack(alignment: .leading, spacing: 12) {
-                                Text(q.prompt)
+                                Text(L(q.prompt))
                                     .font(.headline)
                                     .foregroundStyle(ChromaticlyColor.inkPrimary)
                                 if let stave = q.stave {
@@ -101,7 +101,7 @@ public struct StoreScreenshotHarnessView: View {
                 DockedPayoffDrawer(
                     isSuccess: true,
                     answerText: "Ic",
-                    explanation: q.baseExplanation,
+                    explanation: L(q.baseExplanation),
                     stave: q.stave,
                     buttonTitle: "Continue",
                     onContinue: {}
@@ -133,7 +133,7 @@ public struct StoreScreenshotHarnessView: View {
                                     .padding(.horizontal, 9)
                                     .padding(.vertical, 3)
                                     .background(ChromaticlyColor.cobaltAccent.opacity(0.09), in: Capsule())
-                                Text(q.prompt)
+                                Text(L(q.prompt))
                                     .font(.headline)
                                     .foregroundStyle(ChromaticlyColor.inkPrimary)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -171,7 +171,7 @@ public struct StoreScreenshotHarnessView: View {
         }
     }
 
-    private func drillHeader(sectionLabel: String, progress: Double) -> some View {
+    private func drillHeader(sectionLabel: LocalizedStringKey, progress: Double) -> some View {
         HStack(spacing: 10) {
             Image(systemName: ChromaticlyIcon.dismiss)
                 .font(.subheadline.weight(.semibold))

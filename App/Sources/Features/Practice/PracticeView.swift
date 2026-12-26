@@ -72,7 +72,7 @@ public struct PracticeView: View {
         }
     }
 
-    private func labTile(title: String, lab: TactileLabKind, action: @escaping () -> Void) -> some View {
+    private func labTile(title: LocalizedStringKey, lab: TactileLabKind, action: @escaping () -> Void) -> some View {
         let unlocked = EntitlementPolicy.canAccessLab(lab, isUnlocked: appState.isGrade5Unlocked)
         return Button {
             if unlocked {
@@ -157,12 +157,12 @@ public struct PracticeView: View {
                                     SectionGlyphBadge(section: item.section, tint: tint)
                                 }
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(item.section.title)
+                                    Text(LocalizedStringKey(item.section.title))
                                         .font(.subheadline.weight(.semibold))
                                         .foregroundStyle(ChromaticlyColor.inkPrimary)
                                     Text(item.state == .notStarted
-                                         ? "\(item.maxMarks) marks"
-                                         : "\(counts.done)/\(counts.total) topics · \(item.compactFractionText)")
+                                         ? String(format: L("%d marks"), item.maxMarks)
+                                         : String(format: L("%d/%d topics · %@"), counts.done, counts.total, item.compactFractionText))
                                         .font(.caption.monospacedDigit())
                                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                                 }
@@ -220,12 +220,12 @@ public struct PracticeView: View {
                         } label: {
                             HStack(spacing: 10) {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(lesson.title)
+                                    Text(LocalizedStringKey(lesson.title))
                                         .font(.subheadline.weight(.medium))
                                         .foregroundStyle(ChromaticlyColor.inkPrimary)
                                         .multilineTextAlignment(.leading)
                                         .fixedSize(horizontal: false, vertical: true)
-                                    Text(lesson.section.title)
+                                    Text(LocalizedStringKey(lesson.section.title))
                                         .font(.caption)
                                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                                 }
@@ -261,7 +261,7 @@ public struct PracticeView: View {
                             withAnimation(.snappy) { showAllLessons.toggle() }
                         } label: {
                             HStack {
-                                Text(showAllLessons ? "Show fewer" : "All \(allLessons.count) guides")
+                                Text(showAllLessons ? L("Show fewer") : String(format: L("All %d guides"), allLessons.count))
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(ChromaticlyColor.cobaltAccent)
                                 Spacer()

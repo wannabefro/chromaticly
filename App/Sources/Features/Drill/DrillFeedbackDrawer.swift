@@ -119,7 +119,7 @@ struct DockedPayoffDrawer: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
 
-            Button(buttonTitle, action: onContinue)
+            Button(LocalizedStringKey(buttonTitle), action: onContinue)
                 .buttonStyle(ChromaticlyPrimaryButtonStyle())
         }
         .padding(.horizontal, ChromaticlySpacing.screenPadding)

@@ -10,6 +10,12 @@ options:
   knownRegions:
     - en
     - en-GB
+    - fr
+    - de
+    - es
+    - ja
+    - zh-Hant
+    - zh-Hans
 
 settings:
   base:

@@ -26,15 +26,15 @@
         ],
         "concept": {
           "title": "The end of the road",
-          "body": "Grade 4 took the signatures as far as five. One more each way finishes the set this syllabus asks for. F# major has six sharps, adding E# after F# C# G# D# A#. Gb major has six flats, adding Cb after Bb Eb Ab Db Gb. Both look odd at first: E# is played where F sits, and Cb where B sits, but the letter has to be right or the scale would use one letter twice. Count the signature exactly as before — six sharps is F# major, six flats is Gb major.",
+          "body": "Grade 4 took the signatures as far as five. One more each way finishes the set this syllabus asks for. F♯ major has six sharps, adding E♯ after F♯ C♯ G♯ D♯ A♯. G♭ major has six flats, adding C♭ after B♭ E♭ A♭ D♭ G♭. Both look odd at first: E♯ is played where F sits, and C♭ where B sits, but the letter has to be right or the scale would use one letter twice. Count the signature exactly as before — six sharps is F♯ major, six flats is G♭ major.",
           "example": {
             "template_id": "key_signature_id",
             "grade": 5,
             "seed": 0
           }
         },
-        "smartTip": "Six sharps is F# major; six flats is Gb major. Count them — nothing else in the course has six.",
-        "didYouKnow": "Play F# major and Gb major on a piano and you press the same keys. They are *enharmonic*: the same sounds spelled differently. Composers choose whichever spelling makes the page easier to read."
+        "smartTip": "Six sharps is F♯ major; six flats is G♭ major. Count them — nothing else in the course has six.",
+        "didYouKnow": "Play F♯ major and G♭ major on a piano and you press the same keys. They are *enharmonic*: the same sounds spelled differently. Composers choose whichever spelling makes the page easier to read."
       },
       "unlocks": "major-scales-5"
     },
@@ -98,15 +98,15 @@
         ],
         "concept": {
           "title": "Two more relatives",
-          "body": "A minor key borrows its signature from the major key a minor 3rd above it. That rule has held since Grade 2 and it still holds here. Down a minor 3rd from F# is D#, so D# minor carries the same six sharps. Down a minor 3rd from Gb is Eb, so Eb minor carries the same six flats. These two are enharmonic with each other, exactly as their relative majors are. With them the course now covers every major and minor key up to six sharps and six flats.",
+          "body": "A minor key borrows its signature from the major key a minor 3rd above it. That rule has held since Grade 2 and it still holds here. Down a minor 3rd from F♯ is D♯, so D♯ minor carries the same six sharps. Down a minor 3rd from G♭ is E♭, so E♭ minor carries the same six flats. These two are enharmonic with each other, exactly as their relative majors are. With them the course now covers every major and minor key up to six sharps and six flats.",
           "example": {
             "template_id": "mode_swap",
             "grade": 5,
             "seed": 0
           }
         },
-        "smartTip": "Down a minor 3rd from the major tonic: F# major to D# minor, Gb major to Eb minor. Same signature, different home note.",
-        "didYouKnow": "Eb minor is the key of Bach's eighth prelude and fugue in the first book of the Well-Tempered Clavier. Six flats sound forbidding on paper and sit very comfortably under the hand."
+        "smartTip": "Down a minor 3rd from the major tonic: F♯ major to D♯ minor, G♭ major to E♭ minor. Same signature, different home note.",
+        "didYouKnow": "E♭ minor is the key of Bach's eighth prelude and fugue in the first book of the Well-Tempered Clavier. Six flats sound forbidding on paper and sit very comfortably under the hand."
       },
       "unlocks": "minor-scales-5"
     },
@@ -136,7 +136,7 @@
         ],
         "concept": {
           "title": "When a sharp is not enough",
-          "body": "Harmonic minor raises the 7th degree by a semitone. In D# minor the 7th is C#, and raising it gives C *double sharp* — written with an x. It sounds like D, but calling it D would use the letter D twice and skip C, and a scale must step through all seven letters in order. The same rule gives Eb melodic minor its C natural and D natural going up. Work the letters out first, then decide what accidental each one needs. The pattern is the one you already know; only the spelling looks unfamiliar.",
+          "body": "Harmonic minor raises the 7th degree by a semitone. In D♯ minor the 7th is C♯, and raising it gives C *double sharp* — written with an x. It sounds like D, but calling it D would use the letter D twice and skip C, and a scale must step through all seven letters in order. The same rule gives E♭ melodic minor its C natural and D natural going up. Work the letters out first, then decide what accidental each one needs. The pattern is the one you already know; only the spelling looks unfamiliar.",
           "example": {
             "template_id": "scale_construction",
             "grade": 5,
@@ -144,7 +144,7 @@
           }
         },
         "smartTip": "Write the seven letters first, in order, then add accidentals. That is what stops you writing D instead of Cx.",
-        "didYouKnow": "A double sharp exists because notation tracks **letters**, not sounds. Cx and D sound identical on a keyboard, but a violinist reading Cx in D# minor treats it as a leading note straining up to D#, and may shade the pitch a little for that reason."
+        "didYouKnow": "A double sharp exists because notation tracks **letters**, not sounds. Cx and D sound identical on a keyboard, but a violinist reading Cx in D♯ minor treats it as a leading note straining up to D♯, and may shade the pitch a little for that reason."
       },
       "unlocks": "compound-intervals-5",
       "by_ear_source": "scale_construction",
@@ -301,7 +301,7 @@
         ],
         "concept": {
           "title": "The same four chords, three different qualities",
-          "body": "Everything about position carries over unchanged. The bass note still names it: root in the bass is a, the 3rd in the bass is b, the 5th in the bass is c. Find the root by stacking the notes in 3rds, then look at the bottom note.\n\nWhat changes is quality. In A minor: i is A C E, a minor triad. iv is D F A, minor as well. V is E G# B — major, because the harmonic form of the scale raises the 7th, and that raised 7th IS the 3rd of the dominant. That is the whole reason V works as a dominant in a minor key.\n\nii is the one worth remembering. In A minor it is B D F: a minor 3rd, then another minor 3rd. Two minor 3rds stacked make a *diminished* triad, and it is the only diminished chord in this set. Written out in an exam it is still ii, ii*b* or ii*c* like any other, but it will never sound like a minor chord, because it is not one.",
+          "body": "Everything about position carries over unchanged. The bass note still names it: root in the bass is a, the 3rd in the bass is b, the 5th in the bass is c. Find the root by stacking the notes in 3rds, then look at the bottom note.\n\nWhat changes is quality. In A minor: i is A C E, a minor triad. iv is D F A, minor as well. V is E G♯ B — major, because the harmonic form of the scale raises the 7th, and that raised 7th IS the 3rd of the dominant. That is the whole reason V works as a dominant in a minor key.\n\nii is the one worth remembering. In A minor it is B D F: a minor 3rd, then another minor 3rd. Two minor 3rds stacked make a *diminished* triad, and it is the only diminished chord in this set. Written out in an exam it is still ii, ii*b* or ii*c* like any other, but it will never sound like a minor chord, because it is not one.",
           "example": {
             "template_id": "chord_recognition",
             "grade": 5,
@@ -1116,7 +1116,9 @@
         "scale_visual:F#_minor",
         "relative:F#_major"
       ],
-      "templates": ["chromatic"],
+      "templates": [
+        "chromatic"
+      ],
       "teach": {
         "objectives": [
           "Spell ascending and descending chromatic scales without repeating a letter three times",
@@ -1144,7 +1146,9 @@
         "transpose_melody:P5",
         "pitch_compare:tenor_bass"
       ],
-      "templates": ["transpose_melody"],
+      "templates": [
+        "transpose_melody"
+      ],
       "teach": {
         "objectives": [
           "Transpose a melody and its key signature by a major 2nd, minor 3rd, or perfect 5th",
@@ -1173,7 +1177,9 @@
         "tuplet:2",
         "tuplet:3"
       ],
-      "templates": ["beaming"],
+      "templates": [
+        "beaming"
+      ],
       "teach": {
         "objectives": [
           "Choose correct beaming in simple, compound, and irregular metres",
@@ -1200,7 +1206,9 @@
         "interval_write:5",
         "interval_write:10"
       ],
-      "templates": ["interval_write"],
+      "templates": [
+        "interval_write"
+      ],
       "teach": {
         "objectives": [
           "Build intervals above or below any given note in all four clefs",
@@ -1226,7 +1234,9 @@
         "cadence_melody:perfect",
         "cadence_melody:cadential64"
       ],
-      "templates": ["chord_4part"],
+      "templates": [
+        "chord_4part"
+      ],
       "teach": {
         "objectives": [
           "Read chords spread across a treble and bass grand staff with doubled notes",

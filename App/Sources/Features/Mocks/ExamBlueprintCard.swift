@@ -43,7 +43,7 @@ public struct ExamBlueprintCard: View {
                         .font(.headline)
                         .foregroundStyle(ChromaticlyColor.inkPrimary)
                     Spacer()
-                    Text("\(grade.rawValue <= 3 ? "90 mins" : "2 hrs") · \(totalMarks) marks")
+                    Text("\(L(grade.rawValue <= 3 ? "90 mins" : "2 hrs")) · \(String(format: L("%d marks"), totalMarks))")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                 }
@@ -100,7 +100,7 @@ public struct ExamBlueprintCard: View {
             Circle()
                 .fill(ChromaticlyColor.sectionAccent(for: spec.section))
                 .frame(width: 8, height: 8)
-            Text(spec.shortTitle)
+            Text(LocalizedStringKey(spec.shortTitle))
                 .font(.caption.weight(.medium))
                 .foregroundStyle(ChromaticlyColor.inkPrimary)
             Spacer(minLength: 4)
@@ -162,7 +162,7 @@ public struct ExamBlueprintCard: View {
             .position(x: x, y: 12)
     }
 
-    private func bandLabel(_ score: String, _ title: String, color: Color) -> some View {
+    private func bandLabel(_ score: String, _ title: LocalizedStringKey, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(score)
                 .font(.caption.monospacedDigit().bold())

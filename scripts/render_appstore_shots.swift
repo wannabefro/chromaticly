@@ -684,7 +684,7 @@ let backdrops: [Int: CGImage] = [
 ]
 
 // Determine authentic Duo canvas aspect dynamically from raw capture
-let sampleDuo = loadCGImage("\(cwd)/marketing/appstore/raw/iphone-duo-uk/shot-1.png")
+let sampleDuo = loadCGImage("\(cwd)/marketing/appstore/raw/iphone-duo-en-GB/shot-1.png")
 let duoAspect = CGFloat(sampleDuo.width) / CGFloat(sampleDuo.height)
 let duoCanvasW = 2208
 let duoCanvasH = max(2360, Int((CGFloat(duoCanvasW) * 0.80 / duoAspect + 600).rounded()))
@@ -699,9 +699,9 @@ for locale in sortedLocales {
 
     for shot in copy.shots {
         let bg = backdrops[shot.index]!
-        let rawPhone = loadCGImage("\(cwd)/marketing/appstore/raw/iphone69-\(copy.rawVariant)/shot-\(shot.index).png")
-        let rawDuo = loadCGImage("\(cwd)/marketing/appstore/raw/iphone-duo-\(copy.rawVariant)/shot-\(shot.index).png")
-        let rawPad = loadCGImage("\(cwd)/marketing/appstore/raw/ipad13-\(copy.rawVariant)/shot-\(shot.index).png")
+        let rawPhone = loadCGImage("\(cwd)/marketing/appstore/raw/iphone69-\(locale)/shot-\(shot.index).png")
+        let rawDuo = loadCGImage("\(cwd)/marketing/appstore/raw/iphone-duo-\(locale)/shot-\(shot.index).png")
+        let rawPad = loadCGImage("\(cwd)/marketing/appstore/raw/ipad13-\(locale)/shot-\(shot.index).png")
 
         let idxStr = String(format: "%02d", shot.index)
         let isCJK = locale == "ja" || locale.hasPrefix("zh")
@@ -778,8 +778,8 @@ for locale in sortedLocales {
     }
 
     // Header Artwork (1920 x 1080)
-    let rawPadHeader = loadCGImage("\(cwd)/marketing/appstore/raw/ipad13-\(copy.rawVariant)/shot-3.png")
-    let rawPhoneHeader = loadCGImage("\(cwd)/marketing/appstore/raw/iphone69-\(copy.rawVariant)/shot-1.png")
+    let rawPadHeader = loadCGImage("\(cwd)/marketing/appstore/raw/ipad13-\(locale)/shot-3.png")
+    let rawPhoneHeader = loadCGImage("\(cwd)/marketing/appstore/raw/iphone69-\(locale)/shot-1.png")
     let headerCtx = drawHeaderArtwork(
         locale: locale,
         copy: copy,

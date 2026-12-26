@@ -19,8 +19,8 @@ public struct MocksView: View {
 
         func label(for grade: ExamGrade) -> String {
             switch self {
-            case .mini: "Mini · 20 min"
-            case .full: grade.rawValue <= 3 ? "Full · 90 min" : "Full · 2 hrs"
+            case .mini: L("Mini · 20 min")
+            case .full: grade.rawValue <= 3 ? L("Full · 90 min") : L("Full · 2 hrs")
             }
         }
     }
@@ -158,7 +158,7 @@ public struct MocksView: View {
                 .pickerStyle(.segmented)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("\(appState.targetGrade.title) \(mode == .mini ? "mini paper" : "mock paper")")
+                    Text("\(L(appState.targetGrade.title)) \(L(mode == .mini ? "mini paper" : "mock paper"))")
                         .font(.title3.bold())
                         .foregroundStyle(ChromaticlyColor.inkPrimary)
                     Text(mode == .mini
@@ -234,7 +234,7 @@ public struct MocksView: View {
 
                 if let latest = recent.last {
                     HStack {
-                        Text(latest.band.rawValue)
+                        Text(LocalizedStringKey(latest.band.rawValue))
                             .font(.caption.weight(.bold))
                             .foregroundStyle(ChromaticlyColor.cobaltAccent)
                         Spacer()

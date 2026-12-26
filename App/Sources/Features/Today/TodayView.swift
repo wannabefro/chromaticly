@@ -82,7 +82,7 @@ public struct TodayView: View {
     }
 
     private var headerRow: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             ClefMedallion(glyph: SMuFLGlyph.gClef, size: 38)
 
             Menu {
@@ -91,17 +91,20 @@ public struct TodayView: View {
                         appState.targetGrade = grade
                     } label: {
                         if grade == appState.targetGrade {
-                            Label(grade.title, systemImage: "checkmark")
+                            Label(LocalizedStringKey(grade.title), systemImage: "checkmark")
                         } else {
-                            Text(grade.title)
+                            Text(LocalizedStringKey(grade.title))
                         }
                     }
                 }
             } label: {
                 HStack(spacing: 6) {
-                    Text(appState.targetGrade.title)
+                    Text(LocalizedStringKey(appState.targetGrade.title))
                         .font(.system(.title2, design: .serif, weight: .bold))
                         .foregroundStyle(ChromaticlyColor.inkPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .fixedSize(horizontal: true, vertical: false)
                     GradeStaveMark(grade: appState.targetGrade, compact: true)
                     Image(systemName: ChromaticlyIcon.chevronDown)
                         .font(.caption.weight(.bold))
@@ -110,13 +113,15 @@ public struct TodayView: View {
             }
 
             if let days = appState.daysUntilExam {
-                Text("\(days) days left")
+                Text(String(format: L("%d days left"), days))
                     .font(.caption.monospacedDigit().weight(.bold))
                     .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                     .padding(.horizontal, 9)
                     .padding(.vertical, 5)
                     .background(ChromaticlyColor.cobaltAccent.opacity(0.10), in: Capsule())
-                    .accessibilityLabel("\(days) days until exam")
+                    .accessibilityLabel(String(format: L("%d days until exam"), days))
             }
 
             Spacer()
@@ -222,13 +227,14 @@ public struct TodayView: View {
     }
 
     private var weeklyRhythmStrip: some View {
-        let letters = ["M", "T", "W", "T", "F", "S", "S"]
+        let symbols = Calendar.current.veryShortWeekdaySymbols
+        let mondayFirst = symbols.count == 7 ? [1, 2, 3, 4, 5, 6, 0].map { symbols[$0] } : ["M", "T", "W", "T", "F", "S", "S"]
         let activeDays = appState.currentWeekActiveDayIndices
         return HStack(spacing: 14) {
             ForEach(0..<7, id: \.self) { idx in
                 let isDone = activeDays.contains(idx)
                 VStack(spacing: 5) {
-                    Text(letters[idx])
+                    Text(mondayFirst[idx])
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(isDone ? ChromaticlyColor.inkPrimary : ChromaticlyColor.inkSecondary)
                     Circle()
@@ -293,7 +299,7 @@ public struct TodayView: View {
 
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(item.section.title)
+                        Text(LocalizedStringKey(item.section.title))
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(ChromaticlyColor.inkPrimary)
                         Spacer(minLength: 8)
@@ -350,11 +356,11 @@ public struct TodayView: View {
 
     private func targetLine(for summary: Grade5ReadinessSummary) -> String {
         if summary.projectedTotal == 0 {
-            return "8 mins a day to exam readiness"
+            return L("8 mins a day to exam readiness")
         }
         if let next = summary.nextBandName, summary.marksToNextBand > 0 {
-            return "\(summary.marksToNextBand) marks to \(next)"
+            return String(format: L("%d marks to %@"), summary.marksToNextBand, L(next))
         }
-        return "Distinction ready"
+        return L("Distinction ready")
     }
 }

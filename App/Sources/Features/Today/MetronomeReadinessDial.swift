@@ -45,7 +45,7 @@ struct MetronomeReadinessDial: View {
                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                 }
 
-                Text(stageLabel)
+                Text(LocalizedStringKey(stageLabel))
                     .font(.caption2.weight(.bold))
                     .tracking(0.9)
                     .foregroundStyle(badgeTint)

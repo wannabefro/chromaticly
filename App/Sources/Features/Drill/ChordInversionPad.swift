@@ -124,8 +124,8 @@ struct FormattedChordText: View {
         return segments
     }
 
-    private static let bareIPrefixes = ["chord ", "Chord ", "triad ", "Triad ", "– ", "- ", "→ ", "("]
-    private static let bareISuffixes = [" –", " -", " →", ")", " in ", " ("]
+    private static let bareIPrefixes = ["chord ", "Chord ", "triad ", "Triad ", "accord ", "Accord ", "Akkord ", "acorde ", "Acorde ", "和音 ", "和音", "和弦 ", "和弦", "– ", "- ", "→ ", "("]
+    private static let bareISuffixes = [" –", " -", " →", ")", " in ", " (", " です", "。", "）", "，"]
 
     private static let tokenRegex: NSRegularExpression? = try? NSRegularExpression(
         pattern: #"\b(II|IV|VI|I|V)([abc])?\b"#,
@@ -235,7 +235,7 @@ struct ChordInversionPad: View {
                 }
 
                 if !isMockMode, let token {
-                    Text(token.positionSubtitle)
+                    Text(LocalizedStringKey(token.positionSubtitle))
                         .font(.caption)
                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                 }

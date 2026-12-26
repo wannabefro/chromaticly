@@ -424,11 +424,11 @@ public final class AppState {
             case .termsAndSigns: "Terms"
             case .musicInContext: "Context"
             }
-            return "\(n) \(short)"
+            return "\(n) \(L(short))"
         }
         let shownSum = top.reduce(0) { $0 + (counts[$1] ?? 0) }
         if plan.count > shownSum {
-            pills.append("+\(plan.count - shownSum) more")
+            pills.append(String(format: L("+%d more"), plan.count - shownSum))
         }
         return pills
     }
