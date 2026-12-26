@@ -175,9 +175,10 @@ public enum StudyGuideExamples {
         // MARK: Grade 1
         case "g1-keys-scales":
             return [
-                GuideVisualExample(id: "g1ks-c", title: "C major", caption: "All white keys: semitones sit between E–F (3–4) and B–C (7–8).", stave: scaleScore(key: key("C_major"), form: .major), takeaway: "C major: 0 sharps, 0 flats"),
-                GuideVisualExample(id: "g1ks-g", title: "G major", caption: "One sharp (F♯) keeps the semitone cleanly between degrees 7–8 (F♯–G).", stave: scaleScore(key: key("G_major"), form: .major), takeaway: "G major: 1 sharp (F♯)"),
-                GuideVisualExample(id: "g1ks-f", title: "F major", caption: "One flat (B♭) keeps the semitone cleanly between degrees 3–4 (A–B♭).", stave: scaleScore(key: key("F_major"), form: .major), takeaway: "F major: 1 flat (B♭)"),
+                GuideVisualExample(id: "g1ks-c", title: "C major", caption: "All white keys: semitones sit between degrees 3–4 and 7–8.", stave: scaleScore(key: key("C_major"), form: .major), takeaway: "C major: 0 sharps, 0 flats"),
+                GuideVisualExample(id: "g1ks-g", title: "G major", caption: "One sharp (F♯) keeps the semitone cleanly between degrees 7–8.", stave: scaleScore(key: key("G_major"), form: .major), takeaway: "G major: 1 sharp (F♯)"),
+                GuideVisualExample(id: "g1ks-d", title: "D major", caption: "Two sharps (F♯, C♯) keep semitones at 3–4 and 7–8.", stave: scaleScore(key: key("D_major"), form: .major), takeaway: "D major: 2 sharps (F♯, C♯)"),
+                GuideVisualExample(id: "g1ks-f", title: "F major", caption: "One flat (B♭) keeps the semitone cleanly between degrees 3–4.", stave: scaleScore(key: key("F_major"), form: .major), takeaway: "F major: 1 flat (B♭)"),
             ]
         case "g1-pitch":
             return [
@@ -299,7 +300,7 @@ public enum StudyGuideExamples {
         // MARK: Grade 4
         case "g4-keys-scales":
             return [
-                GuideVisualExample(id: "g4ks-b", title: "B major (5♯)", caption: "Full ascending scale with F♯, C♯, G♯, D♯, and A♯.", stave: scaleScore(key: key("B_major"), form: .major), takeaway: "B major: 5 sharps"),
+                GuideVisualExample(id: "g4ks-b", title: "B major (5♯)", caption: "Full ascending scale with F♯, C♯, G♯, D♯, and A♯.", stave: scaleScore(key: key("B_major"), form: .major, tonicOctave: 3), takeaway: "B major: 5 sharps"),
                 GuideVisualExample(id: "g4ks-gsm", title: "G♯ harmonic minor", caption: "Raising the 7th (F♯) produces double sharp F𝄪!", stave: scaleScore(key: key("G#_minor"), form: .harmonicMinor), takeaway: "Leading note = F𝄪"),
                 GuideVisualExample(id: "g4ks-chr", title: "D chromatic scale", caption: "Every step is 1 semitone with at most two notes per letter name.", stave: chromaticScaleScore(startingOn: p(.d, .natural, 4)), takeaway: "Max 2 consecutive notes per letter"),
             ]
@@ -327,6 +328,7 @@ public enum StudyGuideExamples {
             return [
                 GuideVisualExample(id: "g4t-tr", title: "Trill & turn", caption: "Ornament signs abbreviate rapid decorative melodic figures.", stave: StaveScore(clef: .treble, timeSignature: TimeSignature(4, 4), notes: [note(p(.g, .natural, 4), 2.0, orn: .trill), note(p(.a, .natural, 4), 2.0, orn: .turn)], tempoBPM: 88), takeaway: "tr = trill · ~ = turn"),
                 GuideVisualExample(id: "g4t-mord", title: "Upper & lower mordents", caption: "A vertical line through the mordent dips down to the lower neighbour.", stave: StaveScore(clef: .treble, timeSignature: TimeSignature(4, 4), notes: [note(p(.g, .natural, 4), 2.0, orn: .upperMordent), note(p(.g, .natural, 4), 2.0, orn: .lowerMordent)], tempoBPM: 88), takeaway: "Slash = lower mordent"),
+                GuideVisualExample(id: "g4t-gr", title: "Acciaccatura vs appoggiatura", caption: "Slashed grace note is crushed fast; unslashed leans on the beat for half the main note.", stave: StaveScore(clef: .treble, notes: [note(p(.a, .natural, 4), 0.16), note(p(.g, .natural, 4), 1.2), note(p(.a, .natural, 4), 0.75, bar: true), note(p(.g, .natural, 4), 0.75)], tempoBPM: 132), takeaway: "Slash = crushed · no slash = on the beat"),
             ]
         case "g4-context":
             return [
@@ -393,7 +395,8 @@ public enum StudyGuideExamples {
             ]
         case "chords-4part-melody-cadences-5":
             return [
-                GuideVisualExample(id: "g54p-ib", title: "4-part Ib in G major", caption: "Bass B2, Tenor G3, Alto D4, Soprano G4 → unique notes G–B–D with 3rd in bass.", stave: StaveScore(clef: .treble, keySignature: key("G_major"), notes: [chord([p(.d, .natural, 4), p(.g, .natural, 4)], 4.0)], tempoBPM: 72, secondaryClef: .bass, secondaryNotes: [chord([p(.b, .natural, 2), p(.g, .natural, 3)], 4.0, label: "Ib")], grandStaffBrace: true), takeaway: "Drop octaves, check bass → Ib"),
+                GuideVisualExample(id: "g54p-ib", title: "4-part Ib in G major", caption: "Drop octave doublings to leave G–B–D; B in the bass gives first inversion (Ib).", stave: StaveScore(clef: .treble, keySignature: key("G_major"), notes: [chord([p(.d, .natural, 4), p(.g, .natural, 4)], 4.0)], tempoBPM: 72, secondaryClef: .bass, secondaryNotes: [chord([p(.b, .natural, 2), p(.g, .natural, 3)], 4.0, label: "Ib")], grandStaffBrace: true), takeaway: "Drop octaves, check bass → Ib"),
+                GuideVisualExample(id: "g54p-pl", title: "Plagal melody (IV – I)", caption: "Subdominant settles home to tonic under a descending stepwise melody.", stave: StaveScore(clef: .treble, notes: [chord([p(.c, .natural, 5), p(.a, .natural, 4), p(.f, .natural, 5)], 2.0, label: "IV"), chord([p(.c, .natural, 5), p(.g, .natural, 4), p(.e, .natural, 5)], 2.0, label: "I")], tempoBPM: 76, secondaryClef: .bass, secondaryNotes: [note(p(.f, .natural, 2), 2.0), note(p(.c, .natural, 3), 2.0)], grandStaffBrace: true), takeaway: "IV – I = Plagal cadence"),
                 GuideVisualExample(id: "g54p-64", title: "Cadential 6/4 (Ic–V–I)", caption: "Second-inversion tonic steps cleanly into V, then resolves home to I.", stave: StaveScore(clef: .treble, notes: [chord([p(.c, .natural, 5), p(.e, .natural, 5), p(.g, .natural, 5)], 1.5, label: "Ic"), chord([p(.b, .natural, 4), p(.d, .natural, 5), p(.g, .natural, 5)], 1.5, label: "V"), chord([p(.c, .natural, 5), p(.e, .natural, 5), p(.g, .natural, 5)], 2.0, label: "I")], tempoBPM: 76, secondaryClef: .bass, secondaryNotes: [note(p(.g, .natural, 2), 1.5), note(p(.g, .natural, 2), 1.5), note(p(.c, .natural, 3), 2.0)], grandStaffBrace: true), takeaway: "Ic – V – I uses bass 5 – 5 – 1"),
             ]
 
@@ -446,7 +449,8 @@ public enum StudyGuideExamples {
         case "rhythm-beaming-barlines-5":
             return [
                 GuideVisualExample(id: "g5rb-68", title: "6/8 vs 3/4 beaming", caption: "Six quavers group 3 + 3 in 6/8 to reveal two dotted beats.", stave: StaveScore(clef: .treble, timeSignature: TimeSignature(6, 8), notes: [note(p(.g, .natural, 4), 0.5), note(p(.a, .natural, 4), 0.5), note(p(.b, .natural, 4), 0.5), note(p(.c, .natural, 5), 0.5), note(p(.b, .natural, 4), 0.5), note(p(.a, .natural, 4), 0.5)], tempoBPM: 112), takeaway: "Beam strictly to show the beat"),
-                GuideVisualExample(id: "g5rb-58", title: "5/8 barlines", caption: "Count 5 quavers per bar: dotted crotchet (3) + crotchet (2) | quaver + crotchet + crotchet.", stave: StaveScore(clef: .treble, timeSignature: TimeSignature(5, 8), notes: [note(p(.g, .natural, 4), 1.5), note(p(.b, .natural, 4), 1.0), note(p(.a, .natural, 4), 0.5, bar: true), note(p(.g, .natural, 4), 1.0), note(p(.a, .natural, 4), 1.0)], tempoBPM: 112), takeaway: "Convert everything to quaver units"),
+                GuideVisualExample(id: "g5rb-58", title: "5/8 barlines", caption: "Count 5 quavers per bar: dotted crotchet + crotchet, then quaver + crotchet + crotchet.", stave: StaveScore(clef: .treble, timeSignature: TimeSignature(5, 8), notes: [note(p(.g, .natural, 4), 1.5), note(p(.b, .natural, 4), 1.0), note(p(.a, .natural, 4), 0.5, bar: true), note(p(.g, .natural, 4), 1.0), note(p(.a, .natural, 4), 1.0)], tempoBPM: 112), takeaway: "Convert everything to quaver units"),
+                GuideVisualExample(id: "g5rb-br", title: "Breve & double dot", caption: "A breve fills 4/2 (8 crotchets); double-dotted minim + quaver = 4 crotchets.", stave: StaveScore(clef: .treble, timeSignature: TimeSignature(4, 2), notes: [note(p(.g, .natural, 4), 8.0), note(p(.g, .natural, 4), 3.5, bar: true), note(p(.a, .natural, 4), 0.5), note(p(.b, .natural, 4), 4.0)], tempoBPM: 180), takeaway: "Breve = 8 crotchets · double dot = 1¾×"),
             ]
 
         // MARK: Grade 5 — Terms, Ornaments, Instruments & Context

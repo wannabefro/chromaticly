@@ -298,6 +298,31 @@ public enum StaveLayout {
         return slices
     }
 
+    /// Wraps dense single-bar scores (such as 8-note scales) into two systems on compact widths.
+    public static func shouldWrapDenseSingleBar(score: StaveScore, availableWidth: CGFloat) -> Bool {
+        guard score.notes.count >= 7,
+              !score.notes.contains(where: \.barlineBefore),
+              score.secondaryNotes == nil else {
+            return false
+        }
+        let headerReserve = 52.0
+            + CGFloat(abs(score.keySignature?.accidentalsCount ?? 0)) * 9.5
+            + (score.timeSignature != nil ? 22.0 : 0.0)
+        return (availableWidth - 28.0 - headerReserve) / CGFloat(score.notes.count) < 35.0
+    }
+
+    /// Splits a single-bar `notes` array evenly into two horizontal systems (e.g. 8 → [4, 4], 13 → [7, 6]).
+    public static func splitSingleBarIntoTwoSystems(notes: [StaveNote]) -> [SystemSlice] {
+        guard notes.count >= 2 else {
+            return notes.isEmpty ? [] : [SystemSlice(notes: notes, startingBarNumber: 1, noteIndexOffset: 0)]
+        }
+        let mid = (notes.count + 1) / 2
+        return [
+            SystemSlice(notes: Array(notes[0..<mid]), startingBarNumber: 1, noteIndexOffset: 0),
+            SystemSlice(notes: Array(notes[mid..<notes.count]), startingBarNumber: 1, noteIndexOffset: mid),
+        ]
+    }
+
     /// Duration-weighted horizontal note positions with balanced barline breathing room
     /// and extra clearance before printed accidentals.
     public static func rhythmicNotePositions(

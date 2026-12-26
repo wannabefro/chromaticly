@@ -160,4 +160,22 @@ struct NotationKitTests {
         let decodedLegacy = try JSONDecoder().decode(TimeSignature.self, from: Data(#"{"numerator":4,"denominator":4}"#.utf8))
         #expect(decodedLegacy.style == .numeric)
     }
+
+    @Test("Dense single-bar scales wrap into two tetrachord systems on compact widths only")
+    func denseSingleBarWrapping() {
+        let cMajor = KeySignature(tonic: .c, mode: .major, accidentalsCount: 0)
+        let eightNotes = (0..<8).map { idx in
+            StaveNote(pitches: [Pitch(letter: NoteLetter.from(diatonicIndex: idx), octave: 4 + (idx == 7 ? 1 : 0))], duration: 4.0)
+        }
+        let scale = StaveScore(clef: .treble, keySignature: cMajor, notes: eightNotes)
+        #expect(StaveLayout.shouldWrapDenseSingleBar(score: scale, availableWidth: 330) == true)
+        #expect(StaveLayout.shouldWrapDenseSingleBar(score: scale, availableWidth: 600) == false)
+
+        let split8 = StaveLayout.splitSingleBarIntoTwoSystems(notes: eightNotes)
+        #expect(split8.map { $0.notes.count } == [4, 4])
+
+        let thirteenNotes = Array(repeating: eightNotes[0], count: 13)
+        let split13 = StaveLayout.splitSingleBarIntoTwoSystems(notes: thirteenNotes)
+        #expect(split13.map { $0.notes.count } == [7, 6])
+    }
 }

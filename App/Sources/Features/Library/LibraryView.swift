@@ -6,6 +6,7 @@ import SwiftUI
 /// Screen 4: Pure Conservatory Reference (zero Settings clutter).
 public struct LibraryView: View {
     @Environment(AppState.self) private var appState
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var searchText = ""
     @State private var selectedLanguage: String = "All"
     @State private var selectedGradeFilter: Int? = nil
@@ -369,12 +370,13 @@ public struct LibraryView: View {
                 }
                 .pickerStyle(.segmented)
 
+                let isCompact = horizontalSizeClass != .regular
                 let previewScore: StaveScore = showFullScaleOnStave
                     ? StudyGuideExamples.scaleScore(
                         key: displayKeySig,
                         clef: previewClef,
                         form: displayKeySig.mode == .minor ? .harmonicMinor : .major,
-                        tonicOctave: previewOctave(for: previewClef, letter: activeTonic.0)
+                        tonicOctave: scaleTonicOctave(for: previewClef, letter: activeTonic.0)
                     )
                     : StaveScore(
                         clef: previewClef,
@@ -383,10 +385,11 @@ public struct LibraryView: View {
                     )
                 StaveView(
                     score: previewScore,
-                    minHeight: showFullScaleOnStave ? 104 : 74,
+                    showDiagnosticHighlight: showFullScaleOnStave,
+                    minHeight: showFullScaleOnStave ? 112 : 74,
                     showFinalBarline: true
                 )
-                .frame(height: showFullScaleOnStave ? 112 : 78)
+                .frame(height: showFullScaleOnStave ? StaveView.recommendedHeight(for: previewScore, compactWidth: isCompact) : 78)
             }
         }
     }
@@ -429,6 +432,19 @@ public struct LibraryView: View {
             notes.append(StaveNote(pitches: [Pitch(letter: letter, accidental: acc, octave: currentOct)], duration: 0.55))
         }
         AudioTheoryPlayer.shared.play(score: StaveScore(clef: .treble, notes: notes, tempoBPM: 112))
+    }
+
+    private func scaleTonicOctave(for clef: Clef, letter: NoteLetter) -> Int {
+        switch clef {
+        case .treble:
+            letter == .b ? 3 : 4
+        case .alto:
+            letter == .c ? 4 : 3
+        case .tenor:
+            letter == .b ? 2 : 3
+        case .bass:
+            letter.diatonicIndex <= NoteLetter.e.diatonicIndex ? 3 : 2
+        }
     }
 
     private func previewOctave(for clef: Clef, letter: NoteLetter) -> Int {

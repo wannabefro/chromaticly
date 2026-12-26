@@ -12,12 +12,49 @@ extension StaveRenderer {
         size: CGSize
     ) -> Bool {
         let slices = StaveLayout.splitIntoSystems(notes: score.notes, maxBarsPerSystem: maxBarsPerSystem)
+        return drawSystemSlices(
+            score: score,
+            slices: slices,
+            drawBarNumbers: score.timeSignature != nil,
+            style: style,
+            in: &context,
+            size: size
+        )
+    }
+
+    /// Renders dense single-bar scales cleanly across two spacious tetrachord systems on compact widths.
+    static func drawWrappedSingleBarSystems(
+        score: StaveScore,
+        style: Style,
+        in context: inout GraphicsContext,
+        size: CGSize
+    ) -> Bool {
+        let slices = StaveLayout.splitSingleBarIntoTwoSystems(notes: score.notes)
+        return drawSystemSlices(
+            score: score,
+            slices: slices,
+            drawBarNumbers: false,
+            style: style,
+            in: &context,
+            size: size
+        )
+    }
+
+    private static func drawSystemSlices(
+        score: StaveScore,
+        slices: [StaveLayout.SystemSlice],
+        drawBarNumbers: Bool,
+        style: Style,
+        in context: inout GraphicsContext,
+        size: CGSize
+    ) -> Bool {
         guard slices.count >= 2 else { return false }
 
         let systemCount = CGFloat(slices.count)
-        let gapMultiplier: CGFloat = slices.count >= 4 ? 5.15 : 5.75
+        let gapMultiplier: CGFloat = slices.count >= 4 ? 5.15 : 5.8
         let heightDivisor = systemCount * 4.0 + (systemCount - 1) * gapMultiplier + (score.tempoText != nil ? 3.2 : 2.1) + 1.8
-        let staffSpacing: CGFloat = min(9.8, max(7.2, min(size.height / heightDivisor, size.width / 33.0)))
+        let maxSpacing: CGFloat = slices.count == 2 ? 10.4 : 9.8
+        let staffSpacing: CGFloat = min(maxSpacing, max(7.2, min(size.height / heightDivisor, size.width / 33.0)))
         let staffHeight = staffSpacing * 4.0
         let gap = staffSpacing * gapMultiplier
         let totalHeight = systemCount * staffHeight + (systemCount - 1) * gap
@@ -42,7 +79,6 @@ extension StaveRenderer {
             let isFirst = sysIdx == 0
             let isLast = sysIdx == slices.count - 1
 
-            // Crisp left edge system barline for sheet-music structure.
             var leftBar = Path()
             leftBar.move(to: CGPoint(x: leftMargin, y: sysTopY))
             leftBar.addLine(to: CGPoint(x: leftMargin, y: sysTopY + staffHeight))
@@ -86,7 +122,7 @@ extension StaveRenderer {
                 topLineY: sysTopY,
                 staffSpacing: staffSpacing,
                 dynamicMark: isFirst ? score.dynamicMark : nil,
-                drawBarNumbers: true,
+                drawBarNumbers: drawBarNumbers,
                 startingBarNumber: slice.startingBarNumber,
                 style: sliceStyle,
                 in: &context

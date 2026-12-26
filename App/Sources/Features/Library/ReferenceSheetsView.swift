@@ -192,6 +192,8 @@ public struct TimeSignaturesReferenceView: View {
 
 /// Scales, technical scale degree names, and simple/compound intervals with full engraved staves & audio.
 public struct ScalesIntervalsReferenceView: View {
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
     private let scaleCards: [(title: String, pattern: String, score: StaveScore)] = {
         let cMajor = KeySignature(tonic: .c, mode: .major, accidentalsCount: 0)
         let aMinor = KeySignature(tonic: .a, mode: .minor, accidentalsCount: 0)
@@ -266,8 +268,9 @@ public struct ScalesIntervalsReferenceView: View {
                                     .buttonStyle(.plain)
                                     .accessibilityLabel("Play \(item.title) scale")
                                 }
-                                StaveView(score: item.score, minHeight: item.score.systemBreakBar == nil ? 112 : 180, showFinalBarline: true)
-                                    .frame(height: item.score.systemBreakBar == nil ? 118 : 204)
+                                let scaleHeight = StaveView.recommendedHeight(for: item.score, compactWidth: horizontalSizeClass != .regular)
+                                StaveView(score: item.score, showDiagnosticHighlight: true, minHeight: 112, showFinalBarline: true)
+                                    .frame(height: scaleHeight)
                             }
                         }
                     }

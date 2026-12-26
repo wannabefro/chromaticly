@@ -27,9 +27,14 @@ enum StaveRenderer {
             return
         }
 
-        let maxBarsPerSystem = size.width < 520 ? 2 : 4
+        let defaultMaxBars = size.width < 520 ? 2 : 4
+        let maxBarsPerSystem = score.systemBreakBar.map { min(defaultMaxBars, max(1, $0 - 1)) } ?? defaultMaxBars
         if score.barCount > maxBarsPerSystem,
            drawMultiSystemStaff(score: score, maxBarsPerSystem: maxBarsPerSystem, style: style, in: &context, size: size) {
+            return
+        }
+        if StaveLayout.shouldWrapDenseSingleBar(score: score, availableWidth: size.width),
+           drawWrappedSingleBarSystems(score: score, style: style, in: &context, size: size) {
             return
         }
 

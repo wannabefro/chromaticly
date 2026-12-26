@@ -222,8 +222,7 @@ public struct MicroLessonView: View {
         let example = examples[activeIndex]
         let stave = example.stave
         let isCompact = horizontalSizeClass != .regular
-        let baseHeight = StaveView.recommendedHeight(for: stave, compactWidth: isCompact)
-        let staveHeight = stave.systemBreakBar == nil && stave.notes.count >= 8 ? max(baseHeight, 124) : baseHeight
+        let staveHeight = StaveView.recommendedHeight(for: stave, compactWidth: isCompact)
 
         return AlabasterCard {
             VStack(alignment: .leading, spacing: 10) {
@@ -277,7 +276,7 @@ public struct MicroLessonView: View {
                     .foregroundStyle(ChromaticlyColor.inkPrimary)
                     .fixedSize(horizontal: false, vertical: true)
 
-                StaveView(score: stave, minHeight: 112, showFinalBarline: true)
+                StaveView(score: stave, showDiagnosticHighlight: true, minHeight: 112, showFinalBarline: true)
                     .frame(height: staveHeight)
 
                 HStack(alignment: .top, spacing: 8) {

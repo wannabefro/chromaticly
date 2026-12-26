@@ -301,7 +301,7 @@
         ],
         "concept": {
           "title": "The same four chords, three different qualities",
-          "body": "Everything about position carries over unchanged. The bass note still names it: root in the bass is *a*, the 3rd in the bass is *b*, the 5th in the bass is *c*. Find the root by stacking the notes in 3rds, then look at the bottom note.\n\nUppercase numerals (**I, II, IV, V**) are used in both major and minor keys, so learn how each chord's *quality* shifts in minor. In A minor: **I** is A–C–E (minor), **IV** is D–F–A (minor), and **V** is E–G♯–B (**major**, because the harmonic minor scale raises the 7th — and that raised 7th is the 3rd of V).\n\n**II** is the one to watch closely. In A minor it is B–D–F: a minor 3rd plus another minor 3rd. Two minor 3rds stacked make a *diminished* triad — the only diminished chord in this group. In chord notation it is still written **IIa**, **IIb**, or **IIc** like any other triad.",
+          "body": "Everything about inversion carries over unchanged: root in the bass is *a*, 3rd in the bass is *b*, and 5th in the bass is *c*. Stack the notes in 3rds to find the root first, then read the lowest bass note.\n\nUppercase numerals (**I, II, IV, V**) are used in both major and minor keys, so know how each chord's *quality* changes in minor: **I** and **IV** are **minor**, **V** is **major** (because the harmonic minor scale raises the 7th degree — the 3rd of V), and **II** is **diminished** (two minor 3rds stacked). Compare all three engraved below.",
           "example": {
             "template_id": "chord_recognition",
             "grade": 5,
@@ -380,7 +380,7 @@
         ],
         "concept": {
           "title": "Working backwards from the name",
-          "body": "Naming a cadence you can see is one skill; supplying a missing chord is the other side of the coin.\n\nStart with the cadence name first and write out both of its chords before scanning the choices. A *perfect* cadence is **V – I**. A *plagal* cadence is **IV – I**. An *imperfect* cadence ends on **V**, and can be approached from **I, II, or IV** (**I–V**, **II–V**, or **IV–V**) — so it is the one cadence with more than one right approach chord.\n\nPay extra attention to the approach chord: perfect and plagal both finish on the tonic, so knowing 'it lands at home' narrows nothing until you check the chord before it.",
+          "body": "Naming a cadence you can see is one skill; supplying a missing chord is the other side of the coin. Start with the cadence name first and map both of its chords before scanning the choices: **perfect** is **V – I**, **plagal** is **IV – I**, and **imperfect** ends on **V** approached from **I, II, or IV**. Because perfect and plagal both finish on the tonic, the approach chord separates them. Study the engraved cadences below.",
           "example": {
             "template_id": "cadence_recognition",
             "grade": 5,
@@ -543,7 +543,7 @@
         ],
         "concept": {
           "title": "Transposing instruments",
-          "body": "Some instruments do not sound the note they read. A **B♭ clarinet or B♭ trumpet** reads written C and **sounds** B♭ (a major 2nd lower); an **A clarinet** sounds a minor 3rd lower; a **horn in F or cor anglais in F** sounds a perfect 5th lower. Because they sound **lower** than written, write their parts **higher** than concert pitch by that same interval.\n\nShift the key signature first to the transposed key (e.g. concert C major written for B♭ clarinet or trumpet becomes D major), then write every note at the new pitch using that key signature.",
+          "body": "Transposing instruments sound at a different pitch from the note they read. **B♭ clarinet and B♭ trumpet** sound a **major 2nd** lower than written; **A clarinet** sounds a **minor 3rd** lower; **horn in F and cor anglais in F** sound a **perfect 5th** lower. Because they sound *lower*, always write their parts **higher** than concert pitch by that same interval, shifting the **key signature** first. Hear and compare each instrument engraved below.",
           "example": {
             "template_id": "transposing_instrument",
             "grade": 5,
@@ -902,7 +902,7 @@
         ],
         "concept": {
           "title": "Squeezing extra notes into a beat",
-          "body": "A triplet puts three notes where two would go, and a **duplet** puts two where three would go. The same principle handles larger irregular groups:\n\n• **Quadruplet (4):** in compound time, 4 equal notes in the time of 3 (e.g. in **6/8**, 4 quavers fill 1 dotted-crotchet beat).\n• **Quintuplet (5):** in simple time, 5 equal notes in the time of 4 (e.g. in **2/4**, 5 semiquavers fill 1 crotchet beat).\n• **Sextuplet (6) & Septuplet (7):** 6 or 7 equal notes in the time of 4 (e.g. in **3/4**, a septuplet of semiquavers fills 1 crotchet beat).\n\nAlways check **what beat the bracket spans** before counting its total value.",
+          "body": "A triplet fits three notes where two would go, and a **duplet** fits two where three would go. The same principle handles larger irregular groups: in compound time, a **quadruplet (4)** plays 4 equal notes in the time of 3; in simple time, **quintuplets (5)**, **sextuplets (6)**, and **septuplets (7)** fit into the time of a regular group such as 4 semiquavers. Always check what beat the bracket spans before counting. See them engraved below.",
           "example": {
             "template_id": "tuplet_recognition",
             "grade": 5,
@@ -1127,7 +1127,7 @@
         ],
         "concept": {
           "title": "Beyond simple key signatures",
-          "body": "Key reading now combines visual engraving with pitch deduction:\n\n• **Tenor-clef key signatures:** sharps always start low on the **2nd line (F♯)** — then **3rd space (C♯)**, **2nd space (G♯)**, **4th space (D♯)**, and **3rd line (A♯)**. Flats start on the **3rd space (B♭)**, then **space above top line (E♭)**, **3rd line (A♭)**, **4th space (D♭)**, and **2nd space (G♭)**.\n• **Chromatic scales:** every step is 1 semitone with **at most two** consecutive notes sharing a letter. From C4 ascending: **C–C♯–D–D♯–E–F–F♯–G–G♯–A–A♯–B–C** (descending uses flats: **C–B–B♭–A–A♭–G–G♭–F–E–E♭–D–D♭–C**).\n• **Unkeyed melodies:** (1) list every accidental inside the bar, (2) match the sharp/flat count to its major/minor pair, and (3) check the final note and raised 7th (e.g. F♯, C♯, G♯, D♯ + **B♯** ending on C♯ = **C♯ minor**)."
+          "body": "Key reading combines visual engraving with pitch deduction. In **tenor clef**, sharps always start low on the **2nd line (F♯)** and flats start on the **3rd space (B♭)**. A **chromatic scale** moves strictly in semitones with **at most two** consecutive notes sharing a letter name (sharps going up, flats going down). For an **unkeyed melody**, list every sharp or flat, match it to a major/minor key pair, and confirm with the final note and raised 7th. Inspect all three engraved below."
         },
         "smartTip": "For unkeyed melodies, collect every sharp or flat first, then check the final note and raised 7th.",
         "didYouKnow": "Tenor clef is the only standard clef whose first sharp sits lower than its second sharp on the stave."
@@ -1157,7 +1157,7 @@
         ],
         "concept": {
           "title": "Key signature first, then notes",
-          "body": "To transpose a whole melody, shift the **key signature** first around the circle of fifths, then move every note by the exact interval:\n• **Up a major 2nd:** +2 sharps (or −2 flats) — e.g. **G major** (1♯) `G4–B4–D5` becomes **A major** (3♯) `A4–C♯5–E5`.\n• **Up a minor 3rd:** −3 sharps (or +3 flats). **Up a perfect 5th:** +1 sharp (or −1 flat). Reverse these shifts when transposing down.\n\n**Cross-clef pitch check:** always anchor **Middle C = C4**. Example: **C4** sits 1 ledger line below treble and directly on **line 4** in tenor — they sound identical!\n\n**Enharmonic equivalents:** **F𝄪 = G♮**, **B𝄫 = A♮**, **E♯ = F♮**."
+          "body": "To transpose a whole melody, shift the **key signature** first around the circle of fifths, then move every note by the exact interval: **up a major 2nd** adds 2 sharps (or removes 2 flats); **up a minor 3rd** removes 3 sharps (or adds 3 flats); **up a perfect 5th** adds 1 sharp (or removes 1 flat). Reverse those shifts when transposing down. Always anchor **Middle C = C4** when comparing melodies across clefs, and check enharmonic equivalents with double accidentals (**𝄪**, **𝄫**). Compare the engraved melodies below."
         },
         "smartTip": "A double sharp (𝄪) raises by two semitones; a double flat (𝄫) lowers by two semitones.",
         "didYouKnow": "The same melody can look completely different in alto and tenor clef while sounding identical."
@@ -1188,7 +1188,7 @@
         ],
         "concept": {
           "title": "Grouping shows the pulse",
-          "body": "Clear beaming makes the pulse jump off the page instantly:\n\n• **Simple metres:** six quavers beam **2 + 2 + 2** in **3/4**. In **4/4**, never beam across the imaginary middle of the bar between beats 2 and 3 (so four quavers on beats 1–2 beam **4** or **2+2**, never spanning beats 2–3).\n• **Compound metres:** six quavers beam **3 + 3** in **6/8** (two dotted-crotchet beats).\n• **Irregular metres:** **5/8** groups **3 + 2** (or **2 + 3**); **7/8** groups **3 + 2 + 2**. To place missing barlines in 5/8, turn every note into quaver units and draw a line every 5 (e.g. `dotted crotchet [3] + crotchet [2] |`).\n• **Large & tiny values:** a **breve** = 2 semibreves (**8 crotchets**); a **double-dotted minim** = `2 + 1 + ½ = 3½` crotchets (**7 quavers**); 1 crotchet = **8 demisemiquavers**."
+          "body": "Clear beaming makes the pulse jump off the page instantly. **Simple metres** group by beat (never beaming across the middle of **4/4**); **compound metres** group dotted beats in **3s**; and **irregular metres** (**5/8, 7/8**) group strictly in **2s and 3s**. To place missing barlines, convert every note into the bottom-number beat unit and draw a line after each full total. Remember a **breve** equals 8 crotchets, a **double dot** adds ½ + ¼, and 8 demisemiquavers equal 1 crotchet. Trace each bar engraved below."
         },
         "smartTip": "When adding barlines, convert every note into the bottom-number beat unit and count up.",
         "didYouKnow": "A breve (double whole note) lasts as long as two semibreves — 8 crotchet beats."
@@ -1216,7 +1216,7 @@
         ],
         "concept": {
           "title": "Lock the letter, then check semitones",
-          "body": "Follow one reliable 3-step method to build **any** interval — ascending, descending, or compound:\n\n1. **Lock the letter name first:** count letters including the starting note as **1** (for compound intervals >8, subtract 7 or count letters straight through). Never change the letter!\n2. **Find the major-scale reference:** compare against the lower note's major scale, then adjust using **Dim ↔ Perf ↔ Aug** (1, 4, 5, 8) or **Dim ↔ Min ↔ Maj ↔ Aug** (2, 3, 6, 7).\n3. **Worked examples:**\n• *Augmented 4th above F4:* 4 letters → B. F major has B♭ (P4 = 5 st); raise 1 st → **B♮4** (6 st).\n• *Minor 6th below D5:* 6 letters down → F. F major's 6th is D (Maj 6th = 9 st); shrink by raising the bottom note → **F♯4** (8 st).\n• *Major 10th above G3:* 10 − 7 = Maj 3rd above G (**B**), plus an octave → **B4** (16 st)."
+          "body": "Follow one reliable 3-step method to build **any** interval — ascending, descending, or compound. First, **lock the letter name**: count letters with the starting note as **1** (for compound intervals above an octave, subtract 7 or count straight through) and never alter the letter. Second, compare against the lower note's major scale and adjust along **Dim ↔ Perf ↔ Aug** (1, 4, 5, 8) or **Dim ↔ Min ↔ Maj ↔ Aug** (2, 3, 6, 7). Step through all three engraved intervals below."
         },
         "smartTip": "Remember: a compound major 3rd is a **major 10th** (add 7 to convert simple → compound).",
         "didYouKnow": "Two notes can sound identical on the piano yet form completely different written intervals (e.g. Aug 4th vs Dim 5th)."
@@ -1244,7 +1244,7 @@
         ],
         "concept": {
           "title": "Grand stave & melody harmonisation",
-          "body": "Work through 4-part grand-staff chords and melody cadences using two simple habits:\n\n• **4-part reduction:** collect all four pitches across treble and bass, drop any **octave doublings** to leave the three unique triad notes, then check the **lowest bass note** for position (**a** = root, **b** = 3rd, **c** = 5th). Example in **G major**: Bass **B2**, Tenor **G3**, Alto **D4**, Soprano **G4** → unique notes **G–B–D** (chord **I**), bass is **B** (the 3rd) → **Ib**.\n• **Melody harmonisation:** match key scale degrees (**1→I/IV**, **2→V/II**, **3→I**, **4→IV/II**, **5→I/V**, **6→IV/II**, **7→V**). Example in **C major**: melody ending **F4 → E4** fits **IV – I** (plagal). Ending **E5 → D5 → C5** (**3–2–1**) fits the classic **cadential 6/4**: **Ic** (G in bass under C–E–G) → **V** (G–B–D) → **I** (C–E–G)."
+          "body": "Read 4-part grand-staff chords and melody cadences using two reliable habits. First, **collapse octave doublings** across treble and bass to reveal the three unique triad notes, then check the **lowest bass note** for position (**a** = root, **b** = 3rd, **c** = 5th). Second, match melody scale degrees to primary/secondary chords (**1→I/IV**, **2→V/II**, **3→I**, **4→IV/II**, **5→I/V**, **6→IV/II**, **7→V**) and watch for the **cadential 6/4 (Ic – V – I)** with bass **5 – 5 – 1**. Hear each engraved cadence below."
         },
         "smartTip": "In any inversion, only the **bass note** decides whether it is *a* (root), *b* (3rd), or *c* (5th).",
         "didYouKnow": "Bach chorales routinely double the root of root-position chords across the four voices."

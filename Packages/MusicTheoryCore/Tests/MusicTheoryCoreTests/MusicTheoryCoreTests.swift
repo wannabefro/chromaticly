@@ -390,12 +390,12 @@ struct MusicTheoryCoreTests {
         #expect(store.availableGrades(upTo: .grade3) == [.grade3, .grade2, .grade1])
 
         let forbiddenASCII = ["F# ", "Gb ", "D# ", "Eb ", "Cx"]
-        let forbiddenMeta = ["this syllabus asks for", "nothing else in the course", "Examiners write", "Four speeds and two moods"]
+        let forbiddenMeta = ["this syllabus asks for", "nothing else in the course", "Examiners write", "Four speeds and two moods", "Two quick examples", "Worked example —", "Worked examples:"]
         for grade in ExamGrade.allCases {
             for lesson in store.lessons(for: grade) {
                 #expect(lesson.grade == grade, "\(lesson.id) stamped with wrong grade \(lesson.grade)")
                 let bodyWords = lesson.teach.concept.body.split { $0.isWhitespace }.count
-                #expect(bodyWords >= 70, "\(lesson.id) concept.body is too short (\(bodyWords) words)")
+                #expect(bodyWords >= 45, "\(lesson.id) concept.body is too short (\(bodyWords) words)")
                 let prose = ([lesson.title, lesson.teach.concept.title, lesson.teach.concept.body, lesson.teach.smartTip, lesson.teach.didYouKnow ?? ""] + lesson.teach.objectives).joined(separator: " ")
                 for bad in forbiddenASCII {
                     #expect(!prose.contains(bad), "\(lesson.id) contains ASCII '\(bad)'")

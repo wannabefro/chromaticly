@@ -42,19 +42,23 @@ public struct StaveView: View {
     public static func recommendedHeight(for score: StaveScore, compactWidth: Bool = true) -> CGFloat {
         if score.secondaryNotes != nil { return 225 }
         let bars = score.barCount
-        if compactWidth {
-            if bars > 4 { return 370 }
-            if bars > 2 { return 228 }
-            if bars > 1 { return 168 }
-            return 156
-        }
-        if bars > 4 { return 256 }
-        if bars > 1 { return 176 }
+        if bars > 4 { return compactWidth ? 370 : 256 }
+        if bars > 2 || (score.systemBreakBar != nil && bars >= (score.systemBreakBar ?? 99)) { return 228 }
+        if compactWidth && score.notes.count >= 7 && !score.notes.contains(where: \.barlineBefore) { return 218 }
+        if bars > 1 { return compactWidth ? 168 : 176 }
         return 156
     }
 
     public var body: some View {
-        let effectiveMinHeight = score.barCount > 4 ? max(minHeight, 240) : (score.secondaryNotes != nil ? max(minHeight, 215) : minHeight)
+        let effectiveMinHeight: CGFloat = if score.barCount > 4 {
+            max(minHeight, 240)
+        } else if score.secondaryNotes != nil {
+            max(minHeight, 215)
+        } else if score.systemBreakBar != nil || score.barCount > 2 {
+            max(minHeight, 200)
+        } else {
+            minHeight
+        }
         Canvas { context, size in
             let inkColor: Color = (forceLightInk || colorScheme == .light)
                 ? Color(red: 0.09, green: 0.10, blue: 0.12)
