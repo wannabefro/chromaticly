@@ -96,7 +96,7 @@ struct StudyEngineTests {
                 weakestSection: .keysAndScales
             ).calmStageTitle
         }
-        #expect(stage(for: 0) == "Ready")
+        #expect(stage(for: 0) == "Starting")
         #expect(stage(for: 1) == "Building")
         #expect(stage(for: 49) == "Building")
         #expect(stage(for: 50) == "Pass")

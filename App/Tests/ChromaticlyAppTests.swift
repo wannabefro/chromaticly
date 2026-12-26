@@ -241,4 +241,60 @@ struct ChromaticlyAppTests {
         reloaded.clearMockDraft()
         #expect(reloaded.activeMockDraft == nil)
     }
+
+    @Test("Readiness and dueCardCount are isolated per target grade")
+    @MainActor
+    func gradeReadinessIsolation() {
+        UserDefaults.standard.removeObject(forKey: "chromaticly.cardStates")
+        let state = AppState()
+        state.targetGrade = .grade1
+
+        let g1Q = Grade5QuestionGenerator.generate(forAtomID: "g1:key_sig:G_major", grade: .grade1, seed: 1)
+        state.recordAnswer(question: g1Q, wasCorrect: true)
+        #expect(state.readiness.projectedTotal > 0)
+
+        state.targetGrade = .grade2
+        #expect(state.readiness.projectedTotal == 0)
+        #expect(state.dueCardCount == 0)
+
+        state.targetGrade = .grade5
+        #expect(state.readiness.projectedTotal == 0)
+        #expect(state.dueCardCount == 0)
+
+        let g5Q = Grade5QuestionGenerator.generate(section: .keysAndScales, grade: .grade5, seed: 1)
+        state.recordAnswer(question: g5Q, wasCorrect: true)
+        #expect(state.readiness.projectedTotal > 0)
+
+        state.targetGrade = .grade1
+        #expect(state.readiness.projectedTotal > 0)
+        UserDefaults.standard.removeObject(forKey: "chromaticly.cardStates")
+    }
+
+    @Test("Guide and partial drills do not consume daily Today session limit")
+    @MainActor
+    func dailySessionLimitAccounting() throws {
+        UserDefaults.standard.removeObject(forKey: "chromaticly.sessionHistory")
+        UserDefaults.standard.removeObject(forKey: "chromaticly.weeklySessions")
+        let state = AppState()
+        let before = state.readiness
+
+        state.recordSession(correctCount: 2, totalCount: 4, before: before, after: before, countsTowardDailyLimit: false)
+        #expect(state.sessionsCompletedTodayCount == 0)
+        #expect(state.weeklySessionsCompleted == 0)
+        #expect(state.sessionHistory.count == 1)
+
+        state.recordSession(correctCount: 8, totalCount: 8, before: before, after: before, countsTowardDailyLimit: true)
+        #expect(state.sessionsCompletedTodayCount == 1)
+        #expect(state.weeklySessionsCompleted == 1)
+        #expect(state.sessionHistory.count == 2)
+
+        let legacyJSON = """
+        {"id":"00000000-0000-0000-0000-000000000001","completedAt":0,"correctCount":5,"totalCount":8,"readinessBefore":0,"readinessAfter":2,"sectionDeltas":[]}
+        """.data(using: .utf8)!
+        let decoded = try JSONDecoder().decode(StudySessionRecord.self, from: legacyJSON)
+        #expect(decoded.countsTowardDailyLimit == true)
+
+        UserDefaults.standard.removeObject(forKey: "chromaticly.sessionHistory")
+        UserDefaults.standard.removeObject(forKey: "chromaticly.weeklySessions")
+    }
 }

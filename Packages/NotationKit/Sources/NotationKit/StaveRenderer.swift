@@ -299,14 +299,18 @@ enum StaveRenderer {
             return
         }
 
+        let resolvedAccidentals = StaveLayout.resolvedAccidentals(notes: notes, keySignature: keySignature)
+        let accBarIndices = Set(notes.indices.filter { idx in
+            idx > 0 && notes[idx].barlineBefore && idx < resolvedAccidentals.count && resolvedAccidentals[idx].contains { $0 != nil }
+        })
         let hasClosingBarline = timeSignature != nil || notes.contains(where: \.barlineBefore)
         let internalBarCount = notes.dropFirst().filter(\.barlineBefore).count
         let brevePadCount = notes.dropLast().filter { $0.duration >= 7.5 }.count
         let barExtraGap = staffSpacing * 0.65
-        let totalBarExtra = CGFloat(internalBarCount) * barExtraGap + CGFloat(brevePadCount) * staffSpacing * 0.8
+        let accBarExtraGap = staffSpacing * 0.9
+        let totalBarExtra = CGFloat(internalBarCount) * barExtraGap + CGFloat(accBarIndices.count) * accBarExtraGap + CGFloat(brevePadCount) * staffSpacing * 0.8
         let availableWidth = max(40, rightMargin - noteAreaStart - staffSpacing * ((hasClosingBarline || style.showFinalBarline) ? 1.8 : 1.2) - totalBarExtra)
         let stepX = availableWidth / CGFloat(max(1, notes.count))
-        let resolvedAccidentals = StaveLayout.resolvedAccidentals(notes: notes, keySignature: keySignature)
         let noteheadWidth = staffSpacing * 1.18
         let beamGroups = StaveLayout.beamGroups(notes: notes, timeSignature: timeSignature)
         let barNumMap = drawBarNumbers ? StaveLayout.barNumbers(notes: notes) : [:]
@@ -330,6 +334,9 @@ enum StaveRenderer {
             if idx > 0 && notes[idx].barlineBefore {
                 cumulativeExtra += barExtraGap
             }
+            if accBarIndices.contains(idx) {
+                cumulativeExtra += accBarExtraGap
+            }
             if idx > 0 && notes[idx - 1].duration >= 7.5 {
                 cumulativeExtra += staffSpacing * 0.8
             }
@@ -350,7 +357,8 @@ enum StaveRenderer {
             let noteX = noteXs[idx]
 
             if note.barlineBefore && idx > 0 {
-                let barX = (noteXs[idx - 1] + noteX) / 2.0
+                let barExtraOffset = accBarIndices.contains(idx) ? accBarExtraGap : 0
+                let barX = (noteXs[idx - 1] + (noteX - barExtraOffset)) / 2.0
                 var bar = Path()
                 bar.move(to: CGPoint(x: barX, y: topLineY))
                 bar.addLine(to: CGPoint(x: barX, y: bottomLineY))

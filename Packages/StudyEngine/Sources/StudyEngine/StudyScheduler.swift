@@ -100,6 +100,7 @@ public struct StudySessionRecord: Codable, Sendable, Identifiable, Equatable {
     public let readinessBefore: Int
     public let readinessAfter: Int
     public let sectionDeltas: [SectionDelta]
+    public let countsTowardDailyLimit: Bool
 
     public var readinessDelta: Int { readinessAfter - readinessBefore }
 
@@ -110,7 +111,8 @@ public struct StudySessionRecord: Codable, Sendable, Identifiable, Equatable {
         totalCount: Int,
         readinessBefore: Int,
         readinessAfter: Int,
-        sectionDeltas: [SectionDelta]
+        sectionDeltas: [SectionDelta],
+        countsTowardDailyLimit: Bool = true
     ) {
         self.id = id
         self.completedAt = completedAt
@@ -119,6 +121,23 @@ public struct StudySessionRecord: Codable, Sendable, Identifiable, Equatable {
         self.readinessBefore = readinessBefore
         self.readinessAfter = readinessAfter
         self.sectionDeltas = sectionDeltas
+        self.countsTowardDailyLimit = countsTowardDailyLimit
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, completedAt, correctCount, totalCount, readinessBefore, readinessAfter, sectionDeltas, countsTowardDailyLimit
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        completedAt = try c.decode(Date.self, forKey: .completedAt)
+        correctCount = try c.decode(Int.self, forKey: .correctCount)
+        totalCount = try c.decode(Int.self, forKey: .totalCount)
+        readinessBefore = try c.decode(Int.self, forKey: .readinessBefore)
+        readinessAfter = try c.decode(Int.self, forKey: .readinessAfter)
+        sectionDeltas = try c.decode([SectionDelta].self, forKey: .sectionDeltas)
+        countsTowardDailyLimit = try c.decodeIfPresent(Bool.self, forKey: .countsTowardDailyLimit) ?? true
     }
 }
 
@@ -152,7 +171,7 @@ public struct Grade5ReadinessSummary: Codable, Sendable {
     public let weakestSection: Grade5Section
 
     public var calmStageTitle: String {
-        if projectedTotal == 0 { return "Ready" }
+        if projectedTotal == 0 { return "Starting" }
         switch band {
         case .belowPass: return "Building"
         case .pass: return "Pass"

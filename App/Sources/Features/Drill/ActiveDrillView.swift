@@ -11,6 +11,8 @@ public struct ActiveDrillView: View {
     @Environment(AppState.self) private var appState
 
     let title: String
+    let grade: ExamGrade
+    let countsTowardDailyLimit: Bool
     @State private var queue: [ExerciseQuestion]
     @State private var currentIndex = 0
     @State private var eliminatedIndices: Set<Int> = []
@@ -41,8 +43,16 @@ public struct ActiveDrillView: View {
         case missed
     }
 
-    public init(title: String, sections: [Grade5Section], grade: ExamGrade = .grade5, seedOffset: UInt64 = 100) {
+    public init(
+        title: String,
+        sections: [Grade5Section],
+        grade: ExamGrade = .grade5,
+        seedOffset: UInt64 = 100,
+        countsTowardDailyLimit: Bool = true
+    ) {
         self.title = title
+        self.grade = grade
+        self.countsTowardDailyLimit = countsTowardDailyLimit
         let base = UInt64(Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 1000))
         let generated = sections.enumerated().map { idx, section in
             Grade5QuestionGenerator.generate(
@@ -55,12 +65,20 @@ public struct ActiveDrillView: View {
         _baseCount = State(initialValue: generated.count)
     }
 
-    public init(title: String, plan: [ReviewTarget], grade: ExamGrade = .grade5, seedOffset: UInt64 = 200) {
+    public init(
+        title: String,
+        plan: [ReviewTarget],
+        grade: ExamGrade = .grade5,
+        seedOffset: UInt64 = 200,
+        countsTowardDailyLimit: Bool = true
+    ) {
         self.title = title
+        self.grade = grade
+        self.countsTowardDailyLimit = countsTowardDailyLimit
         let base = UInt64(Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 1000))
         let generated = plan.enumerated().map { idx, target in
             let seed = seedOffset + UInt64(idx) * 17 + base
-            if let atomID = target.atomID, grade == .grade5 {
+            if let atomID = target.atomID {
                 return Grade5QuestionGenerator.generate(
                     forAtomID: atomID,
                     grade: grade,
@@ -81,8 +99,15 @@ public struct ActiveDrillView: View {
         _baseCount = State(initialValue: generated.count)
     }
 
-    public init(title: String, questions: [ExerciseQuestion]) {
+    public init(
+        title: String,
+        questions: [ExerciseQuestion],
+        grade: ExamGrade = .grade5,
+        countsTowardDailyLimit: Bool = false
+    ) {
         self.title = title
+        self.grade = grade
+        self.countsTowardDailyLimit = countsTowardDailyLimit
         _queue = State(initialValue: questions)
         _baseCount = State(initialValue: questions.count)
     }
@@ -152,7 +177,7 @@ public struct ActiveDrillView: View {
                         } else if question.interactionMode == .pitchProduction {
                             PitchNotePickerPad(
                                 expectedPitchName: question.expectedPitchName ?? question.correctAnswer,
-                                allowDoubleAccidentals: true,
+                                allowDoubleAccidentals: grade.rawValue >= 4,
                                 isResolved: isResolved,
                                 triedPitches: triedPitches,
                                 audiationLocked: appState.audiationLockEnabled && !isResolved
@@ -237,7 +262,8 @@ public struct ActiveDrillView: View {
                         correctCount: firstTryCorrectCount,
                         totalCount: stepOutcomes.count,
                         before: before,
-                        after: after
+                        after: after,
+                        countsTowardDailyLimit: countsTowardDailyLimit && stepOutcomes.count >= baseCount
                     )
                 }
                 dismiss()
@@ -539,7 +565,8 @@ public struct ActiveDrillView: View {
                 correctCount: firstTryCorrectCount,
                 totalCount: baseCount,
                 before: before,
-                after: after
+                after: after,
+                countsTowardDailyLimit: countsTowardDailyLimit
             )
         }
     }

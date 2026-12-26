@@ -110,7 +110,7 @@ public struct ExamBlueprintCard: View {
 
     private var scoreBandRuler: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Score Band Ruler")
+            Text("Score band ruler")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(ChromaticlyColor.inkSecondary)
 

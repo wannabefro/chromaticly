@@ -167,14 +167,18 @@ public struct PracticeView: View {
                                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                                 }
                                 Spacer()
-                                if canDrill && weakest == item.section {
+                                if !canDrill {
+                                    Image(systemName: "lock.fill")
+                                        .font(.caption2.weight(.semibold))
+                                        .foregroundStyle(ChromaticlyColor.inkSecondary.opacity(0.7))
+                                } else if weakest == item.section {
                                     Text("Focus")
                                         .font(.caption2.weight(.bold))
                                         .foregroundStyle(ChromaticlyColor.amberAttention)
                                         .padding(.horizontal, 8)
                                         .padding(.vertical, 3)
                                         .background(ChromaticlyColor.amberAttention.opacity(0.14), in: Capsule())
-                                } else if canDrill && item.state == .floorMet {
+                                } else if item.state == .floorMet {
                                     Image(systemName: ChromaticlyIcon.masteryCheck)
                                         .foregroundStyle(ChromaticlyColor.sageMastery)
                                 } else {

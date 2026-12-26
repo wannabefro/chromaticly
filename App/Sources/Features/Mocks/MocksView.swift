@@ -450,7 +450,7 @@ public struct MockExamRunnerView: View {
                     } else if q.interactionMode == .pitchProduction {
                         PitchNotePickerPad(
                             expectedPitchName: q.expectedPitchName ?? q.correctAnswer,
-                            allowDoubleAccidentals: true,
+                            allowDoubleAccidentals: paper.grade.rawValue >= 4,
                             isResolved: false,
                             isMockMode: true
                         ) { letter, accidental in
@@ -685,6 +685,13 @@ public struct MockExamRunnerView: View {
                     }
                 }
 
+            }
+            .padding(.horizontal, ChromaticlySpacing.screenPadding)
+            .padding(.vertical, 12)
+        }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 8) {
+                Divider()
                 if !res.missedQuestions.isEmpty, let onDrillMissed {
                     let count = min(8, res.missedQuestions.count)
                     Button("Drill \(count) missed \(count == 1 ? "question" : "questions")") {
@@ -700,7 +707,9 @@ public struct MockExamRunnerView: View {
                 }
             }
             .padding(.horizontal, ChromaticlySpacing.screenPadding)
-            .padding(.vertical, 12)
+            .padding(.top, 0)
+            .padding(.bottom, 12)
+            .background(ChromaticlyColor.alabasterCanvas)
         }
     }
 

@@ -152,7 +152,8 @@ public struct MicroLessonView: View {
                         title: lesson.title,
                         plan: plan,
                         grade: appState.targetGrade,
-                        seedOffset: drillSeedOffset
+                        seedOffset: drillSeedOffset,
+                        countsTowardDailyLimit: false
                     )
                 }
             }
@@ -183,8 +184,10 @@ public struct MicroLessonView: View {
                         .foregroundStyle(active ? .white : ChromaticlyColor.inkSecondary)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
+                        .frame(minHeight: 38)
                         .background(active ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.cardWhite, in: Capsule())
                         .overlay(Capsule().strokeBorder(ChromaticlyColor.hairline, lineWidth: active ? 0 : 1))
+                        .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
             }

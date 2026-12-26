@@ -205,7 +205,7 @@ public final class AppState {
 
     public var sessionsCompletedTodayCount: Int {
         let cal = Calendar.current
-        return sessionHistory.filter { cal.isDateInToday($0.completedAt) }.count
+        return sessionHistory.filter { $0.countsTowardDailyLimit && cal.isDateInToday($0.completedAt) }.count
     }
 
     public var completedMiniMockCount: Int {
@@ -229,9 +229,13 @@ public final class AppState {
         }
     }
 
+    private var targetGradeCards: [StudyCardState] {
+        cardStates.filter { matchesTargetGrade(atomID: $0.atomID) }
+    }
+
     public var dueCardCount: Int {
         let now = Date()
-        return cardStates.filter { $0.card.due <= now }.count
+        return targetGradeCards.filter { $0.card.due <= now }.count
     }
 
     public var reminderTime: Date {
@@ -252,7 +256,7 @@ public final class AppState {
     }
 
     public var readiness: Grade5ReadinessSummary {
-        StudyScheduler.computeReadiness(from: cardStates)
+        StudyScheduler.computeReadiness(from: targetGradeCards)
     }
 
     public func recordAnswer(question: ExerciseQuestion, wasCorrect: Bool, usedHint: Bool = false) {
@@ -290,7 +294,8 @@ public final class AppState {
         correctCount: Int,
         totalCount: Int,
         before: Grade5ReadinessSummary,
-        after: Grade5ReadinessSummary
+        after: Grade5ReadinessSummary,
+        countsTowardDailyLimit: Bool = true
     ) -> StudySessionRecord {
         let deltas = after.sections.compactMap { item -> SectionDelta? in
             let prev = before.sections.first(where: { $0.section == item.section })?.projectedMarks ?? 0
@@ -306,13 +311,16 @@ public final class AppState {
             totalCount: totalCount,
             readinessBefore: before.projectedTotal,
             readinessAfter: after.projectedTotal,
-            sectionDeltas: deltas
+            sectionDeltas: deltas,
+            countsTowardDailyLimit: countsTowardDailyLimit
         )
         sessionHistory.append(record)
         if sessionHistory.count > 90 {
             sessionHistory.removeFirst(sessionHistory.count - 90)
         }
-        completeSession()
+        if countsTowardDailyLimit {
+            completeSession()
+        }
         persistHistory()
         syncNotifications()
         return record
@@ -419,11 +427,11 @@ public final class AppState {
     }
 
     public func smartReviewSections(count: Int = 8) -> [Grade5Section] {
-        StudyScheduler.nextSmartReviewQueue(from: cardStates, count: count)
+        StudyScheduler.nextSmartReviewQueue(from: targetGradeCards, count: count)
     }
 
     public func smartReviewPlan(count: Int = 8) -> [ReviewTarget] {
-        StudyScheduler.nextSmartReviewPlan(from: cardStates, count: count)
+        StudyScheduler.nextSmartReviewPlan(from: targetGradeCards, count: count)
     }
 
     public func hasSeenAtom(_ atomID: String) -> Bool {

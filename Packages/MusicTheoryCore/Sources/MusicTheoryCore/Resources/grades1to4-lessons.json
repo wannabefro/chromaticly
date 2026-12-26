@@ -4,7 +4,7 @@
       "id": "g1-keys-scales",
       "title": "Major keys & semitones",
       "strand": "scales_keys",
-      "atoms": ["g1:key_sig:C_major", "g1:key_sig:G_major", "g1:key_sig:D_major", "g1:key_sig:F_major", "g1:scale_degree:G_major", "g1:major_steps:C_major"],
+      "atoms": ["g1:key_sig:G_major", "g1:key_sig:C_major", "g1:key_sig:D_major", "g1:key_sig:F_major", "g1:scale_degree:G_major", "g1:major_steps:C_major"],
       "templates": ["key_sig"],
       "teach": {
         "objectives": ["Recognise the key signatures of C, G, D, and F major", "Spot the semitone pairs between degrees 3–4 and 7–8", "Count scale degrees by number from the tonic"],
