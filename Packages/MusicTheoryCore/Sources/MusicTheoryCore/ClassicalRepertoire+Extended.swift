@@ -28,10 +28,10 @@ extension ClassicalRepertoire {
             repeatedRhythmPair: nil,
             hasFermataEnd: false
         ),
-        // 24. Handel — Water Music, Hornpipe theme (F major, 3/4, Treble, mordent + accent)
+        // 24. Original study — Baroque dance study in F major (3/4, Treble, mordent + accent)
         RepertoireExcerpt(
-            composer: "Handel",
-            workTitle: "Water Music, HWV 349",
+            composer: "Chromaticly",
+            workTitle: "Baroque Dance Study in F major",
             clef: .treble,
             key: KeySignature.from(id: "F_major")!,
             timeSignature: TimeSignature(3, 4),
@@ -51,10 +51,10 @@ extension ClassicalRepertoire {
             repeatedRhythmPair: (1, 3),
             hasFermataEnd: false
         ),
-        // 25. Handel — Hallelujah rhythm figure (D major, 2/2 cut time, Treble)
+        // 25. Original study — Festive alla breve study (D major, 2/2 cut time, Treble)
         RepertoireExcerpt(
-            composer: "Handel",
-            workTitle: "Messiah, HWV 56",
+            composer: "Chromaticly",
+            workTitle: "Alla Breve Study in D major",
             clef: .treble,
             key: KeySignature.from(id: "D_major")!,
             timeSignature: TimeSignature(2, 2, style: .cutTime),
@@ -97,15 +97,15 @@ extension ClassicalRepertoire {
             repeatedRhythmPair: (1, 3),
             hasFermataEnd: false
         ),
-        // 27. Haydn — "Emperor" Quartet, Op. 76 No. 3 (G major, 2/2, Alto clef)
+        // 27. Haydn — "Emperor" Quartet, Op. 76 No. 3 (G major, 4/4, Alto clef)
         RepertoireExcerpt(
             composer: "Haydn",
             workTitle: "Quartet Op. 76 No. 3",
             clef: .alto,
             key: KeySignature.from(id: "G_major")!,
-            timeSignature: TimeSignature(2, 2, style: .cutTime),
+            timeSignature: TimeSignature(4, 4),
             metreKind: "Simple",
-            metreBeats: "duple",
+            metreBeats: "quadruple",
             tempoText: "Poco adagio",
             dynamicMark: "p",
             notes: [
@@ -212,7 +212,7 @@ extension ClassicalRepertoire {
             repeatedRhythmPair: (1, 2),
             hasFermataEnd: true
         ),
-        // 32. Beethoven — Symphony No. 5, 1st mvt (C minor, 2/4, Bass, raised 7th B♮)
+        // 32. Beethoven — Symphony No. 5, 1st mvt (C minor, 2/4, Bass)
         RepertoireExcerpt(
             composer: "Beethoven",
             workTitle: "Symphony No. 5, Op. 67",
@@ -226,8 +226,8 @@ extension ClassicalRepertoire {
             notes: [
                 rest(0.5), n(.g, .natural, 3, 0.5), n(.g, .natural, 3, 0.5), n(.g, .natural, 3, 0.5),
                 n(.e, .flat, 3, 2, bar: true, art: .fermata),
-                rest(0.5, bar: true), n(.f, .natural, 3, 0.5), n(.f, .natural, 3, 0.5), n(.b, .natural, 2, 0.5, printed: .natural),
-                n(.c, .natural, 3, 2, bar: true, art: .accent),
+                rest(0.5, bar: true), n(.f, .natural, 3, 0.5), n(.f, .natural, 3, 0.5), n(.f, .natural, 3, 0.5),
+                n(.d, .natural, 3, 2, bar: true, art: .accent),
             ],
             restBar: 1,
             tieBar: nil,

@@ -41,7 +41,7 @@ public enum DeterministicCoachingTemplates {
         case .enharmonicMisspelling:
             Template(
                 headline: "Match the sound and letter",
-                stepCheck: "Picture the keyboard key to match the exact pitch, then spell it using a different neighbouring letter name."
+                stepCheck: "Picture the keyboard key to match the exact pitch, then spell it using a different adjacent letter name."
             )
         case .compoundIntervalArithmetic:
             Template(
