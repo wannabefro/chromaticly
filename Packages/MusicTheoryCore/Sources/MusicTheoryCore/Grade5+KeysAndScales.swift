@@ -104,23 +104,44 @@ extension Grade5QuestionGenerator {
         let correct: String
         let distractors: [String]
         let explanation: String
+        var perOptionHint: ((String) -> String?)? = nil
         switch form {
         case .harmonic:
             prompt = "In \(key.tonicName) harmonic minor, how is the 7th degree (leading note) written?"
             correct = sevenUp
-            distractors = [seven, wrongLetterSeventh?.explicitName, sixUp, key.pitch(ofDegree: 7, tonicOctave: 4).accidental.lowered.map { "\(raisedSeventh.letter.rawValue)\($0.symbol)" }]
-                .compactMap { $0 }
-            explanation = "Harmonic minor raises the 7th degree by a semitone, keeping its letter name: \(seven) becomes \(sevenUp)."
+            let loweredSeven = key.pitch(ofDegree: 7, tonicOctave: 4).accidental.lowered.map { "\(raisedSeventh.letter.rawValue)\($0.symbol)" }
+            distractors = [seven, wrongLetterSeventh?.explicitName, sixUp, loweredSeven].compactMap { $0 }
+            explanation = "1. Start from \(key.displayName) (\(key.accidentalSummary)), where the 7th is \(seven). 2. Harmonic minor raises the 7th by a semitone while keeping the letter name \(raisedSeventh.letter.rawValue). 3. That gives \(sevenUp)."
+            perOptionHint = { opt in
+                if opt == seven { return "\(opt) leaves the 7th unraised (natural minor). Harmonic minor raises the 7th to \(sevenUp)." }
+                if opt == wrongLetterSeventh?.explicitName {
+                    return "\(opt) sounds the same as the leading note but uses the wrong letter. The 7th degree of \(key.tonicName) minor must be \(indefiniteArticle(for: raisedSeventh.letter.rawValue)) \(raisedSeventh.letter.rawValue): \(sevenUp)."
+                }
+                if opt == sixUp { return "\(opt) is the raised 6th degree (used in melodic minor ascending), not the 7th leading note (\(sevenUp))." }
+                return nil
+            }
         case .melodicUp:
             prompt = "In \(key.tonicName) melodic minor ascending, how are the 6th and 7th degrees written?"
             correct = "\(sixUp) and \(sevenUp)"
             distractors = ["\(six) and \(sevenUp)", "\(six) and \(seven)", "\(sixUp) and \(seven)"]
-            explanation = "Melodic minor ascending raises both the 6th and 7th degrees by a semitone: \(sixUp) and \(sevenUp)."
+            explanation = "1. Start from \(key.displayName) (\(key.accidentalSummary)): 6th = \(six), 7th = \(seven). 2. Melodic minor ascending raises BOTH degrees by a semitone. 3. That gives \(sixUp) and \(sevenUp)."
+            perOptionHint = { opt in
+                if opt == "\(six) and \(sevenUp)" { return "Raising only the 7th produces harmonic minor, not melodic minor ascending. Raise both 6th and 7th: \(sixUp) and \(sevenUp)." }
+                if opt == "\(six) and \(seven)" { return "That leaves both degrees at the key signature (melodic minor descending). Going up, raise both to \(sixUp) and \(sevenUp)." }
+                if opt == "\(sixUp) and \(seven)" { return "That raises the 6th but leaves the 7th lowered. Melodic minor ascending raises both: \(sixUp) and \(sevenUp)." }
+                return nil
+            }
         case .melodicDown:
             prompt = "In \(key.tonicName) melodic minor descending, how are the 7th and 6th degrees written?"
             correct = "\(seven) and \(six)"
             distractors = ["\(sevenUp) and \(sixUp)", "\(sevenUp) and \(six)", "\(seven) and \(sixUp)"]
-            explanation = "Melodic minor descending follows the key signature, so the 7th and 6th are \(seven) and \(six)."
+            explanation = "1. Check the key signature of \(key.displayName) (\(key.accidentalSummary)). 2. Melodic minor descending reverts to the key signature (cancelling raised accidentals). 3. That gives \(seven) and \(six)."
+            perOptionHint = { opt in
+                if opt == "\(sevenUp) and \(sixUp)" { return "Those are the raised ascending degrees. Coming down, melodic minor follows the key signature: \(seven) and \(six)." }
+                if opt == "\(sevenUp) and \(six)" { return "That keeps the 7th raised (harmonic minor). Melodic minor descending cancels both to \(seven) and \(six)." }
+                if opt == "\(seven) and \(sixUp)" { return "That leaves the 6th raised. Melodic minor descending follows the key signature on both: \(seven) and \(six)." }
+                return nil
+            }
         }
         let clef: Clef = rng.pick([.treble, .bass])
         return QuestionFactory.make(
@@ -137,12 +158,7 @@ extension Grade5QuestionGenerator {
                 explanation: explanation,
                 socratic: "Start from the key signature of \(key.displayName), then decide which degrees this form of the minor scale raises.",
                 chips: ["Harmonic = raised 7th", "Melodic up vs down", "Walk me through it"],
-                perOption: { opt in
-                    if opt == wrongLetterSeventh?.explicitName {
-                        return "\(opt) sounds the same as the leading note but uses the wrong letter. The 7th degree of \(key.tonicName) minor must be \(indefiniteArticle(for: raisedSeventh.letter.rawValue)) \(raisedSeventh.letter.rawValue): \(sevenUp)."
-                    }
-                    return nil
-                },
+                perOption: perOptionHint,
                 highlightNoteIndex: 0
             ),
             confusableGroupID: "harmonic_vs_melodic_minor",
@@ -162,13 +178,23 @@ extension Grade5QuestionGenerator {
             key.pitch(ofDegree: d, tonicOctave: 4, raised: raiseSeventh && d == 7).pitchClassName
         }
         let atomID = key.mode == .major ? "major_steps:\(key.tonicASCII)" : "degree:\(key.id)"
-        let explanation = "In \(key.displayName), the \(names[degree - 1].lowercased()) (degree \(degree)) is \(note(degree))."
-            + (raiseSeventh && degree == 7 ? " In a minor key the leading note is the raised 7th." : "")
+        let explanation = "1. Recall \(key.displayName) has \(key.accidentalSummary). 2. Count from the tonic (\(note(1))) to degree \(degree): \(note(degree)). 3. Degree \(degree) is called the \(names[degree - 1].lowercased())."
+            + (raiseSeventh && degree == 7 ? " In a minor key the leading note uses the raised 7th." : "")
+        let nameToDegree = Dictionary(uniqueKeysWithValues: names.enumerated().map { ($0.element, $0.offset + 1) })
         let feedback = QuestionFactory.Feedback(
             category: .keySignatureOmission,
             explanation: explanation,
             socratic: "Count up from the tonic (\(note(1))) using the key signature of \(key.displayName).",
-            chips: ["Count from the tonic", "Check the key signature", "Walk me through it"]
+            chips: ["Count from the tonic", "Check the key signature", "Walk me through it"],
+            perOption: { opt in
+                if let wrongDeg = nameToDegree[opt] {
+                    return "\(opt) is degree \(wrongDeg) (\(note(wrongDeg))) in \(key.displayName). \(explanation)"
+                }
+                if degree == 7 && raiseSeventh && opt == key.pitch(ofDegree: 7, tonicOctave: 4).pitchClassName {
+                    return "\(opt) omits the raised 7th. In minor keys, the leading note is raised a semitone to \(note(7))."
+                }
+                return nil
+            }
         )
 
         if rng.chance(0.5) {
@@ -256,7 +282,7 @@ extension Grade5QuestionGenerator {
         return notes
     }
 
-    static func chromaticScale(_ ctx: GenContext, _ rng: inout SeededRNG) -> ExerciseQuestion {
+    static func chromaticScale(_ ctx: GenContext, _ rng: inout SeededRNG, clefs: [Clef] = Clef.allCases) -> ExerciseQuestion {
         let starts: [Pitch] = [
             Pitch(letter: .c, octave: 4), Pitch(letter: .d, octave: 4), Pitch(letter: .f, octave: 4),
             Pitch(letter: .g, octave: 4), Pitch(letter: .a, octave: 4),
@@ -282,7 +308,13 @@ extension Grade5QuestionGenerator {
                 }
             }
             let shown = correctRun.enumerated().map { $0.offset == gap ? "?" : $0.element.pitchClassName }.joined(separator: " – ")
-            let staveNotes: [StaveNote] = correctRun.enumerated().map { idx, p in
+            let gapClef: Clef = rng.pick(clefs)
+            let octShift = switch gapClef {
+            case .bass, .tenor: -1
+            case .alto, .treble: 0
+            }
+            let shiftedRun = correctRun.map { Pitch(letter: $0.letter, accidental: $0.accidental, octave: $0.octave + octShift) }
+            let staveNotes: [StaveNote] = shiftedRun.enumerated().map { idx, p in
                 if idx == gap {
                     return StaveNote(pitches: [], duration: 1.0, isRest: true, annotation: "?")
                 }
@@ -292,8 +324,8 @@ extension Grade5QuestionGenerator {
                 id: "g5_chromatic_gap_\(ctx.seed)",
                 section: .keysAndScales,
                 atomID: "chromatic:gap",
-                prompt: "Which note fills the gap in this \(dirWord) chromatic scale: \(shown)?",
-                stave: StaveScore(clef: .treble, keySignature: nil, notes: staveNotes),
+                prompt: "Which note fills the gap in this \(dirWord) chromatic scale (\(gapClef.title.lowercased()) clef): \(shown)?",
+                stave: StaveScore(clef: gapClef, keySignature: nil, notes: staveNotes),
                 correct: target.pitchClassName,
                 distractors: wrong.shuffled(using: &rng),
                 rng: &rng,
@@ -341,17 +373,25 @@ extension Grade5QuestionGenerator {
             }
             return []
         }()
+        let augStep: [Pitch] = {
+            let prev = correctRun[1]
+            let delta = ascending ? 3 : -3
+            let step = ascending ? 1 : -1
+            guard let jump = Pitch.spelled(midi: prev.midiNumber + delta, onDiatonicStep: prev.diatonicStep + step, allowDouble: false) else { return [] }
+            let tail = ascending ? chromaticAscending(from: jump, count: 2) : chromaticDescending(from: jump, count: 2)
+            return Array((Array(correctRun.prefix(2)) + tail).prefix(4))
+        }()
         let wrongRuns = [
             triple,
             toneStep(at: 2),
             repeated,
             toneStep(at: 1),
             toneStep(at: 3),
-            [correctRun[0], correctRun[0], correctRun[1], correctRun[2]],
-            [correctRun[0], correctRun[1], correctRun[1], correctRun[3]],
+            augStep,
         ].filter { $0.count == 4 }
         let tripleLabel = label(triple)
         let repeatedLabel = label(repeated)
+        let augStepLabel = label(augStep)
         let chromaticStave: ([Pitch]) -> StaveScore = { run in
             StaveScore(
                 clef: .treble,
@@ -376,6 +416,7 @@ extension Grade5QuestionGenerator {
                 perOption: { opt in
                     if opt == tripleLabel { return "\(opt) uses the letter \(base.letter.rawValue) three times in a row. \(feedbackBase)" }
                     if opt == repeatedLabel { return "\(opt) writes the same pitch twice under different letter names, so one step isn't a semitone. \(feedbackBase)" }
+                    if opt == augStepLabel { return "\(opt) contains a leap larger than a semitone. \(feedbackBase)" }
                     return "\(opt) contains a whole-tone step. \(feedbackBase)"
                 }
             ),

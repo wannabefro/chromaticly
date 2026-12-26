@@ -10,13 +10,20 @@ extension Grade5QuestionGenerator {
     ) -> ExerciseQuestion {
         let romans = [1: "I", 2: "II", 4: "IV", 5: "V"]
         let posLetters = ["a", "b", "c"]
-        let keyPool = KeySignature.allGrade5MajorKeys.filter { abs($0.accidentalsCount) <= 4 }
+        let useMinor = rng.chance(0.4)
+        let keyPool = (useMinor ? KeySignature.allGrade5MinorKeys : KeySignature.allGrade5MajorKeys)
+            .filter { abs($0.accidentalsCount) <= 5 }
         let key = rng.pick(keyPool)
-        let progression: [(Int, Int)] = [
-            (1, 0),
-            (requestedDegree ?? rng.pick([1, 2, 4, 5]), requestedInversion ?? rng.int(in: 0...2)),
-            (5, 0),
-        ]
+        let targetDeg: Int
+        let targetInv: Int
+        if let requestedDegree, let requestedInversion {
+            (targetDeg, targetInv) = (requestedDegree, requestedInversion)
+        } else if useMinor && requestedDegree == nil && requestedInversion == nil && rng.chance(0.45) {
+            (targetDeg, targetInv) = rng.chance(0.5) ? (2, 1) : (5, rng.int(in: 0...2))
+        } else {
+            (targetDeg, targetInv) = (requestedDegree ?? rng.pick([1, 2, 4, 5]), requestedInversion ?? rng.int(in: 0...2))
+        }
+        let progression: [(Int, Int)] = [(1, 0), (targetDeg, targetInv), (5, 0)]
         let labels = ["A", "B", "C"]
         var upperNotes: [StaveNote] = []
         var lowerNotes: [StaveNote] = []
@@ -52,6 +59,15 @@ extension Grade5QuestionGenerator {
             secondaryNotes: lowerNotes,
             grandStaffBrace: true
         )
+        let minorTip: String = if key.mode == .minor && deg == 5 {
+            " (Chord V raises the 7th degree in minor keys.)"
+        } else if key.mode == .minor && deg == 2 {
+            " (Chord II is diminished in minor keys.)"
+        } else {
+            ""
+        }
+        let bassDeg = ((deg - 1 + [0, 2, 4][inv]) % 7) + 1
+        let rootMisread = inv > 0 ? romans[bassDeg].map { "\($0)a" } : nil
         return QuestionFactory.make(
             id: "g5_chord_4part_\(ctx.seed)",
             section: .chordsAndCadences,
@@ -59,13 +75,22 @@ extension Grade5QuestionGenerator {
             prompt: "In \(key.displayName), identify chord B on this grand staff.",
             stave: score,
             correct: correct,
-            distractors: otherInvs + otherDegs,
+            distractors: [rootMisread].compactMap { $0 } + otherInvs + otherDegs,
             rng: &rng,
             feedback: .init(
                 category: .chordInversionConfusion,
-                explanation: "Reading both staves together, chord B is built on \(rootPitch.pitchClassName) (chord \(roman) in \(key.displayName)). The lowest bass note is \(bassPitch.pitchClassName), the \(role), giving \(correct).",
+                explanation: "1. Collect the unique letter names across both staves and stack them in 3rds: root \(rootPitch.pitchClassName) (chord \(roman) in \(key.displayName)).\(minorTip) 2. Check the lowest bass note: \(bassPitch.pitchClassName) is the \(role). 3. That gives \(correct).",
                 socratic: "Ignore doubled notes, stack the unique letter names in 3rds, then check the very lowest note in the bass clef.",
                 chips: ["Stack unique letters", "Check the bass note", "Walk me through it"],
+                perOption: { opt in
+                    if opt.hasPrefix(roman) && opt.count == roman.count + 1 {
+                        return "Right chord (\(roman)), wrong position: the lowest bass note \(bassPitch.pitchClassName) is the \(role), giving \(correct)."
+                    }
+                    if opt == rootMisread {
+                        return "\(opt) treats the bass note (\(bassPitch.pitchClassName)) as the root instead of stacking all four voices into 3rds."
+                    }
+                    return nil
+                },
                 highlightNoteIndex: 1
             ),
             confusableGroupID: "chord_inversions_abc",
@@ -120,13 +145,42 @@ extension Grade5QuestionGenerator {
                 distractors: ["Ia – IV – I", "IIb – IV – I", "IV – II – V"],
                 explanation: "The classic cadential 6/4 resolves tonic notes over the dominant bass (Ic) to V (degree 2) and finally I (degree 1)."
             ),
+            CadenceMelody(
+                tag: "imperfect_i_v",
+                degrees: [1, 2, 3, 2],
+                labels: ["", "", "A", "B"],
+                answer: "I – V (Imperfect)",
+                distractors: ["V – I (Perfect)", "IV – I (Plagal)", "II – IV (Subdominant)"],
+                explanation: "Degree 3 belongs to I (1–3–5) and degree 2 belongs to V (5–7–2), ending on V for an imperfect cadence."
+            ),
+            CadenceMelody(
+                tag: "iib_v_i",
+                degrees: [1, 4, 7, 1],
+                labels: ["", "A", "B", "C"],
+                answer: "IIb – V – I",
+                distractors: ["Ic – V – I", "IV – I – V", "Ia – IV – I"],
+                explanation: "Degree 4 fits II (2–4–6, typically IIb with degree 4 in the bass), the leading note 7 fits V (5–7–2), and degree 1 resolves to I."
+            ),
+            CadenceMelody(
+                tag: "minor_perfect",
+                degrees: [1, 3, 7, 1],
+                labels: ["", "", "A", "B"],
+                answer: "V – I (Perfect)",
+                distractors: ["IV – I (Plagal)", "I – V (Imperfect)", "II – V (Imperfect)"],
+                explanation: "In a minor key, the raised leading note (7♯) belongs to chord V, resolving straight to the tonic I (degree 1) for a perfect cadence."
+            ),
         ]
         let chosen = cases.first { $0.tag == patternTag } ?? rng.pick(cases)
-        let key = rng.pick(KeySignature.allGrade5MajorKeys.filter { abs($0.accidentalsCount) <= 3 })
+        let isMinor = chosen.tag == "minor_perfect"
+        let keyPool = (isMinor ? KeySignature.allGrade5MinorKeys : KeySignature.allGrade5MajorKeys)
+            .filter { abs($0.accidentalsCount) <= 3 }
+        let key = rng.pick(keyPool)
+        let tonicOctave = key.tonic.diatonicIndex >= NoteLetter.e.diatonicIndex ? 4 : 5
         let notes: [StaveNote] = chosen.degrees.enumerated().map { idx, deg in
             let lbl = chosen.labels[idx]
+            let raise7 = isMinor && deg == 7
             return StaveNote(
-                pitches: [key.pitch(ofDegree: deg, tonicOctave: 5)],
+                pitches: [key.pitch(ofDegree: deg, tonicOctave: tonicOctave, raised: raise7)],
                 duration: idx == chosen.degrees.count - 1 ? 2.0 : 1.0,
                 annotation: lbl.isEmpty ? nil : lbl
             )

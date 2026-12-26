@@ -4,23 +4,23 @@ extension Grade5QuestionGenerator {
     /// Visual key-signature layout check testing canonical sharp/flat placement across clefs (especially Tenor clef).
     static func keySignatureLayout(_ ctx: GenContext, _ rng: inout SeededRNG, targetClef: Clef? = nil) -> ExerciseQuestion {
         let clef = targetClef ?? rng.pick([.tenor, .tenor, .alto, .treble, .bass])
-        let count = rng.int(in: 3...5)
-        let isSharp = rng.chance(0.6)
+        let count = rng.int(in: 3...6)
+        let isSharp = rng.chance(0.55)
         let signedCount = isSharp ? count : -count
         guard let key = KeySignature.allGrade5MajorKeys.first(where: { $0.accidentalsCount == signedCount }) else {
             return keySignature(ctx, &rng)
         }
 
-        // Canonical ABRSM positions mirror StaveLayout.keySignatureStaffPositions.
+        // Canonical ABRSM positions mirror StaveLayout.keySignatureStaffPositions (up to 6 sharps/flats).
         let canonical: [Int] = switch (clef, isSharp) {
-        case (.treble, true):  Array([8, 5, 9, 6, 3].prefix(count))
-        case (.treble, false): Array([4, 7, 3, 6, 2].prefix(count))
-        case (.bass, true):    Array([6, 3, 7, 4, 1].prefix(count))
-        case (.bass, false):   Array([2, 5, 1, 4, 0].prefix(count))
-        case (.alto, true):    Array([7, 4, 8, 5, 2].prefix(count))
-        case (.alto, false):   Array([3, 6, 2, 5, 1].prefix(count))
-        case (.tenor, true):   Array([2, 6, 3, 7, 4].prefix(count))
-        case (.tenor, false):  Array([5, 8, 4, 7, 3].prefix(count))
+        case (.treble, true):  Array([8, 5, 9, 6, 3, 7].prefix(count))
+        case (.treble, false): Array([4, 7, 3, 6, 2, 5].prefix(count))
+        case (.bass, true):    Array([6, 3, 7, 4, 1, 5].prefix(count))
+        case (.bass, false):   Array([2, 5, 1, 4, 0, 3].prefix(count))
+        case (.alto, true):    Array([7, 4, 8, 5, 2, 6].prefix(count))
+        case (.alto, false):   Array([3, 6, 2, 5, 1, 4].prefix(count))
+        case (.tenor, true):   Array([2, 6, 3, 7, 4, 8].prefix(count))
+        case (.tenor, false):  Array([5, 8, 4, 7, 3, 6].prefix(count))
         }
 
         let trapOctaveShift = canonical.enumerated().map { idx, p in
@@ -95,9 +95,18 @@ extension Grade5QuestionGenerator {
             rng: &rng,
             feedback: .init(
                 category: .keySignatureOmission,
-                explanation: "Collecting all accidentals gives \(key.accidentalSummary). Ending on \(key.tonicName)\(key.mode == .minor ? " with the raised 7th leading note" : "") confirms \(key.displayName).",
+                explanation: "1. The printed accidentals give \(key.accidentalSummary). 2. Both \(key.displayName) and \(key.relativePair?.displayName ?? "its relative") share this signature. 3. Ending on \(key.tonicName)\(key.mode == .minor ? " with the raised 7th leading note" : "") confirms \(key.displayName).",
                 socratic: "List every sharp or flat printed on the stave, then check the tonic and any raised 7th.",
-                chips: ["Count the accidentals", "Check the final note", "Walk me through it"]
+                chips: ["Count the accidentals", "Check the final note", "Walk me through it"],
+                perOption: { opt in
+                    if opt == key.relativePair?.displayName {
+                        return "\(opt) shares the same key signature (\(key.accidentalSummary)), but the melody centres on \(key.tonicName)\(key.mode == .minor ? " with its raised leading note" : ""), confirming \(key.displayName)."
+                    }
+                    if opt == parallel?.displayName {
+                        return "\(opt) starts on the same tonic (\(key.tonicName)) but uses a different key signature."
+                    }
+                    return nil
+                }
             ),
             confusableGroupID: "relative_major_minor",
             reason: ctx.reason
@@ -110,12 +119,12 @@ extension Grade5QuestionGenerator {
         let key = target ?? rng.pick(minorPool)
         let isMelodic = rng.chance(0.5)
         let ascending = isMelodic ? rng.chance(0.5) : rng.chance(0.7)
-        let clef: Clef = rng.pick([.treble, .bass])
+        let clef: Clef = rng.pick([.treble, .bass, .alto])
         let tonicStep = (clef.bottomLineDiatonicStep - 2...clef.bottomLineDiatonicStep + 4)
             .first { (($0 % 7) + 7) % 7 == key.tonic.diatonicIndex } ?? clef.bottomLineDiatonicStep
         let baseOct = Int(floor(Double(tonicStep) / 7.0))
         let degreeSeq = ascending ? [1, 2, 3, 4, 5, 6, 7, 8] : [8, 7, 6, 5, 4, 3, 2, 1]
-        let missingIdx = ascending ? 6 : (isMelodic ? 1 : 2)
+        let missingIdx = ascending ? (isMelodic ? rng.pick([5, 6]) : 6) : (isMelodic ? rng.pick([1, 2]) : 2)
         let raise6 = isMelodic && ascending
         let raise7 = !isMelodic || ascending
 
@@ -155,9 +164,15 @@ extension Grade5QuestionGenerator {
             rng: &rng,
             feedback: .init(
                 category: .keySignatureOmission,
-                explanation: "In \(key.tonicName) \(scaleLabel) \(dirLabel), the missing degree is \(missingPitch.pitchClassName).",
+                explanation: "1. Check the key signature of \(key.displayName) (\(key.accidentalSummary)). 2. \(isMelodic ? (ascending ? "Melodic minor ascending raises both the 6th and 7th degrees." : "Melodic minor descending follows the key signature.") : "Harmonic minor raises the 7th degree in both directions.") 3. The missing note is \(missingPitch.pitchClassName).",
                 socratic: "Remember the key signature of \(key.displayName), and check whether this scale form raises the 6th or 7th.",
-                chips: ["Harmonic vs melodic", "Keep the letter name", "Walk me through it"]
+                chips: ["Harmonic vs melodic", "Keep the letter name", "Walk me through it"],
+                perOption: { opt in
+                    if let wrongAcc, opt == wrongAcc {
+                        return "\(opt) keeps the letter name but uses the wrong accidental for \(key.tonicName) \(scaleLabel) \(dirLabel). The missing note is \(missingPitch.pitchClassName)."
+                    }
+                    return nil
+                }
             ),
             confusableGroupID: "harmonic_vs_melodic_minor",
             reason: ctx.reason,

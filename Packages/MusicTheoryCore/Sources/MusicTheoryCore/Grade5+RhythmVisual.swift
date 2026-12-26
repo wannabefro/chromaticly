@@ -79,6 +79,61 @@ extension Grade5QuestionGenerator {
                 ],
                 explanation: "Four semiquavers filling one crotchet beat in 4/4 should be beamed together as a single group of four."
             ),
+            CaseItem(
+                ts: TimeSignature(9, 8),
+                label: "9/8",
+                correct: [q(g4), q(a4), q(b4), q(c5, breakBefore: true), q(b4), q(a4), q(g4, breakBefore: true), q(a4), q(b4)],
+                traps: [
+                    ("Grouped 2 + 2 + 2 + 3", [q(g4), q(a4), q(b4, breakBefore: true), q(c5), q(b4, breakBefore: true), q(a4), q(g4, breakBefore: true), q(a4), q(b4)]),
+                    ("Grouped 4 + 5", [q(g4), q(a4), q(b4), q(c5), q(b4, breakBefore: true), q(a4), q(g4), q(a4), q(b4)]),
+                    ("All nine separate", [q(g4), q(a4, breakBefore: true), q(b4, breakBefore: true), q(c5, breakBefore: true), q(b4, breakBefore: true), q(a4, breakBefore: true), q(g4, breakBefore: true), q(a4, breakBefore: true), q(b4, breakBefore: true)]),
+                ],
+                explanation: "Compound triple 9/8 has three dotted-crotchet beats, so nine quavers are beamed 3 + 3 + 3."
+            ),
+            CaseItem(
+                ts: TimeSignature(7, 8),
+                label: "7/8",
+                correct: [q(g4), q(a4), q(b4), q(c5, breakBefore: true), q(d5), q(c5, breakBefore: true), q(b4)],
+                traps: [
+                    ("Grouped 4 + 3", [q(g4), q(a4), q(b4), q(c5), q(d5, breakBefore: true), q(c5), q(b4)]),
+                    ("Grouped 5 + 2", [q(g4), q(a4), q(b4), q(c5), q(d5), q(c5, breakBefore: true), q(b4)]),
+                    ("All seven separate", [q(g4), q(a4, breakBefore: true), q(b4, breakBefore: true), q(c5, breakBefore: true), q(d5, breakBefore: true), q(c5, breakBefore: true), q(b4, breakBefore: true)]),
+                ],
+                explanation: "Irregular 7/8 groups quavers in 2s and 3s (such as 3 + 2 + 2), never in groups of 4 or 5."
+            ),
+            CaseItem(
+                ts: TimeSignature(2, 2),
+                label: "2/2",
+                correct: [q(g4), q(a4), q(b4), q(c5), q(d5, breakBefore: true), q(c5), q(b4), q(a4)],
+                traps: [
+                    ("Grouped 2 + 2 + 2 + 2", [q(g4), q(a4), q(b4, breakBefore: true), q(c5), q(d5, breakBefore: true), q(c5), q(b4, breakBefore: true), q(a4)]),
+                    ("Grouped 3 + 3 + 2", [q(g4), q(a4), q(b4), q(c5, breakBefore: true), q(d5), q(c5), q(b4, breakBefore: true), q(a4)]),
+                    ("All eight separate", [q(g4), q(a4, breakBefore: true), q(b4, breakBefore: true), q(c5, breakBefore: true), q(d5, breakBefore: true), q(c5, breakBefore: true), q(b4, breakBefore: true), q(a4, breakBefore: true)]),
+                ],
+                explanation: "In 2/2 (alla breve), each beat is a minim (4 quavers), so quavers are beamed 4 + 4 to show the two minim beats."
+            ),
+            CaseItem(
+                ts: TimeSignature(6, 4),
+                label: "6/4",
+                correct: [q(g4), q(a4), q(b4), q(c5), q(b4), q(a4), StaveNote(pitches: [g4], duration: 3)],
+                traps: [
+                    ("Grouped 2 + 2 + 2", [q(g4), q(a4), q(b4, breakBefore: true), q(c5), q(b4, breakBefore: true), q(a4), StaveNote(pitches: [g4], duration: 3)]),
+                    ("Grouped 4 + 2", [q(g4), q(a4), q(b4), q(c5), q(b4, breakBefore: true), q(a4), StaveNote(pitches: [g4], duration: 3)]),
+                    ("Grouped 3 + 3", [q(g4), q(a4), q(b4), q(c5, breakBefore: true), q(b4), q(a4), StaveNote(pitches: [g4], duration: 3)]),
+                ],
+                explanation: "Compound duple 6/4 has two dotted-minim beats (6 quavers each), so six quavers fill the entire first beat and are beamed together."
+            ),
+            CaseItem(
+                ts: TimeSignature(6, 16),
+                label: "6/16",
+                correct: [s(g4), s(a4), s(b4), s(c5, breakBefore: true), s(b4), s(a4)],
+                traps: [
+                    ("Grouped 2 + 2 + 2", [s(g4), s(a4), s(b4, breakBefore: true), s(c5), s(b4, breakBefore: true), s(a4)]),
+                    ("Grouped 4 + 2", [s(g4), s(a4), s(b4), s(c5), s(b4, breakBefore: true), s(a4)]),
+                    ("All six separate", [s(g4), s(a4, breakBefore: true), s(b4, breakBefore: true), s(c5, breakBefore: true), s(b4, breakBefore: true), s(a4, breakBefore: true)]),
+                ],
+                explanation: "Compound duple 6/16 has two dotted-quaver beats, so six semiquavers are beamed 3 + 3."
+            ),
         ]
 
         let pool = targetTS.flatMap { ts in cases.filter { $0.label == ts }.nilIfEmpty } ?? cases
@@ -168,6 +223,66 @@ extension Grade5QuestionGenerator {
                 correctLabel: "Before D",
                 explanation: "In 3/4, each bar holds 3 crotchets: crotchet (1) + quaver A (0.5) + quaver B (0.5) + crotchet C (1) = 3 crotchets, so the barline belongs before D."
             ),
+            BarCase(
+                ts: TimeSignature(6, 4),
+                notes: [
+                    StaveNote(pitches: [g4], duration: 2.0),
+                    StaveNote(pitches: [a4], duration: 2.0, annotation: "A"),
+                    StaveNote(pitches: [b4], duration: 2.0, annotation: "B"),
+                    StaveNote(pitches: [c5], duration: 3.0, annotation: "C"),
+                    StaveNote(pitches: [d5], duration: 3.0, annotation: "D"),
+                ],
+                correctLabel: "Before C",
+                explanation: "In 6/4, each bar holds 6 crotchets: 2 + 2 + 2 = 6, so the barline falls before C."
+            ),
+            BarCase(
+                ts: TimeSignature(9, 4),
+                notes: [
+                    StaveNote(pitches: [g4], duration: 3.0),
+                    StaveNote(pitches: [a4], duration: 3.0, annotation: "A"),
+                    StaveNote(pitches: [b4], duration: 3.0, annotation: "B"),
+                    StaveNote(pitches: [c5], duration: 3.0, annotation: "C"),
+                    StaveNote(pitches: [d5], duration: 3.0, annotation: "D"),
+                ],
+                correctLabel: "Before C",
+                explanation: "In 9/4, each bar holds 9 crotchets (three dotted minims): 3 + 3 + 3 = 9, so the barline belongs before C."
+            ),
+            BarCase(
+                ts: TimeSignature(6, 16),
+                notes: [
+                    StaveNote(pitches: [g4], duration: 0.75),
+                    StaveNote(pitches: [a4], duration: 0.5, annotation: "A"),
+                    StaveNote(pitches: [b4], duration: 0.25, annotation: "B"),
+                    StaveNote(pitches: [c5], duration: 0.75, annotation: "C"),
+                    StaveNote(pitches: [d5], duration: 0.75, annotation: "D"),
+                ],
+                correctLabel: "Before C",
+                explanation: "In 6/16, each bar holds 6 semiquavers: dotted quaver (3) + quaver (2) + semiquaver (1) = 6, so the barline goes before C."
+            ),
+            BarCase(
+                ts: TimeSignature(9, 16),
+                notes: [
+                    StaveNote(pitches: [g4], duration: 0.75),
+                    StaveNote(pitches: [a4], duration: 0.75, annotation: "A"),
+                    StaveNote(pitches: [b4], duration: 0.5, annotation: "B"),
+                    StaveNote(pitches: [c5], duration: 0.25, annotation: "C"),
+                    StaveNote(pitches: [d5], duration: 0.75, annotation: "D"),
+                ],
+                correctLabel: "Before D",
+                explanation: "In 9/16, each bar holds 9 semiquavers: 3 + 3 + 2 + 1 = 9, so the barline belongs before D."
+            ),
+            BarCase(
+                ts: TimeSignature(7, 4),
+                notes: [
+                    StaveNote(pitches: [g4], duration: 2.0),
+                    StaveNote(pitches: [a4], duration: 2.0, annotation: "A"),
+                    StaveNote(pitches: [b4], duration: 3.0, annotation: "B"),
+                    StaveNote(pitches: [c5], duration: 2.0, annotation: "C"),
+                    StaveNote(pitches: [d5], duration: 2.0, annotation: "D"),
+                ],
+                correctLabel: "Before C",
+                explanation: "In 7/4, each bar holds 7 crotchets: minim (2) + minim A (2) + dotted minim B (3) = 7, so the barline falls before C."
+            ),
         ]
         let pool = targetTS.flatMap { ts in cases.filter { $0.ts.display == ts }.nilIfEmpty } ?? cases
         let chosen = rng.pick(pool)
@@ -254,83 +369,6 @@ extension Grade5QuestionGenerator {
                 chips: ["Double dot = +½ +¼", "Count the flags", "Walk me through it"]
             ),
             reason: ctx.reason
-        )
-    }
-
-    static func visualSimpleCompoundRewrite(_ ctx: GenContext, _ rng: inout SeededRNG) -> ExerciseQuestion {
-        let g4 = Pitch(letter: .g, octave: 4)
-        let a4 = Pitch(letter: .a, octave: 4)
-        let b4 = Pitch(letter: .b, octave: 4)
-        let c5 = Pitch(letter: .c, octave: 5)
-        let d5 = Pitch(letter: .d, octave: 5)
-        let simple = StaveScore(
-            clef: .treble,
-            timeSignature: TimeSignature(2, 4),
-            notes: [
-                StaveNote(pitches: [g4], duration: 1),
-                StaveNote(pitches: [a4], duration: 0.5, tupletNumber: 3),
-                StaveNote(pitches: [b4], duration: 0.5, tupletNumber: 3),
-                StaveNote(pitches: [c5], duration: 0.5, tupletNumber: 3),
-            ]
-        )
-        let correct = StaveScore(
-            clef: .treble,
-            timeSignature: TimeSignature(6, 8),
-            notes: [
-                StaveNote(pitches: [g4], duration: 1.5),
-                StaveNote(pitches: [a4], duration: 0.5),
-                StaveNote(pitches: [b4], duration: 0.5),
-                StaveNote(pitches: [c5], duration: 0.5),
-            ]
-        )
-        let wrongNoDot = StaveScore(
-            clef: .treble,
-            timeSignature: TimeSignature(6, 8),
-            notes: [
-                StaveNote(pitches: [g4], duration: 1.0),
-                StaveNote(pitches: [a4], duration: 0.5),
-                StaveNote(pitches: [b4], duration: 0.5),
-                StaveNote(pitches: [c5], duration: 0.5),
-            ]
-        )
-        let wrongTripletKept = StaveScore(
-            clef: .treble,
-            timeSignature: TimeSignature(6, 8),
-            notes: [
-                StaveNote(pitches: [g4], duration: 1.5),
-                StaveNote(pitches: [a4], duration: 0.5, tupletNumber: 3),
-                StaveNote(pitches: [b4], duration: 0.5, tupletNumber: 3),
-                StaveNote(pitches: [c5], duration: 0.5, tupletNumber: 3),
-            ]
-        )
-        let wrongDuplet = StaveScore(
-            clef: .treble,
-            timeSignature: TimeSignature(6, 8),
-            notes: [
-                StaveNote(pitches: [g4], duration: 1.5),
-                StaveNote(pitches: [a4], duration: 0.5, tupletNumber: 2),
-                StaveNote(pitches: [d5], duration: 0.5, tupletNumber: 2),
-            ]
-        )
-        return QuestionFactory.make(
-            id: "g5_rewrite_vis_\(ctx.seed)",
-            section: .rhythm,
-            atomID: "rewrite:simple_compound",
-            prompt: "Which bar correctly rewrites this 2/4 bar in 6/8 without changing the sound?",
-            stave: simple,
-            correct: "Dotted crotchet + three plain quavers",
-            distractors: ["Undotted crotchet + three quavers", "Triplet bracket kept in 6/8", "Duplet replacing three notes"],
-            rng: &rng,
-            feedback: .init(
-                category: .irregularBeaming,
-                explanation: "In 6/8, a full beat is a dotted crotchet (not undotted), and three equal quavers fit naturally in one beat without a triplet sign.",
-                socratic: "What becomes of a plain crotchet beat in 6/8? Do three equal notes still need a triplet sign?",
-                chips: ["Dot the main beat", "Drop the triplet?", "Walk me through it"]
-            ),
-            confusableGroupID: "simple_compound_rewrite",
-            reason: ctx.reason,
-            correctStave: correct,
-            distractorStaves: [wrongNoDot, wrongTripletKept, wrongDuplet]
         )
     }
 }

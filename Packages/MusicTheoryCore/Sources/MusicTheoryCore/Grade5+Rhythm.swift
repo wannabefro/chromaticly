@@ -56,7 +56,8 @@ extension Grade5QuestionGenerator {
         }
         // ABRSM Q1.1 authentic mode: deduce the missing time signature from an unlabelled bar.
         if target == nil && rng.chance(0.55) {
-            let distractors = scope.filter { $0.ts.display != metre.ts.display }
+            let distractorPool = scope.count >= 4 ? scope : metres.filter { !irregular.isEmpty || $0.kind != "Irregular" }
+            let distractors = distractorPool.filter { $0.ts.display != metre.ts.display }
                 .shuffled(using: &rng)
                 .map(\.ts.display)
             return QuestionFactory.make(
@@ -149,9 +150,14 @@ extension Grade5QuestionGenerator {
         // (count, normal, name, time signature context, note name)
         let cases: [(Int, Int, String, String, String)] = [
             (5, 4, "quintuplet", "2/4", "semiquaver"),
-            (6, 4, "sextuplet", "3/4", "semiquaver"),
-            (7, 4, "septuplet", "4/4", "semiquaver"),
+            (5, 4, "quintuplet", "3/4", "semiquaver"),
             (5, 4, "quintuplet", "4/4", "quaver"),
+            (5, 4, "quintuplet", "2/2", "quaver"),
+            (6, 4, "sextuplet", "2/4", "semiquaver"),
+            (6, 4, "sextuplet", "3/4", "semiquaver"),
+            (6, 4, "sextuplet", "4/4", "quaver"),
+            (6, 4, "sextuplet", "2/2", "quaver"),
+            (7, 4, "septuplet", "4/4", "semiquaver"),
             (7, 4, "septuplet", "2/2", "quaver"),
             (3, 2, "triplet", "2/4", "quaver"),
             (3, 2, "triplet", "3/4", "quaver"),
@@ -160,6 +166,7 @@ extension Grade5QuestionGenerator {
             (2, 3, "duplet", "6/8", "quaver"),
             (2, 3, "duplet", "9/8", "quaver"),
             (2, 3, "duplet", "6/4", "crotchet"),
+            (2, 3, "duplet", "6/16", "semiquaver"),
             (4, 3, "quadruplet", "9/8", "quaver"),
             (4, 3, "quadruplet", "12/8", "quaver"),
         ]
@@ -298,24 +305,33 @@ extension Grade5QuestionGenerator {
     static func barCompletion(_ ctx: GenContext, _ rng: inout SeededRNG, allowed: (TimeSignature) -> Bool = { _ in true }) -> ExerciseQuestion {
         let rests: [(String, Double)] = [
             ("Semibreve rest", 4), ("Dotted minim rest", 3), ("Minim rest", 2),
-            ("Dotted crotchet rest", 1.5), ("Crotchet rest", 1), ("Dotted quaver rest", 0.75), ("Quaver rest", 0.5),
+            ("Dotted crotchet rest", 1.5), ("Crotchet rest", 1), ("Dotted quaver rest", 0.75),
+            ("Quaver rest", 0.5), ("Dotted semiquaver rest", 0.375), ("Semiquaver rest", 0.25),
         ]
         // Only cases where one rest is the conventional answer (no dotted rests in simple time).
         let cases: [(TimeSignature, [Double], String)] = [
             (TimeSignature(4, 4), [2], "Minim rest"),
             (TimeSignature(4, 4), [1, 1, 1], "Crotchet rest"),
+            (TimeSignature(3, 4), [1, 1], "Crotchet rest"),
             (TimeSignature(2, 4), [1], "Crotchet rest"),
             (TimeSignature(2, 2), [2], "Minim rest"),
             (TimeSignature(3, 2), [4], "Minim rest"),
+            (TimeSignature(4, 2), [2, 2, 2], "Minim rest"),
             (TimeSignature(3, 8), [1], "Quaver rest"),
             (TimeSignature(6, 8), [1.5], "Dotted crotchet rest"),
             (TimeSignature(6, 8), [1.5, 1], "Quaver rest"),
             (TimeSignature(9, 8), [3], "Dotted crotchet rest"),
             (TimeSignature(12, 8), [3], "Dotted minim rest"),
             (TimeSignature(6, 4), [3], "Dotted minim rest"),
+            (TimeSignature(9, 4), [3, 3], "Dotted minim rest"),
+            (TimeSignature(6, 16), [0.75], "Dotted quaver rest"),
+            (TimeSignature(9, 16), [0.75, 0.75], "Dotted quaver rest"),
+            (TimeSignature(9, 16), [0.75, 0.75, 0.5], "Semiquaver rest"),
+            (TimeSignature(12, 16), [0.75, 0.75, 0.75], "Dotted quaver rest"),
             (TimeSignature(5, 8), [1.5], "Crotchet rest"),
             (TimeSignature(7, 8), [1, 1], "Dotted crotchet rest"),
             (TimeSignature(5, 4), [3], "Minim rest"),
+            (TimeSignature(7, 4), [2, 2, 1], "Minim rest"),
         ]
         let (ts, filled, answer) = rng.pick(cases.filter { allowed($0.0) }.nilIfEmpty ?? cases)
         let answerValue = rests.first { $0.0 == answer }?.1 ?? 1
@@ -326,8 +342,10 @@ extension Grade5QuestionGenerator {
         }
         let isCompound = ts.numerator % 3 == 0 && ts.numerator > 3
         let barLength = Double(ts.numerator) * 4.0 / Double(ts.denominator)
-        let quavers = { (v: Double) in Int((v * 2).rounded()) }
-        let explanation = "A bar of \(ts.display) lasts \(quavers(barLength)) quavers. The notes fill \(quavers(filled.reduce(0, +))), leaving \(quavers(answerValue)): a \(answer.lowercased())."
+        let unitLabel = ts.denominator == 16 ? "semiquavers" : "quavers"
+        let unitFactor = ts.denominator == 16 ? 4.0 : 2.0
+        let countUnits = { (v: Double) in Int((v * unitFactor).rounded()) }
+        let explanation = "1. A bar of \(ts.display) lasts \(countUnits(barLength)) \(unitLabel). 2. The notes fill \(countUnits(filled.reduce(0, +))), leaving \(countUnits(answerValue)): a \(answer.lowercased())."
             + (isCompound ? " Compound time uses dotted rests for whole beats." : "")
         return QuestionFactory.make(
             id: "g5_bar_complete_\(ctx.seed)",

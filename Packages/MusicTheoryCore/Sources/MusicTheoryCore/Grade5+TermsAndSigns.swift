@@ -126,7 +126,7 @@ extension Grade5QuestionGenerator {
         )
     }
 
-    static func ornament(_ ctx: GenContext, _ rng: inout SeededRNG, target: String? = nil) -> ExerciseQuestion {
+    static func ornament(_ ctx: GenContext, _ rng: inout SeededRNG, target: String? = nil, clefs: [Clef] = Clef.allCases) -> ExerciseQuestion {
         // (atom key, name, description, most-confusable partners, ornament enum)
         let ornaments: [(String, String, String, [String], StaveOrnament)] = [
             ("trill", "Trill", "a rapid alternation between the written note and the note above it", ["Upper mordent", "Turn"], .trill),
@@ -152,9 +152,13 @@ extension Grade5QuestionGenerator {
                 return nil
             }
         )
-        let mainPitch = Pitch(letter: .g, octave: 4)
+        let clef: Clef = rng.pick(clefs)
+        let mainPos = rng.int(in: 2...6)
+        let mainPitch = clef.pitch(atPosition: mainPos)
+        let noteUp = clef.pitch(atPosition: mainPos + 1)
+        let noteDown = clef.pitch(atPosition: mainPos - 1)
         let ornStave = StaveScore(
-            clef: .treble,
+            clef: clef,
             notes: [StaveNote(pitches: [mainPitch], duration: 2.0, ornament: chosen.4)]
         )
         if rng.chance(0.55) {
@@ -173,8 +177,6 @@ extension Grade5QuestionGenerator {
             )
         }
         // Written-out realization on the stave -> pick the matching ornament sign/name.
-        let noteUp = Pitch(letter: .a, octave: 4)
-        let noteDown = Pitch(letter: .f, octave: 4)
         let realization: [StaveNote] = switch chosen.4 {
         case .trill:
             [mainPitch, noteUp, mainPitch, noteUp, mainPitch, noteUp].map { StaveNote(pitches: [$0], duration: 0.25) }
@@ -198,7 +200,7 @@ extension Grade5QuestionGenerator {
             section: .termsAndSigns,
             atomID: "ornament:\(chosen.0):written_to_sign",
             prompt: "Which ornament could replace this written-out phrase?",
-            stave: StaveScore(clef: .treble, notes: realization),
+            stave: StaveScore(clef: clef, notes: realization),
             correct: chosen.1,
             distractors: distractorOrnaments.map(\.1),
             rng: &rng,
@@ -206,7 +208,7 @@ extension Grade5QuestionGenerator {
             confusableGroupID: "ornaments_grade5",
             reason: ctx.reason,
             correctStave: ornStave,
-            distractorStaves: distractorOrnaments.map { StaveScore(clef: .treble, notes: [StaveNote(pitches: [mainPitch], duration: 2.0, ornament: $0.4)]) }
+            distractorStaves: distractorOrnaments.map { StaveScore(clef: clef, notes: [StaveNote(pitches: [mainPitch], duration: 2.0, ornament: $0.4)]) }
         )
     }
 
@@ -254,6 +256,12 @@ extension Grade5QuestionGenerator {
         .init(atom: "instrument:bass_clarinet", prompt: "Which single-reed woodwind instrument is the lowest-pitched member commonly used in the clarinet family?", answer: "Bass clarinet", distractors: ["Bassoon", "Cor anglais", "Piccolo"], explanation: "The bass clarinet is a single-reed transposing instrument in B♭ sounding an octave (plus a major 2nd) below written pitch."),
         .init(atom: "instrument:pitch_order_strings", prompt: "Which string instrument is higher in pitch than a cello but lower than a violin?", answer: "Viola", distractors: ["Double bass", "Bassoon", "Harp"], explanation: "From highest to lowest orchestral strings: violin, viola, cello, double bass."),
         .init(atom: "instrument:pitch_order_woodwind", prompt: "Which woodwind instrument sounds higher than a bassoon but uses the same double reed?", answer: "Oboe", distractors: ["Flute", "Clarinet", "Horn in F"], explanation: "Oboe, cor anglais, and bassoon are all double-reed instruments; the oboe is the highest of the three."),
+        .init(atom: "instrument:md_ms", prompt: "In piano music, what do \"m.d.\" and \"m.s.\" instruct the player to do?", answer: "Right hand (m.d.) and left hand (m.s.)", distractors: ["Slow down (m.d.) and speed up (m.s.)", "Very soft (m.d.) and very loud (m.s.)", "Play muted (m.d.) and unmuted (m.s.)"], explanation: "m.d. stands for mano destra (right hand) and m.s. stands for mano sinistra (left hand)."),
+        .init(atom: "instrument:divisi_unis", prompt: "In orchestral string music, what does \"divisi\" followed later by \"unis.\" mean?", answer: "Divide the section into separate parts, then play together again", distractors: ["Play detached, then smoothly", "Play with mutes, then without mutes", "Pluck the strings, then use the bow"], explanation: "Divisi (div.) tells players on a shared part to split between notes; unisono (unis.) brings them back to the same line."),
+        .init(atom: "instrument:alto_sax_eb", prompt: "An alto saxophone in E♭ sounds how far below its written pitch?", answer: "A major 6th lower", distractors: ["A major 2nd lower", "A minor 3rd lower", "A perfect 5th lower"], explanation: "When an alto saxophone in E♭ plays a written C, it sounds E♭ — a major 6th lower. (B♭ = major 2nd, A = minor 3rd, F = perfect 5th.)"),
+        .init(atom: "instrument:eb_clarinet", prompt: "Unlike B♭ and A clarinets, how does the clarinet in E♭ sound compared with its written note?", answer: "A minor 3rd higher", distractors: ["A major 2nd lower", "A minor 3rd lower", "A perfect 5th lower"], explanation: "The small E♭ clarinet transposes UP: written C sounds E♭, a minor 3rd higher."),
+        .init(atom: "voice_type:tenor_clef_8vb", prompt: "When tenor voice music is written in the treble clef with a small 8 underneath, how does it sound?", answer: "An octave lower than written", distractors: ["At the same pitch as written", "An octave higher than written", "A major 2nd lower than written"], explanation: "The sub-octave treble clef (with an 8 below) keeps the tenor voice readable on the treble stave while sounding an octave lower."),
+        .init(atom: "voice_type:bass_range_clef", prompt: "Which standard choir voice normally reads the bass clef in both short and open score?", answer: "Bass", distractors: ["Soprano", "Alto", "Mezzo-soprano"], explanation: "Bass (and tenor in short score) uses the bass clef; soprano and alto read the treble clef."),
     ]
 
     static func instrumentsAndVoices(_ ctx: GenContext, _ rng: inout SeededRNG, atomFamily: String? = nil, target: String? = nil) -> ExerciseQuestion {

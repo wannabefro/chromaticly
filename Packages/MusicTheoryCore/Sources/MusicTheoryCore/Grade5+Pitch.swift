@@ -70,23 +70,44 @@ extension Grade5QuestionGenerator {
     }
 
     static func transposingInstrument(_ ctx: GenContext, _ rng: inout SeededRNG, family: String? = nil) -> ExerciseQuestion {
-        typealias Instrument = TheoryCalculator.TransposingInstrument
-        let pool: [Instrument] = switch family {
-        case "bb": [.clarinetBb, .trumpetBb]
-        case "a": [.clarinetA]
-        case "f": [.hornInF, .corAnglaisF]
-        default: Instrument.allCases
+        struct InstrumentSpec {
+            let name: String
+            let familyID: String
+            let audioProgram: String
+            /// Offset from concert pitch to written pitch (positive = written higher, sounding lower).
+            let writtenAboveConcertSteps: Int
+            let writtenAboveConcertSemis: Int
+            let intervalName: String
+            let soundsHigher: Bool
+        }
+        let specs: [InstrumentSpec] = [
+            .init(name: "Clarinet in B♭", familyID: "bb", audioProgram: "clarinet", writtenAboveConcertSteps: 1, writtenAboveConcertSemis: 2, intervalName: "major 2nd", soundsHigher: false),
+            .init(name: "Trumpet in B♭", familyID: "bb", audioProgram: "trumpet", writtenAboveConcertSteps: 1, writtenAboveConcertSemis: 2, intervalName: "major 2nd", soundsHigher: false),
+            .init(name: "Clarinet in A", familyID: "a", audioProgram: "clarinet", writtenAboveConcertSteps: 2, writtenAboveConcertSemis: 3, intervalName: "minor 3rd", soundsHigher: false),
+            .init(name: "Horn in F", familyID: "f", audioProgram: "horn", writtenAboveConcertSteps: 4, writtenAboveConcertSemis: 7, intervalName: "perfect 5th", soundsHigher: false),
+            .init(name: "Cor Anglais in F", familyID: "f", audioProgram: "cor anglais", writtenAboveConcertSteps: 4, writtenAboveConcertSemis: 7, intervalName: "perfect 5th", soundsHigher: false),
+            .init(name: "Alto saxophone in E♭", familyID: "eb", audioProgram: "clarinet", writtenAboveConcertSteps: 5, writtenAboveConcertSemis: 9, intervalName: "major 6th", soundsHigher: false),
+            .init(name: "Tenor horn in E♭", familyID: "eb", audioProgram: "horn", writtenAboveConcertSteps: 5, writtenAboveConcertSemis: 9, intervalName: "major 6th", soundsHigher: false),
+            .init(name: "Clarinet in E♭", familyID: "eb", audioProgram: "clarinet", writtenAboveConcertSteps: -2, writtenAboveConcertSemis: -3, intervalName: "minor 3rd", soundsHigher: true),
+        ]
+        // Keep core ABRSM Grade 5 B♭/A/F instruments dominant while regularly covering E♭ instruments.
+        let pool: [InstrumentSpec] = switch family {
+        case "bb": specs.filter { $0.familyID == "bb" }
+        case "a": specs.filter { $0.familyID == "a" }
+        case "f": specs.filter { $0.familyID == "f" }
+        case "eb": specs.filter { $0.familyID == "eb" }
+        default: rng.chance(0.22) ? specs.filter { $0.familyID == "eb" } : specs.filter { $0.familyID != "eb" }
         }
         let instrument = rng.pick(pool)
         let toWritten = rng.chance(0.5)
-        let interval = instrument.writtenAboveConcert
+        let stepOffset = toWritten ? instrument.writtenAboveConcertSteps : -instrument.writtenAboveConcertSteps
+        let semiOffset = toWritten ? instrument.writtenAboveConcertSemis : -instrument.writtenAboveConcertSemis
 
         var given = Pitch(letter: .c, octave: 4)
-        var result = instrument.writtenFromConcert(given)
-        for _ in 0..<12 {
+        var result = TheoryCalculator.transpose(given, diatonicSteps: stepOffset, semitones: semiOffset)
+        for _ in 0..<16 {
             let candidate = Pitch(letter: rng.pick(NoteLetter.allCases), accidental: rng.chance(0.6) ? .natural : rng.pick([.sharp, .flat]), octave: 4)
-            let out = toWritten ? instrument.writtenFromConcert(candidate) : instrument.concertFromWritten(candidate)
-            // Skip awkward spellings (E♯, B♯, F♭, C♭) on either side for readability.
+            let out = TheoryCalculator.transpose(candidate, diatonicSteps: stepOffset, semitones: semiOffset)
             let awkward = { (p: Pitch) in (p.accidental == .sharp && [.e, .b].contains(p.letter)) || (p.accidental == .flat && [.f, .c].contains(p.letter)) }
             if abs(out.accidental.rawValue) <= 1 && !awkward(out) && !awkward(candidate) {
                 given = candidate
@@ -94,51 +115,48 @@ extension Grade5QuestionGenerator {
                 break
             }
         }
-        let steps = toWritten ? interval.diatonicSteps : -interval.diatonicSteps
-        let semis = toWritten ? interval.semitones : -interval.semitones
-        let wrongDirection = TheoryCalculator.transpose(given, diatonicSteps: -steps, semitones: -semis)
-        let otherIntervals = Set(Instrument.allCases.map { $0.writtenAboveConcert.semitones }).subtracting([interval.semitones])
-        let wrongInterval: [String] = Instrument.allCases
-            .filter { otherIntervals.contains($0.writtenAboveConcert.semitones) }
-            .map { other -> String in
-                let o = other.writtenAboveConcert
-                return TheoryCalculator.transpose(given, diatonicSteps: toWritten ? o.diatonicSteps : -o.diatonicSteps, semitones: toWritten ? o.semitones : -o.semitones).pitchClassName
+        let wrongDirection = TheoryCalculator.transpose(given, diatonicSteps: -stepOffset, semitones: -semiOffset)
+        let wrongIntervalPairs: [(String, String)] = specs
+            .filter { $0.writtenAboveConcertSemis != instrument.writtenAboveConcertSemis }
+            .map { other in
+                let s = toWritten ? other.writtenAboveConcertSteps : -other.writtenAboveConcertSteps
+                let m = toWritten ? other.writtenAboveConcertSemis : -other.writtenAboveConcertSemis
+                return (TheoryCalculator.transpose(given, diatonicSteps: s, semitones: m).pitchClassName, other.name)
             }
+        let wrongIntervalMap = Dictionary(wrongIntervalPairs, uniquingKeysWith: { first, _ in first })
         let enharmonic = [1, -1].compactMap { Pitch.spelled(midi: result.midiNumber, onDiatonicStep: result.diatonicStep + $0, allowDouble: false)?.pitchClassName }
-        let intervalName: String = switch interval.semitones {
-        case 2: "major 2nd"
-        case 3: "minor 3rd"
-        default: "perfect 5th"
-        }
         let concert = toWritten ? given : result
         let written = toWritten ? result : given
-        let explanation = "The \(instrument.rawValue) sounds a \(intervalName) lower than written. Written \(written.pitchClassName) sounds as concert \(concert.pitchClassName)."
-        let familyID: String = switch instrument {
-        case .clarinetBb, .trumpetBb: "bb"
-        case .clarinetA: "a"
-        case .hornInF, .corAnglaisF: "f"
-        }
+        let soundRelation = instrument.soundsHigher ? "higher" : "lower"
+        let writtenRelation = instrument.soundsHigher ? "lower" : "higher"
+        let explanation = "1. The \(instrument.name) sounds a \(instrument.intervalName) \(soundRelation) than written. 2. Therefore written pitch is a \(instrument.intervalName) \(writtenRelation) than concert pitch. 3. Written \(written.pitchClassName) sounds as concert \(concert.pitchClassName)."
+        let extraEbNote = instrument.familyID == "eb"
+            ? (instrument.soundsHigher
+                ? " (Unlike B♭, A, F, and E♭ alto sax/horn, the E♭ clarinet sounds higher than written.)"
+                : " (Key reminder: written C sounds E♭, a major 6th lower.)")
+            : ""
         return QuestionFactory.make(
             id: "g5_pitch_trans_\(ctx.seed)",
             section: .pitchAndTransposition,
-            atomID: "transpose_instrument:\(familyID)",
+            atomID: "transpose_instrument:\(instrument.familyID)",
             prompt: toWritten
-                ? "This is the concert pitch a \(instrument.rawValue) needs to sound. Which note should be written in its part?"
-                : "This note is written in a part for \(instrument.rawValue). Which concert pitch actually sounds?",
+                ? "This is the concert pitch a \(instrument.name) needs to sound. Which note should be written in its part?"
+                : "This note is written in a part for \(instrument.name). Which concert pitch actually sounds?",
             stave: StaveScore(clef: .treble, notes: [StaveNote(pitches: [given], duration: 4.0)], instrumentProgram: instrument.audioProgram),
             correct: result.pitchClassName,
-            distractors: [wrongDirection.pitchClassName] + enharmonic + wrongInterval + [given.pitchClassName],
+            distractors: [wrongDirection.pitchClassName] + enharmonic + wrongIntervalPairs.map(\.0) + [given.pitchClassName],
             rng: &rng,
             feedback: .init(
                 category: .transpositionDirection,
-                explanation: explanation,
+                explanation: explanation + extraEbNote,
                 socratic: toWritten
-                    ? "Does a \(instrument.rawValue) sound higher or lower than written? So should the written note be higher or lower?"
-                    : "Does a \(instrument.rawValue) sound higher or lower than its written note?",
+                    ? "Does a \(instrument.name) sound higher or lower than written? So should the written note be higher or lower?"
+                    : "Does a \(instrument.name) sound higher or lower than its written note?",
                 chips: ["Which way to move?", "Count the interval", "Walk me through it"],
                 perOption: { opt in
                     if opt == wrongDirection.pitchClassName { return "That moves the note the wrong way. \(explanation)" }
-                    if enharmonic.contains(opt) { return "\(opt) sounds right but uses the wrong letter name. A \(intervalName) must span the correct number of letters, so the answer is \(result.pitchClassName)." }
+                    if enharmonic.contains(opt) { return "\(opt) sounds right but uses the wrong letter name. A \(instrument.intervalName) must span the exact letter count, giving \(result.pitchClassName)." }
+                    if let otherName = wrongIntervalMap[opt] { return "\(opt) uses the transposition interval for \(otherName), not \(instrument.name). \(explanation)" }
                     if opt == given.pitchClassName { return "This note still needs transposing. \(explanation)" }
                     return nil
                 },
@@ -151,14 +169,17 @@ extension Grade5QuestionGenerator {
         )
     }
 
-    static func enharmonic(_ ctx: GenContext, _ rng: inout SeededRNG) -> ExerciseQuestion {
+    static func enharmonic(_ ctx: GenContext, _ rng: inout SeededRNG, clefs: [Clef] = Clef.allCases) -> ExerciseQuestion {
         let accidental: Accidental = rng.pick([.sharp, .flat, .doubleSharp, .doubleFlat])
-        let given = Pitch(letter: rng.pick(NoteLetter.allCases), accidental: accidental, octave: 4)
+        let clef: Clef = rng.pick(clefs)
+        let pos = rng.int(in: 0...8)
+        let natural = clef.pitch(atPosition: pos)
+        let given = Pitch(letter: natural.letter, accidental: accidental, octave: natural.octave)
         let candidates = [-1, 1, -2, 2].compactMap { Pitch.spelled(midi: given.midiNumber, onDiatonicStep: given.diatonicStep + $0) }
         let answer = candidates.min { abs($0.accidental.rawValue) < abs($1.accidental.rawValue) } ?? given
         var wrong: [String] = []
         for acc in Accidental.allCases where acc != given.accidental {
-            wrong.append(Pitch(letter: given.letter, accidental: acc, octave: 4).pitchClassName)
+            wrong.append(Pitch(letter: given.letter, accidental: acc, octave: given.octave).pitchClassName)
         }
         for delta in [-1, 1] {
             if let p = Pitch.spelled(midi: given.midiNumber + delta, onDiatonicStep: answer.diatonicStep, allowDouble: false) {
@@ -169,25 +190,32 @@ extension Grade5QuestionGenerator {
             !candidates.contains { $0.pitchClassName == name } && name != given.pitchClassName
         }
         let accText: String = switch accidental {
-        case .doubleSharp: "A double sharp raises a note by two semitones"
-        case .doubleFlat: "A double flat lowers a note by two semitones"
-        case .sharp: "A sharp raises a note by one semitone"
-        default: "A flat lowers a note by one semitone"
+        case .doubleSharp: "A double sharp (𝄪) raises a note by two semitones"
+        case .doubleFlat: "A double flat (𝄫) lowers a note by two semitones"
+        case .sharp: "A sharp (♯) raises a note by one semitone"
+        default: "A flat (♭) lowers a note by one semitone"
         }
+        let explanation = "1. Read the note in the \(clef.title.lowercased()) clef: \(given.pitchClassName). 2. \(accText). 3. On the keyboard (remembering E–F and B–C have no black key between them), that lands on \(answer.pitchClassName)."
         return QuestionFactory.make(
             id: "g5_enharmonic_\(ctx.seed)",
             section: .pitchAndTransposition,
             atomID: "enharmonic:\(given.letter.rawValue)\(given.accidental.asciiSymbol)",
             prompt: "Which note is enharmonically equivalent to \(given.pitchClassName)?",
-            stave: StaveScore(clef: .treble, notes: [StaveNote(pitches: [given], duration: 4.0, printedAccidental: given.accidental)]),
+            stave: StaveScore(clef: clef, notes: [StaveNote(pitches: [given], duration: 4.0, printedAccidental: given.accidental)]),
             correct: answer.pitchClassName,
             distractors: safeWrong.shuffled(using: &rng),
             rng: &rng,
             feedback: .init(
                 category: .enharmonicMisspelling,
-                explanation: "\(accText), so \(given.pitchClassName) is the same key on the keyboard as \(answer.pitchClassName).",
+                explanation: explanation,
                 socratic: "Picture the keyboard. E–F and B–C have no black key between them.",
                 chips: ["Count semitones", "Picture the keyboard", "Walk me through it"],
+                perOption: { opt in
+                    if opt.hasPrefix(given.letter.rawValue) {
+                        return "\(opt) changes the pitch of \(given.letter.rawValue) rather than finding the same key under a different letter name. \(explanation)"
+                    }
+                    return nil
+                },
                 highlightNoteIndex: 0
             ),
             confusableGroupID: "enharmonics_double_acc",
