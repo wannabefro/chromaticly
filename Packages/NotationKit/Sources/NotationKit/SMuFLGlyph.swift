@@ -40,11 +40,28 @@ public enum SMuFLGlyph {
     public static let ornamentTurn = "\u{E567}"
     public static let ornamentShortTrill = "\u{E56C}" // upper mordent
     public static let ornamentMordent = "\u{E56D}"    // lower mordent
+    public static let graceNoteAcciaccatura = "\u{E560}"
+    public static let graceNoteAppoggiatura = "\u{E562}"
+
+    public static let timeSigCommon = "\u{E08A}"
+    public static let timeSigCutCommon = "\u{E08B}"
+    public static let coda = "\u{E048}"
+    public static let segno = "\u{E047}"
+    public static let repeatRight = "\u{E041}"
+
+    public static let noteWhole = "\u{E1D2}"
+    public static let noteHalfUp = "\u{E1D3}"
+    public static let noteQuarterUp = "\u{E1D5}"
+    public static let note8thUp = "\u{E1D7}"
+    public static let note16thUp = "\u{E1D9}"
+    public static let note32ndUp = "\u{E1DB}"
 
     public static let fermataAbove = "\u{E4A0}"
     public static let articStaccatoAbove = "\u{E4A2}"
     public static let articAccentAbove = "\u{E4A4}"
     public static let articTenutoAbove = "\u{E4A6}"
+    public static let articStaccatissimoAbove = "\u{E4A8}"
+    public static let articMarcatoAbove = "\u{E4AC}"
 
     private static let timeSigDigits: [String] = [
         "\u{E080}", "\u{E081}", "\u{E082}", "\u{E083}", "\u{E084}",
@@ -82,6 +99,7 @@ public enum SMuFLGlyph {
         switch articulation {
         case .staccato: articStaccatoAbove
         case .accent: articAccentAbove
+        case .marcato: articMarcatoAbove
         case .tenuto: articTenutoAbove
         case .fermata: fermataAbove
         }

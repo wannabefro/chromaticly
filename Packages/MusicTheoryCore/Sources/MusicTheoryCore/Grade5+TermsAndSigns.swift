@@ -34,8 +34,10 @@ extension Grade5QuestionGenerator {
         switch slug {
         case "staccato_dot":
             return StaveScore(clef: .treble, notes: [StaveNote(pitches: [g4], duration: 1.0, articulation: .staccato)])
-        case "accent", "marcato_accent":
+        case "accent":
             return StaveScore(clef: .treble, notes: [StaveNote(pitches: [g4], duration: 1.0, articulation: .accent)])
+        case "marcato_accent":
+            return StaveScore(clef: .treble, notes: [StaveNote(pitches: [g4], duration: 1.0, articulation: .marcato)])
         case "tenuto":
             return StaveScore(clef: .treble, notes: [StaveNote(pitches: [g4], duration: 1.0, articulation: .tenuto)])
         case "pause":
@@ -46,9 +48,9 @@ extension Grade5QuestionGenerator {
                 StaveNote(pitches: [g4], duration: 1.0),
             ])
         case "common_time":
-            return StaveScore(clef: .treble, timeSignature: TimeSignature(4, 4), notes: [])
+            return StaveScore(clef: .treble, timeSignature: TimeSignature(4, 4, style: .commonTime), notes: [])
         case "cut_common_time":
-            return StaveScore(clef: .treble, timeSignature: TimeSignature(2, 2), notes: [])
+            return StaveScore(clef: .treble, timeSignature: TimeSignature(2, 2, style: .cutTime), notes: [])
         case "tr", "trill":
             return StaveScore(clef: .treble, notes: [StaveNote(pitches: [g4], duration: 2.0, ornament: .trill)])
         case "turn":

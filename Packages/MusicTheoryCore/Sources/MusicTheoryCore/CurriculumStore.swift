@@ -20,6 +20,56 @@ public struct Grade5Lesson: Codable, Hashable, Sendable, Identifiable {
     public let templates: [String]
     public let teach: LessonTeach
     public let unlocks: String?
+    public let grade: ExamGrade
+
+    private enum CodingKeys: String, CodingKey {
+        case id, title, strand, atoms, templates, teach, unlocks, grade
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try container.decode(String.self, forKey: .id)
+        self.title = try container.decode(String.self, forKey: .title)
+        self.strand = try container.decode(String.self, forKey: .strand)
+        self.atoms = try container.decode([String].self, forKey: .atoms)
+        self.templates = try container.decode([String].self, forKey: .templates)
+        self.teach = try container.decode(LessonTeach.self, forKey: .teach)
+        self.unlocks = try container.decodeIfPresent(String.self, forKey: .unlocks)
+        self.grade = try container.decodeIfPresent(ExamGrade.self, forKey: .grade) ?? .grade5
+    }
+
+    public init(
+        id: String,
+        title: String,
+        strand: String,
+        atoms: [String],
+        templates: [String],
+        teach: LessonTeach,
+        unlocks: String?,
+        grade: ExamGrade
+    ) {
+        self.id = id
+        self.title = title
+        self.strand = strand
+        self.atoms = atoms
+        self.templates = templates
+        self.teach = teach
+        self.unlocks = unlocks
+        self.grade = grade
+    }
+
+    public func withGrade(_ grade: ExamGrade) -> Grade5Lesson {
+        Grade5Lesson(
+            id: id,
+            title: title,
+            strand: strand,
+            atoms: atoms,
+            templates: templates,
+            teach: teach,
+            unlocks: unlocks,
+            grade: grade
+        )
+    }
 
     public var section: Grade5Section {
         switch strand {
@@ -180,7 +230,7 @@ public final class CurriculumStore: @unchecked Sendable {
         if let url = Bundle.module.url(forResource: "grade5-lessons", withExtension: "json"),
            let data = try? Data(contentsOf: url),
            let parsed = try? JSONDecoder().decode(Grade5LessonsFile.self, from: data) {
-            g5Lessons = parsed.lessons
+            g5Lessons = parsed.lessons.map { $0.withGrade(.grade5) }
         } else {
             g5Lessons = []
         }
@@ -190,10 +240,10 @@ public final class CurriculumStore: @unchecked Sendable {
         if let url = Bundle.module.url(forResource: "grades1to4-lessons", withExtension: "json"),
            let data = try? Data(contentsOf: url),
            let parsed = try? JSONDecoder().decode(Grade1To4LessonsFile.self, from: data) {
-            byGrade[.grade1] = parsed.grade_1
-            byGrade[.grade2] = parsed.grade_2
-            byGrade[.grade3] = parsed.grade_3
-            byGrade[.grade4] = parsed.grade_4
+            byGrade[.grade1] = parsed.grade_1.map { $0.withGrade(.grade1) }
+            byGrade[.grade2] = parsed.grade_2.map { $0.withGrade(.grade2) }
+            byGrade[.grade3] = parsed.grade_3.map { $0.withGrade(.grade3) }
+            byGrade[.grade4] = parsed.grade_4.map { $0.withGrade(.grade4) }
         }
         self.lessonsByGrade = byGrade
 
@@ -242,6 +292,14 @@ public final class CurriculumStore: @unchecked Sendable {
 
     public func lessons(for grade: ExamGrade) -> [Grade5Lesson] {
         lessonsByGrade[grade] ?? grade5Lessons
+    }
+
+    public func availableGrades(upTo grade: ExamGrade) -> [ExamGrade] {
+        ExamGrade.allCases.filter { $0.rawValue <= grade.rawValue }.sorted { $0.rawValue > $1.rawValue }
+    }
+
+    public func cumulativeLessons(upTo grade: ExamGrade) -> [Grade5Lesson] {
+        availableGrades(upTo: grade).flatMap { lessons(for: $0) }
     }
 
     public func lessons(for section: Grade5Section, grade: ExamGrade = .grade5) -> [Grade5Lesson] {

@@ -267,12 +267,27 @@ enum StaveRenderer {
         }
 
         if let ts = timeSignature {
-            let numGlyphs = SMuFLGlyph.timeSignatureGlyphs(for: ts.numerator)
-            let denGlyphs = SMuFLGlyph.timeSignatureGlyphs(for: ts.denominator)
             let tsCenterX = cursorX + staffSpacing * 0.55
-            let tsFont = BravuraFontLoader.font(size: smuflSize * 0.92)
-            context.draw(Text(numGlyphs).font(tsFont).foregroundStyle(style.inkColor), at: CGPoint(x: tsCenterX, y: topLineY + staffSpacing), anchor: .center)
-            context.draw(Text(denGlyphs).font(tsFont).foregroundStyle(style.inkColor), at: CGPoint(x: tsCenterX, y: topLineY + staffSpacing * 3), anchor: .center)
+            switch ts.style {
+            case .commonTime:
+                context.draw(
+                    Text(SMuFLGlyph.timeSigCommon).font(BravuraFontLoader.font(size: smuflSize)).foregroundStyle(style.inkColor),
+                    at: CGPoint(x: tsCenterX, y: topLineY + staffSpacing * 2),
+                    anchor: .center
+                )
+            case .cutTime:
+                context.draw(
+                    Text(SMuFLGlyph.timeSigCutCommon).font(BravuraFontLoader.font(size: smuflSize)).foregroundStyle(style.inkColor),
+                    at: CGPoint(x: tsCenterX, y: topLineY + staffSpacing * 2),
+                    anchor: .center
+                )
+            case .numeric:
+                let numGlyphs = SMuFLGlyph.timeSignatureGlyphs(for: ts.numerator)
+                let denGlyphs = SMuFLGlyph.timeSignatureGlyphs(for: ts.denominator)
+                let tsFont = BravuraFontLoader.font(size: smuflSize * 0.92)
+                context.draw(Text(numGlyphs).font(tsFont).foregroundStyle(style.inkColor), at: CGPoint(x: tsCenterX, y: topLineY + staffSpacing), anchor: .center)
+                context.draw(Text(denGlyphs).font(tsFont).foregroundStyle(style.inkColor), at: CGPoint(x: tsCenterX, y: topLineY + staffSpacing * 3), anchor: .center)
+            }
             cursorX += staffSpacing * 1.75
         }
 
@@ -510,7 +525,7 @@ enum StaveRenderer {
 
             // Articulations above/below notehead
             if let art = note.articulation {
-                let artY = art == .fermata
+                let artY = (art == .fermata || art == .marcato)
                     ? min(topLineY - staffSpacing * 1.15, bottomLineY - CGFloat(maxPos) * halfStep - staffSpacing * 1.4)
                     : (stemDown ? bottomLineY - CGFloat(maxPos) * halfStep - staffSpacing * 0.95 : bottomLineY - CGFloat(minPos) * halfStep + staffSpacing * 0.95)
                 context.draw(

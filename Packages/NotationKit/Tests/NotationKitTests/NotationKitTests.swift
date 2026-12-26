@@ -13,7 +13,7 @@ struct NotationKitTests {
         #expect(Clef.bass.staffPosition(for: .middleC) == 10)   // 1 ledger line above
     }
 
-    @Test("Tenor clef sharp key signature places F# on bottom space (pos 2) and never drops below the stave")
+    @Test("Tenor clef sharp key signature places F# on 2nd line (pos 2) and never drops below the stave")
     func tenorClefKeySignatures() {
         let sixSharps = KeySignature(tonic: .f, tonicAccidental: .sharp, mode: .major, accidentalsCount: 6)
         let tenorPositions = StaveLayout.keySignatureStaffPositions(for: sixSharps, clef: .tenor)
@@ -145,5 +145,19 @@ struct NotationKitTests {
 
         let dottedFourFour = StaveScore(clef: .treble, timeSignature: TimeSignature(4, 4), notes: [dq, s16, q, q])
         #expect(StaveLayout.beamGroups(for: dottedFourFour) == [0..<2, 2..<4])
+    }
+
+    @Test("Common time, cut time, and marcato map to distinct SMuFL glyphs")
+    func timeSignatureStylesAndMarcatoGlyphs() throws {
+        #expect(SMuFLGlyph.glyph(for: .marcato) == SMuFLGlyph.articMarcatoAbove)
+        #expect(SMuFLGlyph.glyph(for: .marcato) != SMuFLGlyph.glyph(for: .accent))
+        #expect(SMuFLGlyph.timeSigCommon == "\u{E08A}")
+        #expect(SMuFLGlyph.timeSigCutCommon == "\u{E08B}")
+        #expect(SMuFLGlyph.graceNoteAcciaccatura != SMuFLGlyph.graceNoteAppoggiatura)
+
+        let common = TimeSignature(4, 4, style: .commonTime)
+        #expect(common.style == .commonTime)
+        let decodedLegacy = try JSONDecoder().decode(TimeSignature.self, from: Data(#"{"numerator":4,"denominator":4}"#.utf8))
+        #expect(decodedLegacy.style == .numeric)
     }
 }

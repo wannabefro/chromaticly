@@ -8,7 +8,9 @@ public struct LibraryView: View {
     @Environment(AppState.self) private var appState
     @State private var searchText = ""
     @State private var selectedLanguage: String = "All"
+    @State private var selectedGradeFilter: Int? = nil
     @State private var selectedKeyIndex: Int = 9 // E♭ major / C minor
+    @State private var circleMode: KeyMode = .major
     @State private var useGbEnharmonic = false
     @State private var previewClef: Clef = .treble
     @State private var showPaywall = false
@@ -185,10 +187,21 @@ public struct LibraryView: View {
             mode: .major,
             accidentalsCount: isGbActive ? -6 : raw.accidentals
         )
+        let activeTonic: (NoteLetter, Accidental) = {
+            if circleMode == .major { return (tonicLetter, tonicAcc) }
+            let relLetter = NoteLetter.from(diatonicIndex: tonicLetter.diatonicIndex + 5)
+            return (relLetter, keySig.accidental(for: relLetter))
+        }()
+        let displayKeySig = KeySignature(
+            tonic: activeTonic.0,
+            tonicAccidental: activeTonic.1,
+            mode: circleMode,
+            accidentalsCount: keySig.accidentalsCount
+        )
         let tonicPitch = Pitch(
-            letter: tonicLetter,
-            accidental: tonicAcc,
-            octave: previewOctave(for: previewClef, letter: tonicLetter)
+            letter: activeTonic.0,
+            accidental: activeTonic.1,
+            octave: previewOctave(for: previewClef, letter: activeTonic.0)
         )
         let relativeMinors = ["a", "e", "b", "f♯", "c♯", "g♯", isGbActive ? "e♭" : "d♯", "b♭", "f", "c", "g", "d"]
 
@@ -306,6 +319,41 @@ public struct LibraryView: View {
                     .font(.caption)
                     .foregroundStyle(ChromaticlyColor.inkSecondary)
 
+                HStack(spacing: 8) {
+                    Picker("Mode", selection: $circleMode) {
+                        Text("Major").tag(KeyMode.major)
+                        Text("Minor").tag(KeyMode.minor)
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(maxWidth: 140)
+
+                    Spacer()
+
+                    Button {
+                        playCircleChord(keySig: displayKeySig)
+                    } label: {
+                        Label("Chord", systemImage: ChromaticlyIcon.audioPlay)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: 36)
+                            .chromaticlyGlassPill()
+                    }
+                    .buttonStyle(.plain)
+
+                    Button {
+                        playCircleScale(keySig: displayKeySig)
+                    } label: {
+                        Label("Scale", systemImage: "waveform")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: 36)
+                            .background(ChromaticlyColor.cobaltAccent, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+
                 Picker("Preview clef", selection: $previewClef) {
                     ForEach(Clef.allCases) { clef in
                         Text(clef.title).tag(clef)
@@ -316,7 +364,7 @@ public struct LibraryView: View {
                 StaveView(
                     score: StaveScore(
                         clef: previewClef,
-                        keySignature: keySig,
+                        keySignature: displayKeySig,
                         notes: [StaveNote(pitches: [tonicPitch], duration: 4.0)]
                     ),
                     minHeight: 74,
@@ -327,14 +375,54 @@ public struct LibraryView: View {
         }
     }
 
+    private func playCircleChord(keySig: KeySignature) {
+        let pLetter = keySig.tonic
+        let pAcc = keySig.tonicAccidental
+        let root = Pitch(letter: pLetter, accidental: pAcc, octave: 4)
+        let thirdLetter = NoteLetter.from(diatonicIndex: pLetter.diatonicIndex + 2)
+        let fifthLetter = NoteLetter.from(diatonicIndex: pLetter.diatonicIndex + 4)
+        let thirdOct = thirdLetter.diatonicIndex < pLetter.diatonicIndex ? 5 : 4
+        let fifthOct = fifthLetter.diatonicIndex < pLetter.diatonicIndex ? 5 : 4
+        let third = Pitch(letter: thirdLetter, accidental: keySig.accidental(for: thirdLetter), octave: thirdOct)
+        let fifth = Pitch(letter: fifthLetter, accidental: keySig.accidental(for: fifthLetter), octave: fifthOct)
+        AudioTheoryPlayer.shared.play(
+            score: StaveScore(
+                clef: .treble,
+                notes: [StaveNote(pitches: [root, third, fifth], duration: 2.0)],
+                tempoBPM: 72
+            )
+        )
+    }
+
+    private func playCircleScale(keySig: KeySignature) {
+        let startLetter = keySig.tonic
+        var notes: [StaveNote] = []
+        var currentOct = 4
+        var prevIndex = startLetter.diatonicIndex
+        for step in 0...7 {
+            let letter = NoteLetter.from(diatonicIndex: startLetter.diatonicIndex + step)
+            if step > 0 && letter.diatonicIndex < prevIndex {
+                currentOct += 1
+            }
+            prevIndex = letter.diatonicIndex
+            var acc = keySig.accidental(for: letter)
+            // Harmonic minor raises the 7th degree.
+            if keySig.mode == .minor && step == 6 {
+                acc = Accidental(rawValue: min(2, acc.rawValue + 1)) ?? acc
+            }
+            notes.append(StaveNote(pitches: [Pitch(letter: letter, accidental: acc, octave: currentOct)], duration: 0.55))
+        }
+        AudioTheoryPlayer.shared.play(score: StaveScore(clef: .treble, notes: notes, tempoBPM: 112))
+    }
+
     private func previewOctave(for clef: Clef, letter: NoteLetter) -> Int {
         switch clef {
         case .treble:
             letter.diatonicIndex <= NoteLetter.d.diatonicIndex ? 5 : 4
         case .alto:
-            letter.diatonicIndex <= NoteLetter.b.diatonicIndex ? 4 : 3
+            letter.diatonicIndex <= NoteLetter.g.diatonicIndex ? 4 : 3
         case .tenor:
-            3
+            letter.diatonicIndex <= NoteLetter.e.diatonicIndex ? 4 : 3
         case .bass:
             letter.diatonicIndex <= NoteLetter.e.diatonicIndex ? 3 : 2
         }
@@ -342,44 +430,86 @@ public struct LibraryView: View {
 
     private var quickRefRow: some View {
         let canTranspose = EntitlementPolicy.canAccessLab(.transpose, isUnlocked: appState.isGrade5Unlocked)
-        return HStack(spacing: 12) {
-            NavigationLink {
-                ClefExplorerView()
-            } label: {
-                quickCard(title: "4 Clefs", subtitle: "Treble · Alto · Tenor · Bass", lab: .clefs, isLocked: false)
-            }
-            .buttonStyle(.plain)
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("Quick reference")
+                .font(.headline)
+                .foregroundStyle(ChromaticlyColor.inkPrimary)
 
-            if canTranspose {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                 NavigationLink {
-                    TranspositionLabView()
+                    ClefExplorerView()
                 } label: {
-                    quickCard(title: "Transpose", subtitle: "B♭ · A · F", lab: .transpose, isLocked: false)
+                    quickCard(title: "4 Clefs", subtitle: "Treble · Alto · Tenor · Bass", glyph: SMuFLGlyph.cClef, isLocked: false)
                 }
                 .buttonStyle(.plain)
-            } else {
-                Button {
-                    showPaywall = true
+
+                if canTranspose {
+                    NavigationLink {
+                        TranspositionLabView()
+                    } label: {
+                        quickCard(title: "Transpose", subtitle: "B♭ · A · F instruments", glyph: SMuFLGlyph.accidentalFlat, isLocked: false)
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    Button {
+                        showPaywall = true
+                    } label: {
+                        quickCard(title: "Transpose", subtitle: "B♭ · A · F instruments", glyph: SMuFLGlyph.accidentalFlat, isLocked: true)
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                NavigationLink {
+                    NoteValuesReferenceView()
                 } label: {
-                    quickCard(title: "Transpose", subtitle: "B♭ · A · F", lab: .transpose, isLocked: true)
+                    quickCard(title: "Note values", subtitle: "Notes, rests & dots", glyph: SMuFLGlyph.noteQuarterUp, isLocked: false)
+                }
+                .buttonStyle(.plain)
+
+                NavigationLink {
+                    TimeSignaturesReferenceView()
+                } label: {
+                    quickCard(title: "Time signatures", subtitle: "Simple · Compound · Irregular", glyph: SMuFLGlyph.timeSigCommon, isLocked: false)
+                }
+                .buttonStyle(.plain)
+
+                NavigationLink {
+                    ScalesIntervalsReferenceView()
+                } label: {
+                    quickCard(title: "Scales & intervals", subtitle: "Major · Minor · Compound", glyph: SMuFLGlyph.accidentalSharp, isLocked: false)
+                }
+                .buttonStyle(.plain)
+
+                NavigationLink {
+                    ChordsCadencesReferenceView()
+                } label: {
+                    quickCard(title: "Chords & cadences", subtitle: "Ia · Ib · Ic · 4 cadences", glyph: SMuFLGlyph.gClef, isLocked: false)
                 }
                 .buttonStyle(.plain)
             }
         }
     }
 
-    private func quickCard(title: String, subtitle: String, lab: TactileLabKind, isLocked: Bool) -> some View {
+    private func quickCard(title: String, subtitle: String, glyph: String, isLocked: Bool) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            LabIconView(lab: lab, size: 20)
-            Text(title)
+            Text(glyph)
+                .font(BravuraFontLoader.font(size: 24))
+                .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                .frame(width: 30, height: 28, alignment: .leading)
+                .accessibilityHidden(true)
+            Text(appState.terminology.localize(L(title)))
                 .font(.subheadline.bold())
                 .foregroundStyle(ChromaticlyColor.inkPrimary)
-            Text(subtitle)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+            Text(appState.terminology.localize(L(subtitle)))
                 .font(.caption2)
                 .foregroundStyle(ChromaticlyColor.inkSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
         }
         .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 92, alignment: .leading)
         .overlay(alignment: .topTrailing) {
             if isLocked {
                 Image(systemName: "lock.fill")
@@ -396,9 +526,46 @@ public struct LibraryView: View {
     private var termsCard: some View {
         let terms = filteredTerms
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Terms & signs")
-                .font(.headline)
-                .foregroundStyle(ChromaticlyColor.inkPrimary)
+            HStack {
+                Text("Terms & signs")
+                    .font(.headline)
+                    .foregroundStyle(ChromaticlyColor.inkPrimary)
+                Spacer()
+                Menu {
+                    Button {
+                        selectedGradeFilter = nil
+                    } label: {
+                        if selectedGradeFilter == nil {
+                            Label("All grades", systemImage: "checkmark")
+                        } else {
+                            Text("All grades")
+                        }
+                    }
+                    ForEach(ExamGrade.allCases.sorted { $0.rawValue > $1.rawValue }) { grade in
+                        Button {
+                            selectedGradeFilter = grade.rawValue
+                        } label: {
+                            if selectedGradeFilter == grade.rawValue {
+                                Label(grade.title, systemImage: "checkmark")
+                            } else {
+                                Text(grade.title)
+                            }
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(selectedGradeFilter.map { String(format: L("Grade %d"), $0) } ?? L("All grades"))
+                        Image(systemName: "chevron.down")
+                            .font(.caption2.weight(.semibold))
+                    }
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 34)
+                    .background(ChromaticlyColor.cardWhite, in: Capsule())
+                    .overlay(Capsule().strokeBorder(ChromaticlyColor.hairline, lineWidth: 1))
+                }
+            }
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
@@ -407,7 +574,7 @@ public struct LibraryView: View {
                         Button {
                             selectedLanguage = lang
                         } label: {
-                            Text(lang)
+                            Text(LocalizedStringKey(lang))
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(active ? .white : ChromaticlyColor.inkSecondary)
                                 .padding(.horizontal, 14)
@@ -425,17 +592,17 @@ public struct LibraryView: View {
                     ForEach(Array(terms.enumerated()), id: \.element.id) { idx, item in
                         if idx > 0 { Divider() }
                         HStack(alignment: .center, spacing: 10) {
-                            if let glyph = ornamentGlyph(for: item.term) {
+                            if let glyph = signGlyph(for: item.term) {
                                 Text(glyph)
                                     .font(BravuraFontLoader.font(size: 26))
                                     .foregroundStyle(ChromaticlyColor.inkPrimary)
-                                    .frame(width: 34, height: 34)
-                                    .background(ChromaticlyColor.alabasterCanvas, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                    .frame(width: 38, height: 38)
+                                    .background(ChromaticlyColor.alabasterCanvas, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                                     .accessibilityHidden(true)
                             }
                             VStack(alignment: .leading, spacing: 2) {
                                 HStack(spacing: 6) {
-                                    Text(item.term)
+                                    Text(appState.terminology.localize(item.term))
                                         .font(.subheadline.weight(.semibold))
                                         .foregroundStyle(ChromaticlyColor.inkPrimary)
                                     if let abbr = item.abbr, !abbr.isEmpty {
@@ -444,7 +611,7 @@ public struct LibraryView: View {
                                             .foregroundStyle(ChromaticlyColor.inkSecondary)
                                     }
                                 }
-                                Text(item.meaning)
+                                Text(appState.terminology.localize(item.meaning))
                                     .font(.caption)
                                     .foregroundStyle(ChromaticlyColor.inkSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -452,12 +619,12 @@ public struct LibraryView: View {
                             Spacer()
                             if let notes = ornamentRealization(for: item.term) {
                                 Button {
-                                    AudioTheoryPlayer.shared.play(score: StaveScore(clef: .treble, notes: notes, tempoBPM: 132))
+                                    AudioTheoryPlayer.shared.play(score: StaveScore(clef: .treble, notes: notes, tempoBPM: 140))
                                 } label: {
                                     Image(systemName: ChromaticlyIcon.audioPlay)
                                         .font(.caption.weight(.semibold))
                                         .foregroundStyle(ChromaticlyColor.cobaltAccent)
-                                        .frame(width: 34, height: 34)
+                                        .frame(width: 36, height: 36)
                                         .background(ChromaticlyColor.cobaltAccent.opacity(0.10), in: Circle())
                                 }
                                 .buttonStyle(.plain)
@@ -471,13 +638,25 @@ public struct LibraryView: View {
         }
     }
 
-    private func ornamentGlyph(for term: String) -> String? {
+    private func signGlyph(for term: String) -> String? {
         switch term.lowercased() {
-        case "tr": SMuFLGlyph.ornamentTrill
+        case "tr", "trill": SMuFLGlyph.ornamentTrill
         case "turn": SMuFLGlyph.ornamentTurn
         case "upper mordent": SMuFLGlyph.ornamentShortTrill
         case "lower mordent": SMuFLGlyph.ornamentMordent
-        case "acciaccatura", "appoggiatura": SMuFLGlyph.noteheadBlack
+        case "acciaccatura": SMuFLGlyph.graceNoteAcciaccatura
+        case "appoggiatura": SMuFLGlyph.graceNoteAppoggiatura
+        case "marcato accent": SMuFLGlyph.articMarcatoAbove
+        case "accent": SMuFLGlyph.articAccentAbove
+        case "staccato dot", "staccato": SMuFLGlyph.articStaccatoAbove
+        case "staccatissimo": SMuFLGlyph.articStaccatissimoAbove
+        case "tenuto": SMuFLGlyph.articTenutoAbove
+        case "pause": SMuFLGlyph.fermataAbove
+        case "common time": SMuFLGlyph.timeSigCommon
+        case "cut common time": SMuFLGlyph.timeSigCutCommon
+        case "coda sign": SMuFLGlyph.coda
+        case "dal segno", "d.s.": SMuFLGlyph.segno
+        case "repeat": SMuFLGlyph.repeatRight
         default: nil
         }
     }
@@ -487,18 +666,21 @@ public struct LibraryView: View {
         let a4 = Pitch(letter: .a, octave: 4)
         let f4 = Pitch(letter: .f, octave: 4)
         switch term.lowercased() {
-        case "tr": return [g4, a4, g4, a4, g4, a4, g4].map { StaveNote(pitches: [$0], duration: 0.25) }
+        case "tr", "trill": return [g4, a4, g4, a4, g4, a4, g4].map { StaveNote(pitches: [$0], duration: 0.22) }
         case "turn": return [a4, g4, f4, g4].map { StaveNote(pitches: [$0], duration: 0.4) }
-        case "upper mordent": return [StaveNote(pitches: [g4], duration: 0.25), StaveNote(pitches: [a4], duration: 0.25), StaveNote(pitches: [g4], duration: 1.0)]
-        case "lower mordent": return [StaveNote(pitches: [g4], duration: 0.25), StaveNote(pitches: [f4], duration: 0.25), StaveNote(pitches: [g4], duration: 1.0)]
-        case "acciaccatura": return [StaveNote(pitches: [a4], duration: 0.2), StaveNote(pitches: [g4], duration: 1.0)]
-        case "appoggiatura": return [StaveNote(pitches: [a4], duration: 0.6), StaveNote(pitches: [g4], duration: 0.6)]
+        case "upper mordent": return [StaveNote(pitches: [g4], duration: 0.22), StaveNote(pitches: [a4], duration: 0.22), StaveNote(pitches: [g4], duration: 1.0)]
+        case "lower mordent": return [StaveNote(pitches: [g4], duration: 0.22), StaveNote(pitches: [f4], duration: 0.22), StaveNote(pitches: [g4], duration: 1.0)]
+        case "acciaccatura": return [StaveNote(pitches: [a4], duration: 0.16), StaveNote(pitches: [g4], duration: 1.2)]
+        case "appoggiatura": return [StaveNote(pitches: [a4], duration: 0.75), StaveNote(pitches: [g4], duration: 0.75)]
         default: return nil
         }
     }
 
     private var filteredTerms: [DeckTerm] {
         var list = CurriculumStore.shared.allTerms
+        if let selectedGradeFilter {
+            list = list.filter { $0.grade == selectedGradeFilter }
+        }
         if selectedLanguage == "Signs" {
             list = list.filter { $0.category == "signs" }
         } else if selectedLanguage != "All" {

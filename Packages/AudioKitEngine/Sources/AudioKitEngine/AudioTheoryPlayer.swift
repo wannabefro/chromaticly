@@ -217,7 +217,7 @@ public final class AudioTheoryPlayer {
     private func scheduleSamplerLine(_ notes: [StaveNote], beatSeconds: TimeInterval) {
         var cursor: TimeInterval = 0.02
         for note in notes {
-            let durationSec = max(0.22, min(2.2, note.duration * beatSeconds))
+            let durationSec = max(0.08, min(2.2, note.duration * beatSeconds))
             if !note.isRest && !note.pitches.isEmpty {
                 let midiNotes = note.pitches.compactMap { p -> UInt8? in
                     let m = p.midiNumber
@@ -323,6 +323,57 @@ public final class AudioTheoryPlayer {
         if lower.contains("string") { return 48 }
         if lower.contains("organ") { return 19 }
         return 0 // Acoustic Grand Piano
+    }
+
+    /// Plays both CoreHaptics and audible accented ticks for irregular metres (works on iPad and muted haptics).
+    public func playMetrePulse(grouping: [Int], beatDuration: TimeInterval = 0.38) {
+        playIrregularPulse(grouping: grouping, beatDuration: beatDuration)
+        configureIfNeeded()
+        stop()
+        guard ensureEngineRunning() else { return }
+        loadSoundFontProgram(0)
+
+        let strong = Pitch(letter: .g, octave: 5)
+        let weak = Pitch(letter: .c, octave: 5)
+        let tempoBPM = max(40, Int((60.0 / max(0.18, beatDuration)).rounded()))
+        var pulseNotes: [StaveNote] = []
+        for groupSize in grouping {
+            for beat in 0..<groupSize {
+                pulseNotes.append(StaveNote(pitches: [beat == 0 ? strong : weak], duration: 0.45))
+            }
+        }
+        let beatSeconds = 60.0 / Double(tempoBPM)
+        let stepSeconds = beatDuration
+        if isSamplerLoaded {
+            var cursor: TimeInterval = 0.02
+            for groupSize in grouping {
+                for beat in 0..<groupSize {
+                    let isAccent = (beat == 0)
+                    let midi = UInt8((isAccent ? strong : weak).midiNumber)
+                    let velocity: UInt8 = isAccent ? 98 : 60
+                    let startAt = cursor
+                    let stopAt = cursor + min(0.18, stepSeconds * 0.45)
+                    let onWork = DispatchWorkItem { [weak self] in
+                        guard let self else { return }
+                        self.activeMidiNotes.insert(midi)
+                        self.sampler.startNote(midi, withVelocity: velocity, onChannel: 0)
+                    }
+                    let offWork = DispatchWorkItem { [weak self] in
+                        guard let self else { return }
+                        self.activeMidiNotes.remove(midi)
+                        self.sampler.stopNote(midi, onChannel: 0)
+                    }
+                    scheduledWorkItems.append(onWork)
+                    scheduledWorkItems.append(offWork)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + startAt, execute: onWork)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + stopAt, execute: offWork)
+                    cursor += stepSeconds
+                }
+            }
+        } else {
+            let score = StaveScore(clef: .treble, notes: pulseNotes, tempoBPM: Int((60.0 / max(0.18, beatSeconds)).rounded()))
+            playWithWarmFallback(score: score)
+        }
     }
 
     /// Plays a CoreHaptics accent pattern for irregular metres (e.g. [3, 2] for 5/4 or [3, 2, 2] for 7/8).

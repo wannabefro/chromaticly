@@ -12,6 +12,7 @@ public enum StaveOrnament: String, Codable, Hashable, Sendable {
 public enum StaveArticulation: String, Codable, Hashable, Sendable {
     case staccato
     case accent
+    case marcato
     case tenuto
     case fermata
 }
@@ -65,13 +66,34 @@ public struct StaveNote: Codable, Hashable, Sendable {
     }
 }
 
+public enum TimeSignatureStyle: String, Codable, Hashable, Sendable {
+    case numeric
+    case commonTime
+    case cutTime
+}
+
 public struct TimeSignature: Codable, Hashable, Sendable {
     public let numerator: Int
     public let denominator: Int
+    public let style: TimeSignatureStyle
 
-    public init(_ numerator: Int, _ denominator: Int) {
+    public init(_ numerator: Int, _ denominator: Int, style: TimeSignatureStyle = .numeric) {
         self.numerator = numerator
         self.denominator = denominator
+        self.style = style
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case numerator
+        case denominator
+        case style
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.numerator = try container.decode(Int.self, forKey: .numerator)
+        self.denominator = try container.decode(Int.self, forKey: .denominator)
+        self.style = try container.decodeIfPresent(TimeSignatureStyle.self, forKey: .style) ?? .numeric
     }
 
     public var display: String { "\(numerator)/\(denominator)" }

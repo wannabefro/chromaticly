@@ -68,4 +68,13 @@ struct AudioKitEngineTests {
         player.stop()
         #expect(player.debugPendingWorkItemCount == 0)
     }
+
+    @Test("playMetrePulse schedules and cleans up audible ticks")
+    @MainActor
+    func playMetrePulseSchedulesCleanly() {
+        let player = AudioTheoryPlayer()
+        player.playMetrePulse(grouping: [3, 2], beatDuration: 0.3)
+        player.stop()
+        #expect(player.debugPendingWorkItemCount == 0)
+    }
 }

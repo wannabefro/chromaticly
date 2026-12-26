@@ -1,5 +1,5 @@
 {
-  "$schema_note": "SRS deck for the Terms & Signs strand. Each entry: term, abbreviation/sign, meaning, category (used for plausible-distractor selection), language, grade introduced. Decks are cumulative. SOURCE: the ABRSM 'Grade 1 to 5 Terms and Signs' lists for exams from January 2021, transcribed 2026-08-09. Grade counts are ABRSM's own: G1 24 terms and 10 signs, G2 24 and 9, G3 23, G4 15 Italian and 6 French, G5 15 Italian and 6 German. terms-deck.test.ts asserts those counts, so a term added here without a syllabus line behind it fails the suite.",
+  "$schema_note": "SRS deck for the Terms & Signs strand. Each entry: term, abbreviation/sign, meaning, category (used for plausible-distractor selection), language, grade introduced. Decks are cumulative. SOURCE: the ABRSM 'Grade 1 to 5 Terms and Signs' lists for exams from January 2021. Expanded coverage includes G1 24 terms & 10 signs, G2 24 & 9, G3 23, G4 Italian + 22 French, and G5 Italian + 24 German.",
   "$confusable_note": "Slugs whose meanings are close enough that offering two of them in one MCQ gives the learner two defensible answers. The generator bars a distractor that shares a group with the answer. Identical meaning strings are already barred in code; this catches the near-misses, such as 'slow' against 'slow and stately'.",
   "confusable_groups": [
     [
@@ -107,13 +107,13 @@
       "assez"
     ],
     [
-      "poco",
+      "poco_a_poco",
       "peu",
       "etwas",
       "wenig"
     ],
     [
-      "con",
+      "con_col",
       "avec",
       "mit"
     ],
@@ -187,7 +187,6 @@
     ],
     [
       "d_c_al_fine",
-      "d_s",
       "dal_segno"
     ],
     [
@@ -490,7 +489,7 @@
       },
       {
         "sign": "8va",
-        "meaning": "perform an octave higher/lower than written"
+        "meaning": "play an octave higher than written (8vb = an octave lower)"
       },
       {
         "sign": "cut common time",
@@ -618,10 +617,6 @@
     ],
     "signs": [
       {
-        "sign": "8va",
-        "meaning": "play an octave higher than written"
-      },
-      {
         "sign": "8vb",
         "meaning": "play an octave lower than written"
       },
@@ -636,10 +631,6 @@
       {
         "sign": "D.C. al Fine",
         "meaning": "go back to the beginning and finish at Fine"
-      },
-      {
-        "sign": "D.S.",
-        "meaning": "go back to the sign"
       }
     ]
   },
@@ -1040,6 +1031,14 @@
         "term": "zu",
         "meaning": "to, too",
         "lang": "de"
+      },
+      {
+        "term": "una corda",
+        "meaning": "press the left soft pedal on piano"
+      },
+      {
+        "term": "tre corde",
+        "meaning": "release the left soft pedal on piano"
       }
     ],
     "signs": [
@@ -1054,14 +1053,6 @@
       {
         "sign": "Coda sign",
         "meaning": "jump to the closing section"
-      },
-      {
-        "sign": "una corda",
-        "meaning": "press the left soft pedal on piano"
-      },
-      {
-        "sign": "tre corde",
-        "meaning": "release the left soft pedal on piano"
       },
       {
         "sign": "Double-stopping",

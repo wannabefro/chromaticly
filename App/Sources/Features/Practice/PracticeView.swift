@@ -12,7 +12,7 @@ public struct PracticeView: View {
     @State private var showClefExplorer = false
     @State private var showTranspositionLab = false
     @State private var showMeterPad = false
-    @State private var showAllLessons = false
+    @State private var selectedGuideGrade: ExamGrade?
     @State private var showPaywall = false
 
     public init() {}
@@ -197,12 +197,55 @@ public struct PracticeView: View {
     }
 
     private var studyGuidesSection: some View {
-        let allLessons = CurriculumStore.shared.lessons(for: appState.targetGrade)
-        let visible = showAllLessons ? allLessons : Array(allLessons.prefix(5))
+        let availableGrades = CurriculumStore.shared.availableGrades(upTo: appState.targetGrade)
+        let activeGrade: ExamGrade = {
+            if let selectedGuideGrade, availableGrades.contains(selectedGuideGrade) {
+                return selectedGuideGrade
+            }
+            return appState.targetGrade
+        }()
+        let allLessons = CurriculumStore.shared.lessons(for: activeGrade)
+        let visible = Array(allLessons.prefix(5))
+
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Guides")
-                .font(.headline)
-                .foregroundStyle(ChromaticlyColor.inkPrimary)
+            HStack {
+                Text("Guides")
+                    .font(.headline)
+                    .foregroundStyle(ChromaticlyColor.inkPrimary)
+                Spacer()
+                if availableGrades.count > 1 {
+                    NavigationLink {
+                        StudyGuidesView(initialGrade: activeGrade)
+                    } label: {
+                        Text(String(format: L("Grades 1–%d"), appState.targetGrade.rawValue))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            if availableGrades.count > 1 {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(availableGrades) { grade in
+                            let active = grade == activeGrade
+                            Button {
+                                withAnimation(.snappy) { selectedGuideGrade = grade }
+                            } label: {
+                                Text(grade.title)
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(active ? .white : ChromaticlyColor.inkSecondary)
+                                    .padding(.horizontal, 12)
+                                    .frame(minHeight: 34)
+                                    .background(active ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.cardWhite, in: Capsule())
+                                    .overlay(Capsule().strokeBorder(ChromaticlyColor.hairline, lineWidth: active ? 0 : 1))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
 
             AlabasterCard {
                 VStack(spacing: 12) {
@@ -220,7 +263,7 @@ public struct PracticeView: View {
                         } label: {
                             HStack(spacing: 10) {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(LocalizedStringKey(lesson.title))
+                                    Text(appState.terminology.localize(lesson.title))
                                         .font(.subheadline.weight(.medium))
                                         .foregroundStyle(ChromaticlyColor.inkPrimary)
                                         .multilineTextAlignment(.leading)
@@ -230,6 +273,9 @@ public struct PracticeView: View {
                                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                                 }
                                 Spacer()
+                                if activeGrade != appState.targetGrade {
+                                    GradeBadgePill(grade: activeGrade)
+                                }
                                 if !canOpen {
                                     Image(systemName: "lock.fill")
                                         .font(.caption2.weight(.semibold))
@@ -255,20 +301,23 @@ public struct PracticeView: View {
                         .buttonStyle(.plain)
                     }
 
-                    if allLessons.count > 5 {
+                    if allLessons.count > 5 || availableGrades.count > 1 {
                         Divider()
-                        Button {
-                            withAnimation(.snappy) { showAllLessons.toggle() }
+                        NavigationLink {
+                            StudyGuidesView(initialGrade: activeGrade)
                         } label: {
                             HStack {
-                                Text(showAllLessons ? L("Show fewer") : String(format: L("All %d guides"), allLessons.count))
+                                Text(availableGrades.count > 1
+                                     ? String(format: L("Browse all Grades 1–%d guides"), appState.targetGrade.rawValue)
+                                     : String(format: L("All %d guides"), allLessons.count))
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(ChromaticlyColor.cobaltAccent)
                                 Spacer()
-                                Image(systemName: showAllLessons ? ChromaticlyIcon.chevronUp : ChromaticlyIcon.chevronDown)
+                                Image(systemName: ChromaticlyIcon.chevronRight)
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(ChromaticlyColor.cobaltAccent)
                             }
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                     }
@@ -337,6 +386,13 @@ public struct ClefExplorerView: View {
                     }
                 }
                 .pickerStyle(.segmented)
+                .onChange(of: selectedClef) { _, newClef in
+                    switch newClef {
+                    case .bass: baseOctave = 2
+                    case .tenor, .alto: baseOctave = 3
+                    case .treble: baseOctave = 4
+                    }
+                }
 
                 DuoAdaptiveSplitView {
                     grandStaffCanvasCard
@@ -356,11 +412,13 @@ public struct ClefExplorerView: View {
                                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                                     Spacer()
                                     Picker("Octave", selection: $baseOctave) {
-                                        Text("C3–C4").tag(3)
-                                        Text("C4–C5").tag(4)
+                                        Text("C2").tag(2)
+                                        Text("C3").tag(3)
+                                        Text("C4").tag(4)
+                                        Text("C5").tag(5)
                                     }
                                     .pickerStyle(.segmented)
-                                    .frame(width: 150)
+                                    .frame(width: 200)
                                 }
                                 ChromaticlyPianoKeyboard(highlightedPitch: lastPitch, baseOctave: baseOctave) { pitch in
                                     lastPitch = pitch
@@ -521,7 +579,7 @@ public struct TranspositionLabView: View {
                         .pickerStyle(.menu)
                         .frame(maxWidth: .infinity, alignment: .leading)
 
-                        Text("\(intervalDescription) · \(concertNote.pitchClassName) major → \(written.pitchClassName) major")
+                        Text("\(intervalDescription) · Concert \(concertNote.displayName) → Written \(written.displayName)")
                             .font(.caption)
                             .foregroundStyle(ChromaticlyColor.inkSecondary)
                     }
@@ -552,9 +610,23 @@ public struct TranspositionLabView: View {
                 } secondary: {
                     AlabasterCard {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("Written pitch · \(written.displayName)")
-                                .font(.headline)
-                                .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                            HStack {
+                                Text("Written pitch · \(written.displayName)")
+                                    .font(.headline)
+                                    .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                                Spacer()
+                                Button {
+                                    AudioTheoryPlayer.shared.playSinglePitch(written)
+                                } label: {
+                                    Label("Hear", systemImage: ChromaticlyIcon.audioPlay)
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                                        .padding(.horizontal, 12)
+                                        .frame(minHeight: 36)
+                                        .chromaticlyGlassPill()
+                                }
+                                .buttonStyle(.plain)
+                            }
                             StaveView(score: StaveScore(clef: .treble, notes: [StaveNote(pitches: [written], duration: 4.0)]))
                                 .frame(height: 135)
                         }
@@ -668,7 +740,7 @@ public struct IrregularMeterPadView: View {
                         }
 
                         Button {
-                            AudioTheoryPlayer.shared.playIrregularPulse(grouping: grouping)
+                            AudioTheoryPlayer.shared.playMetrePulse(grouping: grouping)
                             Task { await animatePulse() }
                         } label: {
                             Label("Feel pulse", systemImage: ChromaticlyIcon.hapticPulse)

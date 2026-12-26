@@ -43,7 +43,7 @@ extension Grade5QuestionGenerator {
             StaveScore(clef: clef, keySignature: key, notes: [], customKeySignaturePositions: trapWrongOrder),
             StaveScore(clef: clef, keySignature: key, notes: [], customKeySignaturePositions: trapWrongEnd),
         ]
-        let extra = clef == .tenor && isSharp ? " In the tenor clef, F♯ always starts low on the bottom space (never the top)." : ""
+        let extra = clef == .tenor && isSharp ? " In the tenor clef, F♯ always starts low on the 2nd line (never the top)." : ""
         return QuestionFactory.make(
             id: "g5_keysig_layout_\(ctx.seed)",
             section: .keysAndScales,

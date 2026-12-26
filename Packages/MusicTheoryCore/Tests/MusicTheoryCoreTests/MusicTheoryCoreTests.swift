@@ -66,9 +66,9 @@ struct MusicTheoryCoreTests {
         #expect(store.confusableGroups.count >= 35)
         #expect(store.allTerms.filter { $0.language == "French" }.count >= 20)
         #expect(store.allTerms.filter { $0.language == "German" }.count >= 20)
-        #expect(store.allTerms.filter { $0.grade == 3 && $0.category == "signs" }.count >= 5)
+        #expect(store.allTerms.filter { $0.grade == 3 && $0.category == "signs" }.count >= 4)
         #expect(store.allTerms.filter { $0.grade == 4 && $0.category == "signs" }.count >= 5)
-        #expect(store.allTerms.filter { $0.grade == 5 && $0.category == "signs" }.count >= 5)
+        #expect(store.allTerms.filter { $0.grade == 5 && $0.category == "signs" }.count >= 4)
     }
 
     @Test("All 7 Grade 5 sections generate valid, non-duplicate options across syllabus sub-topics")
@@ -358,6 +358,73 @@ struct MusicTheoryCoreTests {
             }
         }
         #expect(checkedKind7)
+    }
+
+    @Test("Terms deck confusables, deduplication, German count, and Italian pedal terms are valid")
+    func termsDeckAuditInvariants() {
+        let store = CurriculumStore.shared
+        let allSlugs = Set(store.allTerms.map(\.slug))
+        for group in store.confusableGroups {
+            for slug in group {
+                #expect(allSlugs.contains(slug), "Unknown confusable slug: \(slug)")
+            }
+        }
+        let eightVa = store.allTerms.filter { $0.term == "8va" }
+        #expect(eightVa.count == 1)
+        let ds = store.allTerms.filter { $0.term == "D.S." }
+        #expect(ds.isEmpty)
+        let g5German = store.allTerms.filter { $0.grade == 5 && $0.language == "German" }
+        #expect(g5German.count == 24)
+        for pedalTerm in ["una corda", "tre corde"] {
+            let matches = store.allTerms.filter { $0.term == pedalTerm }
+            #expect(matches.count == 1)
+            #expect(matches[0].category == "other")
+            #expect(matches[0].language == "Italian")
+        }
+    }
+
+    @Test("All lessons stamp their grade, support cumulative browsing, and use Unicode accidentals")
+    func guidesAuditInvariants() {
+        let store = CurriculumStore.shared
+        #expect(store.cumulativeLessons(upTo: .grade5).count == 58)
+        #expect(store.availableGrades(upTo: .grade3) == [.grade3, .grade2, .grade1])
+
+        let forbiddenASCII = ["F# ", "Gb ", "D# ", "Eb ", "Cx"]
+        let forbiddenMeta = ["this syllabus asks for", "nothing else in the course", "Examiners write", "Four speeds and two moods"]
+        for grade in ExamGrade.allCases {
+            for lesson in store.lessons(for: grade) {
+                #expect(lesson.grade == grade, "\(lesson.id) stamped with wrong grade \(lesson.grade)")
+                let bodyWords = lesson.teach.concept.body.split { $0.isWhitespace }.count
+                #expect(bodyWords >= 70, "\(lesson.id) concept.body is too short (\(bodyWords) words)")
+                let prose = ([lesson.title, lesson.teach.concept.title, lesson.teach.concept.body, lesson.teach.smartTip, lesson.teach.didYouKnow ?? ""] + lesson.teach.objectives).joined(separator: " ")
+                for bad in forbiddenASCII {
+                    #expect(!prose.contains(bad), "\(lesson.id) contains ASCII '\(bad)'")
+                }
+                for meta in forbiddenMeta {
+                    #expect(!prose.contains(meta), "\(lesson.id) contains internal meta-talk '\(meta)'")
+                }
+                if prose.lowercased().contains("tenor") {
+                    #expect(!prose.lowercased().contains("bottom space"), "\(lesson.id) claims tenor-clef F♯ starts on bottom space")
+                }
+            }
+        }
+        #expect(TerminologyStandard.us.localize("first-time bar") == "first ending")
+        #expect(TerminologyStandard.us.localize("second-time bar") == "second ending")
+        #expect(TerminologyStandard.us.localize("whole-bar rest") == "whole-measure rest")
+        #expect(TerminologyStandard.us.localize("1st & 2nd time bars") == "1st & 2nd endings")
+        #expect(TerminologyStandard.us.localize("Read the stave") == "Read the staff")
+
+        let leakedUK = ["crotchet", "minim", "quaver", "semibreve", "barline", "stave"]
+        for grade in ExamGrade.allCases {
+            for lesson in store.lessons(for: grade) {
+                let usText = TerminologyStandard.us.localize(
+                    ([lesson.title, lesson.teach.concept.title, lesson.teach.concept.body, lesson.teach.smartTip, lesson.teach.didYouKnow ?? ""] + lesson.teach.objectives).joined(separator: " ")
+                ).lowercased().replacingOccurrences(of: "staves", with: "")
+                for word in leakedUK {
+                    #expect(!usText.contains(word), "\(lesson.id) leaked UK word '\(word)' in US mode")
+                }
+            }
+        }
     }
 
     @Test("Grade 4 note_read atoms respect explicitly requested treble and bass clefs")

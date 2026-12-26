@@ -667,11 +667,12 @@ extension Grade5QuestionGenerator {
             switch $0 {
             case .staccato: "Play short and detached"
             case .accent: "Play with strong emphasis"
+            case .marcato: "Play strongly accented (marcato)"
             case .tenuto: "Hold for its full value"
             case .fermata: "Pause and hold longer than written"
             }
         }
-        let others: [StaveArticulation] = [.staccato, .accent, .tenuto, .fermata].filter { $0 != art }
+        let others: [StaveArticulation] = [.staccato, .accent, .marcato, .tenuto, .fermata].filter { $0 != art }
         return QuestionFactory.make(
             id: "g5_context_\(ctx.seed)",
             section: .musicInContext,
