@@ -16,6 +16,18 @@ Chromaticly.xcodeproj/
 *.xcconfig.local
 .env
 .env.*
+!.env.example
+*.p8
+*.cer
+*.p12
+*.mobileprovision
+
+# Fastlane artifacts
+fastlane/.env
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/
+fastlane/test_output/
 
 # Beads / local tools
 .beads/dolt/
