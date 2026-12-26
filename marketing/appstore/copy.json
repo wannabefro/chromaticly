@@ -4,7 +4,7 @@
       "ascLocale": "en-GB",
       "rawVariant": "uk",
       "appName": "Chromaticly: Music Theory",
-      "appSubtitle": "Grades 1–5 Exam Practice",
+      "appSubtitle": "Grade 1–5 Exam & Note Practice",
       "shots": [
         {
           "index": 1,
@@ -58,7 +58,7 @@
       "ascLocale": "en-US",
       "rawVariant": "us",
       "appName": "Chromaticly: Music Theory",
-      "appSubtitle": "Grades 1–5 Exam Prep",
+      "appSubtitle": "Grade 1–5 Exam & Sheet Reading",
       "shots": [
         {
           "index": 1,
@@ -111,8 +111,8 @@
     "fr": {
       "ascLocale": "fr-FR",
       "rawVariant": "uk",
-      "appName": "Chromaticly : Théorie",
-      "appSubtitle": "Examens Grades 1 à 5",
+      "appName": "Chromaticly : Solfège",
+      "appSubtitle": "Théorie Musicale Grades 1–5",
       "shots": [
         {
           "index": 1,
@@ -166,7 +166,7 @@
       "ascLocale": "de-DE",
       "rawVariant": "uk",
       "appName": "Chromaticly: Musiktheorie",
-      "appSubtitle": "Prüfung Grades 1 bis 5",
+      "appSubtitle": "Noten lesen & Prüfung 1–5",
       "shots": [
         {
           "index": 1,
@@ -219,8 +219,8 @@
     "es": {
       "ascLocale": "es-ES",
       "rawVariant": "uk",
-      "appName": "Chromaticly: Teoría",
-      "appSubtitle": "Exámenes Grados 1 a 5",
+      "appName": "Chromaticly: Teoría Musical",
+      "appSubtitle": "Solfeo y Exámenes Grado 1–5",
       "shots": [
         {
           "index": 1,
@@ -273,8 +273,8 @@
     "ja": {
       "ascLocale": "ja",
       "rawVariant": "uk",
-      "appName": "Chromaticly 音楽理論",
-      "appSubtitle": "グレード1〜5 試験対策",
+      "appName": "Chromaticly 音楽理論・楽典",
+      "appSubtitle": "グレード1〜5 試験・読譜練習",
       "shots": [
         {
           "index": 1,
@@ -327,8 +327,8 @@
     "zh-Hant": {
       "ascLocale": "zh-Hant",
       "rawVariant": "uk",
-      "appName": "Chromaticly 樂理",
-      "appSubtitle": "1至5級樂理考試練習",
+      "appName": "Chromaticly 樂理・五線譜",
+      "appSubtitle": "1至5級考試・識譜模擬練習",
       "shots": [
         {
           "index": 1,
@@ -381,8 +381,8 @@
     "zh-Hans": {
       "ascLocale": "zh-Hans",
       "rawVariant": "uk",
-      "appName": "Chromaticly 乐理",
-      "appSubtitle": "1至5级乐理考级练习",
+      "appName": "Chromaticly 乐理・五线谱",
+      "appSubtitle": "1至5级考级・识谱模考练习",
       "shots": [
         {
           "index": 1,

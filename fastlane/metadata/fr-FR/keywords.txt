@@ -1,1 +1,1 @@
-ABRSM,solfège,musique,partition,rythme,accords,gammes,intervalles,clés,ut,fa,sol,quiz,test,blanc
+formation,lecture,notes,partition,rythme,accords,gammes,intervalles,clés,examen,blanc,piano,oreille

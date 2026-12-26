@@ -1,1 +1,1 @@
-ABRSM,rhythm,clef,alto,tenor,intervals,chords,cadences,scales,notation,mock,trainer,quiz,study,ear
+rhythm,clef,alto,tenor,intervals,chords,cadences,scales,sight,notes,piano,mock,prep,quiz,ear,study

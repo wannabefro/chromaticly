@@ -1,1 +1,1 @@
-ABRSM,música,solfeo,partitura,ritmo,acordes,escalas,intervalos,claves,transposición,simulacro,test
+notas,leer,partituras,oído,piano,ritmo,acordes,escalas,intervalos,claves,transposición,simulacro

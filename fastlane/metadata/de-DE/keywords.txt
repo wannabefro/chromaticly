@@ -1,1 +1,1 @@
-ABRSM,Noten,Rhythmus,Tonarten,Intervalle,Akkorde,Kadenzen,Schlüssel,Bass,Bratsche,Tenor,Quiz,Lernen
+lernen,gehörbildung,klavier,rhythmus,tonarten,intervalle,akkorde,kadenzen,schlüssel,partitur,quiz
