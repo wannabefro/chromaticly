@@ -1,5 +1,8 @@
 // Base build configuration for Chromaticly.
-// Put your local RevenueCat iOS public SDK key (appl_...) in Config/Secrets.xcconfig.local (gitignored).
+// Put your local RevenueCat iOS public SDK key (appl_...) and PostHog project key (phc_...)
+// in Config/Secrets.xcconfig.local (gitignored).
 REVENUECAT_API_KEY =
+POSTHOG_API_KEY =
+POSTHOG_HOST = https:/$()/eu.i.posthog.com
 
 #include? "Secrets.xcconfig.local"

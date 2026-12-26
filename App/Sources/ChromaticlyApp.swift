@@ -34,6 +34,7 @@ struct ChromaticlyApp: App {
     @State private var appState = AppState()
 
     init() {
+        CrashReportingService.configureIfAvailable()
         RevenueCatConfig.configureIfAvailable()
         StudyNotificationManager.shared.configure()
     }

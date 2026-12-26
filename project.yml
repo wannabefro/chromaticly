@@ -37,6 +37,9 @@ packages:
   RevenueCat:
     url: https://github.com/RevenueCat/purchases-ios-spm.git
     from: 5.99.0
+  PostHog:
+    url: https://github.com/PostHog/posthog-ios.git
+    from: 4.0.0
 
 targets:
   Chromaticly:
@@ -58,6 +61,8 @@ targets:
         product: FSRS
       - package: RevenueCat
         product: RevenueCat
+      - package: PostHog
+        product: PostHog
       - target: ChromaticlyWidgets
         embed: true
     info:
@@ -67,6 +72,8 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         REVENUECAT_API_KEY: $(REVENUECAT_API_KEY)
+        POSTHOG_API_KEY: $(POSTHOG_API_KEY)
+        POSTHOG_HOST: $(POSTHOG_HOST)
         UIAppFonts:
           - Bravura.otf
         UILaunchScreen: {}
@@ -91,6 +98,7 @@ targets:
     platform: iOS
     sources:
       - path: Extensions/ChromaticlyWidgets/Sources
+      - path: App/Sources/Shared/MockExamActivityAttributes.swift
     dependencies:
       - package: MusicTheoryCore
       - package: NotationKit

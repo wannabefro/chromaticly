@@ -339,4 +339,38 @@ struct ChromaticlyAppTests {
         let privPlist = try PropertyListSerialization.propertyList(from: privData, format: nil) as? [String: Any]
         #expect(privPlist?["NSPrivacyTracking"] as? Bool == false)
     }
+
+    @Test("CrashReportingConfig rejects invalid PostHog keys and non-HTTPS hosts")
+    func crashReportingConfigSanitization() {
+        #expect(CrashReportingConfig.sanitizedAPIKey(nil) == nil)
+        #expect(CrashReportingConfig.sanitizedAPIKey("") == nil)
+        #expect(CrashReportingConfig.sanitizedAPIKey("$(POSTHOG_API_KEY)") == nil)
+        #expect(CrashReportingConfig.sanitizedAPIKey("phc_YOUR_CHROMATICLY_PROJECT_KEY") == nil)
+        #expect(CrashReportingConfig.sanitizedAPIKey("appl_12345") == nil)
+        #expect(CrashReportingConfig.sanitizedAPIKey("  phc_TestKey123  ") == "phc_TestKey123")
+
+        #expect(CrashReportingConfig.sanitizedHost(nil) == CrashReportingConfig.defaultHost)
+        #expect(CrashReportingConfig.sanitizedHost("") == CrashReportingConfig.defaultHost)
+        #expect(CrashReportingConfig.sanitizedHost("$(POSTHOG_HOST)") == CrashReportingConfig.defaultHost)
+        #expect(CrashReportingConfig.sanitizedHost("http://eu.i.posthog.com") == CrashReportingConfig.defaultHost)
+        #expect(CrashReportingConfig.sanitizedHost("https://us.i.posthog.com") == "https://us.i.posthog.com")
+    }
+
+    @Test("MockExamActivityAttributes.ContentState round-trips through Codable and Hashable")
+    func mockExamActivityContentStateRoundTrip() throws {
+        let ends = Date(timeIntervalSince1970: 1_900_000_000)
+        let original = MockExamActivityAttributes.ContentState(
+            sectionIndex: 3,
+            totalSections: 7,
+            sectionTitle: "Rhythm",
+            answeredCount: 12,
+            totalQuestions: 25,
+            endsAt: ends,
+            remainingSeconds: 840
+        )
+        let data = try JSONEncoder().encode(original)
+        let decoded = try JSONDecoder().decode(MockExamActivityAttributes.ContentState.self, from: data)
+        #expect(decoded == original)
+        #expect(decoded.hashValue == original.hashValue)
+    }
 }

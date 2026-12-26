@@ -4,25 +4,6 @@ import MusicTheoryCore
 import NotationKit
 import SwiftUI
 
-public struct MockExamActivityAttributes: ActivityAttributes {
-    public struct ContentState: Codable, Hashable {
-        public var sectionIndex: Int
-        public var totalSections: Int
-        public var remainingSeconds: Int
-
-        public init(sectionIndex: Int, totalSections: Int, remainingSeconds: Int) {
-            self.sectionIndex = sectionIndex
-            self.totalSections = totalSections
-            self.remainingSeconds = remainingSeconds
-        }
-    }
-
-    public var paperTitle: String
-    public init(paperTitle: String) {
-        self.paperTitle = paperTitle
-    }
-}
-
 public struct MocksView: View {
     @Environment(AppState.self) private var appState
     @State private var mode: MockMode = .mini
@@ -358,12 +339,20 @@ public struct MockExamRunnerView: View {
             }
         }
         .onDisappear { endLiveActivity() }
-        .onChange(of: answers) { _, _ in persistDraftIfActive() }
-        .onChange(of: index) { _, _ in persistDraftIfActive() }
+        .onChange(of: answers) { _, _ in
+            persistDraftIfActive()
+            updateLiveActivity()
+        }
+        .onChange(of: index) { _, _ in
+            persistDraftIfActive()
+            updateLiveActivity()
+        }
         .onChange(of: flaggedIDs) { _, _ in persistDraftIfActive() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {
                 persistDraftIfActive()
+            } else if phase == .active && result == nil {
+                updateLiveActivity()
             }
         }
     }
@@ -756,11 +745,43 @@ public struct MockExamRunnerView: View {
         return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%02d:%02d", m, s)
     }
 
+    private func currentActivityState() -> MockExamActivityAttributes.ContentState {
+        let currentQuestion = paper.questions.indices.contains(index) ? paper.questions[index] : nil
+        let sectionIndex: Int = currentQuestion.flatMap { q in
+            Grade5Section.dashboardOrder.firstIndex(of: q.section).map { $0 + 1 }
+        } ?? 1
+        return MockExamActivityAttributes.ContentState(
+            sectionIndex: sectionIndex,
+            totalSections: Grade5Section.dashboardOrder.count,
+            sectionTitle: currentQuestion?.section.title ?? "In progress",
+            answeredCount: answers.count,
+            totalQuestions: paper.questions.count,
+            endsAt: Date().addingTimeInterval(TimeInterval(max(0, remainingSeconds))),
+            remainingSeconds: remainingSeconds
+        )
+    }
+
     private func startLiveActivity() {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        let existing = Activity<MockExamActivityAttributes>.activities
+        if !existing.isEmpty {
+            for stale in existing {
+                nonisolated(unsafe) let ending = stale
+                Task.detached { await ending.end(nil, dismissalPolicy: .immediate) }
+            }
+        }
         let attrs = MockExamActivityAttributes(paperTitle: "\(paper.grade.title) Mock")
-        let state = MockExamActivityAttributes.ContentState(sectionIndex: 1, totalSections: 7, remainingSeconds: remainingSeconds)
+        let state = currentActivityState()
         activity = try? Activity.request(attributes: attrs, content: .init(state: state, staleDate: nil))
+    }
+
+    private func updateLiveActivity() {
+        guard result == nil, let current = activity else { return }
+        let state = currentActivityState()
+        nonisolated(unsafe) let updatingActivity = current
+        Task.detached {
+            await updatingActivity.update(ActivityContent(state: state, staleDate: nil))
+        }
     }
 
     private func endLiveActivity() {

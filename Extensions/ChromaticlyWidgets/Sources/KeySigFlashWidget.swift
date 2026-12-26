@@ -109,5 +109,6 @@ public struct KeySigFlashWidget: Widget {
 struct ChromaticlyWidgetsBundle: WidgetBundle {
     var body: some Widget {
         KeySigFlashWidget()
+        MockExamLiveActivity()
     }
 }
