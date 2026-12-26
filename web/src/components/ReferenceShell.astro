@@ -238,11 +238,6 @@ if (faqs.length > 0) {
     </div>
   </section>
 
-  <div class="ref-sticky-cta" role="region" aria-label="Download Chromaticly">
-    <span class="ref-sticky-text"><strong>Grades 1–5?</strong> Practise playable questions free</span>
-    <a class="btn btn-primary ref-sticky-btn" href={APP_STORE_URL} rel="noopener">Get App</a>
-  </div>
-
   {hasStaves && (
     <script src="https://cdn.jsdelivr.net/npm/abcjs@6.4.3/dist/abcjs-basic-min.js" defer></script>
   )}
@@ -272,26 +267,5 @@ if (faqs.length > 0) {
     justify-content: space-between;
     align-items: center;
     gap: 1.5rem;
-  }
-  .ref-sticky-cta { display: none; }
-  @media (max-width: 780px) {
-    .ref-sticky-cta {
-      position: sticky;
-      bottom: 0.75rem;
-      z-index: 40;
-      margin: 0 1rem 0.75rem;
-      padding: 0.65rem 0.8rem 0.65rem 1rem;
-      border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      box-shadow: 0 10px 28px rgba(24, 24, 27, 0.12);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-    .ref-sticky-text { font-size: 0.82rem; color: var(--ink); line-height: 1.25; }
-    .ref-sticky-btn { padding: 0.45rem 0.95rem; font-size: 0.82rem; white-space: nowrap; }
   }
 </style>
