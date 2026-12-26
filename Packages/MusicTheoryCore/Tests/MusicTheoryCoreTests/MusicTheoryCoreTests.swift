@@ -427,6 +427,30 @@ struct MusicTheoryCoreTests {
         }
     }
 
+    @Test("Every Study Guide provides 2+ bespoke playable staves and scale guides show full 8-note scales")
+    func studyGuideExamplesValidity() {
+        let store = CurriculumStore.shared
+        let scaleGuideIDs: Set<String> = [
+            "g1-keys-scales", "g2-keys-scales", "g3-keys-scales", "g4-keys-scales",
+            "major-keys-5", "major-scales-5", "minor-keys-5", "minor-scales-5",
+        ]
+        for lesson in store.cumulativeLessons(upTo: .grade5) {
+            let examples = StudyGuideExamples.examples(for: lesson)
+            #expect(examples.count >= 2, "\(lesson.id) has fewer than 2 visual examples")
+            for ex in examples {
+                #expect(!ex.title.isEmpty && !ex.caption.isEmpty && !ex.takeaway.isEmpty)
+                #expect(!ex.stave.notes.isEmpty, "\(lesson.id)/\(ex.id) has empty stave notes")
+                let prose = "\(ex.title) \(ex.caption) \(ex.takeaway)"
+                for bad in ["F# ", "Gb ", "D# ", "Eb ", "Cx"] {
+                    #expect(!prose.contains(bad), "\(ex.id) contains ASCII '\(bad)'")
+                }
+            }
+            if scaleGuideIDs.contains(lesson.id) {
+                #expect(examples.contains { $0.stave.notes.count == 8 }, "\(lesson.id) missing full 8-note engraved scale")
+            }
+        }
+    }
+
     @Test("Grade 4 note_read atoms respect explicitly requested treble and bass clefs")
     func grade4NoteReadRespectsClef() {
         let treble = Grade5QuestionGenerator.generate(forAtomID: "g4:note_read:treble:G4", grade: .grade4, seed: 1)

@@ -4,7 +4,7 @@ import NotationKit
 import StudyEngine
 import SwiftUI
 
-/// Real 2-step visual micro-lesson backed by `Grade5Lesson.teach`, with multi-example switcher & targeted drill.
+/// Real 2-step visual micro-lesson backed by `Grade5Lesson.teach` & bespoke `StudyGuideExamples`.
 public struct MicroLessonView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -15,6 +15,7 @@ public struct MicroLessonView: View {
 
     @State private var step = 0
     @State private var exampleIndex = 0
+    @State private var foundationLesson: Grade5Lesson?
     @State private var drillPlan: [ReviewTarget]?
     @State private var drillSeedOffset: UInt64 = 1
 
@@ -27,36 +28,20 @@ public struct MicroLessonView: View {
         appState.terminology.localize(lesson.title)
     }
 
-    /// Generates up to 3 distinct worked examples spread across the lesson's atoms (using the lesson's own grade).
-    private var workedExamples: [ExerciseQuestion] {
-        guard !lesson.atoms.isEmpty else { return [] }
-        let selectedAtoms: [(String, UInt64)] = {
-            if lesson.atoms.count >= 3 {
-                let last = lesson.atoms.count - 1
-                let mid = last / 2
-                return [(lesson.atoms[0], 1), (lesson.atoms[mid], 5), (lesson.atoms[last], 11)]
-            } else if lesson.atoms.count == 2 {
-                return [(lesson.atoms[0], 1), (lesson.atoms[1], 5), (lesson.atoms[0], 11)]
-            } else {
-                return [(lesson.atoms[0], 1), (lesson.atoms[0], 7), (lesson.atoms[0], 13)]
-            }
-        }()
+    private var visualExamples: [GuideVisualExample] {
+        StudyGuideExamples.examples(for: lesson)
+    }
 
-        var results: [ExerciseQuestion] = []
-        var seenKeys = Set<String>()
-        for (atomID, seed) in selectedAtoms {
-            let q = Grade5QuestionGenerator.generate(forAtomID: atomID, grade: lesson.grade, seed: seed)
-                .applying(terminology: appState.terminology)
-            let key = "\(q.prompt)|\(q.correctAnswer)"
-            if seenKeys.insert(key).inserted {
-                results.append(q)
-            }
+    private var priorGradeGuide: Grade5Lesson? {
+        guard lesson.grade.rawValue > 1,
+              let prevGrade = ExamGrade(rawValue: lesson.grade.rawValue - 1) else {
+            return nil
         }
-        return results
+        return CurriculumStore.shared.lessons(for: lesson.section, grade: prevGrade).first
     }
 
     public var body: some View {
-        let examples = workedExamples
+        let examples = visualExamples
         let clampedExampleIndex = examples.isEmpty ? 0 : min(exampleIndex, examples.count - 1)
 
         return NavigationStack {
@@ -129,6 +114,36 @@ public struct MicroLessonView: View {
                                 }
                             }
                         }
+
+                        if let prior = priorGradeGuide {
+                            AlabasterCard {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    Text("Foundation refresher")
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                                    Button {
+                                        AudioTheoryPlayer.shared.stop()
+                                        foundationLesson = prior
+                                    } label: {
+                                        HStack(spacing: 10) {
+                                            GradeBadgePill(grade: prior.grade)
+                                            Text(appState.terminology.localize(prior.title))
+                                                .font(.subheadline.weight(.medium))
+                                                .foregroundStyle(ChromaticlyColor.inkPrimary)
+                                                .multilineTextAlignment(.leading)
+                                                .fixedSize(horizontal: false, vertical: true)
+                                            Spacer()
+                                            Image(systemName: ChromaticlyIcon.chevronRight)
+                                                .font(.caption2.weight(.semibold))
+                                                .foregroundStyle(ChromaticlyColor.inkSecondary.opacity(0.6))
+                                        }
+                                        .frame(minHeight: 44)
+                                        .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                        }
                     }
                 }
                 .padding(.horizontal, ChromaticlySpacing.screenPadding)
@@ -180,6 +195,12 @@ public struct MicroLessonView: View {
             .onDisappear {
                 AudioTheoryPlayer.shared.stop()
             }
+            .sheet(item: $foundationLesson) { prior in
+                MicroLessonView(lesson: prior, startsDrillOnFinish: false)
+                    .presentationDetents([.large])
+                    .presentationSizing(.page)
+                    .presentationDragIndicator(.visible)
+            }
             .fullScreenCover(isPresented: Binding(
                 get: { drillPlan != nil },
                 set: { if !$0 { drillPlan = nil } }
@@ -197,18 +218,12 @@ public struct MicroLessonView: View {
         }
     }
 
-    private func workedExampleCard(examples: [ExerciseQuestion], activeIndex: Int) -> some View {
+    private func workedExampleCard(examples: [GuideVisualExample], activeIndex: Int) -> some View {
         let example = examples[activeIndex]
-        let displayStave: StaveScore? = {
-            if let direct = example.stave { return direct }
-            if let optionStaves = example.optionStaves,
-               optionStaves.indices.contains(example.correctIndex) {
-                return optionStaves[example.correctIndex]
-            }
-            return nil
-        }()
+        let stave = example.stave
         let isCompact = horizontalSizeClass != .regular
-        let explanation = example.baseExplanation
+        let baseHeight = StaveView.recommendedHeight(for: stave, compactWidth: isCompact)
+        let staveHeight = stave.systemBreakBar == nil && stave.notes.count >= 8 ? max(baseHeight, 124) : baseHeight
 
         return AlabasterCard {
             VStack(alignment: .leading, spacing: 10) {
@@ -217,13 +232,13 @@ public struct MicroLessonView: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(ChromaticlyColor.cobaltAccent)
                     Spacer()
-                    if let displayStave, displayStave.hasPlayableAudio {
+                    if stave.hasPlayableAudio {
                         Button {
-                            AudioTheoryPlayer.shared.play(score: displayStave)
+                            AudioTheoryPlayer.shared.play(score: stave)
                         } label: {
                             HStack(spacing: 5) {
                                 Image(systemName: ChromaticlyIcon.audioPlay)
-                                Text(String(format: L("Hear on %@"), L(displayStave.instrumentProgram)))
+                                Text(String(format: L("Hear on %@"), L(stave.instrumentProgram)))
                             }
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(ChromaticlyColor.cobaltAccent)
@@ -236,35 +251,34 @@ public struct MicroLessonView: View {
                 }
 
                 if examples.count > 1 {
-                    HStack(spacing: 6) {
-                        ForEach(0..<examples.count, id: \.self) { idx in
-                            let selected = idx == activeIndex
-                            Button {
-                                AudioTheoryPlayer.shared.stop()
-                                withAnimation(.snappy) { exampleIndex = idx }
-                            } label: {
-                                Text(String(format: L("Example %d"), idx + 1))
-                                    .font(.caption2.weight(.semibold))
-                                    .foregroundStyle(selected ? .white : ChromaticlyColor.inkSecondary)
-                                    .padding(.horizontal, 11)
-                                    .frame(minHeight: 32)
-                                    .background(selected ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.alabasterCanvas, in: Capsule())
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) {
+                            ForEach(0..<examples.count, id: \.self) { idx in
+                                let selected = idx == activeIndex
+                                Button {
+                                    AudioTheoryPlayer.shared.stop()
+                                    withAnimation(.snappy) { exampleIndex = idx }
+                                } label: {
+                                    Text(appState.terminology.localize(examples[idx].title))
+                                        .font(.caption2.weight(.semibold))
+                                        .foregroundStyle(selected ? .white : ChromaticlyColor.inkSecondary)
+                                        .padding(.horizontal, 12)
+                                        .frame(minHeight: 34)
+                                        .background(selected ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.alabasterCanvas, in: Capsule())
+                                }
+                                .buttonStyle(.plain)
                             }
-                            .buttonStyle(.plain)
                         }
-                        Spacer()
                     }
                 }
 
-                Text(example.prompt)
-                    .font(.subheadline.weight(.medium))
+                Text(appState.terminology.localize(example.caption))
+                    .font(.subheadline)
                     .foregroundStyle(ChromaticlyColor.inkPrimary)
                     .fixedSize(horizontal: false, vertical: true)
 
-                if let displayStave {
-                    StaveView(score: displayStave, minHeight: 110)
-                        .frame(height: StaveView.recommendedHeight(for: displayStave, compactWidth: isCompact))
-                }
+                StaveView(score: stave, minHeight: 112, showFinalBarline: true)
+                    .frame(height: staveHeight)
 
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: ChromaticlyIcon.masteryCheck)
@@ -272,7 +286,7 @@ public struct MicroLessonView: View {
                         .foregroundStyle(ChromaticlyColor.sageMastery)
                         .padding(.top, 2)
                     FormattedChordText(
-                        text: "Answer: \(example.correctAnswer)",
+                        text: appState.terminology.localize(example.takeaway),
                         baseFont: .caption.weight(.semibold),
                         chordScale: .caption,
                         accentPositionColor: ChromaticlyColor.sageMastery
@@ -287,17 +301,6 @@ public struct MicroLessonView: View {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .strokeBorder(ChromaticlyColor.sageMastery.opacity(0.28), lineWidth: 1)
                 )
-
-                if !explanation.isEmpty {
-                    FormattedChordText(
-                        text: explanation,
-                        baseFont: .caption,
-                        chordScale: .caption,
-                        accentPositionColor: ChromaticlyColor.cobaltAccent
-                    )
-                    .foregroundStyle(ChromaticlyColor.inkSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                }
             }
         }
     }

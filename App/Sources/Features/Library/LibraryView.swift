@@ -11,6 +11,7 @@ public struct LibraryView: View {
     @State private var selectedGradeFilter: Int? = nil
     @State private var selectedKeyIndex: Int = 9 // E♭ major / C minor
     @State private var circleMode: KeyMode = .major
+    @State private var showFullScaleOnStave = false
     @State private var useGbEnharmonic = false
     @State private var previewClef: Clef = .treble
     @State private var showPaywall = false
@@ -342,6 +343,7 @@ public struct LibraryView: View {
                     .buttonStyle(.plain)
 
                     Button {
+                        withAnimation(.snappy) { showFullScaleOnStave = true }
                         playCircleScale(keySig: displayKeySig)
                     } label: {
                         Label("Scale", systemImage: "waveform")
@@ -354,6 +356,12 @@ public struct LibraryView: View {
                     .buttonStyle(.plain)
                 }
 
+                Picker("Display", selection: $showFullScaleOnStave) {
+                    Text("Key sig").tag(false)
+                    Text("Full scale").tag(true)
+                }
+                .pickerStyle(.segmented)
+
                 Picker("Preview clef", selection: $previewClef) {
                     ForEach(Clef.allCases) { clef in
                         Text(clef.title).tag(clef)
@@ -361,16 +369,24 @@ public struct LibraryView: View {
                 }
                 .pickerStyle(.segmented)
 
-                StaveView(
-                    score: StaveScore(
+                let previewScore: StaveScore = showFullScaleOnStave
+                    ? StudyGuideExamples.scaleScore(
+                        key: displayKeySig,
+                        clef: previewClef,
+                        form: displayKeySig.mode == .minor ? .harmonicMinor : .major,
+                        tonicOctave: previewOctave(for: previewClef, letter: activeTonic.0)
+                    )
+                    : StaveScore(
                         clef: previewClef,
                         keySignature: displayKeySig,
                         notes: [StaveNote(pitches: [tonicPitch], duration: 4.0)]
-                    ),
-                    minHeight: 74,
+                    )
+                StaveView(
+                    score: previewScore,
+                    minHeight: showFullScaleOnStave ? 104 : 74,
                     showFinalBarline: true
                 )
-                .frame(height: 78)
+                .frame(height: showFullScaleOnStave ? 112 : 78)
             }
         }
     }

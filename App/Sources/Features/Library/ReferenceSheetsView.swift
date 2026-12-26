@@ -190,24 +190,25 @@ public struct TimeSignaturesReferenceView: View {
     }
 }
 
-/// Scales, technical scale degree names, and simple/compound intervals with audio examples.
+/// Scales, technical scale degree names, and simple/compound intervals with full engraved staves & audio.
 public struct ScalesIntervalsReferenceView: View {
-    private let scalePatterns: [(title: String, pattern: String, pitches: [Pitch])] = [
-        ("Major", "T – T – S – T – T – T – S", [
-            Pitch(letter: .c, octave: 4), Pitch(letter: .d, octave: 4), Pitch(letter: .e, octave: 4),
-            Pitch(letter: .f, octave: 4), Pitch(letter: .g, octave: 4), Pitch(letter: .a, octave: 4),
-            Pitch(letter: .b, octave: 4), Pitch(letter: .c, octave: 5)
-        ]),
-        ("Harmonic minor", "Raised 7th both ascending and descending", [
-            Pitch(letter: .a, octave: 4), Pitch(letter: .b, octave: 4), Pitch(letter: .c, octave: 5),
-            Pitch(letter: .d, octave: 5), Pitch(letter: .e, octave: 5), Pitch(letter: .f, octave: 5),
-            Pitch(letter: .g, accidental: .sharp, octave: 5), Pitch(letter: .a, octave: 5)
-        ]),
-        ("Melodic minor (asc.)", "Raised 6th & 7th going up; natural going down", [
-            Pitch(letter: .a, octave: 4), Pitch(letter: .b, octave: 4), Pitch(letter: .c, octave: 5),
-            Pitch(letter: .d, octave: 5), Pitch(letter: .e, octave: 5), Pitch(letter: .f, accidental: .sharp, octave: 5),
-            Pitch(letter: .g, accidental: .sharp, octave: 5), Pitch(letter: .a, octave: 5)
-        ]),
+    private let scaleCards: [(title: String, pattern: String, score: StaveScore)] = {
+        let cMajor = KeySignature(tonic: .c, mode: .major, accidentalsCount: 0)
+        let aMinor = KeySignature(tonic: .a, mode: .minor, accidentalsCount: 0)
+        return [
+            ("Major", "T – T – S – T – T – T – S", StudyGuideExamples.scaleScore(key: cMajor, form: .major)),
+            ("Harmonic minor", "Raised 7th both ascending and descending", StudyGuideExamples.scaleScore(key: aMinor, form: .harmonicMinor)),
+            ("Melodic minor (asc.)", "Raised 6th & 7th going up; natural going down", StudyGuideExamples.scaleScore(key: aMinor, form: .melodicMinorAscending)),
+            ("Melodic minor (desc.)", "Follows the key signature coming down", StudyGuideExamples.scaleScore(key: aMinor, form: .melodicMinorDescending)),
+            ("Chromatic scale", "Every step 1 semitone (max 2 notes per letter)", StudyGuideExamples.chromaticScaleScore(startingOn: Pitch(letter: .c, octave: 4))),
+        ]
+    }()
+
+    private let exampleIntervals: [(title: String, detail: String, score: StaveScore)] = [
+        ("Perfect 5th", "C4 → G4 · 7 semitones", StaveScore(clef: .treble, notes: [StaveNote(pitches: [Pitch(letter: .c, octave: 4)], duration: 2.0), StaveNote(pitches: [Pitch(letter: .g, octave: 4)], duration: 2.0)], tempoBPM: 88)),
+        ("Augmented 4th", "F4 → B4 · 6 semitones", StaveScore(clef: .treble, notes: [StaveNote(pitches: [Pitch(letter: .f, octave: 4)], duration: 2.0), StaveNote(pitches: [Pitch(letter: .b, octave: 4)], duration: 2.0)], tempoBPM: 88)),
+        ("Diminished 5th", "B3 → F4 · 6 semitones", StaveScore(clef: .treble, notes: [StaveNote(pitches: [Pitch(letter: .b, octave: 3)], duration: 2.0), StaveNote(pitches: [Pitch(letter: .f, octave: 4)], duration: 2.0)], tempoBPM: 88)),
+        ("Major 10th", "C4 → E5 · compound Major 3rd", StaveScore(clef: .treble, notes: [StaveNote(pitches: [Pitch(letter: .c, octave: 4)], duration: 2.0), StaveNote(pitches: [Pitch(letter: .e, octave: 5)], duration: 2.0)], tempoBPM: 88)),
     ]
 
     private let degrees: [(num: String, name: String)] = [
@@ -238,10 +239,9 @@ public struct ScalesIntervalsReferenceView: View {
                         .font(.headline)
                         .foregroundStyle(ChromaticlyColor.inkPrimary)
 
-                    AlabasterCard {
-                        VStack(spacing: 12) {
-                            ForEach(Array(scalePatterns.enumerated()), id: \.offset) { idx, item in
-                                if idx > 0 { Divider() }
+                    ForEach(Array(scaleCards.enumerated()), id: \.offset) { _, item in
+                        AlabasterCard {
+                            VStack(alignment: .leading, spacing: 8) {
                                 HStack(spacing: 10) {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(LocalizedStringKey(item.title))
@@ -254,23 +254,20 @@ public struct ScalesIntervalsReferenceView: View {
                                     }
                                     Spacer()
                                     Button {
-                                        AudioTheoryPlayer.shared.play(
-                                            score: StaveScore(
-                                                clef: .treble,
-                                                notes: item.pitches.map { StaveNote(pitches: [$0], duration: 0.6) },
-                                                tempoBPM: 112
-                                            )
-                                        )
+                                        AudioTheoryPlayer.shared.play(score: item.score)
                                     } label: {
-                                        Image(systemName: ChromaticlyIcon.audioPlay)
+                                        Label("Hear", systemImage: ChromaticlyIcon.audioPlay)
                                             .font(.caption.weight(.semibold))
                                             .foregroundStyle(ChromaticlyColor.cobaltAccent)
-                                            .frame(width: 36, height: 36)
-                                            .background(ChromaticlyColor.cobaltAccent.opacity(0.10), in: Circle())
+                                            .padding(.horizontal, 12)
+                                            .frame(minHeight: 36)
+                                            .chromaticlyGlassPill()
                                     }
                                     .buttonStyle(.plain)
                                     .accessibilityLabel("Play \(item.title) scale")
                                 }
+                                StaveView(score: item.score, minHeight: item.score.systemBreakBar == nil ? 112 : 180, showFinalBarline: true)
+                                    .frame(height: item.score.systemBreakBar == nil ? 118 : 204)
                             }
                         }
                     }
@@ -294,6 +291,41 @@ public struct ScalesIntervalsReferenceView: View {
                                         .foregroundStyle(ChromaticlyColor.inkPrimary)
                                     Spacer()
                                 }
+                            }
+                        }
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Intervals in notation")
+                        .font(.headline)
+                        .foregroundStyle(ChromaticlyColor.inkPrimary)
+                    ForEach(Array(exampleIntervals.enumerated()), id: \.offset) { _, ex in
+                        AlabasterCard {
+                            VStack(alignment: .leading, spacing: 6) {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        Text(ex.title)
+                                            .font(.subheadline.weight(.semibold))
+                                            .foregroundStyle(ChromaticlyColor.inkPrimary)
+                                        Text(ex.detail)
+                                            .font(.caption)
+                                            .foregroundStyle(ChromaticlyColor.inkSecondary)
+                                    }
+                                    Spacer()
+                                    Button {
+                                        AudioTheoryPlayer.shared.play(score: ex.score)
+                                    } label: {
+                                        Image(systemName: ChromaticlyIcon.audioPlay)
+                                            .font(.caption.weight(.semibold))
+                                            .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                                            .frame(width: 36, height: 36)
+                                            .background(ChromaticlyColor.cobaltAccent.opacity(0.10), in: Circle())
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                                StaveView(score: ex.score, minHeight: 96, showFinalBarline: true)
+                                    .frame(height: 104)
                             }
                         }
                     }
