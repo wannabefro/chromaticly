@@ -186,6 +186,16 @@
     "rest_placement": {
       "semibreve_rest": "hangs from the 4th line; also used for a whole bar of silence in any time signature",
       "minim_rest": "sits on the 3rd line"
+    },
+    "socratic_remediation": {
+      "key_signature_error": "Check sharp/flat order (F–C–G–D–A–E–B vs reverse), then verify major vs relative minor by checking the tonic and any raised 7th.",
+      "clef_anchor_error": "Name Middle C (C4) first on the printed clef (treble 1 ledger below, bass 1 ledger above, alto line 3, tenor line 4) before counting steps.",
+      "interval_spelling_error": "Lock the inclusive letter count first (bottom = 1), then measure semitones against the lower note's major scale; for compound intervals subtract 7 first.",
+      "rhythm_grouping_error": "Convert every note and rest into the smallest active beat subdivision (e.g. quaver units in 5/8 or 6/8) and never beam across the middle of 4/4.",
+      "chord_inversion_error": "Collapse octave doublings to three unique letter names, stack in 3rds to find the root numeral (I, II, IV, V), then read the lowest bass note for a, b, or c.",
+      "cadence_error": "Identify both chords in order: ending on V = imperfect (I/II/IV–V); ending on I from V = perfect; ending on I from IV = plagal.",
+      "transposition_error": "Shift the key signature first around the circle of fifths, then move every note by the exact interval (sounding lower means writing higher).",
+      "term_sign_error": "Separate tempo, dynamic, articulation, and language cues, and pair confusable opposites (e.g. ritenuto vs rallentando, arco vs pizz., m.d. vs m.s.)."
     }
   },
   "grade_scopes": {
@@ -428,7 +438,7 @@
         "transposition": [
           "any clef to any clef at the octave",
           "by major 2nd / minor 3rd / perfect 5th up or down",
-          "transposing instruments in Bb, A, F to/from concert pitch"
+          "transposing instruments in B♭, A, F, and E♭ (e.g. alto saxophone, E♭ horn, E♭ clarinet) to/from concert pitch"
         ],
         "keys_major": [
           "F#",
@@ -459,7 +469,29 @@
             "C",
             "G",
             "D",
-            "F"
+            "F",
+            "A",
+            "E",
+            "B",
+            "F♯",
+            "B♭",
+            "E♭",
+            "A♭",
+            "D♭",
+            "G♭",
+            "Am",
+            "Em",
+            "Bm",
+            "F♯m",
+            "C♯m",
+            "G♯m",
+            "D♯m",
+            "Dm",
+            "Gm",
+            "Cm",
+            "Fm",
+            "B♭m",
+            "E♭m"
           ],
           "cadences": [
             "perfect (V-I)",

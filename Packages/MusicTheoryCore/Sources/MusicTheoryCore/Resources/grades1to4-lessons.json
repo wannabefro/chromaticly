@@ -23,7 +23,7 @@
         ],
         "concept": {
           "title": "The major scale pattern",
-          "body": "Every major scale climbs the exact same step pattern: **tone – tone – semitone – tone – tone – tone – semitone**. Your four starting key signatures are **C major** (no sharps or flats), **G major** (1♯: F♯), **D major** (2♯: F♯, C♯), and **F major** (1♭: B♭). Listen and trace the highlighted semitones between degrees **3–4** and **7–8** in the scales below."
+          "body": "Every major scale climbs the same step pattern: **tone – tone – semitone – tone – tone – tone – semitone**. Your starting keys are **C major** (no sharps or flats), **G major** (1♯: F♯), **D major** (2♯: F♯, C♯), and **F major** (1♭: B♭). Exam method: (1) count the sharps or flats beside the clef, (2) verify the keynote from the scale or final note, and (3) check the semitone pairs sit between degrees **3–4** and **7–8**. Common trap: forgetting that the tonic counts as degree **1** (not 0), or missing F♯/B♭ inside a scale line."
         },
         "smartTip": "Semitones in every major scale always sit between degrees **3–4** and **7–8**.",
         "didYouKnow": "To remember the order of sharps (**F–C–G–D–A–E–B**), try *Father Charles Goes Down And Ends Battle* — reverse it for flats!"
@@ -50,7 +50,7 @@
         ],
         "concept": {
           "title": "Two anchor lines",
-          "body": "Every clef locks one exact pitch onto a stave line so you never have to guess. The **treble (G) clef** curls around **G4** on line 2 (lines **E–G–B–D–F**, spaces **F–A–C–E**). The **bass (F) clef** brackets **F3** on line 4 (lines **G–B–D–F–A**, spaces **A–C–E–G**). Compare the engraved staves below to anchor **Middle C (C4)** in both clefs."
+          "body": "Every clef locks one exact pitch onto a stave line so you never have to guess. The **treble (G) clef** curls around **G4** on line 2 (lines **E–G–B–D–F**, spaces **F–A–C–E**); the **bass (F) clef** brackets **F3** on line 4 (lines **G–B–D–F–A**, spaces **A–C–E–G**). Exam method: (1) confirm the clef first, (2) jump from the nearest anchor (**G4**, **F3**, or **Middle C = C4**), and (3) count every line and space carefully. Common trap: reading a bass-clef note as if it were treble — line 2 is G4 in treble but **B2** in bass."
         },
         "smartTip": "Check the clef *before* naming a single note — the same line means a different letter in treble vs bass.",
         "didYouKnow": "Together, treble and bass form the **grand staff**, with Middle C linking them right down the middle."
@@ -78,7 +78,7 @@
         ],
         "concept": {
           "title": "Counting crotchet beats",
-          "body": "In **2/4**, **3/4**, and **4/4**, the top number counts **crotchet beats** per bar. Value ladder: **semibreve** = 4, **minim** = 2, **crotchet** = 1, **quaver** = ½, and **semiquaver** = ¼. A **dot** adds half the note's own value again. To tell rests apart, the **minim rest** sits *on top* of line 3 while the **semibreve rest** hangs *below* line 4. See the rhythms and rests notated below."
+          "body": "In **2/4**, **3/4**, and **4/4**, the top number counts **crotchet beats** per bar. Value ladder: **semibreve** = 4, **minim** = 2, **crotchet** = 1, **quaver** = ½, and **semiquaver** = ¼; a **dot** adds half the note's own value again. Exam method: (1) read the time signature first, (2) convert every note and rest into quaver units (½ beats), and (3) subtract from the bar total to pick the single missing rest. Common trap: confusing the **minim rest** (sits *on top* of line 3) with the **semibreve rest** (hangs *below* line 4 and doubles as a whole-bar rest)."
         },
         "smartTip": "When a bar looks tricky, convert every note into quavers (½ beats) and count straight up to the bar total.",
         "didYouKnow": "A semibreve rest doubles as a **whole-bar rest** — it fills any completely silent bar in 2/4, 3/4, or 4/4."
@@ -105,7 +105,7 @@
         ],
         "concept": {
           "title": "Counting letter names",
-          "body": "To measure the distance between two notes, start by counting **number only** (2nd through octave). Call the bottom note **1**, then count every line **and** space up to the top note and double-check the letter names. Odd intervals always connect **two lines or two spaces**, while even intervals mix one line with one space. Trace the engraved intervals below."
+          "body": "At this stage you measure **interval numbers only** (2nd through octave) above the tonic. Exam method: (1) call the lower note **1** (never skip it!), (2) count every line *and* space up to the upper note, and (3) sanity-check by checking letter names (e.g. G–A–B–C–D = 5 letters = **5th**). Shortcut: **line-to-line** or **space-to-space** always gives an **odd** number (3rd, 5th, 7th), while **line-to-space** gives an **even** number (2nd, 4th, 6th, 8ve). Common trap: counting only the steps *between* the notes and ending up one number too small."
         },
         "smartTip": "Line-to-line or space-to-space skips always give odd numbers (3rd, 5th, 7th) — a great instant sanity check.",
         "didYouKnow": "The word *interval* comes from the Latin for 'space between' — you measure the gap by counting both endpoints too."
@@ -132,7 +132,7 @@
         ],
         "concept": {
           "title": "Building a snowman chord",
-          "body": "A **tonic triad** stacks three notes from the scale: degrees **1 (tonic)**, **3**, and **5**. In root position, the tonic sits at the bottom and all three notes align neatly like a snowman — either three consecutive **lines** or three consecutive **spaces**. Remember to carry every sharp or flat from the key signature into the chord. Inspect and hear each triad below."
+          "body": "A **tonic triad** stacks three notes from the scale: degrees **1 (tonic)**, **3**, and **5**. In root position, the tonic sits at the bottom and all three notes align neatly like a snowman — either three consecutive **lines** or three consecutive **spaces**. Exam method: (1) check the clef and key signature first, (2) read the lowest note to confirm the keynote, and (3) carry every sharp or flat from the signature into the middle note (e.g. F♯ in D major). Common trap: forgetting to check the key signature when naming whether a triad belongs to C, G, D, or F major."
         },
         "smartTip": "Read the lowest note first — in root position, that note always names the triad.",
         "didYouKnow": "Most hymns and folk tunes end on the tonic triad because it feels completely settled and 'at home'."
@@ -159,7 +159,7 @@
         ],
         "concept": {
           "title": "Speed, volume, and touch",
-          "body": "Italian words give performers three kinds of direction: **speed** (*allegro*, *allegretto*, *moderato*, *andante*, *adagio*), **volume** (*pp*, *p*, *mp*, *mf*, *f*, *ff*, *cresc.*, *dim.*), and **touch or character** (*dolce*, *cantabile*, *legato*, *staccato*). Keep curved lines distinct: a **tie** joins two identical pitches to hold them together, while a **slur** joins different pitches smoothly. Check the signs engraved below."
+          "body": "Italian directions guide performers in three clear areas: **speed** (*allegro*, *allegretto*, *moderato*, *andante*, *adagio*, *accel.*, *rall.*, *rit.*, *a tempo*), **volume** (*pp*, *p*, *mp*, *mf*, *f*, *ff*, *cresc.*, *dim.*), and **touch or character** (*dolce*, *cantabile*, *legato*, *staccato*, *da capo*, *fine*). Exam method: sort each word into speed, volume, or character before matching its English meaning. Common trap: confusing a **tie** (curved line joining two *identical* pitches to hold their combined value) with a **slur** (curved line joining *different* pitches smoothly) — or mixing *rall.* (slower) with *accel.* (faster)."
         },
         "smartTip": "Sort every new Italian word into one of three buckets: **speed**, **volume**, or **character/touch**.",
         "didYouKnow": "The piano was first called the *gravicembalo col piano e forte* — literally 'soft and loud' — because earlier keyboards couldn't change volume easily!"
@@ -194,7 +194,7 @@
         ],
         "concept": {
           "title": "Scan in the same order",
-          "body": "When reading any short melody, resist jumping straight to the middle. Scan left to right in the same reliable order every time: **clef → key signature → time signature → bar numbers → notes, ties, and markings**. Open white heads and tied notes hold longer than single filled heads, and the final note confirms the tonic. Follow the excerpts engraved below."
+          "body": "When reading a short melody, resist jumping straight into the middle. Follow a calm 4-step exam scan every time: (1) check the **clef and key signature**, (2) read the **time signature** and **bar numbers**, (3) spot **ties**, open white noteheads, and dynamic changes, and (4) check the **final note** to confirm the tonic. Common trap: overlooking a **tie** joining two shorter notes into the longest sound, or misreading which bar number a question asks about. Practice tracing both classical excerpts below from left to right before checking each takeaway."
         },
         "smartTip": "Always check the final note *and* any tied notes — a hidden tie can turn two short notes into the longest sound.",
         "didYouKnow": "Reading the clef, key, and time signature first takes just three seconds and prevents almost every careless slip."
@@ -224,7 +224,7 @@
         ],
         "concept": {
           "title": "Relative major & minor pairs",
-          "body": "You now add **A major** (3♯), **B♭ major** (2♭), and **E♭ major** (3♭) alongside your first minor keys: **A, E, and D minor**. Every minor key shares its key signature with a major key **3 semitones higher** (C ↔ Am, G ↔ Em, F ↔ Dm). In a **harmonic minor** scale, raise the **7th degree** by one semitone both ascending and descending. Explore the full engraved scales below."
+          "body": "You now add **A major** (3♯), **B♭ major** (2♭), and **E♭ major** (3♭) alongside your first minor keys: **A, E, and D minor**. Every minor key shares its key signature with a major key **3 semitones higher** (C ↔ Am, G ↔ Em, F ↔ Dm). Exam method: (1) read the key signature to find the major/minor pair, (2) in **harmonic minor**, raise the **7th degree** by one semitone both ascending and descending as an accidental *in the music* (G♯ in Am, D♯ in Em, C♯ in Dm). Common trap: putting the raised 7th in the key signature, or forgetting to lower it back down when comparing natural vs harmonic notes."
         },
         "smartTip": "Always write the raised 7th of a harmonic minor as an accidental *in the music*, never in the key signature.",
         "didYouKnow": "The gap between the 6th and raised 7th in harmonic minor spans 3 semitones — hear that dramatic augmented 2nd on the stave above."
@@ -251,7 +251,7 @@
         ],
         "concept": {
           "title": "Stepping beyond the 5 lines",
-          "body": "Ledger lines extend the stave cleanly above and below so notes can travel further without changing clefs. Count step by step (*line – space – line – space*) just like inside the stave, anchoring on **A5/C6** above treble, **C4/A3** below treble, **C4/E4** above bass, and **E2/C2** below bass. Temporary accidentals stay active until the next **barline** unless cancelled by a natural (♮)."
+          "body": "Ledger lines extend the stave cleanly above and below so pitches can travel beyond five lines without changing clefs. Exam method: (1) check the clef first, (2) anchor on the **second ledger lines**: **A3** (below treble), **C6** (above treble), **C2** (below bass), and **E4** (above bass), and (3) count step by step (*line – space – line – space*) from your anchor. Accidentals rule: a temporary sharp (♯), flat (♭), or natural (♮) applies to **that exact pitch and octave** for the rest of the bar until cancelled by a barline or another accidental. Common trap: miscounting a space note perched on top of a ledger line as the line itself."
         },
         "smartTip": "Memorise the four second-ledger-line landmarks shown below — every neighbouring note is just one step away.",
         "didYouKnow": "Barlines reset all temporary accidentals, so a sharp in bar 1 automatically returns to the key signature in bar 2 (unless tied across)."
@@ -278,7 +278,7 @@
         ],
         "concept": {
           "title": "Changing the beat unit",
-          "body": "The **bottom number** of a time signature names the beat unit: **4** = crotchet, **2** = minim (including **¢** cut common time, 2/2), and **8** = quaver (**3/8**). A **triplet** fits **3** equal notes into the time of **2** ordinary ones of the same value, and a **dotted quaver** equals three semiquavers. Hear and compare each pattern engraved below."
+          "body": "The **bottom number** of a time signature names the beat unit: **4** = crotchet, **2** = minim (including **¢** cut common time, **2/2**), and **8** = quaver (**3/8**). A **triplet** fits **3** equal notes into the time of **2** ordinary ones of the same value, and a **dotted quaver** equals 3 semiquavers (¾ of a crotchet). Exam method: (1) check the bottom number before adding a single note, (2) convert mixed bars into the smallest subdivision (semiquavers for dotted-quaver patterns, quavers for 3/8), and (3) verify each beat group stays clean. Common trap: treating **3/2** as three crotchet beats when it actually holds **three minim beats**."
         },
         "smartTip": "A dotted quaver lasts **3 semiquavers** — pair it with 1 semiquaver to make a clean crotchet beat.",
         "didYouKnow": "2/2 feels brisker than 4/4 even though both contain four crotchets — you count **two** strong minim beats instead of four!"
@@ -305,7 +305,7 @@
         ],
         "concept": {
           "title": "Number first, read every key",
-          "body": "Whether two notes sit stacked together (**harmonic**) or side by side (**melodic**), count letter names from the lower note as **1** up to the higher note across all keys up to three sharps or flats. Keep building the habit of reading the **key signature** first — even before naming interval qualities. Compare the engraved intervals below."
+          "body": "Whether two notes sit stacked together (**harmonic**) or side by side (**melodic**), measure intervals up to an octave across all keys up to three sharps or flats (C, G, D, F, A, B♭, E♭ major). Exam method: (1) identify the lower note (even if it comes second in a melodic interval!), (2) count letter names inclusively with the lower note as **1**, and (3) note every sharp or flat from the key signature in preparation for quality naming later. Common trap: reversing high and low notes in a descending melodic pair, or counting **line-to-space** as an odd interval (mixed line + space is always **even**: 2nd, 4th, 6th, 8ve)."
         },
         "smartTip": "Even-numbered intervals (2nd, 4th, 6th, 8ve) always mix one line note with one space note.",
         "didYouKnow": "Two notes played together make a *harmonic* interval; two played one after another make a *melodic* interval."
@@ -332,7 +332,7 @@
         ],
         "concept": {
           "title": "The telling middle note",
-          "body": "Every major and minor tonic triad stacks degrees **1, 3, and 5**. The outer 5th stays constant (7 semitones), so the **middle note (the 3rd)** decides the colour: **4 semitones** for a bright major triad, **3 semitones** for a warmer minor triad. Minor tonic triads never use the raised 7th degree. Hear the engraved triads below."
+          "body": "Every major and minor tonic triad stacks scale degrees **1, 3, and 5** in root position. The outer 5th stays constant (7 semitones), so the **middle note (the 3rd)** decides the colour: **4 semitones** builds a bright **major triad**, while **3 semitones** builds a warmer **minor triad**. Exam method: (1) read the key signature carefully, (2) name the bottom note as the root, and (3) count semitones from bottom to middle (never use the raised 7th in a tonic triad!). Contrast pair: **D – F – A** (D minor, 3 st) vs **D – F♯ – A** (D major, 4 st)."
         },
         "smartTip": "Check the key signature first — a minor 3rd builds a minor triad, while a major 3rd builds a major triad (compare D minor and D major below).",
         "didYouKnow": "A minor tonic triad never uses the raised 7th because the chord only needs degrees **1, 3, and 5**."
@@ -359,10 +359,10 @@
         ],
         "concept": {
           "title": "Expression arrives",
-          "body": "Music comes alive with wider tempos (*grave*, *largo*, *lento*, *vivace*, *presto*, *allargando*, *più / meno mosso*), moods (*grazioso*, *espressivo*, *tranquillo*, *alla marcia*), and new score signs: **tenuto** (hold full value), **marcato** (strong accent), **staccatissimo** (extra short), **8va** (octave higher), **¢** (cut common time, 2/2), **D.S.** (back to the sign), and **1st/2nd time bars**."
+          "body": "New tempos (*grave*, *largo*, *lento*, *vivace*, *presto*, *allargando*, *più / meno mosso*, *ritenuto*), expression words (*grazioso*, *espressivo*, *alla marcia*, *con moto*, *molto*, *poco a poco*, *non troppo*), and score signs join your vocabulary. Learn key signs clearly: **tenuto** (hold full value), **marcato** (strong accent), **staccatissimo** (extra short), **portato** (slightly detached, smooth), **8va** (octave higher), **¢** (cut common time, 2/2), **D.S.** (*dal segno* = back to the sign), and **1st/2nd time bars**. Exam method: pair opposites immediately (*presto ↔ lento*, *più mosso ↔ meno mosso*, *tenuto ↔ staccato*) and remember *ritenuto* means held back immediately whereas *rallentando* slows gradually."
         },
         "smartTip": "Learn new words in opposite pairs: *presto ↔ lento*, *più mosso ↔ meno mosso*, *tenuto ↔ staccato*.",
-        "didYouKnow": "Many Italian musical directions are close cousins of everyday English words — *tranquillo* (tranquil), *grazioso* (graceful), and *espressivo* (expressive)!"
+        "didYouKnow": "Many Italian musical directions are close cousins of everyday English words — *grazioso* (graceful), *espressivo* (expressive), and *alla marcia* (in the style of a march)!"
       },
       "unlocks": "g2-context"
     },
@@ -394,7 +394,7 @@
         ],
         "concept": {
           "title": "Relative major or minor?",
-          "body": "When a key signature fits *two* keys (one major, one minor), look for two reliable clues before deciding: check the **final tonic note**, and scan inside the melody for a **raised 7th accidental** confirming the minor key. Also compare bar lengths cleanly so you tell **3/8** (three quavers) apart from **3/4** (three crotchets). Trace the excerpts below."
+          "body": "When a key signature fits *two* keys (one major, one relative minor), follow a strict 3-clue test before answering: (1) scan the melody for a **raised 7th accidental** (G♯ in A minor, D♯ in E minor, C♯ in D minor), (2) check whether the **final note** and opening bar outline the minor or major tonic triad, and (3) verify the **time signature** by counting beat units (**3/8** holds 3 quavers, **2/2** holds 2 minims, **3/4** holds 3 crotchets). Common trap: naming the major key automatically just from the key signature without checking for minor raised-7th accidentals."
         },
         "smartTip": "Spot a sharp or natural one step below the final note? That raised 7th is the clearest sign of a minor key.",
         "didYouKnow": "Beaming makes rhythms jump off the page — three quavers beamed together with no extra beats usually signal 3/8."
@@ -423,7 +423,7 @@
         ],
         "concept": {
           "title": "Two ways to shape a minor scale",
-          "body": "You now cover every major and minor key up to **4 sharps and 4 flats** (sharps through **E / C♯ minor**; flats through **A♭ / F minor**). Minor scales take two classic shapes: **harmonic minor** raises the **7th** both up and down, while **melodic minor** raises the **6th and 7th** going **up** and restores the key signature going **down**. Study the full engraved scales below."
+          "body": "You now master every major and minor key up to **4 sharps and 4 flats** (sharps through **E major / C♯ minor**; flats through **A♭ major / F minor**). Minor scales take two classic shapes: **harmonic minor** raises the **7th** both ascending and descending; **melodic minor** raises the **6th and 7th** going **up** and restores the key signature going **down**. Exam method: (1) write the seven consecutive letter names first, (2) apply the key signature, and (3) check the direction arrow before raising degrees 6 and 7. Common trap: leaving melodic minor raised on the way *down*, or using an enharmonic flat/natural instead of the true letter (e.g. **B♯** in C♯ minor, never C♮)."
         },
         "smartTip": "The order of flats is the exact mirror of the order of sharps — read both lines on the stave below from left to right.",
         "didYouKnow": "Melodic minor smooths out the wide leap between degrees 6 and 7, making melodies much easier to sing."
@@ -450,7 +450,7 @@
         ],
         "concept": {
           "title": "Keep the pitch, change the clef",
-          "body": "Never copy the same line or space straight across clefs. Follow three clear steps instead: name the note **and exact octave** (Middle C = **C4**), apply any requested shift (**same pitch**, **up an octave**, or **down an octave**), then place that exact pitch on the target clef. Compare the grand-staff examples engraved below."
+          "body": "Rewriting notes between **treble** and **bass** clefs tests octave accuracy, never visual shape copying. Exam method: (1) name the printed note **and exact octave number** anchored on **Middle C = C4** (one ledger line below treble, one above bass), (2) apply the requested shift (**same pitch**, **one octave higher**, or **one octave lower**), and (3) place that exact pitch on the target clef, double-checking every accidental from the key signature. Common trap: copying the note onto the same line or space in the new clef — that changes pitch completely!"
         },
         "smartTip": "Anchor every single octave on **Middle C (C4)** — it sits one ledger line below treble and one above bass.",
         "didYouKnow": "Pianists, organists, and cellists switch between treble and bass clefs constantly to avoid tall stacks of ledger lines."
@@ -477,7 +477,7 @@
         ],
         "concept": {
           "title": "Dotted beats divided in three",
-          "body": "In **compound time** (**6/8, 9/8, 12/8**), each beat is a **dotted note** that splits naturally into **three** equal parts. Divide the top number by **3** to find the real beat count (duple, triple, or quadruple). You also read **demisemiquavers** (3 flags or beams, 8 per crotchet) and **anacrusis** upbeats. Compare **6/8** against **3/4** on the staves below."
+          "body": "In **compound time** (**6/8, 9/8, 12/8**), each beat is a **dotted crotchet** splitting naturally into **three quavers**. Divide the top number by **3** to find the real beat count: **6/8** = compound duple (2 beats), **9/8** = compound triple (3 beats), **12/8** = compound quadruple (4 beats). You also read **demisemiquavers** (3 flags/beams, 8 per crotchet) and **anacrusis** upbeats (incomplete bar 1 whose missing beats appear in the final bar). Contrast pair: **6/8** beams six quavers **3 + 3** (2 dotted beats), whereas **3/4** beams them **2 + 2 + 2** (3 simple beats)."
         },
         "smartTip": "Top number 6, 9, or 12? Divide by 3 to count the real beats — **6/8 has 2 beats, not 6**.",
         "didYouKnow": "An incomplete opening bar (an **anacrusis** or upbeat) borrows its missing time from the final bar so both together make one full bar."
@@ -504,7 +504,7 @@
         ],
         "concept": {
           "title": "Two families of intervals",
-          "body": "Every interval above the tonic belongs to one of two strict families. **Perfect family:** unisons, **4ths** (5 st), **5ths** (7 st), and **octaves** (12 st). **Major / minor family:** **2nds** (2/1 st), **3rds** (4/3 st), **6ths** (9/8 st), and **7ths** (11/10 st) — major inside a major scale, minor one semitone smaller. Hear the engraved examples below."
+          "body": "Every interval above the tonic now carries both a **number** and a **quality** (**major, minor, or perfect**). Keep the two families strictly separate: **Perfect family** = unison, **4th** (5 st), **5th** (7 st), **octave** (12 st); **Major / minor family** = **2nd** (2/1 st), **3rd** (4/3 st), **6th** (9/8 st), **7th** (11/10 st). Exam method: (1) count letter names inclusively from the lower note as 1, (2) check whether the upper note sits in the lower note's major scale (**major/perfect**), and (3) if it is 1 semitone smaller in the major/minor family, call it **minor**. Common trap: inventing impossible names like *major 5th* or *perfect 3rd*."
         },
         "smartTip": "Never mix the families — there is no such thing as a *major 5th* or a *perfect 3rd*.",
         "didYouKnow": "Count semitones cleanly by picturing a piano keyboard in your head, remembering there is no black key between E–F or B–C."
@@ -531,7 +531,7 @@
         ],
         "concept": {
           "title": "Key signature shapes the triad",
-          "body": "Read the lowest note first, then apply the **key signature** carefully to all three notes of the triad across all keys up to **4 sharps or 4 flats**. Check the gap from root to 3rd (**4 semitones** = major, **3 semitones** = minor) and stay alert for **relative major and minor keys** sharing the same key signature. Inspect each triad below."
+          "body": "Across all keys up to **4 sharps and 4 flats**, major and minor tonic triads share relative key signatures (e.g. **E major** and **C♯ minor** both have 4♯; **A♭ major** and **F minor** both have 4♭). Exam method: (1) read the clef and apply *every* key-signature sharp or flat to all three chord notes, (2) read the lowest note as the root, and (3) count semitones from bottom to middle (**4 semitones = major**, **3 semitones = minor**). Common trap: forgetting a key-signature sharp/flat on the 3rd — for instance misreading F–A♭–C (F minor) as F major."
         },
         "smartTip": "Count semitones from the bottom note to the middle note: **4 = major triad**, **3 = minor triad**.",
         "didYouKnow": "In root position, every tonic triad puts the keynote right at the bottom — all three notes stack neatly as 3rds."
@@ -558,7 +558,7 @@
         ],
         "concept": {
           "title": "Navigation & tone colour",
-          "body": "Score markings now steer longer movements and shape tone colour: **force & character** (*sforzando*, *con forza*, *maestoso*, *giocoso*, *leggiero*, *agitato*), **continuity** (*andantino*, *prestissimo*, *subito*, *sempre*, *simile*), and **navigation signs** (**8vb** octave lower, **Ped. / \\*** sustain pedal, **D.C. al Fine**, and **1st & 2nd time bars**)."
+          "body": "Expressive Italian markings shape longer phrases and tone colour: **force & weight** (*sforzando*, *con forza*, *marcato*, *pesante*, *risoluto*), **character** (*maestoso*, *giocoso*, *scherzando*, *leggiero*, *agitato*, *tranquillo*, *triste*, *calando*, *dolente*, *teneramente*), **continuity** (*andantino*, *prestissimo*, *subito*, *sempre*, *simile*, *sostenuto*), plus score & string signs (**8vb** octave lower, **Ped. / \\*** sustain pedal, **D.C. al Fine**, **1st & 2nd time bars**, **up-bow ∨**, and **down-bow Π**). Exam method: distinguish **D.C.** (back to the *start/head*) from **D.S.** (back to the *sign*), and pair *calando* (softer + slightly slower) carefully with *diminuendo* (softer only)."
         },
         "smartTip": "Keep *D.C.* (*da capo* = back to the **head/start**) distinct from *D.S.* (*dal segno* = back to the **sign**).",
         "didYouKnow": "*8va* comes from Italian *ottava* (octave) — composers write it to spare pianists and violinists endless ledger lines."
@@ -593,7 +593,7 @@
         ],
         "concept": {
           "title": "Read the whole picture",
-          "body": "Use this calm 4-step scan on any multi-bar excerpt: check the **clef and key signature** (watching the final note and raised minor accidentals), read **beaming** to separate compound **3s** from simple **2s**, note navigation or dynamic markings, and double-check the small italic **bar numbers** above the stave before answering."
+          "body": "Multi-bar excerpts now mix compound metres (**6/8, 9/8, 12/8**), minor keys up to **4♯/4♭**, bowing/pedal signs, and expressive Italian markings. Follow a 4-step exam routine: (1) read **clef, key signature, and final note** (checking for raised 7th or 6th accidentals confirming melodic/harmonic minor), (2) inspect **beaming** (**3s = compound**, **2s = simple**) to verify the metre, (3) translate any dynamic, tempo, or articulation marking inside the bar asked about, and (4) double-check the small italic **bar numbers** above the stave before answering. Common trap: off-by-one bar mistakes when counting from bar 1 or skipping an upbeat (anacrusis) bar."
         },
         "smartTip": "Scan the italic bar numbers *before* counting beats or comparing two bars — off-by-one bar mistakes are super easy to avoid.",
         "didYouKnow": "Many classical melodies by Bach, Mozart, and Schumann pack key, metre, and phrasing clues into their very first two bars."
@@ -623,7 +623,7 @@
         ],
         "concept": {
           "title": "Technical names & chromatic rules",
-          "body": "New 5-accidental keys complete the fifths almost all the way around: **B major / G♯ minor** (5♯) and **D♭ major / B♭ minor** (5♭). Learn all seven **technical degree names**: **Tonic, Supertonic, Mediant, Subdominant, Dominant, Submediant, Leading note**. A **chromatic scale** moves strictly in semitones with **at most two** consecutive notes sharing a letter. Inspect the full engraved scales below."
+          "body": "Keys up to **5 sharps and 5 flats** add **B major / G♯ minor** (5♯) and **D♭ major / B♭ minor** (5♭). Learn all seven **technical degree names** in order: **Tonic (1), Supertonic (2), Mediant (3), Subdominant (4), Dominant (5), Submediant (6), Leading note (7)**. A **chromatic scale** climbs or descends strictly in semitones using **at most two** consecutive notes on any single letter name (avoiding three of the same letter in a row!). Exam method: in **G♯ harmonic minor**, raising the 7th (F♯) produces double sharp **F𝄪** — keep the letter **F**, never substitute G♮."
         },
         "smartTip": "In every minor key, the **leading note** sits just one semitone below the tonic (the raised 7th).",
         "didYouKnow": "*Submediant* means 'under-mediant' — it sits a 3rd *below* the tonic, balancing the mediant a 3rd above."
@@ -649,7 +649,7 @@
         ],
         "concept": {
           "title": "Meet the alto clef",
-          "body": "The **alto clef** is a **C clef** whose central dip points squarely at **line 3 = Middle C (C4)** — the viola's home clef. Anchor its lines (**F3–A3–C4–E4–G4**) and spaces (**G3–B3–D4–F4**). You also meet **double sharps (𝄪, +2 semitones)** and **double flats (𝄫, −2 semitones)** so scales keep one of every letter. See both engraved below."
+          "body": "The **alto clef** is a **C clef** whose central dip points squarely at **line 3 = Middle C (C4)** — the viola's home clef. Memorise its lines (**F3 – A3 – C4 – E4 – G4**) and spaces (**G3 – B3 – D4 – F4**). You also read **double sharps (𝄪, +2 semitones)** and **double flats (𝄫, −2 semitones)**, creating **enharmonic equivalents** (same piano key, different letter spelling, e.g. F𝄪 = G♮, B𝄫 = A♮). Exam method: when transposing between treble, bass, and alto clefs, always name the exact pitch **plus octave number** from **C4** before moving to the target stave."
         },
         "smartTip": "Think **A for Alto, A for exact middle** — line 3 (the middle line) is always Middle C (C4).",
         "didYouKnow": "Enharmonic notes share one piano key under different letter spellings so that scales can keep one of every letter."
@@ -676,7 +676,7 @@
         ],
         "concept": {
           "title": "Big notes & borrowed twos",
-          "body": "Three rhythmic building blocks expand your vocabulary: a **breve** lasts **2 semibreves** (8 crotchets); a **double dot** adds **½ + ¼** of the note's original length; and a **duplet** fits **2** equal notes into the time of **3** inside compound metres (**6/8, 9/8, 6/4, 9/4**). Hear each engraved pattern below."
+          "body": "Three major rhythmic concepts arrive here: a **breve** lasts **2 semibreves** (8 crotchets); a **double dot** adds **½ + ¼** of the plain note value (**1¾×** total); and a **duplet** fits **2** equal notes into the time of **3** inside compound metres (**6/8, 9/8, 6/4, 9/4, 6/16, 9/16, 12/16**). Exam method: (1) break every double-dotted note into **4 + 2 + 1 = 7** quarter-size units (so a double-dotted crotchet = 7 semiquavers), and (2) check the bottom number (**4** = dotted minim beat in 6/4, **16** = dotted quaver beat in 6/16). Common trap: thinking a double dot doubles the value of the first dot — it actually adds *half* of the first dot."
         },
         "smartTip": "Break a double-dotted note into 4 + 2 + 1 = 7 of the quarter-size unit — see how one semiquaver completes the beat below.",
         "didYouKnow": "Compound metres with 4, 8, or 16 on the bottom all share the same dotted-beat grouping logic — only the beat note size changes."
@@ -703,7 +703,7 @@
         ],
         "concept": {
           "title": "Stretching & shrinking intervals",
-          "body": "Measure between **any two notes** in treble, bass, or alto clef using three steps: count **letter names** first (bottom = 1), treat the lower note as a temporary major tonic, then place the semitone count on the quality ladder (**Dim ↔ Perfect ↔ Aug** for 1, 4, 5, 8; **Dim ↔ Minor ↔ Major ↔ Aug** for 2, 3, 6, 7). Compare the engraved intervals below."
+          "body": "You now name intervals between **any two diatonic notes** (not just above the tonic!) across treble, bass, and alto clefs, adding **augmented** and **diminished** qualities. Exam method: (1) check the clef and apply key-signature + in-bar accidentals to **both** notes, (2) lock the **letter number** inclusively (bottom = 1), and (3) treat the lower note as a temporary major tonic and walk the ladder: **Dim ↔ Perfect ↔ Aug** (1, 4, 5, 8) or **Dim ↔ Minor ↔ Major ↔ Aug** (2, 3, 6, 7). Classic tritone trap: **F → B** (6 st, 4 letters = **Aug 4th**) vs **B → F** (6 st, 5 letters = **Dim 5th**)."
         },
         "smartTip": "Always lock the **letter number** first — both intervals below span 6 semitones, yet one is a 4th and the other a 5th.",
         "didYouKnow": "Both the augmented 4th and diminished 5th span exactly 6 semitones — half an octave, often nicknamed the *tritone*."
@@ -729,7 +729,7 @@
         ],
         "concept": {
           "title": "The three pillars of harmony",
-          "body": "Most classical phrases rest on three primary triads built on degrees **1, 4, and 5**: **I (tonic)** is home base, **IV (subdominant)** moves gently away, and **V (dominant)** pulls strongly back home. In **minor keys**, chord **V** normally raises its 3rd (the leading note) by a semitone. Inspect and hear both major and minor examples below."
+          "body": "Classical harmony revolves around three **primary triads** built on scale degrees **1, 4, and 5**: **I (tonic)** feels settled at home, **IV (subdominant)** moves gently away, and **V (dominant)** pulls strongly back home. Exam method: (1) identify the active key signature (watching carefully for major vs relative minor!), (2) read the lowest note in root position to find its scale degree (**1 = I, 4 = IV, 5 = V**), and (3) in **minor keys**, verify that **chord V** raises its 3rd (the leading note) by a semitone (e.g. **E–G♯–B** in A minor). Common trap: leaving the 3rd of chord V unraised in a minor key."
         },
         "smartTip": "Read the root note at the bottom of the triad and count its scale degree from the tonic: 1 = **I**, 4 = **IV**, 5 = **V**.",
         "didYouKnow": "Hundreds of folk songs, classical themes, and pop choruses are harmonised using only I, IV, and V."
@@ -756,7 +756,7 @@
         ],
         "concept": {
           "title": "French terms & decorative notes",
-          "body": "French performance directions add subtle colour (*animé*, *modéré*, *retenu*, *doux/douce*, *lent*, *vite*, *cédez*, *sans*, *très*). Six classic **ornaments** decorate melody notes: **trill (*tr*)**, **turn (~)**, **upper and lower mordents** (vertical slash dips *down*), **acciaccatura** (*slashed*, crushed fast), and **appoggiatura** (*unslashed*, leaning on the beat). See and hear them engraved below."
+          "body": "**French performance directions** join Italian (*animé, calme, cédez, douce, expressif, lent, légèrement, modéré, presser, ralentir, retenu, sans, très, un peu, vite*), alongside **six classic ornaments**: **trill (*tr*)**, **turn (~)**, **upper mordent**, **lower mordent** (vertical slash = dip *down*), **acciaccatura** (slashed grace note = crushed fast), and **appoggiatura** (unslashed grace note = leans on the beat, usually taking half the main note). Exam method: spot the two instant visual shortcuts — **slash on small note** = acciaccatura; **vertical line through mordent** = lower mordent. Also watch new Italian terms like *con fuoco* (with fire), *tempo giusto* (exact time), and *tacet* (silent)."
         },
         "smartTip": "Two visual shortcuts: a **slash** on a grace note = *acciaccatura*; a **vertical line** through a mordent = dip **down** (lower mordent).",
         "didYouKnow": "Debussy and Ravel wrote nearly all of their score instructions in French to capture subtle shifts of colour and pedal."
@@ -791,7 +791,7 @@
         ],
         "concept": {
           "title": "Putting harmony, clefs & ornaments together",
-          "body": "When reading richer excerpts with keys up to **5♯/5♭**, compound metres, and **alto clef**, follow a calm 3-step routine: anchor the **clef & key signature** (remember line 3 = **C4** in alto clef), carry every accidental to **both notes** before measuring melodic intervals, and translate Italian or French directions in place."
+          "body": "Richer excerpts now combine keys up to **5♯/5♭**, compound metres (including **6/4** and **6/16**), **alto clef**, French directions, ornaments, and melodic intervals between any two notes. Exam method: (1) lock the **clef & key signature** first (alto line 3 = **C4**), (2) trace **key-signature and earlier bar accidentals** onto *both* notes before measuring any melodic interval, (3) translate Italian or French terms inside context, and (4) remember that a **barline resets** temporary accidentals unless tied across! Common trap: forgetting an accidental applied earlier in the same bar when naming an interval."
         },
         "smartTip": "Check whether *either* note in a bar carries a key-signature sharp/flat or an earlier accidental in the same bar.",
         "didYouKnow": "Mastering alto-clef reading and full interval naming makes picking up tenor clef and irregular metres feel completely natural."

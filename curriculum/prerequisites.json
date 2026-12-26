@@ -6,19 +6,101 @@
       "lesson": "transposing-instruments-5",
       "requiresStrand": "intervals",
       "requiresGrade": 3,
-      "why": "major 2nds and perfect 5ths"
+      "why": "counting major 2nds, minor 3rds, and perfect 5ths accurately before shifting written pitch"
     },
     {
       "lesson": "transposing-instruments-5",
       "requiresStrand": "scales_keys",
       "requiresGrade": 4,
-      "why": "the transposed key signature"
+      "why": "transposing key signatures cleanly across the circle of fifths up to 6 sharps/flats"
     },
     {
       "lesson": "chord-inversions-5",
       "requiresStrand": "scales_keys",
       "requiresGrade": 4,
-      "why": "which notes the key allows"
+      "why": "identifying which sharps, flats, or raised 7ths belong to the active key before naming chord inversions"
     }
-  ]
+  ],
+  "strand_foundations": {
+    "description": "Cumulative Grade 1→5 strand dependency reference used for learner guidance and Socratic remediation.",
+    "links": [
+      {
+        "grade": 2,
+        "strand": "scales_keys",
+        "requiresGrade": 1,
+        "requiresStrand": "scales_keys",
+        "focus": "tone–semitone pattern and sharp/flat orders underpin relative minors"
+      },
+      {
+        "grade": 2,
+        "strand": "chords",
+        "requiresGrade": 1,
+        "requiresStrand": "chords",
+        "focus": "root-position triads (degrees 1–3–5) extend to minor keys using the key signature"
+      },
+      {
+        "grade": 3,
+        "strand": "rhythm",
+        "requiresGrade": 2,
+        "requiresStrand": "rhythm",
+        "focus": "beat-unit switching (2/2, 3/8) prepares compound dotted beats (6/8, 9/8, 12/8)"
+      },
+      {
+        "grade": 3,
+        "strand": "intervals",
+        "requiresGrade": 1,
+        "requiresStrand": "intervals",
+        "focus": "accurate letter-number counting precedes major, minor, and perfect qualities"
+      },
+      {
+        "grade": 4,
+        "strand": "pitch",
+        "requiresGrade": 3,
+        "requiresStrand": "pitch",
+        "focus": "octave-number tracking from Middle C (C4) supports alto-clef transposition"
+      },
+      {
+        "grade": 4,
+        "strand": "intervals",
+        "requiresGrade": 3,
+        "requiresStrand": "intervals",
+        "focus": "major/minor/perfect baselines are shifted ±1 semitone for augmented and diminished"
+      },
+      {
+        "grade": 4,
+        "strand": "chords",
+        "requiresGrade": 3,
+        "requiresStrand": "chords",
+        "focus": "key-signature triads build into primary chords I, IV, and V (with raised 7th on minor V)"
+      },
+      {
+        "grade": 5,
+        "strand": "pitch",
+        "requiresGrade": 4,
+        "requiresStrand": "pitch",
+        "focus": "alto-clef C4 anchor and double accidentals prepare tenor clef and melody transposition"
+      },
+      {
+        "grade": 5,
+        "strand": "rhythm",
+        "requiresGrade": 4,
+        "requiresStrand": "rhythm",
+        "focus": "double dots, breves, and duplets extend into irregular metres (5/8, 7/8) and simple↔compound rewrites"
+      },
+      {
+        "grade": 5,
+        "strand": "intervals",
+        "requiresGrade": 4,
+        "requiresStrand": "intervals",
+        "focus": "augmented/diminished rules plus +7 octave offset yield compound intervals up to 15ths"
+      },
+      {
+        "grade": 5,
+        "strand": "chords",
+        "requiresGrade": 4,
+        "requiresStrand": "chords",
+        "focus": "primary triads expand to I, II, IV, V in a/b/c inversions and perfect/plagal/imperfect cadences"
+      }
+    ]
+  }
 }

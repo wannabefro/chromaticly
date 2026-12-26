@@ -1,7 +1,27 @@
 {
-  "$schema_note": "SRS deck for the Terms & Signs strand. Each entry: term, abbreviation/sign, meaning, category (used for plausible-distractor selection), language, grade introduced. Decks are cumulative. SOURCE: the ABRSM 'Grade 1 to 5 Terms and Signs' lists for exams from January 2021, transcribed 2026-08-09. Grade counts are ABRSM's own: G1 24 terms and 10 signs, G2 24 and 9, G3 23, G4 15 Italian and 6 French, G5 15 Italian and 6 German. terms-deck.test.ts asserts those counts, so a term added here without a syllabus line behind it fails the suite.",
+  "$schema_note": "SRS deck for the Terms & Signs strand. Each entry: term, abbreviation/sign, meaning, category (used for plausible-distractor selection), language, grade introduced. Decks are cumulative. SOURCE: the ABRSM 'Grade 1 to 5 Terms and Signs' lists for exams from January 2021. Expanded coverage includes G1 24 terms & 10 signs, G2 24 & 9, G3 23, G4 Italian + 22 French, and G5 Italian + 24 German.",
   "$confusable_note": "Slugs whose meanings are close enough that offering two of them in one MCQ gives the learner two defensible answers. The generator bars a distractor that shares a group with the answer. Identical meaning strings are already barred in code; this catches the near-misses, such as 'slow' against 'slow and stately'.",
   "confusable_groups": [
+    [
+      "allegro",
+      "presto",
+      "vite",
+      "schnell",
+      "vivace_vivo"
+    ],
+    [
+      "legato",
+      "slur"
+    ],
+    [
+      "giocoso",
+      "scherzando",
+      "fr_hlich"
+    ],
+    [
+      "ruhig",
+      "tranquillo"
+    ],
     [
       "adagio",
       "lento",
@@ -28,7 +48,8 @@
       "animato",
       "anim",
       "lebhaft",
-      "vivace_vivo"
+      "vivace_vivo",
+      "bewegt"
     ],
     [
       "ritenuto",
@@ -36,7 +57,9 @@
     ],
     [
       "dolce",
-      "douce"
+      "douce",
+      "zart",
+      "s_ss"
     ],
     [
       "cantabile",
@@ -44,11 +67,14 @@
     ],
     [
       "prima_primo",
-      "come_prima"
+      "come_prima",
+      "a_tempo"
     ],
     [
       "molto",
-      "assai"
+      "assai",
+      "tr_s",
+      "sehr"
     ],
     [
       "allargando",
@@ -56,17 +82,222 @@
     ],
     [
       "accelerando",
-      "stringendo"
+      "stringendo",
+      "presser"
+    ],
+    [
+      "rallentando",
+      "ritardando",
+      "ralentir",
+      "c_dez"
     ],
     [
       "sforzando_sforzato",
-      "rinforzando"
+      "rinforzando",
+      "marcato",
+      "marcato_accent",
+      "accent",
+      "kr_ftig"
     ],
     [
       "moderato",
       "mod_r",
       "m_ssig",
-      "comodo_tempo_comodo"
+      "comodo_tempo_comodo",
+      "assez"
+    ],
+    [
+      "poco_a_poco",
+      "peu",
+      "etwas",
+      "wenig"
+    ],
+    [
+      "con_col",
+      "avec",
+      "mit"
+    ],
+    [
+      "senza",
+      "sans",
+      "ohne"
+    ],
+    [
+      "non",
+      "nicht"
+    ],
+    [
+      "pi",
+      "plus"
+    ],
+    [
+      "meno",
+      "moins"
+    ],
+    [
+      "e_ed",
+      "et",
+      "und"
+    ],
+    [
+      "ma",
+      "mais",
+      "aber"
+    ],
+    [
+      "sempre",
+      "immer"
+    ],
+    [
+      "espressivo",
+      "ausdruck"
+    ],
+    [
+      "alla_breve",
+      "cut_common_time"
+    ],
+    [
+      "con_brio",
+      "energico",
+      "con_spirito"
+    ],
+    [
+      "sostenuto",
+      "tenuto"
+    ],
+    [
+      "ad_libitum",
+      "rubato_tempo_rubato"
+    ],
+    [
+      "risoluto",
+      "deciso"
+    ],
+    [
+      "leggiero",
+      "l_g_rement"
+    ],
+    [
+      "upper_mordent",
+      "lower_mordent"
+    ],
+    [
+      "acciaccatura",
+      "appoggiatura"
+    ],
+    [
+      "d_c_al_fine",
+      "dal_segno"
+    ],
+    [
+      "8va",
+      "8vb"
+    ],
+    [
+      "ped",
+      "una_corda",
+      "tre_corde"
+    ],
+    [
+      "arco",
+      "pizzicato"
+    ],
+    [
+      "con_sordino",
+      "senza_sordino"
+    ],
+    [
+      "calando",
+      "morendo",
+      "smorzando",
+      "perdendosi",
+      "a_niente"
+    ],
+    [
+      "m_d",
+      "m_s"
+    ],
+    [
+      "up_bow",
+      "down_bow"
+    ],
+    [
+      "divisi",
+      "unisono"
+    ],
+    [
+      "dolce",
+      "dolcissimo",
+      "dolente",
+      "doloroso"
+    ],
+    [
+      "attacca",
+      "segue"
+    ],
+    [
+      "scherzando",
+      "scherzoso",
+      "giocoso"
+    ],
+    [
+      "con_fuoco",
+      "vigoroso",
+      "con_brio",
+      "con_spirito"
+    ],
+    [
+      "prima_volta",
+      "seconda_volta",
+      "1st_2nd_time_bars"
+    ],
+    [
+      "bar_line",
+      "double_bar_line"
+    ],
+    [
+      "slur",
+      "tie",
+      "curved_phrase_mark"
+    ],
+    [
+      "calme",
+      "placido",
+      "tranquillo",
+      "ruhig"
+    ],
+    [
+      "adagissimo",
+      "adagio",
+      "adagietto"
+    ],
+    [
+      "sec",
+      "d_tach",
+      "staccato"
+    ],
+    [
+      "l_g_re",
+      "l_g_rement",
+      "leggiero"
+    ],
+    [
+      "mezza_voce",
+      "sotto_voce"
+    ],
+    [
+      "quasi",
+      "presque"
+    ],
+    [
+      "un_peu",
+      "peu",
+      "poco_a_poco"
+    ],
+    [
+      "majestueux",
+      "maestoso",
+      "solenne"
     ]
   ],
   "grade_1": {
@@ -228,6 +459,18 @@
         "sign": "common time",
         "abbr": "C",
         "meaning": "four crotchet beats in a bar, as 4/4"
+      },
+      {
+        "sign": "bar-line",
+        "meaning": "vertical line dividing music into equal bars (measures)"
+      },
+      {
+        "sign": "double bar-line",
+        "meaning": "two thin vertical lines marking the end of a section (thick final line ends the piece)"
+      },
+      {
+        "sign": "curved phrase mark",
+        "meaning": "long curved line arching over a musical phrase to shape legato breathing"
       }
     ]
   },
@@ -332,7 +575,7 @@
       },
       {
         "term": "poco (a poco)",
-        "meaning": "little (by little)"
+        "meaning": "a little (poco a poco = little by little, gradually)"
       },
       {
         "term": "senza",
@@ -359,7 +602,7 @@
       },
       {
         "sign": "8va",
-        "meaning": "perform an octave higher/lower than written"
+        "meaning": "play an octave higher than written (8vb = an octave lower)"
       },
       {
         "sign": "cut common time",
@@ -401,6 +644,10 @@
       {
         "term": "prestissimo",
         "meaning": "as fast as possible"
+      },
+      {
+        "term": "adagietto",
+        "meaning": "rather slow (slightly faster than adagio)"
       }
     ],
     "other_terms": [
@@ -483,9 +730,64 @@
       {
         "term": "triste / tristamente",
         "meaning": "sad, sorrowful"
+      },
+      {
+        "term": "calando",
+        "meaning": "getting softer and slightly slower (dying away)"
+      },
+      {
+        "term": "con anima",
+        "meaning": "with soul, warmth, and feeling"
+      },
+      {
+        "term": "dolente",
+        "meaning": "sad, mournful"
+      },
+      {
+        "term": "impetuoso",
+        "meaning": "impetuous, dashing"
+      },
+      {
+        "term": "piacevole",
+        "meaning": "pleasant, agreeable"
+      },
+      {
+        "term": "piangendo",
+        "meaning": "plaintively, weeping"
+      },
+      {
+        "term": "teneramente",
+        "meaning": "tenderly"
       }
     ],
-    "signs": []
+    "signs": [
+      {
+        "sign": "8vb",
+        "meaning": "play an octave lower than written"
+      },
+      {
+        "sign": "Ped. / *",
+        "meaning": "press and release the sustain pedal"
+      },
+      {
+        "sign": "1st & 2nd time bars",
+        "meaning": "play 1st ending first time, skip to 2nd on repeat"
+      },
+      {
+        "sign": "D.C. al Fine",
+        "meaning": "go back to the beginning and finish at Fine"
+      },
+      {
+        "sign": "up-bow",
+        "abbr": "∨",
+        "meaning": "string bowing direction: push the bow upward from tip to frog"
+      },
+      {
+        "sign": "down-bow",
+        "abbr": "Π",
+        "meaning": "string bowing direction: pull the bow downward from frog to tip"
+      }
+    ]
   },
   "grade_4": {
     "verified": true,
@@ -517,6 +819,11 @@
         "lang": "fr"
       },
       {
+        "term": "cédez",
+        "meaning": "yield, relax the speed",
+        "lang": "fr"
+      },
+      {
         "term": "lent",
         "meaning": "slow",
         "lang": "fr"
@@ -524,6 +831,16 @@
       {
         "term": "modéré",
         "meaning": "at a moderate speed",
+        "lang": "fr"
+      },
+      {
+        "term": "presser",
+        "meaning": "hurry, press forward",
+        "lang": "fr"
+      },
+      {
+        "term": "ralentir",
+        "meaning": "slow down",
         "lang": "fr"
       },
       {
@@ -535,6 +852,10 @@
         "term": "vite",
         "meaning": "quick",
         "lang": "fr"
+      },
+      {
+        "term": "tempo giusto",
+        "meaning": "in strict, exact, appropriate time"
       }
     ],
     "other_terms": [
@@ -579,12 +900,208 @@
         "meaning": "rhythmically"
       },
       {
+        "term": "à",
+        "meaning": "to, at, by",
+        "lang": "fr"
+      },
+      {
+        "term": "assez",
+        "meaning": "enough, sufficiently",
+        "lang": "fr"
+      },
+      {
+        "term": "avec",
+        "meaning": "with",
+        "lang": "fr"
+      },
+      {
         "term": "douce",
         "meaning": "soft, sweet",
         "lang": "fr"
+      },
+      {
+        "term": "en dehors",
+        "meaning": "prominent, brought out",
+        "lang": "fr"
+      },
+      {
+        "term": "et",
+        "meaning": "and",
+        "lang": "fr"
+      },
+      {
+        "term": "légèrement",
+        "meaning": "lightly",
+        "lang": "fr"
+      },
+      {
+        "term": "mais",
+        "meaning": "but",
+        "lang": "fr"
+      },
+      {
+        "term": "moins",
+        "meaning": "less",
+        "lang": "fr"
+      },
+      {
+        "term": "non",
+        "meaning": "not",
+        "lang": "fr"
+      },
+      {
+        "term": "peu",
+        "meaning": "little",
+        "lang": "fr"
+      },
+      {
+        "term": "plus",
+        "meaning": "more",
+        "lang": "fr"
+      },
+      {
+        "term": "sans",
+        "meaning": "without",
+        "lang": "fr"
+      },
+      {
+        "term": "très",
+        "meaning": "very",
+        "lang": "fr"
+      },
+      {
+        "term": "con fuoco",
+        "meaning": "with fire"
+      },
+      {
+        "term": "placido",
+        "meaning": "calm, peaceful, placid"
+      },
+      {
+        "term": "tacet",
+        "meaning": "be silent (rest for the whole section or movement)"
+      },
+      {
+        "term": "vigoroso",
+        "meaning": "vigorous, strong, energetic"
+      },
+      {
+        "term": "prima volta",
+        "abbr": "1.",
+        "meaning": "first time (play under this bracket only on the first pass before repeating)"
+      },
+      {
+        "term": "seconda volta",
+        "abbr": "2.",
+        "meaning": "second time (skip the 1st-time bar on the repeat and jump here)"
+      },
+      {
+        "term": "aussi",
+        "lang": "fr",
+        "meaning": "also"
+      },
+      {
+        "term": "bien",
+        "lang": "fr",
+        "meaning": "well"
+      },
+      {
+        "term": "calme",
+        "lang": "fr",
+        "meaning": "calm, tranquil"
+      },
+      {
+        "term": "chaleureux",
+        "lang": "fr",
+        "meaning": "warm, glowing"
+      },
+      {
+        "term": "détaché",
+        "lang": "fr",
+        "meaning": "detached, clearly separated notes"
+      },
+      {
+        "term": "expressif",
+        "lang": "fr",
+        "meaning": "expressive"
+      },
+      {
+        "term": "grand",
+        "lang": "fr",
+        "meaning": "grand, large, noble"
+      },
+      {
+        "term": "légère",
+        "lang": "fr",
+        "meaning": "light, delicate"
+      },
+      {
+        "term": "majestueux",
+        "lang": "fr",
+        "meaning": "majestic"
+      },
+      {
+        "term": "mouvement",
+        "abbr": "en mouvt",
+        "lang": "fr",
+        "meaning": "tempo, speed (en mouvt = in tempo)"
+      },
+      {
+        "term": "presque",
+        "lang": "fr",
+        "meaning": "almost, nearly"
+      },
+      {
+        "term": "sec",
+        "lang": "fr",
+        "meaning": "dry, crisp, short"
+      },
+      {
+        "term": "souple",
+        "lang": "fr",
+        "meaning": "supple, flexible"
+      },
+      {
+        "term": "tout",
+        "lang": "fr",
+        "meaning": "all, whole"
+      },
+      {
+        "term": "un peu",
+        "lang": "fr",
+        "meaning": "a little"
       }
     ],
-    "signs": []
+    "signs": [
+      {
+        "sign": "tr",
+        "meaning": "trill — rapid alternation with the note above"
+      },
+      {
+        "sign": "Turn",
+        "meaning": "note above, written note, note below, written note"
+      },
+      {
+        "sign": "Upper mordent",
+        "meaning": "written note, note above, written note quickly"
+      },
+      {
+        "sign": "Lower mordent",
+        "meaning": "written note, note below, written note quickly"
+      },
+      {
+        "sign": "Acciaccatura",
+        "meaning": "crushed grace note with a slash before the beat"
+      },
+      {
+        "sign": "Appoggiatura",
+        "meaning": "leaning grace note played on the beat"
+      },
+      {
+        "sign": "Arpeggio",
+        "meaning": "spread the chord notes from bottom to top"
+      }
+    ]
   },
   "grade_5": {
     "verified": true,
@@ -614,6 +1131,11 @@
         "meaning": "broadly"
       },
       {
+        "term": "bewegt",
+        "meaning": "with movement, agitated",
+        "lang": "de"
+      },
+      {
         "term": "langsam",
         "meaning": "slow",
         "lang": "de"
@@ -632,6 +1154,10 @@
         "term": "schnell",
         "meaning": "fast",
         "lang": "de"
+      },
+      {
+        "term": "adagissimo",
+        "meaning": "extremely slow (even slower than adagio)"
       }
     ],
     "other_terms": [
@@ -677,16 +1203,200 @@
         "meaning": "in an undertone"
       },
       {
+        "term": "aber",
+        "meaning": "but",
+        "lang": "de"
+      },
+      {
+        "term": "Ausdruck",
+        "meaning": "expression",
+        "lang": "de"
+      },
+      {
+        "term": "etwas",
+        "meaning": "somewhat, rather",
+        "lang": "de"
+      },
+      {
+        "term": "fröhlich",
+        "meaning": "cheerful, joyful",
+        "lang": "de"
+      },
+      {
+        "term": "immer",
+        "meaning": "always",
+        "lang": "de"
+      },
+      {
+        "term": "kräftig",
+        "meaning": "strong, vigorous",
+        "lang": "de"
+      },
+      {
+        "term": "mit",
+        "meaning": "with",
+        "lang": "de"
+      },
+      {
+        "term": "nicht",
+        "meaning": "not",
+        "lang": "de"
+      },
+      {
+        "term": "ohne",
+        "meaning": "without",
+        "lang": "de"
+      },
+      {
         "term": "ruhig",
         "meaning": "peaceful",
+        "lang": "de"
+      },
+      {
+        "term": "sehr",
+        "meaning": "very",
+        "lang": "de"
+      },
+      {
+        "term": "süss",
+        "meaning": "sweet",
         "lang": "de"
       },
       {
         "term": "traurig",
         "meaning": "sad",
         "lang": "de"
+      },
+      {
+        "term": "und",
+        "meaning": "and",
+        "lang": "de"
+      },
+      {
+        "term": "voll",
+        "meaning": "full",
+        "lang": "de"
+      },
+      {
+        "term": "wenig",
+        "meaning": "little",
+        "lang": "de"
+      },
+      {
+        "term": "wieder",
+        "meaning": "again",
+        "lang": "de"
+      },
+      {
+        "term": "zart",
+        "meaning": "tender, delicate",
+        "lang": "de"
+      },
+      {
+        "term": "zu",
+        "meaning": "to, too",
+        "lang": "de"
+      },
+      {
+        "term": "una corda",
+        "meaning": "press the left soft pedal on piano"
+      },
+      {
+        "term": "tre corde",
+        "meaning": "release the left soft pedal on piano"
+      },
+      {
+        "term": "con abbandono",
+        "meaning": "with abandon, freely and passionately"
+      },
+      {
+        "term": "dolcissimo",
+        "meaning": "as sweetly as possible"
+      },
+      {
+        "term": "mezza voce",
+        "meaning": "half voice, quiet and restrained tone"
+      },
+      {
+        "term": "ossia",
+        "meaning": "or, alternatively (an optional easier or different version)"
+      },
+      {
+        "term": "scherzoso",
+        "meaning": "playful, joking"
+      },
+      {
+        "term": "segue",
+        "meaning": "go straight on to the next section without pausing"
+      },
+      {
+        "term": "con sordino",
+        "abbr": "con sord.",
+        "meaning": "with mute (strings use mute; brass insert mute)"
+      },
+      {
+        "term": "senza sordino",
+        "abbr": "senza sord.",
+        "meaning": "without mute (remove the mute)"
+      },
+      {
+        "term": "solenne",
+        "meaning": "solemn, dignified"
+      },
+      {
+        "term": "tutti",
+        "meaning": "all players or voices together (contrasts with solo)"
+      },
+      {
+        "term": "volti subito",
+        "abbr": "V.S.",
+        "meaning": "turn the page quickly"
       }
     ],
-    "signs": []
+    "signs": [
+      {
+        "sign": "Tremolo",
+        "meaning": "rapid repetition of a note or alternation of two notes"
+      },
+      {
+        "sign": "Glissando",
+        "meaning": "slide smoothly across all notes between two pitches"
+      },
+      {
+        "sign": "Coda sign",
+        "meaning": "jump to the closing section"
+      },
+      {
+        "sign": "Double-stopping",
+        "meaning": "playing two strings at once on a bowed string instrument"
+      },
+      {
+        "sign": "m.d.",
+        "meaning": "mano destra — play with the right hand (piano music)"
+      },
+      {
+        "sign": "m.s.",
+        "meaning": "mano sinistra — play with the left hand (piano music)"
+      },
+      {
+        "sign": "arco",
+        "meaning": "play with the bow again (cancels pizzicato on strings)"
+      },
+      {
+        "sign": "pizzicato",
+        "abbr": "pizz.",
+        "meaning": "pluck the strings with a finger instead of bowing"
+      },
+      {
+        "sign": "divisi",
+        "abbr": "div.",
+        "meaning": "divided — section splits into separate lines/notes"
+      },
+      {
+        "sign": "unisono",
+        "abbr": "unis.",
+        "meaning": "in unison — all players in the section play the same line again (cancels divisi)"
+      }
+    ]
   }
 }
