@@ -1063,7 +1063,12 @@
         "context:dynamic_term:5",
         "context:true_false:5",
         "context:rhythm_compare:5",
-        "context:bar_feature:5"
+        "context:bar_feature:5",
+        "context:bar_compare:5",
+        "context:count_feature:5",
+        "context:shortest_or_tie:5",
+        "context:score_marking:5",
+        "context:instrument_range:5"
       ],
       "templates": [
         "music_in_context"

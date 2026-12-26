@@ -27,6 +27,10 @@ enum StaveRenderer {
             return
         }
 
+        if score.isMultiSystem, drawTwoSystemStaff(score: score, style: style, in: &context, size: size) {
+            return
+        }
+
         let isMultiBar = score.notes.contains(where: \.barlineBefore)
         let hasTopText = score.tempoText != nil || isMultiBar || score.notes.contains { $0.annotation != nil }
         let densityCap: CGFloat = (isMultiBar && score.notes.count >= 10) ? 10.6 : 13.5
@@ -72,6 +76,138 @@ enum StaveRenderer {
             style: style,
             in: &context
         )
+    }
+
+    private static func drawTwoSystemStaff(
+        score: StaveScore,
+        style: Style,
+        in context: inout GraphicsContext,
+        size: CGSize
+    ) -> Bool {
+        let breakBar = score.systemBreakBar ?? ((score.barCount + 1) / 2 + 1)
+        var bar = 1
+        var splitIdx: Int?
+        for idx in score.notes.indices where idx > 0 && score.notes[idx].barlineBefore {
+            bar += 1
+            if bar == breakBar {
+                splitIdx = idx
+                break
+            }
+        }
+        guard let splitIdx, splitIdx > 0, splitIdx < score.notes.count else { return false }
+
+        let system1Notes = Array(score.notes[0..<splitIdx])
+        let firstSys2 = score.notes[splitIdx]
+        let strippedFirstSys2 = StaveNote(
+            pitches: firstSys2.pitches,
+            duration: firstSys2.duration,
+            isRest: firstSys2.isRest,
+            printedAccidental: firstSys2.printedAccidental,
+            isHighlighted: firstSys2.isHighlighted,
+            barlineBefore: false,
+            ornament: firstSys2.ornament,
+            articulation: firstSys2.articulation,
+            annotation: firstSys2.annotation,
+            tupletNumber: firstSys2.tupletNumber,
+            tiedToNext: firstSys2.tiedToNext,
+            beamBreakBefore: firstSys2.beamBreakBefore,
+            dynamicMark: firstSys2.dynamicMark
+        )
+        let system2Notes = [strippedFirstSys2] + Array(score.notes[(splitIdx + 1)...])
+
+        let staffSpacing: CGFloat = min(9.4, max(6.8, min(size.height / 21.8, size.width / 37.0)))
+        let staffHeight = staffSpacing * 4.0
+        let gap = staffSpacing * 6.0
+        let totalHeight = staffHeight * 2 + gap
+        let upperTopY = (size.height - totalHeight) / 2.0 + (score.tempoText != nil ? staffSpacing * 0.65 : 0)
+        let lowerTopY = upperTopY + staffHeight + gap
+        let leftMargin: CGFloat = 10
+        let rightMargin: CGFloat = size.width - 10
+
+        if let tempo = score.tempoText, !tempo.isEmpty {
+            context.draw(
+                Text(tempo).font(.system(size: max(9.5, staffSpacing * 0.96), weight: .semibold, design: .serif)).italic().foregroundStyle(style.inkColor),
+                at: CGPoint(x: leftMargin + 2, y: max(10, upperTopY - staffSpacing * 2.15)),
+                anchor: .leading
+            )
+        }
+
+        let header1End = drawHeader(
+            clef: score.clef,
+            keySignature: score.keySignature,
+            customKeyPositions: score.customKeySignaturePositions,
+            highlightKeySigIndex: score.highlightKeySigIndex,
+            timeSignature: score.timeSignature,
+            leftMargin: leftMargin,
+            topLineY: upperTopY,
+            rightMargin: rightMargin,
+            staffSpacing: staffSpacing,
+            style: style,
+            in: &context
+        )
+        let style1 = Style(
+            inkColor: style.inkColor,
+            accentColor: style.accentColor,
+            highlightColor: style.highlightColor,
+            showDiagnosticHighlight: style.showDiagnosticHighlight,
+            highlightNoteIndex: style.highlightNoteIndex.flatMap { $0 < splitIdx ? $0 : nil },
+            previewPitch: nil,
+            showFinalBarline: false
+        )
+        drawNotes(
+            notes: system1Notes,
+            clef: score.clef,
+            keySignature: score.keySignature,
+            timeSignature: score.timeSignature,
+            noteAreaStart: header1End + staffSpacing * 0.55,
+            rightMargin: rightMargin,
+            topLineY: upperTopY,
+            staffSpacing: staffSpacing,
+            dynamicMark: score.dynamicMark,
+            drawBarNumbers: true,
+            startingBarNumber: 1,
+            style: style1,
+            in: &context
+        )
+
+        let header2End = drawHeader(
+            clef: score.clef,
+            keySignature: score.keySignature,
+            customKeyPositions: nil,
+            highlightKeySigIndex: nil,
+            timeSignature: nil,
+            leftMargin: leftMargin,
+            topLineY: lowerTopY,
+            rightMargin: rightMargin,
+            staffSpacing: staffSpacing,
+            style: style,
+            in: &context
+        )
+        let style2 = Style(
+            inkColor: style.inkColor,
+            accentColor: style.accentColor,
+            highlightColor: style.highlightColor,
+            showDiagnosticHighlight: style.showDiagnosticHighlight,
+            highlightNoteIndex: style.highlightNoteIndex.flatMap { $0 >= splitIdx ? $0 - splitIdx : nil },
+            previewPitch: nil,
+            showFinalBarline: style.showFinalBarline
+        )
+        drawNotes(
+            notes: system2Notes,
+            clef: score.clef,
+            keySignature: score.keySignature,
+            timeSignature: score.timeSignature,
+            noteAreaStart: header2End + staffSpacing * 0.55,
+            rightMargin: rightMargin,
+            topLineY: lowerTopY,
+            staffSpacing: staffSpacing,
+            dynamicMark: nil,
+            drawBarNumbers: true,
+            startingBarNumber: breakBar,
+            style: style2,
+            in: &context
+        )
+        return true
     }
 
     private static func drawDualStaff(
@@ -242,7 +378,7 @@ enum StaveRenderer {
 
         if let keySig = keySignature, !keyPositions.isEmpty {
             let accGlyph = keySig.accidentalsCount > 0 ? SMuFLGlyph.accidentalSharp : SMuFLGlyph.accidentalFlat
-            let accStepX = staffSpacing * 1.10
+            let accStepX = staffSpacing * (keyPositions.count >= 5 ? 0.88 : 1.05)
             for (idx, pos) in keyPositions.enumerated() {
                 let y = bottomLineY - CGFloat(pos) * halfStep
                 if style.showDiagnosticHighlight, highlightKeySigIndex == idx {
@@ -257,7 +393,7 @@ enum StaveRenderer {
                 )
                 cursorX += accStepX
             }
-            cursorX += staffSpacing * 0.55
+            cursorX += staffSpacing * 0.35
         }
 
         if let ts = timeSignature {
@@ -267,7 +403,7 @@ enum StaveRenderer {
             let tsFont = BravuraFontLoader.font(size: smuflSize * 0.92)
             context.draw(Text(numGlyphs).font(tsFont).foregroundStyle(style.inkColor), at: CGPoint(x: tsCenterX, y: topLineY + staffSpacing), anchor: .center)
             context.draw(Text(denGlyphs).font(tsFont).foregroundStyle(style.inkColor), at: CGPoint(x: tsCenterX, y: topLineY + staffSpacing * 3), anchor: .center)
-            cursorX += staffSpacing * 2.05
+            cursorX += staffSpacing * 1.75
         }
 
         return cursorX
@@ -284,6 +420,7 @@ enum StaveRenderer {
         staffSpacing: CGFloat,
         dynamicMark: String?,
         drawBarNumbers: Bool,
+        startingBarNumber: Int = 1,
         style: Style,
         in context: inout GraphicsContext
     ) {
@@ -306,14 +443,14 @@ enum StaveRenderer {
         let hasClosingBarline = timeSignature != nil || notes.contains(where: \.barlineBefore)
         let internalBarCount = notes.dropFirst().filter(\.barlineBefore).count
         let brevePadCount = notes.dropLast().filter { $0.duration >= 7.5 }.count
-        let barExtraGap = staffSpacing * 0.65
-        let accBarExtraGap = staffSpacing * 0.9
+        let barExtraGap = staffSpacing * (notes.count >= 10 ? 0.85 : 0.65)
+        let accBarExtraGap = staffSpacing * 0.8
         let totalBarExtra = CGFloat(internalBarCount) * barExtraGap + CGFloat(accBarIndices.count) * accBarExtraGap + CGFloat(brevePadCount) * staffSpacing * 0.8
-        let availableWidth = max(40, rightMargin - noteAreaStart - staffSpacing * ((hasClosingBarline || style.showFinalBarline) ? 1.8 : 1.2) - totalBarExtra)
+        let availableWidth = max(40, rightMargin - noteAreaStart - staffSpacing * ((hasClosingBarline || style.showFinalBarline) ? 1.5 : 1.0) - totalBarExtra)
         let stepX = availableWidth / CGFloat(max(1, notes.count))
         let noteheadWidth = staffSpacing * 1.18
         let beamGroups = StaveLayout.beamGroups(notes: notes, timeSignature: timeSignature)
-        let barNumMap = drawBarNumbers ? StaveLayout.barNumbers(notes: notes) : [:]
+        let barNumMap = drawBarNumbers ? StaveLayout.barNumbers(notes: notes, startingAt: startingBarNumber) : [:]
         var noteToBeamGroup: [Int: Range<Int>] = [:]
         for group in beamGroups {
             for noteIdx in group { noteToBeamGroup[noteIdx] = group }
@@ -345,16 +482,16 @@ enum StaveRenderer {
             return baseX + (hasAcc && idx > 0 ? staffSpacing * 0.16 : 0)
         }
 
-        if let dynamic = dynamicMark, !dynamic.isEmpty, let firstX = noteXs.first {
-            context.draw(
-                Text(dynamic).font(.system(size: max(11, staffSpacing * 1.2), weight: .bold, design: .serif)).italic().foregroundStyle(style.inkColor),
-                at: CGPoint(x: firstX, y: bottomLineY + staffSpacing * 1.75),
-                anchor: .center
-            )
-        }
-
         for (idx, note) in notes.enumerated() {
             let noteX = noteXs[idx]
+            let resolvedDynamic = note.dynamicMark ?? (idx == 0 ? dynamicMark : nil)
+            if let dyn = resolvedDynamic, !dyn.isEmpty {
+                context.draw(
+                    Text(dyn).font(.system(size: max(10.5, staffSpacing * 1.16), weight: .bold, design: .serif)).italic().foregroundStyle(style.inkColor),
+                    at: CGPoint(x: noteX, y: bottomLineY + staffSpacing * 1.75),
+                    anchor: .center
+                )
+            }
 
             if note.barlineBefore && idx > 0 {
                 let barExtraOffset = accBarIndices.contains(idx) ? accBarExtraGap : 0

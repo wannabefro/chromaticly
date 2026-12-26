@@ -35,6 +35,14 @@ public struct MockExamPaper: Codable, Sendable, Identifiable {
         var seen = Set<Fingerprint>()
         var offset: UInt64 = 0
         for section in Grade5Section.dashboardOrder {
+            if section == .musicInContext {
+                let examSet = Grade5QuestionGenerator.musicInContextExamSet(grade: grade, seed: seed, count: section.maxMarks)
+                for q in examSet {
+                    questions.append(q.applying(terminology: terminology))
+                    offset += 1
+                }
+                continue
+            }
             for _ in 0..<section.maxMarks {
                 let qSeed = seed &* 1000 &+ offset &+ 1
                 // Re-roll duplicates by multiples of 840 (lcm of 2–8) so the sub-topic rotation (`seed % n`) is preserved.

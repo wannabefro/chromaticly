@@ -145,7 +145,6 @@ public struct OnboardingView: View {
 
     private var setupStep: some View {
         @Bindable var state = appState
-        let chips = topicChips(for: appState.targetGrade)
         let durationLabel = appState.targetGrade.rawValue <= 3 ? "90 mins" : "2 hrs"
 
         return VStack(alignment: .leading, spacing: ChromaticlySpacing.sectionGap) {
@@ -208,16 +207,10 @@ public struct OnboardingView: View {
                             .foregroundStyle(ChromaticlyColor.inkSecondary)
                     }
 
-                    ChromaticlyFlowLayout(spacing: 8) {
-                        ForEach(chips, id: \.self) { chip in
-                            Text(chip)
-                                .font(.caption.weight(.medium))
-                                .foregroundStyle(ChromaticlyColor.inkSecondary)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background(ChromaticlyColor.alabasterMuted, in: Capsule())
-                        }
-                    }
+                    Text(gradeSummary(for: appState.targetGrade))
+                        .font(.subheadline)
+                        .foregroundStyle(ChromaticlyColor.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
 
@@ -298,13 +291,13 @@ public struct OnboardingView: View {
         }
     }
 
-    private func topicChips(for grade: ExamGrade) -> [String] {
+    private func gradeSummary(for grade: ExamGrade) -> String {
         switch grade {
-        case .grade1: ["Treble & bass", "C, G, D, F major", "Simple time"]
-        case .grade2: ["Triplets", "A, B♭, E♭ major", "A, E, D minor"]
-        case .grade3: ["Compound time", "Octave transposition", "M / m / P intervals"]
-        case .grade4: ["Alto clef", "5♯ / 5♭", "Primary triads"]
-        case .grade5: ["Tenor clef", "6♯ / 6♭", "Cadences & chords"]
+        case .grade1: "Starting from scratch — reading notes, simple rhythms, and your first major keys."
+        case .grade2: "Building the basics — minor keys, ledger lines, and everyday musical terms."
+        case .grade3: "Developing fluency — flowing 6/8 rhythms, more keys, and naming intervals."
+        case .grade4: "Intermediate theory — alto clef, ornaments, and first chords."
+        case .grade5: "Required before ABRSM Grade 6+ practical exams — full harmony, tenor clef, and score reading."
         }
     }
 

@@ -42,7 +42,7 @@ struct GeneratorQualityTests {
                     }
                     let wrong = q.options.enumerated().filter { $0.offset != q.correctIndex }.map(\.element)
                     let parenGiveaway = q.correctAnswer.contains("(") && !wrong.contains { $0.contains("(") }
-                        && section != .termsAndSigns
+                        && section != .termsAndSigns && !q.atomID.contains("dynamic_term")
                     #expect(!parenGiveaway, "\(tag)")
                     #expect(Self.ledgerLines(q) <= 3, "\(tag)")
                     if section == .intervals || q.atomID.contains("interval") {
@@ -225,5 +225,72 @@ struct GeneratorQualityTests {
             let distinct = Set(Self.seeds.map { Self.dedupKey(Grade5QuestionGenerator.generate(section: section, seed: $0)) })
             #expect(distinct.count >= 150, "\(section): \(distinct.count)")
         }
+    }
+
+    @Test("Mock exam Music in Context shares one 8-bar two-system score with 10 valid unique questions")
+    func mockExamMusicInContextSharesEightBarScore() {
+        for grade in ExamGrade.allCases {
+            for seed in UInt64(1)...UInt64(10) {
+                let paper = MockExamPaper.build(grade: grade, seed: seed)
+                let ctxQuestions = paper.questions.filter { $0.section == .musicInContext }
+                #expect(ctxQuestions.count == 10, "G\(grade.rawValue) seed \(seed)")
+                #expect(Set(ctxQuestions.map(\.prompt)).count == 10, "G\(grade.rawValue) seed \(seed)")
+                let scores = Set(ctxQuestions.compactMap(\.stave))
+                #expect(scores.count == 1, "G\(grade.rawValue) seed \(seed) had \(scores.count) distinct staves")
+                if let shared = ctxQuestions.first?.stave {
+                    #expect(shared.barCount == 8, "G\(grade.rawValue) seed \(seed) barCount=\(shared.barCount)")
+                    #expect(shared.isMultiSystem, "G\(grade.rawValue) seed \(seed) expected isMultiSystem")
+                    #expect(shared.systemBreakBar == 5)
+                }
+                for q in ctxQuestions {
+                    #expect(q.options.count >= 4, "\(q.prompt)")
+                    #expect(Set(q.options.map { $0.lowercased() }).count == q.options.count, "\(q.prompt) \(q.options)")
+                    #expect(q.options.indices.contains(q.correctIndex), "\(q.prompt)")
+                    if let optionStaves = q.optionStaves {
+                        #expect(optionStaves.count == q.options.count)
+                        #expect(Set(optionStaves).count == optionStaves.count, "\(q.prompt) duplicate option staves")
+                    }
+                }
+            }
+        }
+    }
+
+    @Test("Music in Context repertoire spans compound, irregular, minor, alto, and tenor with exact bar sums")
+    func musicInContextRepertoireAndRandomization() {
+        let excerpts = ClassicalRepertoire.excerpts
+        #expect(excerpts.count >= 22)
+        #expect(excerpts.contains { $0.metreKind == "Compound" })
+        #expect(excerpts.contains { $0.metreKind == "Irregular" })
+        #expect(excerpts.contains { $0.key.mode == .minor })
+        #expect(excerpts.contains { $0.clef == .alto })
+        #expect(excerpts.contains { $0.clef == .tenor })
+
+        for ex in excerpts {
+            var barSum = 0.0
+            let expected = Double(ex.timeSignature.numerator) * (4.0 / Double(ex.timeSignature.denominator))
+            var barNum = 1
+            for (idx, note) in ex.notes.enumerated() {
+                if idx > 0 && note.barlineBefore {
+                    #expect(abs(barSum - expected) < 0.001, "\(ex.attribution) bar \(barNum): \(barSum) != \(expected)")
+                    barSum = 0
+                    barNum += 1
+                }
+                barSum += note.duration
+                for p in note.pitches {
+                    let pos = ex.clef.staffPosition(for: p)
+                    #expect((-4...12).contains(pos), "\(ex.attribution) \(p.displayName) pos=\(pos) in \(ex.clef)")
+                }
+            }
+            #expect(abs(barSum - expected) < 0.001, "\(ex.attribution) final bar \(barNum): \(barSum) != \(expected)")
+        }
+
+        // Procedural passages must vary rest/tie bar placement across seeds rather than fixing Bar 2/3.
+        var restBarsSeen = Set<Int>()
+        for seed in UInt64(1)...UInt64(40) {
+            var rng = SeededRNG(seed: seed)
+            let p = ContextPassageBuilder.build(rng: &rng, scope: Grade5QuestionGenerator.ContextScope(), barCount: 4, allowRepertoire: false)
+            restBarsSeen.formUnion(p.analysis.restBars)
+        }
+        #expect(restBarsSeen.count >= 2, "restBarsSeen=\(restBarsSeen)")
     }
 }

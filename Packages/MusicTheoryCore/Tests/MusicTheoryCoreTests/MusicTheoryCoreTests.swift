@@ -313,9 +313,9 @@ struct MusicTheoryCoreTests {
         }
     }
 
-    @Test("All 12 curated public-domain ClassicalRepertoire excerpts are valid and stay within 2 ledger lines")
+    @Test("All curated public-domain ClassicalRepertoire excerpts are valid and stay within 2 ledger lines")
     func classicalRepertoireValidity() {
-        #expect(ClassicalRepertoire.excerpts.count == 12)
+        #expect(ClassicalRepertoire.excerpts.count == 22)
         for ex in ClassicalRepertoire.excerpts {
             #expect(ex.notes.count >= 8, "\(ex.attribution)")
             #expect(ex.notes.filter(\.barlineBefore).count == 3, "\(ex.attribution) should have 4 bars")
@@ -348,15 +348,12 @@ struct MusicTheoryCoreTests {
     @Test("musicInContext Kind 7 matches stave term and Kind 10 uses correct grammar")
     func musicInContextTermAndGrammar() {
         var checkedKind7 = false
-        for seed: UInt64 in 0..<200 {
-            if seed % 11 == 7 {
-                let q = Grade5QuestionGenerator.generate(section: .musicInContext, grade: .grade5, seed: seed)
-                if let tempo = q.stave?.tempoText {
-                    #expect(q.prompt.contains("\"\(tempo)\""), "Prompt mismatch: \(q.prompt) vs \(tempo)")
-                    checkedKind7 = true
-                }
-            } else if seed % 11 == 10 {
-                let q = Grade5QuestionGenerator.generate(section: .musicInContext, grade: .grade5, seed: seed)
+        for seed: UInt64 in 0..<240 {
+            let q = Grade5QuestionGenerator.generate(section: .musicInContext, grade: .grade5, seed: seed)
+            if q.atomID == "context:dynamic_term:5", let tempo = q.stave?.tempoText {
+                #expect(q.prompt.contains("\"\(tempo)\""), "Prompt mismatch: \(q.prompt) vs \(tempo)")
+                checkedKind7 = true
+            } else if q.atomID == "context:bar_feature:5" {
                 #expect(!q.prompt.contains("does two tied notes"), "Grammar error: \(q.prompt)")
             }
         }

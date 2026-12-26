@@ -10,13 +10,40 @@ public struct EngravingQAShowcaseView: View {
 
     public var body: some View {
         let bottomMode = ProcessInfo.processInfo.arguments.contains("--qa-engraving-bottom")
+        let contextMode = ProcessInfo.processInfo.arguments.contains("--qa-music-in-context")
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Text(bottomMode ? "Engraving QA (2/2)" : "Engraving QA (1/2)")
+                Text(contextMode ? "Music in Context QA" : (bottomMode ? "Engraving QA (2/2)" : "Engraving QA (1/2)"))
                     .font(.system(.title, design: .serif, weight: .bold))
                     .foregroundStyle(ChromaticlyColor.inkPrimary)
 
-                if !bottomMode {
+                if contextMode {
+                    let paper = MockExamPaper.build(grade: .grade5, seed: 3)
+                    let ctxQuestions = paper.questions.filter { $0.section == .musicInContext }
+                    if let first = ctxQuestions.first, let stave = first.stave {
+                        section("Shared 8-bar 2-system score (Mock Section 7)") {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("Shared 8-bar score · Bars 1–8")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                                    .padding(.horizontal, 9)
+                                    .padding(.vertical, 3)
+                                    .background(ChromaticlyColor.cobaltAccent.opacity(0.09), in: Capsule())
+                                StaveView(score: stave, minHeight: 245)
+                                    .frame(height: 256)
+                            }
+                        }
+                    }
+                    if let barQ = ctxQuestions.first(where: { $0.optionStaves != nil }), let optionStaves = barQ.optionStaves {
+                        section("7.1 Visual Bar Compare: \(barQ.prompt)") {
+                            VisualStaveChoicePad(
+                                optionStaves: optionStaves,
+                                optionLabels: barQ.options,
+                                selectedIndex: barQ.correctIndex
+                            ) { _ in }
+                        }
+                    }
+                } else if !bottomMode {
                     section("1. Bach — Minuet in G (4-bar excerpt)") {
                         let ex = ClassicalRepertoire.excerpts[0]
                         StaveView(

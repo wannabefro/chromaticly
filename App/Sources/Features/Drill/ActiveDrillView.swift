@@ -320,7 +320,7 @@ public struct ActiveDrillView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 if let stave = question.stave {
-                    let staveHeight: CGFloat = stave.secondaryNotes != nil ? 225 : (stave.notes.contains(where: \.barlineBefore) ? 176 : 162)
+                    let staveHeight: CGFloat = stave.isMultiSystem ? 256 : (stave.secondaryNotes != nil ? 225 : (stave.notes.contains(where: \.barlineBefore) ? 176 : 162))
                     StaveView(
                         score: stave,
                         showDiagnosticHighlight: showDiagnostic,

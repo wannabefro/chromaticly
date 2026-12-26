@@ -149,7 +149,7 @@ public enum Grade5QuestionGenerator {
         case "satb_voice", "voice_type", "instrument_clef_upper", "instrument_sound", "instrument":
             return instrumentsAndVoices(ctx, &rng, atomFamily: parts[0], target: arg)
         case "context", "find_bar":
-            let kinds = ["highest_note": 0, "highest": 0, "lowest_note": 1, "lowest": 1, "time_sig": 2, "interval": 3, "key": 4, "longest": 5, "transposition": 6, "dynamic_term": 7, "true_false": 8, "rhythm_compare": 9, "bar_feature": 10]
+            let kinds = ["highest_note": 0, "highest": 0, "lowest_note": 1, "lowest": 1, "time_sig": 2, "interval": 3, "key": 4, "longest": 5, "transposition": 6, "dynamic_term": 7, "true_false": 8, "rhythm_compare": 9, "bar_feature": 10, "bar_compare": 11, "count_feature": 12, "shortest_or_tie": 13, "score_marking": 14, "instrument_range": 15]
             var scope = ContextScope()
             if let kind = arg.flatMap({ kinds[$0] }) { scope.kinds = [kind] }
             return musicInContext(ctx, &rng, scope: scope)

@@ -40,7 +40,7 @@ public struct StaveView: View {
     }
 
     public var body: some View {
-        let effectiveMinHeight = score.secondaryNotes != nil ? max(minHeight, 215) : minHeight
+        let effectiveMinHeight = score.isMultiSystem ? max(minHeight, 240) : (score.secondaryNotes != nil ? max(minHeight, 215) : minHeight)
         Canvas { context, size in
             let inkColor: Color = (forceLightInk || colorScheme == .light)
                 ? Color(red: 0.09, green: 0.10, blue: 0.12)

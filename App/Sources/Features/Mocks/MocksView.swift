@@ -423,7 +423,15 @@ public struct MockExamRunnerView: View {
                             .font(.headline)
                             .fixedSize(horizontal: false, vertical: true)
                         if let stave = q.stave {
-                            let staveHeight: CGFloat = stave.secondaryNotes != nil ? 220 : (stave.notes.contains(where: \.barlineBefore) ? 168 : 150)
+                            if q.section == .musicInContext && stave.isMultiSystem {
+                                Text("Shared 8-bar score · Bars 1–8")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                                    .padding(.horizontal, 9)
+                                    .padding(.vertical, 3)
+                                    .background(ChromaticlyColor.cobaltAccent.opacity(0.09), in: Capsule())
+                            }
+                            let staveHeight: CGFloat = stave.isMultiSystem ? 256 : (stave.secondaryNotes != nil ? 220 : (stave.notes.contains(where: \.barlineBefore) ? 168 : 150))
                             StaveView(score: stave).frame(height: staveHeight)
                         }
                     }
@@ -669,7 +677,7 @@ public struct MockExamRunnerView: View {
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(ChromaticlyColor.inkPrimary)
                             if let stave = q.stave {
-                                let h: CGFloat = stave.secondaryNotes != nil ? 195 : 128
+                                let h: CGFloat = stave.isMultiSystem ? 228 : (stave.secondaryNotes != nil ? 195 : 128)
                                 StaveView(score: stave, minHeight: h - 6)
                                     .frame(height: h)
                             }

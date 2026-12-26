@@ -88,7 +88,7 @@
       "id": "g1-context",
       "title": "Reading a short melody",
       "strand": "context",
-      "atoms": ["g1:context:highest_note:5", "g1:context:lowest_note:5", "g1:context:key:5", "g1:find_bar:longest:5"],
+      "atoms": ["g1:context:highest_note:5", "g1:context:lowest_note:5", "g1:context:key:5", "g1:find_bar:longest:5", "g1:context:dynamic_term:5", "g1:context:true_false:5", "g1:context:rhythm_compare:5", "g1:context:bar_feature:5", "g1:context:bar_compare:5", "g1:context:count_feature:5", "g1:context:shortest_or_tie:5", "g1:context:score_marking:5"],
       "templates": ["music_in_context"],
       "teach": {
         "objectives": ["Find the highest, lowest, and longest notes in a 4-bar excerpt", "Identify the key from the signature and final tonic note"],
@@ -188,7 +188,7 @@
       "id": "g2-context",
       "title": "Reading major & minor excerpts",
       "strand": "context",
-      "atoms": ["g2:context:highest_note:5", "g2:context:lowest_note:5", "g2:context:key:5", "g2:find_bar:longest:5"],
+      "atoms": ["g2:context:highest_note:5", "g2:context:lowest_note:5", "g2:context:key:5", "g2:find_bar:longest:5", "g2:context:dynamic_term:5", "g2:context:true_false:5", "g2:context:rhythm_compare:5", "g2:context:bar_feature:5", "g2:context:bar_compare:5", "g2:context:count_feature:5", "g2:context:shortest_or_tie:5", "g2:context:score_marking:5"],
       "templates": ["music_in_context"],
       "teach": {
         "objectives": ["Tell major from minor in a short excerpt", "Spot 3/8 and minim-beat passages"],
@@ -288,7 +288,7 @@
       "id": "g3-context",
       "title": "Compound & simple excerpt reading",
       "strand": "context",
-      "atoms": ["g3:context:time_sig:5", "g3:context:key:5", "g3:context:highest_note:5", "g3:find_bar:longest:5"],
+      "atoms": ["g3:context:time_sig:5", "g3:context:key:5", "g3:context:highest_note:5", "g3:find_bar:longest:5", "g3:context:dynamic_term:5", "g3:context:true_false:5", "g3:context:rhythm_compare:5", "g3:context:bar_feature:5", "g3:context:bar_compare:5", "g3:context:count_feature:5", "g3:context:shortest_or_tie:5", "g3:context:score_marking:5"],
       "templates": ["music_in_context"],
       "teach": {
         "objectives": ["Classify the time signature of a multi-bar excerpt", "Spot features across simple and compound metres"],
@@ -388,7 +388,7 @@
       "id": "g4-context",
       "title": "Full interval & alto-clef excerpts",
       "strand": "context",
-      "atoms": ["g4:context:interval:5", "g4:context:time_sig:5", "g4:context:key:5", "g4:find_bar:longest:5"],
+      "atoms": ["g4:context:interval:5", "g4:context:time_sig:5", "g4:context:key:5", "g4:find_bar:longest:5", "g4:context:dynamic_term:5", "g4:context:true_false:5", "g4:context:rhythm_compare:5", "g4:context:bar_feature:5", "g4:context:bar_compare:5", "g4:context:count_feature:5", "g4:context:shortest_or_tie:5", "g4:context:score_marking:5"],
       "templates": ["music_in_context"],
       "teach": {
         "objectives": ["Read melodic intervals directly inside a 4-bar excerpt", "Handle occasional alto-clef passages smoothly"],

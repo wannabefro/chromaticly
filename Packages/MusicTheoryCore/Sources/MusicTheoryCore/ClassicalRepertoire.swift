@@ -23,8 +23,8 @@ public struct RepertoireExcerpt: Sendable {
 }
 
 public enum ClassicalRepertoire {
-    private static func n(_ letter: NoteLetter, _ acc: Accidental = .natural, _ oct: Int, _ dur: Double, bar: Bool = false, tied: Bool = false, art: StaveArticulation? = nil) -> StaveNote {
-        StaveNote(pitches: [Pitch(letter: letter, accidental: acc, octave: oct)], duration: dur, barlineBefore: bar, articulation: art, tiedToNext: tied)
+    private static func n(_ letter: NoteLetter, _ acc: Accidental = .natural, _ oct: Int, _ dur: Double, bar: Bool = false, tied: Bool = false, art: StaveArticulation? = nil, dyn: String? = nil) -> StaveNote {
+        StaveNote(pitches: [Pitch(letter: letter, accidental: acc, octave: oct)], duration: dur, barlineBefore: bar, articulation: art, tiedToNext: tied, dynamicMark: dyn)
     }
 
     private static func rest(_ dur: Double, bar: Bool = false) -> StaveNote {
@@ -184,8 +184,8 @@ public enum ClassicalRepertoire {
             notes: [
                 n(.f, .sharp, 4, 1), n(.f, .sharp, 4, 1), n(.g, .natural, 4, 1), n(.a, .natural, 4, 1),
                 n(.a, .natural, 4, 1, bar: true), n(.g, .natural, 4, 1), n(.f, .sharp, 4, 1), n(.e, .natural, 4, 1),
-                n(.d, .natural, 4, 1, bar: true), n(.d, .natural, 4, 1), n(.e, .natural, 4, 1), n(.f, .sharp, 4, 1),
-                n(.d, .natural, 4, 4, bar: true),
+                n(.d, .natural, 4, 1, bar: true, art: .accent, dyn: "ff"), n(.d, .natural, 4, 1), n(.e, .natural, 4, 1), n(.f, .sharp, 4, 1),
+                n(.d, .natural, 4, 4, bar: true, dyn: "mf"),
             ],
             restBar: nil,
             tieBar: nil,
@@ -299,13 +299,243 @@ public enum ClassicalRepertoire {
             notes: [
                 n(.f, .natural, 4, 1.5), n(.a, .flat, 4, 0.5), n(.a, .flat, 4, 2),
                 n(.f, .natural, 4, 1.5, bar: true), n(.e, .flat, 4, 0.5), n(.d, .flat, 4, 2),
-                n(.e, .flat, 4, 1, bar: true), n(.f, .natural, 4, 1), n(.a, .flat, 4, 1), n(.f, .natural, 4, 1),
-                n(.d, .flat, 4, 4, bar: true, art: .fermata),
+                n(.e, .flat, 4, 1, bar: true, dyn: "p"), n(.f, .natural, 4, 1), n(.a, .flat, 4, 1), n(.f, .natural, 4, 1),
+                n(.d, .flat, 4, 4, bar: true, art: .fermata, dyn: "pp"),
             ],
             restBar: nil,
             tieBar: nil,
             tonicTriadBar: nil,
             repeatedRhythmPair: (1, 2),
+            hasFermataEnd: true
+        ),
+        // 13. Mozart — Piano Sonata in A, K. 331 (A major, 6/8, Treble)
+        RepertoireExcerpt(
+            composer: "Mozart",
+            workTitle: "Sonata in A, K. 331",
+            clef: .treble,
+            key: KeySignature.from(id: "A_major")!,
+            timeSignature: TimeSignature(6, 8),
+            metreKind: "Compound",
+            metreBeats: "duple",
+            tempoText: "Andante grazioso",
+            dynamicMark: "p",
+            notes: [
+                n(.c, .sharp, 5, 1, art: .tenuto), n(.d, .natural, 5, 0.5), n(.c, .sharp, 5, 1), n(.e, .natural, 5, 0.5),
+                n(.e, .natural, 5, 1.5, bar: true), n(.e, .natural, 5, 1.5),
+                n(.b, .natural, 4, 1, bar: true, dyn: "mp"), n(.c, .sharp, 5, 0.5), n(.b, .natural, 4, 1), n(.d, .natural, 5, 0.5),
+                n(.c, .sharp, 5, 3, bar: true, dyn: "p"),
+            ],
+            restBar: nil,
+            tieBar: nil,
+            tonicTriadBar: nil,
+            repeatedRhythmPair: (1, 3),
+            hasFermataEnd: false
+        ),
+        // 14. Mendelssohn — Venetian Boat Song, Op. 19 No. 6 (G minor, 6/8, Treble)
+        RepertoireExcerpt(
+            composer: "Mendelssohn",
+            workTitle: "Venetian Boat Song, Op. 19",
+            clef: .treble,
+            key: KeySignature.from(id: "G_minor")!,
+            timeSignature: TimeSignature(6, 8),
+            metreKind: "Compound",
+            metreBeats: "duple",
+            tempoText: "Andante sostenuto",
+            dynamicMark: "p",
+            notes: [
+                n(.g, .natural, 4, 1), n(.b, .flat, 4, 0.5), n(.d, .natural, 5, 1.5),
+                n(.c, .natural, 5, 1, bar: true), n(.b, .flat, 4, 0.5), n(.a, .natural, 4, 1), rest(0.5),
+                n(.f, .sharp, 4, 1, bar: true, dyn: "mf"), n(.a, .natural, 4, 0.5), n(.c, .natural, 5, 1.5),
+                n(.b, .flat, 4, 1.5, bar: true), n(.g, .natural, 4, 1.5, art: .fermata),
+            ],
+            restBar: 2,
+            tieBar: nil,
+            tonicTriadBar: 1,
+            repeatedRhythmPair: (1, 3),
+            hasFermataEnd: true
+        ),
+        // 15. Bach — Jesu, Joy of Man's Desiring, BWV 147 (G major, 9/8, Treble)
+        RepertoireExcerpt(
+            composer: "Bach",
+            workTitle: "Jesu, Joy of Man's Desiring",
+            clef: .treble,
+            key: KeySignature.from(id: "G_major")!,
+            timeSignature: TimeSignature(9, 8),
+            metreKind: "Compound",
+            metreBeats: "triple",
+            tempoText: "Andante",
+            dynamicMark: "mf",
+            notes: [
+                n(.g, .natural, 4, 1.5), n(.b, .natural, 4, 1.5), n(.d, .natural, 5, 1.5),
+                n(.e, .natural, 5, 1.5, bar: true), n(.d, .natural, 5, 1.5), n(.b, .natural, 4, 1.5),
+                n(.c, .natural, 5, 1.5, bar: true, dyn: "f"), n(.a, .natural, 4, 1.5), n(.f, .sharp, 4, 1.5),
+                n(.g, .natural, 4, 3, bar: true), rest(1.5),
+            ],
+            restBar: 4,
+            tieBar: nil,
+            tonicTriadBar: 1,
+            repeatedRhythmPair: (1, 2),
+            hasFermataEnd: false
+        ),
+        // 16. Handel — Pastoral Symphony, Messiah (C major, 12/8, Treble)
+        RepertoireExcerpt(
+            composer: "Handel",
+            workTitle: "Pastoral Symphony, Messiah",
+            clef: .treble,
+            key: KeySignature.from(id: "C_major")!,
+            timeSignature: TimeSignature(12, 8),
+            metreKind: "Compound",
+            metreBeats: "quadruple",
+            tempoText: "Larghetto",
+            dynamicMark: "p",
+            notes: [
+                n(.e, .natural, 4, 1.5), n(.f, .natural, 4, 1.5), n(.g, .natural, 4, 1.5), n(.a, .natural, 4, 1.5),
+                n(.g, .natural, 4, 1.5, bar: true), n(.c, .natural, 5, 1.5), n(.b, .natural, 4, 1.5), n(.c, .natural, 5, 1.5),
+                n(.a, .natural, 4, 1.5, bar: true, dyn: "mf"), n(.g, .natural, 4, 1.5), n(.f, .natural, 4, 1.5), n(.e, .natural, 4, 1.5),
+                n(.e, .natural, 4, 3, bar: true, dyn: "p"), n(.c, .natural, 4, 3, art: .fermata),
+            ],
+            restBar: nil,
+            tieBar: nil,
+            tonicTriadBar: nil,
+            repeatedRhythmPair: (1, 2),
+            hasFermataEnd: true
+        ),
+        // 17. Bach — Brandenburg Concerto No. 6 (B♭ major, 4/4, Alto clef)
+        RepertoireExcerpt(
+            composer: "Bach",
+            workTitle: "Brandenburg Concerto No. 6",
+            clef: .alto,
+            key: KeySignature.from(id: "Bb_major")!,
+            timeSignature: TimeSignature(4, 4),
+            metreKind: "Simple",
+            metreBeats: "quadruple",
+            tempoText: "Allegro",
+            dynamicMark: "f",
+            notes: [
+                n(.b, .flat, 3, 1, art: .staccato), n(.d, .natural, 4, 1, art: .staccato), n(.f, .natural, 4, 1), n(.d, .natural, 4, 1),
+                n(.e, .flat, 4, 1, bar: true), n(.c, .natural, 4, 1), rest(1), n(.f, .natural, 4, 1),
+                n(.g, .natural, 4, 1, bar: true, dyn: "p"), n(.f, .natural, 4, 1), n(.e, .flat, 4, 1, tied: true), n(.e, .flat, 4, 1),
+                n(.b, .flat, 3, 4, bar: true, dyn: "f"),
+            ],
+            restBar: 2,
+            tieBar: 3,
+            tonicTriadBar: 1,
+            repeatedRhythmPair: nil,
+            hasFermataEnd: false
+        ),
+        // 18. Beethoven — String Quartet Op. 18 No. 4 (C minor, 4/4, Alto clef)
+        RepertoireExcerpt(
+            composer: "Beethoven",
+            workTitle: "Quartet Op. 18 No. 4",
+            clef: .alto,
+            key: KeySignature.from(id: "C_minor")!,
+            timeSignature: TimeSignature(4, 4),
+            metreKind: "Simple",
+            metreBeats: "quadruple",
+            tempoText: "Allegro ma non tanto",
+            dynamicMark: "p",
+            notes: [
+                n(.c, .natural, 4, 1), n(.e, .flat, 4, 1), n(.g, .natural, 4, 1), n(.c, .natural, 4, 1),
+                n(.b, .natural, 3, 2, bar: true, art: .accent, dyn: "sf"), n(.c, .natural, 4, 1), rest(1),
+                n(.f, .natural, 4, 1, bar: true, dyn: "mf"), n(.e, .flat, 4, 1), n(.d, .natural, 4, 1), n(.b, .natural, 3, 1),
+                n(.c, .natural, 4, 4, bar: true, dyn: "p"),
+            ],
+            restBar: 2,
+            tieBar: nil,
+            tonicTriadBar: 1,
+            repeatedRhythmPair: (1, 3),
+            hasFermataEnd: false
+        ),
+        // 19. Brahms — Cello Sonata No. 1, Op. 38 (E minor, 4/4, Tenor clef)
+        RepertoireExcerpt(
+            composer: "Brahms",
+            workTitle: "Cello Sonata No. 1, Op. 38",
+            clef: .tenor,
+            key: KeySignature.from(id: "E_minor")!,
+            timeSignature: TimeSignature(4, 4),
+            metreKind: "Simple",
+            metreBeats: "quadruple",
+            tempoText: "Allegro non troppo",
+            dynamicMark: "p",
+            notes: [
+                n(.e, .natural, 3, 2), n(.g, .natural, 3, 1), n(.b, .natural, 3, 1),
+                n(.c, .natural, 4, 2, bar: true), n(.b, .natural, 3, 1, tied: true), n(.b, .natural, 3, 1),
+                n(.a, .natural, 3, 1, bar: true, dyn: "mf"), n(.g, .natural, 3, 1), n(.f, .sharp, 3, 1), n(.d, .sharp, 3, 1),
+                n(.e, .natural, 3, 4, bar: true, art: .fermata, dyn: "p"),
+            ],
+            restBar: nil,
+            tieBar: 2,
+            tonicTriadBar: 1,
+            repeatedRhythmPair: (1, 2),
+            hasFermataEnd: true
+        ),
+        // 20. Dvořák — Cello Concerto, Op. 104 (B minor, 4/4, Tenor clef)
+        RepertoireExcerpt(
+            composer: "Dvořák",
+            workTitle: "Cello Concerto, Op. 104",
+            clef: .tenor,
+            key: KeySignature.from(id: "B_minor")!,
+            timeSignature: TimeSignature(4, 4),
+            metreKind: "Simple",
+            metreBeats: "quadruple",
+            tempoText: "Allegro",
+            dynamicMark: "f",
+            notes: [
+                n(.b, .natural, 3, 1.5, art: .accent), n(.d, .natural, 4, 0.5), n(.f, .sharp, 3, 2),
+                n(.g, .natural, 3, 1, bar: true), n(.f, .sharp, 3, 1), n(.e, .natural, 3, 1), rest(1),
+                n(.a, .sharp, 3, 1.5, bar: true, dyn: "mf"), n(.b, .natural, 3, 0.5), n(.d, .natural, 4, 2),
+                n(.b, .natural, 3, 4, bar: true, dyn: "ff"),
+            ],
+            restBar: 2,
+            tieBar: nil,
+            tonicTriadBar: 1,
+            repeatedRhythmPair: (1, 3),
+            hasFermataEnd: false
+        ),
+        // 21. Tchaikovsky — Symphony No. 6, 2nd mvt (D major, 5/4, Treble)
+        RepertoireExcerpt(
+            composer: "Tchaikovsky",
+            workTitle: "Symphony No. 6, 2nd mvt",
+            clef: .treble,
+            key: KeySignature.from(id: "D_major")!,
+            timeSignature: TimeSignature(5, 4),
+            metreKind: "Irregular",
+            metreBeats: "quintuple",
+            tempoText: "Allegro con grazia",
+            dynamicMark: "p",
+            notes: [
+                n(.f, .sharp, 4, 1), n(.a, .natural, 4, 1), n(.d, .natural, 5, 1), n(.c, .sharp, 5, 1), n(.b, .natural, 4, 1),
+                n(.a, .natural, 4, 2, bar: true), n(.f, .sharp, 4, 1), n(.g, .natural, 4, 1), n(.a, .natural, 4, 1),
+                n(.b, .natural, 4, 1, bar: true, dyn: "mf"), n(.g, .natural, 4, 1), n(.e, .natural, 4, 1), n(.a, .natural, 4, 1), rest(1),
+                n(.d, .natural, 4, 5, bar: true, dyn: "p"),
+            ],
+            restBar: 3,
+            tieBar: nil,
+            tonicTriadBar: nil,
+            repeatedRhythmPair: nil,
+            hasFermataEnd: false
+        ),
+        // 22. Schubert — Unfinished Symphony, D. 759 (B minor, 3/4, Bass)
+        RepertoireExcerpt(
+            composer: "Schubert",
+            workTitle: "Unfinished Symphony, D. 759",
+            clef: .bass,
+            key: KeySignature.from(id: "B_minor")!,
+            timeSignature: TimeSignature(3, 4),
+            metreKind: "Simple",
+            metreBeats: "triple",
+            tempoText: "Allegro moderato",
+            dynamicMark: "pp",
+            notes: [
+                n(.b, .natural, 2, 1.5), n(.c, .sharp, 3, 0.5), n(.d, .natural, 3, 1),
+                n(.c, .sharp, 3, 1, bar: true), n(.b, .natural, 2, 1), n(.a, .sharp, 2, 1),
+                n(.b, .natural, 2, 1.5, bar: true, dyn: "mf"), n(.d, .natural, 3, 0.5), n(.f, .sharp, 3, 1),
+                n(.b, .natural, 2, 3, bar: true, art: .fermata, dyn: "pp"),
+            ],
+            restBar: nil,
+            tieBar: nil,
+            tonicTriadBar: 3,
+            repeatedRhythmPair: (1, 3),
             hasFermataEnd: true
         ),
     ]

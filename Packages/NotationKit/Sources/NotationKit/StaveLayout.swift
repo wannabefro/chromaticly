@@ -200,11 +200,11 @@ public enum StaveLayout {
     }
 
     /// Maps the first note index of each bar (`0` and every `barlineBefore == true`) to 1-based bar numbers
-    /// when the score contains at least one internal barline.
-    public static func barNumbers(notes: [StaveNote]) -> [Int: Int] {
-        guard !notes.isEmpty, notes.contains(where: \.barlineBefore) else { return [:] }
-        var map: [Int: Int] = [0: 1]
-        var bar = 1
+    /// when the score contains at least one internal barline or starts beyond bar 1.
+    public static func barNumbers(notes: [StaveNote], startingAt: Int = 1) -> [Int: Int] {
+        guard !notes.isEmpty, (startingAt > 1 || notes.contains(where: \.barlineBefore)) else { return [:] }
+        var map: [Int: Int] = [0: startingAt]
+        var bar = startingAt
         for i in 1..<notes.count where notes[i].barlineBefore {
             bar += 1
             map[i] = bar

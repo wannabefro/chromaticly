@@ -32,6 +32,7 @@ public struct StaveNote: Codable, Hashable, Sendable {
     public let tupletNumber: Int?
     public let tiedToNext: Bool
     public let beamBreakBefore: Bool
+    public let dynamicMark: String?
 
     public init(
         pitches: [Pitch],
@@ -45,7 +46,8 @@ public struct StaveNote: Codable, Hashable, Sendable {
         annotation: String? = nil,
         tupletNumber: Int? = nil,
         tiedToNext: Bool = false,
-        beamBreakBefore: Bool = false
+        beamBreakBefore: Bool = false,
+        dynamicMark: String? = nil
     ) {
         self.pitches = pitches
         self.duration = duration
@@ -59,6 +61,7 @@ public struct StaveNote: Codable, Hashable, Sendable {
         self.tupletNumber = tupletNumber
         self.tiedToNext = tiedToNext
         self.beamBreakBefore = beamBreakBefore
+        self.dynamicMark = dynamicMark
     }
 }
 
@@ -106,6 +109,15 @@ public struct StaveScore: Codable, Hashable, Sendable {
     public let secondaryNotes: [StaveNote]?
     public let grandStaffBrace: Bool
     public let customKeySignaturePositions: [Int]?
+    public let systemBreakBar: Int?
+
+    public var barCount: Int {
+        notes.isEmpty ? 0 : 1 + notes.dropFirst().filter(\.barlineBefore).count
+    }
+
+    public var isMultiSystem: Bool {
+        secondaryNotes == nil && (systemBreakBar != nil || barCount > 4)
+    }
 
     /// True when the score contains at least one sounding note to play aloud.
     public var hasPlayableAudio: Bool {
@@ -126,7 +138,8 @@ public struct StaveScore: Codable, Hashable, Sendable {
         secondaryClef: Clef? = nil,
         secondaryNotes: [StaveNote]? = nil,
         grandStaffBrace: Bool = true,
-        customKeySignaturePositions: [Int]? = nil
+        customKeySignaturePositions: [Int]? = nil,
+        systemBreakBar: Int? = nil
     ) {
         self.clef = clef
         self.keySignature = keySignature
@@ -141,6 +154,7 @@ public struct StaveScore: Codable, Hashable, Sendable {
         self.secondaryNotes = secondaryNotes
         self.grandStaffBrace = grandStaffBrace
         self.customKeySignaturePositions = customKeySignaturePositions
+        self.systemBreakBar = systemBreakBar
     }
 }
 

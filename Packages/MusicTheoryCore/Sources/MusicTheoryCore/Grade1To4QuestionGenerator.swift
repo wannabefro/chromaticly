@@ -79,19 +79,11 @@ enum Grade1To4QuestionGenerator {
         case "term": q = G5.termMeaning(ctx, &rng, slug: arg, maxGrade: grade.rawValue)
         case "ornament": q = grade >= .grade4 ? G5.ornament(ctx, &rng, target: arg) : terms(grade, ctx, &rng)
         case "context", "find_bar":
-            let kindMap = ["highest_note": 0, "highest": 0, "lowest_note": 1, "lowest": 1, "time_sig": 2, "interval": 3, "key": 4, "longest": 5]
-            var scope = G5.ContextScope()
-            scope.keys = grade == .grade1 ? KeySignature.majorKeys(for: grade) : KeySignature.keys(for: grade)
-            scope.rareClefs = grade >= .grade4 ? [.alto] : []
+            let kindMap = ["highest_note": 0, "highest": 0, "lowest_note": 1, "lowest": 1, "time_sig": 2, "interval": 3, "key": 4, "longest": 5, "dynamic_term": 7, "true_false": 8, "rhythm_compare": 9, "bar_feature": 10, "bar_compare": 11, "count_feature": 12, "shortest_or_tie": 13, "score_marking": 14]
+            var scope = G5.contextScope(for: grade)
             scope.metres = metrePool
             if let mapped = arg.flatMap({ kindMap[$0] }) {
                 scope.kinds = [mapped]
-            } else {
-                scope.kinds = switch grade {
-                case .grade1, .grade2: [0, 1, 4, 5]
-                case .grade3: [0, 1, 2, 4, 5]
-                default: [0, 1, 2, 3, 4, 5]
-                }
             }
             return G5.musicInContext(ctx, &rng, scope: scope).retagged(id: "g\(grade.rawValue)_\(ctx.seed)", atomID: "g\(grade.rawValue):\(family):\(arg ?? "5")")
         default:
@@ -493,19 +485,6 @@ enum Grade1To4QuestionGenerator {
     // MARK: - Music in context
 
     private static func context(_ grade: ExamGrade, _ ctx: GenContext, _ rng: inout SeededRNG) -> ExerciseQuestion {
-        var scope = G5.ContextScope()
-        scope.keys = grade == .grade1 ? KeySignature.majorKeys(for: grade) : KeySignature.keys(for: grade)
-        scope.rareClefs = grade >= .grade4 ? [.alto] : []
-        let simple: Set<String> = grade == .grade1 ? ["2/4", "3/4", "4/4"] : ["2/4", "3/4", "4/4", "3/8"]
-        scope.metres = G5.metres.filter { m in
-            simple.contains(m.ts.display) || (grade >= .grade3 && m.kind == "Compound" && m.ts.denominator == 8)
-                || (grade >= .grade4 && m.kind == "Compound")
-        }
-        scope.kinds = switch grade {
-        case .grade1, .grade2: [0, 1, 4, 5]
-        case .grade3: [0, 1, 2, 4, 5]
-        default: [0, 1, 2, 3, 4, 5]
-        }
-        return G5.musicInContext(ctx, &rng, scope: scope)
+        G5.musicInContext(ctx, &rng, scope: G5.contextScope(for: grade))
     }
 }
