@@ -11,6 +11,65 @@ public struct EngravingQAShowcaseView: View {
     public var body: some View {
         let bottomMode = ProcessInfo.processInfo.arguments.contains("--qa-engraving-bottom")
         let contextMode = ProcessInfo.processInfo.arguments.contains("--qa-music-in-context")
+        let inversionsMode = ProcessInfo.processInfo.arguments.contains("--qa-inversions-preview")
+        if inversionsMode {
+            inversionsPreview
+        } else {
+            galleryBody(bottomMode: bottomMode, contextMode: contextMode)
+        }
+    }
+
+    private var inversionsPreview: some View {
+        let q = Grade5QuestionGenerator.generate(forAtomID: "chord:I:c", grade: .grade5, seed: 4)
+        return ScrollView {
+            VStack(spacing: 14) {
+                AlabasterCard {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Chords and cadences")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(ChromaticlyColor.inkSecondary)
+                        Text(q.prompt)
+                            .font(.headline)
+                            .foregroundStyle(ChromaticlyColor.inkPrimary)
+                        if let stave = q.stave {
+                            StaveView(score: stave, showDiagnosticHighlight: true, highlightNoteIndex: 0)
+                                .frame(height: 156)
+                        }
+                    }
+                }
+
+                SocraticRetryBanner(
+                    prompt: "Rearrange the notes into 3rds to find the root, then check which chord note is in the bass.",
+                    canReveal: true,
+                    canRephrase: true,
+                    isRephrasing: false,
+                    onRephrase: {}
+                ) {}
+
+                ChordInversionPad(
+                    options: ["Ia", "Ib", "Ic", "IIb"],
+                    eliminatedIndices: [1],
+                    solvedIndex: 2,
+                    revealDisabled: true
+                ) { _ in }
+            }
+            .padding(.horizontal, ChromaticlySpacing.screenPadding)
+            .padding(.vertical, 14)
+        }
+        .background(ChromaticlyColor.alabasterCanvas)
+        .safeAreaInset(edge: .bottom) {
+            DockedPayoffDrawer(
+                isSuccess: true,
+                answerText: "Ic",
+                explanation: q.baseExplanation,
+                stave: q.stave,
+                buttonTitle: "Continue",
+                onContinue: {}
+            )
+        }
+    }
+
+    private func galleryBody(bottomMode: Bool, contextMode: Bool) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Text(contextMode ? "Music in Context QA" : (bottomMode ? "Engraving QA (2/2)" : "Engraving QA (1/2)"))
