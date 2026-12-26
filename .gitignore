@@ -24,6 +24,7 @@ Chromaticly.xcodeproj/
 
 # Fastlane artifacts
 fastlane/.env
+fastlane/README.md
 fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/

@@ -349,11 +349,12 @@ struct ChromaticlyAppTests {
         #expect(CrashReportingConfig.sanitizedAPIKey("appl_12345") == nil)
         #expect(CrashReportingConfig.sanitizedAPIKey("  phc_TestKey123  ") == "phc_TestKey123")
 
+        #expect(CrashReportingConfig.defaultHost == "https://us.i.posthog.com")
         #expect(CrashReportingConfig.sanitizedHost(nil) == CrashReportingConfig.defaultHost)
         #expect(CrashReportingConfig.sanitizedHost("") == CrashReportingConfig.defaultHost)
         #expect(CrashReportingConfig.sanitizedHost("$(POSTHOG_HOST)") == CrashReportingConfig.defaultHost)
-        #expect(CrashReportingConfig.sanitizedHost("http://eu.i.posthog.com") == CrashReportingConfig.defaultHost)
-        #expect(CrashReportingConfig.sanitizedHost("https://us.i.posthog.com") == "https://us.i.posthog.com")
+        #expect(CrashReportingConfig.sanitizedHost("http://us.i.posthog.com") == CrashReportingConfig.defaultHost)
+        #expect(CrashReportingConfig.sanitizedHost("https://eu.i.posthog.com") == "https://eu.i.posthog.com")
     }
 
     @Test("MockExamActivityAttributes.ContentState round-trips through Codable and Hashable")

@@ -2,7 +2,7 @@ import Foundation
 import PostHog
 
 public enum CrashReportingConfig {
-    public static let defaultHost = "https://eu.i.posthog.com"
+    public static let defaultHost = "https://us.i.posthog.com"
 
     public static func sanitizedAPIKey(_ raw: String?) -> String? {
         guard let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines),
