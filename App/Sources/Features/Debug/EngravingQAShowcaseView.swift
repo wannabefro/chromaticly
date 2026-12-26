@@ -20,8 +20,22 @@ public struct EngravingQAShowcaseView: View {
                 if contextMode {
                     let paper = MockExamPaper.build(grade: .grade5, seed: 3)
                     let ctxQuestions = paper.questions.filter { $0.section == .musicInContext }
+                    section("4-bar classical excerpt (2×2 systems)") {
+                        let ex = ClassicalRepertoire.excerpts[0]
+                        let score = StaveScore(
+                            clef: ex.clef,
+                            keySignature: ex.key,
+                            timeSignature: ex.timeSignature,
+                            notes: ex.notes,
+                            tempoText: "\(ex.tempoText) — \(ex.composer)",
+                            dynamicMark: ex.dynamicMark
+                        )
+                        StaveView(score: score, minHeight: StaveView.recommendedHeight(for: score, compactWidth: true))
+                            .frame(height: StaveView.recommendedHeight(for: score, compactWidth: true))
+                            .padding(.horizontal, -6)
+                    }
                     if let first = ctxQuestions.first, let stave = first.stave {
-                        section("Shared 8-bar 2-system score (Mock Section 7)") {
+                        section("Shared 8-bar score (4×2 systems)") {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("Shared 8-bar score · Bars 1–8")
                                     .font(.caption2.weight(.semibold))
@@ -29,19 +43,20 @@ public struct EngravingQAShowcaseView: View {
                                     .padding(.horizontal, 9)
                                     .padding(.vertical, 3)
                                     .background(ChromaticlyColor.cobaltAccent.opacity(0.09), in: Capsule())
-                                StaveView(score: stave, minHeight: 245)
-                                    .frame(height: 256)
+                                let h = StaveView.recommendedHeight(for: stave, compactWidth: true)
+                                StaveView(score: stave, minHeight: h)
+                                    .frame(height: h)
+                                    .padding(.horizontal, -6)
                             }
                         }
                     }
-                    if let barQ = ctxQuestions.first(where: { $0.optionStaves != nil }), let optionStaves = barQ.optionStaves {
-                        section("7.1 Visual Bar Compare: \(barQ.prompt)") {
-                            VisualStaveChoicePad(
-                                optionStaves: optionStaves,
-                                optionLabels: barQ.options,
-                                selectedIndex: barQ.correctIndex
-                            ) { _ in }
-                        }
+                    section("ChordInversionPad (serif Roman numerals)") {
+                        ChordInversionPad(
+                            options: ["Ia", "Ib", "Ic", "IIb"],
+                            eliminatedIndices: [1],
+                            solvedIndex: 2,
+                            revealDisabled: false
+                        ) { _ in }
                     }
                 } else if !bottomMode {
                     section("1. Bach — Minuet in G (4-bar excerpt)") {

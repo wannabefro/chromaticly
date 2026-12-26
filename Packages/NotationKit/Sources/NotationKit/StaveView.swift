@@ -39,8 +39,22 @@ public struct StaveView: View {
         BravuraFontLoader.ensureRegistered()
     }
 
+    public static func recommendedHeight(for score: StaveScore, compactWidth: Bool = true) -> CGFloat {
+        if score.secondaryNotes != nil { return 225 }
+        let bars = score.barCount
+        if compactWidth {
+            if bars > 4 { return 370 }
+            if bars > 2 { return 228 }
+            if bars > 1 { return 168 }
+            return 156
+        }
+        if bars > 4 { return 256 }
+        if bars > 1 { return 176 }
+        return 156
+    }
+
     public var body: some View {
-        let effectiveMinHeight = score.isMultiSystem ? max(minHeight, 240) : (score.secondaryNotes != nil ? max(minHeight, 215) : minHeight)
+        let effectiveMinHeight = score.barCount > 4 ? max(minHeight, 240) : (score.secondaryNotes != nil ? max(minHeight, 215) : minHeight)
         Canvas { context, size in
             let inkColor: Color = (forceLightInk || colorScheme == .light)
                 ? Color(red: 0.09, green: 0.10, blue: 0.12)

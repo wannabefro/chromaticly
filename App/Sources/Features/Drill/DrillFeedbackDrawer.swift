@@ -9,6 +9,9 @@ import SwiftUI
 struct SocraticRetryBanner: View {
     let prompt: String
     let canReveal: Bool
+    var canRephrase: Bool = false
+    var isRephrasing: Bool = false
+    var onRephrase: (() -> Void)? = nil
     let onReveal: () -> Void
 
     var body: some View {
@@ -21,6 +24,23 @@ struct SocraticRetryBanner: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(ChromaticlyColor.inkPrimary)
                 Spacer()
+                if canRephrase, let onRephrase {
+                    Button(action: onRephrase) {
+                        if isRephrasing {
+                            ProgressView()
+                                .controlSize(.small)
+                                .frame(minWidth: 44, minHeight: 44)
+                        } else {
+                            Text("Rephrase")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(ChromaticlyColor.inkSecondary)
+                                .frame(minWidth: 44, minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(isRephrasing)
+                }
                 if canReveal {
                     Button(action: onReveal) {
                         Text("Reveal")
@@ -66,9 +86,12 @@ struct DockedPayoffDrawer: View {
                 Image(systemName: isSuccess ? ChromaticlyIcon.masteryCheck : ChromaticlyIcon.hintActive)
                     .font(.title3)
                     .foregroundStyle(tint)
-                Text(answerText)
-                    .font(.headline)
-                    .foregroundStyle(ChromaticlyColor.inkPrimary)
+                FormattedChordText(
+                    text: answerText,
+                    baseFont: .headline,
+                    accentPositionColor: tint
+                )
+                .foregroundStyle(ChromaticlyColor.inkPrimary)
                 Spacer()
                 if let stave, stave.hasPlayableAudio {
                     Button {

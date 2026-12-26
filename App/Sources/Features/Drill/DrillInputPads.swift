@@ -69,12 +69,15 @@ struct CleanChoicePad: View {
             onSelect(idx)
         } label: {
             HStack(spacing: 8) {
-                Text(option)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(textColor)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .minimumScaleFactor(0.9)
+                FormattedChordText(
+                    text: option,
+                    baseFont: .subheadline.weight(.semibold),
+                    accentPositionColor: isEliminated ? ChromaticlyColor.coralError : ChromaticlyColor.cobaltAccent
+                )
+                .foregroundStyle(textColor)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .minimumScaleFactor(0.9)
                 Spacer(minLength: 4)
                 if isSolved {
                     Image(systemName: ChromaticlyIcon.masteryCheck)

@@ -8,6 +8,7 @@ import SwiftUI
 /// Focused zero-scroll Music Stand with true Socratic Retry and docked payoff drawer.
 public struct ActiveDrillView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(AppState.self) private var appState
 
     let title: String
@@ -22,6 +23,10 @@ public struct ActiveDrillView: View {
     @State private var usedHint = false
     @State private var coaching: SocraticCoachingResponse?
     @State private var coachingTask: Task<Void, Never>?
+    @State private var activeCoachingDiag: DiagnosticPayload?
+    @State private var activeCoachingIncludeWrong = true
+    @State private var isRephrasingHint = false
+    @State private var hasRephrasedHint = false
     @State private var resolvedFeedback: ResolvedFeedback?
     @State private var activeHighlightNoteIndex: Int?
     @State private var triedPitches: [String] = []
@@ -175,7 +180,10 @@ public struct ActiveDrillView: View {
                             if let coaching, !isResolved {
                                 SocraticRetryBanner(
                                     prompt: coaching.prompt,
-                                    canReveal: !eliminatedIndices.isEmpty || usedHint
+                                    canReveal: !eliminatedIndices.isEmpty || usedHint,
+                                    canRephrase: CoachingEngine.isOnDeviceAvailable && activeCoachingDiag != nil && !hasRephrasedHint,
+                                    isRephrasing: isRephrasingHint,
+                                    onRephrase: { rephraseCoaching(for: question) }
                                 ) {
                                     revealAnswer(for: question)
                                 }
@@ -213,6 +221,15 @@ public struct ActiveDrillView: View {
                                 }
                             } else if BeatGroupingPad.matches(question.options) {
                                 BeatGroupingPad(
+                                    options: question.options,
+                                    eliminatedIndices: eliminatedIndices,
+                                    solvedIndex: solvedIndex ?? (hasRevealed ? question.correctIndex : nil),
+                                    revealDisabled: isResolved
+                                ) { idx in
+                                    submitAnswer(idx, for: question)
+                                }
+                            } else if ChordInversionPad.matches(question.options) {
+                                ChordInversionPad(
                                     options: question.options,
                                     eliminatedIndices: eliminatedIndices,
                                     solvedIndex: solvedIndex ?? (hasRevealed ? question.correctIndex : nil),
@@ -346,13 +363,16 @@ public struct ActiveDrillView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 if let stave = question.stave {
-                    let staveHeight: CGFloat = stave.isMultiSystem ? 256 : (stave.secondaryNotes != nil ? 225 : (stave.notes.contains(where: \.barlineBefore) ? 176 : 162))
+                    let isCompact = horizontalSizeClass != .regular
+                    let staveHeight = StaveView.recommendedHeight(for: stave, compactWidth: isCompact)
+                    let isMultiBar = stave.barCount > 1
                     StaveView(
                         score: stave,
                         showDiagnosticHighlight: showDiagnostic,
                         highlightNoteIndex: activeHighlightNoteIndex
                     )
                     .frame(height: staveHeight)
+                    .padding(.horizontal, isMultiBar ? -6 : 0)
 
                     if stave.hasPlayableAudio && solvedIndex == nil && !hasRevealed {
                         let audiationLocked = appState.audiationLockEnabled
@@ -395,19 +415,31 @@ public struct ActiveDrillView: View {
         includeSubmittedAnswer: Bool
     ) {
         coachingTask?.cancel()
-        let expectedID = question.id
-        let expectedIndex = currentIndex
+        coachingTask = nil
+        activeCoachingDiag = diag
+        activeCoachingIncludeWrong = includeSubmittedAnswer
+        isRephrasingHint = false
+        hasRephrasedHint = false
         coaching = SocraticCoachingResponse(
             headline: "Take a closer look",
             prompt: diag.socraticPrompt,
             chips: diag.reasoningChips,
             usedAppleIntelligence: false
         )
+    }
+
+    private func rephraseCoaching(for question: ExerciseQuestion) {
+        guard let diag = activeCoachingDiag, !isRephrasingHint else { return }
+        coachingTask?.cancel()
+        let expectedID = question.id
+        let expectedIndex = currentIndex
+        let includeWrong = activeCoachingIncludeWrong
+        isRephrasingHint = true
         coachingTask = Task {
             let response = await coachingEngine.coach(
                 for: diag,
                 questionPrompt: question.prompt,
-                includeSubmittedAnswer: includeSubmittedAnswer
+                includeSubmittedAnswer: includeWrong
             )
             guard !Task.isCancelled else { return }
             guard currentIndex == expectedIndex,
@@ -416,6 +448,8 @@ public struct ActiveDrillView: View {
                   resolvedFeedback == nil
             else { return }
             performWithoutAnimation {
+                isRephrasingHint = false
+                hasRephrasedHint = true
                 coaching = response
             }
         }
@@ -455,6 +489,9 @@ public struct ActiveDrillView: View {
                 : question.baseExplanation
             performWithoutAnimation {
                 coaching = nil
+                activeCoachingDiag = nil
+                isRephrasingHint = false
+                hasRephrasedHint = false
                 solvedIndex = idx
                 if cleanFirstTry && currentIndex < baseCount {
                     firstTryCorrectCount += 1
@@ -589,6 +626,9 @@ public struct ActiveDrillView: View {
             hasRevealed = false
             usedHint = false
             coaching = nil
+            activeCoachingDiag = nil
+            isRephrasingHint = false
+            hasRephrasedHint = false
             activeHighlightNoteIndex = nil
             if currentIndex + 1 < queue.count {
                 currentIndex += 1
@@ -627,6 +667,9 @@ public struct ActiveDrillView: View {
             hasRevealed = false
             usedHint = false
             coaching = nil
+            activeCoachingDiag = nil
+            isRephrasingHint = false
+            hasRephrasedHint = false
             activeHighlightNoteIndex = nil
             sessionRecord = nil
             initialReadiness = appState.readiness

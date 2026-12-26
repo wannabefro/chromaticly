@@ -34,6 +34,15 @@ private struct GeneratedSocraticHint {
 public actor CoachingEngine {
     public init() {}
 
+    public static var isOnDeviceAvailable: Bool {
+        #if canImport(FoundationModels)
+        if #available(iOS 26.0, macOS 26.0, *) {
+            return SystemLanguageModel.default.isAvailable
+        }
+        #endif
+        return false
+    }
+
     public func coach(
         for diagnostic: DiagnosticPayload,
         questionPrompt: String = "",

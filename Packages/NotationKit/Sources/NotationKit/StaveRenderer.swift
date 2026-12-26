@@ -27,7 +27,9 @@ enum StaveRenderer {
             return
         }
 
-        if score.isMultiSystem, drawTwoSystemStaff(score: score, style: style, in: &context, size: size) {
+        let maxBarsPerSystem = size.width < 520 ? 2 : 4
+        if score.barCount > maxBarsPerSystem,
+           drawMultiSystemStaff(score: score, maxBarsPerSystem: maxBarsPerSystem, style: style, in: &context, size: size) {
             return
         }
 
@@ -76,138 +78,6 @@ enum StaveRenderer {
             style: style,
             in: &context
         )
-    }
-
-    private static func drawTwoSystemStaff(
-        score: StaveScore,
-        style: Style,
-        in context: inout GraphicsContext,
-        size: CGSize
-    ) -> Bool {
-        let breakBar = score.systemBreakBar ?? ((score.barCount + 1) / 2 + 1)
-        var bar = 1
-        var splitIdx: Int?
-        for idx in score.notes.indices where idx > 0 && score.notes[idx].barlineBefore {
-            bar += 1
-            if bar == breakBar {
-                splitIdx = idx
-                break
-            }
-        }
-        guard let splitIdx, splitIdx > 0, splitIdx < score.notes.count else { return false }
-
-        let system1Notes = Array(score.notes[0..<splitIdx])
-        let firstSys2 = score.notes[splitIdx]
-        let strippedFirstSys2 = StaveNote(
-            pitches: firstSys2.pitches,
-            duration: firstSys2.duration,
-            isRest: firstSys2.isRest,
-            printedAccidental: firstSys2.printedAccidental,
-            isHighlighted: firstSys2.isHighlighted,
-            barlineBefore: false,
-            ornament: firstSys2.ornament,
-            articulation: firstSys2.articulation,
-            annotation: firstSys2.annotation,
-            tupletNumber: firstSys2.tupletNumber,
-            tiedToNext: firstSys2.tiedToNext,
-            beamBreakBefore: firstSys2.beamBreakBefore,
-            dynamicMark: firstSys2.dynamicMark
-        )
-        let system2Notes = [strippedFirstSys2] + Array(score.notes[(splitIdx + 1)...])
-
-        let staffSpacing: CGFloat = min(9.4, max(6.8, min(size.height / 21.8, size.width / 37.0)))
-        let staffHeight = staffSpacing * 4.0
-        let gap = staffSpacing * 6.0
-        let totalHeight = staffHeight * 2 + gap
-        let upperTopY = (size.height - totalHeight) / 2.0 + (score.tempoText != nil ? staffSpacing * 0.65 : 0)
-        let lowerTopY = upperTopY + staffHeight + gap
-        let leftMargin: CGFloat = 10
-        let rightMargin: CGFloat = size.width - 10
-
-        if let tempo = score.tempoText, !tempo.isEmpty {
-            context.draw(
-                Text(tempo).font(.system(size: max(9.5, staffSpacing * 0.96), weight: .semibold, design: .serif)).italic().foregroundStyle(style.inkColor),
-                at: CGPoint(x: leftMargin + 2, y: max(10, upperTopY - staffSpacing * 2.15)),
-                anchor: .leading
-            )
-        }
-
-        let header1End = drawHeader(
-            clef: score.clef,
-            keySignature: score.keySignature,
-            customKeyPositions: score.customKeySignaturePositions,
-            highlightKeySigIndex: score.highlightKeySigIndex,
-            timeSignature: score.timeSignature,
-            leftMargin: leftMargin,
-            topLineY: upperTopY,
-            rightMargin: rightMargin,
-            staffSpacing: staffSpacing,
-            style: style,
-            in: &context
-        )
-        let style1 = Style(
-            inkColor: style.inkColor,
-            accentColor: style.accentColor,
-            highlightColor: style.highlightColor,
-            showDiagnosticHighlight: style.showDiagnosticHighlight,
-            highlightNoteIndex: style.highlightNoteIndex.flatMap { $0 < splitIdx ? $0 : nil },
-            previewPitch: nil,
-            showFinalBarline: false
-        )
-        drawNotes(
-            notes: system1Notes,
-            clef: score.clef,
-            keySignature: score.keySignature,
-            timeSignature: score.timeSignature,
-            noteAreaStart: header1End + staffSpacing * 0.55,
-            rightMargin: rightMargin,
-            topLineY: upperTopY,
-            staffSpacing: staffSpacing,
-            dynamicMark: score.dynamicMark,
-            drawBarNumbers: true,
-            startingBarNumber: 1,
-            style: style1,
-            in: &context
-        )
-
-        let header2End = drawHeader(
-            clef: score.clef,
-            keySignature: score.keySignature,
-            customKeyPositions: nil,
-            highlightKeySigIndex: nil,
-            timeSignature: nil,
-            leftMargin: leftMargin,
-            topLineY: lowerTopY,
-            rightMargin: rightMargin,
-            staffSpacing: staffSpacing,
-            style: style,
-            in: &context
-        )
-        let style2 = Style(
-            inkColor: style.inkColor,
-            accentColor: style.accentColor,
-            highlightColor: style.highlightColor,
-            showDiagnosticHighlight: style.showDiagnosticHighlight,
-            highlightNoteIndex: style.highlightNoteIndex.flatMap { $0 >= splitIdx ? $0 - splitIdx : nil },
-            previewPitch: nil,
-            showFinalBarline: style.showFinalBarline
-        )
-        drawNotes(
-            notes: system2Notes,
-            clef: score.clef,
-            keySignature: score.keySignature,
-            timeSignature: score.timeSignature,
-            noteAreaStart: header2End + staffSpacing * 0.55,
-            rightMargin: rightMargin,
-            topLineY: lowerTopY,
-            staffSpacing: staffSpacing,
-            dynamicMark: nil,
-            drawBarNumbers: true,
-            startingBarNumber: breakBar,
-            style: style2,
-            in: &context
-        )
-        return true
     }
 
     private static func drawDualStaff(
@@ -334,7 +204,7 @@ enum StaveRenderer {
         context.stroke(brace, with: .color(color.opacity(0.9)), lineWidth: 1.75)
     }
 
-    private static func drawHeader(
+    static func drawHeader(
         clef: Clef,
         keySignature: KeySignature?,
         customKeyPositions: [Int]?,
@@ -357,7 +227,7 @@ enum StaveRenderer {
             var path = Path()
             path.move(to: CGPoint(x: leftMargin, y: y))
             path.addLine(to: CGPoint(x: rightMargin, y: y))
-            context.stroke(path, with: .color(style.inkColor.opacity(0.85)), lineWidth: 1.1)
+            context.stroke(path, with: .color(style.inkColor.opacity(0.62)), lineWidth: 0.95)
         }
 
         var cursorX = leftMargin + staffSpacing * 1.65
@@ -409,7 +279,7 @@ enum StaveRenderer {
         return cursorX
     }
 
-    private static func drawNotes(
+    static func drawNotes(
         notes: [StaveNote],
         clef: Clef,
         keySignature: KeySignature?,
@@ -437,17 +307,9 @@ enum StaveRenderer {
         }
 
         let resolvedAccidentals = StaveLayout.resolvedAccidentals(notes: notes, keySignature: keySignature)
-        let accBarIndices = Set(notes.indices.filter { idx in
-            idx > 0 && notes[idx].barlineBefore && idx < resolvedAccidentals.count && resolvedAccidentals[idx].contains { $0 != nil }
-        })
         let hasClosingBarline = timeSignature != nil || notes.contains(where: \.barlineBefore)
         let internalBarCount = notes.dropFirst().filter(\.barlineBefore).count
-        let brevePadCount = notes.dropLast().filter { $0.duration >= 7.5 }.count
-        let barExtraGap = staffSpacing * (notes.count >= 10 ? 0.85 : 0.65)
-        let accBarExtraGap = staffSpacing * 0.8
-        let totalBarExtra = CGFloat(internalBarCount) * barExtraGap + CGFloat(accBarIndices.count) * accBarExtraGap + CGFloat(brevePadCount) * staffSpacing * 0.8
-        let availableWidth = max(40, rightMargin - noteAreaStart - staffSpacing * ((hasClosingBarline || style.showFinalBarline) ? 1.5 : 1.0) - totalBarExtra)
-        let stepX = availableWidth / CGFloat(max(1, notes.count))
+        let availableWidth = max(40, rightMargin - noteAreaStart - staffSpacing * ((hasClosingBarline || style.showFinalBarline) ? 1.45 : 0.95))
         let noteheadWidth = staffSpacing * 1.18
         let beamGroups = StaveLayout.beamGroups(notes: notes, timeSignature: timeSignature)
         let barNumMap = drawBarNumbers ? StaveLayout.barNumbers(notes: notes, startingAt: startingBarNumber) : [:]
@@ -466,40 +328,40 @@ enum StaveRenderer {
             groupStemDown[group] = farthest >= 4
         }
 
-        var cumulativeExtra: CGFloat = 0
-        let noteXs: [CGFloat] = notes.indices.map { idx in
-            if idx > 0 && notes[idx].barlineBefore {
-                cumulativeExtra += barExtraGap
-            }
-            if accBarIndices.contains(idx) {
-                cumulativeExtra += accBarExtraGap
-            }
-            if idx > 0 && notes[idx - 1].duration >= 7.5 {
-                cumulativeExtra += staffSpacing * 0.8
-            }
-            let baseX = noteAreaStart + stepX * (CGFloat(idx) + 0.45) + cumulativeExtra
-            let hasAcc = idx < resolvedAccidentals.count && resolvedAccidentals[idx].contains { $0 != nil }
-            return baseX + (hasAcc && idx > 0 ? staffSpacing * 0.16 : 0)
-        }
+        let (noteXs, barlineXs) = StaveLayout.rhythmicNotePositions(
+            notes: notes,
+            resolvedAccidentals: resolvedAccidentals,
+            noteAreaStart: noteAreaStart,
+            rightMargin: rightMargin,
+            staffSpacing: staffSpacing,
+            hasClosingBarline: hasClosingBarline,
+            showFinalBarline: style.showFinalBarline
+        )
 
         for (idx, note) in notes.enumerated() {
             let noteX = noteXs[idx]
             let resolvedDynamic = note.dynamicMark ?? (idx == 0 ? dynamicMark : nil)
             if let dyn = resolvedDynamic, !dyn.isEmpty {
+                let notePositions = note.isRest ? [] : note.pitches.map { clef.staffPosition(for: $0) }
+                let lowestPos = notePositions.min() ?? 0
+                let lowestHeadY = bottomLineY - CGFloat(lowestPos) * halfStep
+                let maxPosForStem = notePositions.max() ?? 0
+                let isDownStem = !note.isRest && note.duration < 3.5 && (noteToBeamGroup[idx].flatMap { groupStemDown[$0] } ?? (maxPosForStem >= 4))
+                let lowestVisualY = isDownStem ? lowestHeadY + stemLength : lowestHeadY + staffSpacing * 0.6
+                let dynY = max(bottomLineY + staffSpacing * 1.85, lowestVisualY + staffSpacing * 1.15)
                 context.draw(
                     Text(dyn).font(.system(size: max(10.5, staffSpacing * 1.16), weight: .bold, design: .serif)).italic().foregroundStyle(style.inkColor),
-                    at: CGPoint(x: noteX, y: bottomLineY + staffSpacing * 1.75),
+                    at: CGPoint(x: noteX, y: dynY),
                     anchor: .center
                 )
             }
 
             if note.barlineBefore && idx > 0 {
-                let barExtraOffset = accBarIndices.contains(idx) ? accBarExtraGap : 0
-                let barX = (noteXs[idx - 1] + (noteX - barExtraOffset)) / 2.0
+                let barX = barlineXs[idx] ?? ((noteXs[idx - 1] + noteX) / 2.0)
                 var bar = Path()
                 bar.move(to: CGPoint(x: barX, y: topLineY))
                 bar.addLine(to: CGPoint(x: barX, y: bottomLineY))
-                context.stroke(bar, with: .color(style.inkColor.opacity(0.85)), lineWidth: 1.25)
+                context.stroke(bar, with: .color(style.inkColor.opacity(0.82)), lineWidth: 1.2)
                 if let barNo = barNumMap[idx] {
                     context.draw(
                         Text("\(barNo)").font(.system(size: max(8.5, staffSpacing * 0.78), weight: .medium, design: .serif)).italic().foregroundStyle(style.inkColor.opacity(0.62)),
@@ -510,7 +372,7 @@ enum StaveRenderer {
             } else if let barNo = barNumMap[idx], idx == 0 {
                 context.draw(
                     Text("\(barNo)").font(.system(size: max(8.5, staffSpacing * 0.78), weight: .medium, design: .serif)).italic().foregroundStyle(style.inkColor.opacity(0.62)),
-                    at: CGPoint(x: noteAreaStart - staffSpacing * 0.2, y: topLineY - staffSpacing * 1.25),
+                    at: CGPoint(x: noteAreaStart - staffSpacing * 0.25, y: topLineY - staffSpacing * 1.25),
                     anchor: .leading
                 )
             }

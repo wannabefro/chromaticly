@@ -431,8 +431,11 @@ public struct MockExamRunnerView: View {
                                     .padding(.vertical, 3)
                                     .background(ChromaticlyColor.cobaltAccent.opacity(0.09), in: Capsule())
                             }
-                            let staveHeight: CGFloat = stave.isMultiSystem ? 256 : (stave.secondaryNotes != nil ? 220 : (stave.notes.contains(where: \.barlineBefore) ? 168 : 150))
-                            StaveView(score: stave).frame(height: staveHeight)
+                            let isCompact = true
+                            let staveHeight = StaveView.recommendedHeight(for: stave, compactWidth: isCompact)
+                            StaveView(score: stave, minHeight: staveHeight - 6)
+                                .frame(height: staveHeight)
+                                .padding(.horizontal, stave.barCount > 1 ? -6 : 0)
                         }
                     }
                 }
@@ -485,16 +488,29 @@ public struct MockExamRunnerView: View {
                         ) { optIdx in
                             answers[q.id] = optIdx
                         }
+                    } else if ChordInversionPad.matches(q.options) {
+                        ChordInversionPad(
+                            options: q.options,
+                            eliminatedIndices: [],
+                            solvedIndex: nil,
+                            revealDisabled: false,
+                            selectedIndex: answers[q.id],
+                            isMockMode: true
+                        ) { optIdx in
+                            answers[q.id] = optIdx
+                        }
                     } else {
                         VStack(spacing: 10) {
                             ForEach(Array(q.options.enumerated()), id: \.offset) { optIdx, opt in
                                 let selected = answers[q.id] == optIdx
                                 Button { answers[q.id] = optIdx } label: {
                                     HStack {
-                                        Text(opt)
-                                            .font(.subheadline.weight(.medium))
-                                            .multilineTextAlignment(.leading)
-                                            .fixedSize(horizontal: false, vertical: true)
+                                        FormattedChordText(
+                                            text: opt,
+                                            baseFont: .subheadline.weight(.medium)
+                                        )
+                                        .multilineTextAlignment(.leading)
+                                        .fixedSize(horizontal: false, vertical: true)
                                         Spacer()
                                         if selected {
                                             Image(systemName: ChromaticlyIcon.masteryCheck)

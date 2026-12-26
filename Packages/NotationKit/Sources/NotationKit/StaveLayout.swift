@@ -212,6 +212,126 @@ public enum StaveLayout {
         return map
     }
 
+    /// A slice of a multi-bar score representing one engraved horizontal system.
+    public struct SystemSlice: Sendable {
+        public let notes: [StaveNote]
+        public let startingBarNumber: Int
+        public let noteIndexOffset: Int
+    }
+
+    /// Splits a multi-bar `notes` array into systems of at most `maxBarsPerSystem` bars,
+    /// stripping `barlineBefore` on each continuation system's leading note.
+    public static func splitIntoSystems(notes: [StaveNote], maxBarsPerSystem: Int) -> [SystemSlice] {
+        guard !notes.isEmpty, maxBarsPerSystem > 0 else { return [] }
+        var barStarts: [Int] = [0]
+        for idx in 1..<notes.count where notes[idx].barlineBefore {
+            barStarts.append(idx)
+        }
+        guard barStarts.count > maxBarsPerSystem else {
+            return [SystemSlice(notes: notes, startingBarNumber: 1, noteIndexOffset: 0)]
+        }
+
+        var slices: [SystemSlice] = []
+        var barOffset = 0
+        while barOffset < barStarts.count {
+            let startIdx = barStarts[barOffset]
+            let endBarOffset = min(barStarts.count, barOffset + maxBarsPerSystem)
+            let endIdx = endBarOffset < barStarts.count ? barStarts[endBarOffset] : notes.count
+            var sliceNotes = Array(notes[startIdx..<endIdx])
+            if barOffset > 0, let first = sliceNotes.first, first.barlineBefore {
+                sliceNotes[0] = StaveNote(
+                    pitches: first.pitches,
+                    duration: first.duration,
+                    isRest: first.isRest,
+                    printedAccidental: first.printedAccidental,
+                    isHighlighted: first.isHighlighted,
+                    barlineBefore: false,
+                    ornament: first.ornament,
+                    articulation: first.articulation,
+                    annotation: first.annotation,
+                    tupletNumber: first.tupletNumber,
+                    tiedToNext: first.tiedToNext,
+                    beamBreakBefore: first.beamBreakBefore,
+                    dynamicMark: first.dynamicMark
+                )
+            }
+            slices.append(SystemSlice(
+                notes: sliceNotes,
+                startingBarNumber: barOffset + 1,
+                noteIndexOffset: startIdx
+            ))
+            barOffset = endBarOffset
+        }
+        return slices
+    }
+
+    /// Duration-weighted horizontal note positions with balanced barline breathing room
+    /// and extra clearance before printed accidentals.
+    public static func rhythmicNotePositions(
+        notes: [StaveNote],
+        resolvedAccidentals: [[Accidental?]],
+        noteAreaStart: CGFloat,
+        rightMargin: CGFloat,
+        staffSpacing: CGFloat,
+        hasClosingBarline: Bool,
+        showFinalBarline: Bool
+    ) -> (noteXs: [CGFloat], barlineXs: [Int: CGFloat]) {
+        guard !notes.isEmpty else { return ([], [:]) }
+
+        let weights: [CGFloat] = notes.map { note in
+            CGFloat(pow(max(0.25, note.duration), 0.42))
+        }
+        let totalWeight = max(0.1, weights.reduce(0, +))
+
+        let preBarGap = staffSpacing * 0.55
+        let postBarGap = staffSpacing * 1.15
+        let accBarExtra = staffSpacing * 0.85
+        let midBarAccExtra = staffSpacing * 0.55
+        let breveExtra = staffSpacing * 0.8
+        let rightPad = staffSpacing * ((hasClosingBarline || showFinalBarline) ? 1.45 : 0.95)
+
+        var fixedExtra: CGFloat = 0
+        var hasAccByIndex: [Bool] = []
+        for idx in notes.indices {
+            let hasAcc = idx < resolvedAccidentals.count && resolvedAccidentals[idx].contains { $0 != nil }
+            hasAccByIndex.append(hasAcc)
+            if idx > 0 && notes[idx].barlineBefore {
+                fixedExtra += preBarGap + postBarGap + (hasAcc ? accBarExtra : 0)
+            } else if hasAcc && idx > 0 {
+                fixedExtra += midBarAccExtra
+            }
+            if idx > 0 && notes[idx - 1].duration >= 7.5 {
+                fixedExtra += breveExtra
+            }
+        }
+
+        let elasticWidth = max(CGFloat(notes.count) * staffSpacing * 1.15, rightMargin - noteAreaStart - rightPad - fixedExtra)
+        let scale = elasticWidth / totalWeight
+
+        var noteXs: [CGFloat] = []
+        var barlineXs: [Int: CGFloat] = [:]
+        var cursor = noteAreaStart
+
+        for idx in notes.indices {
+            let slotW = weights[idx] * scale
+            if idx > 0 && notes[idx].barlineBefore {
+                cursor += preBarGap
+                barlineXs[idx] = cursor
+                cursor += postBarGap + (hasAccByIndex[idx] ? accBarExtra : 0)
+            } else if hasAccByIndex[idx] && idx > 0 {
+                cursor += midBarAccExtra
+            }
+            if idx > 0 && notes[idx - 1].duration >= 7.5 {
+                cursor += breveExtra
+            }
+            // Place notehead at the left-balanced optical center of its rhythmic slot.
+            noteXs.append(cursor + slotW * 0.42)
+            cursor += slotW
+        }
+
+        return (noteXs, barlineXs)
+    }
+
     /// Beam count (1 = 8th, 2 = 16th, 3 = 32nd) for a note duration.
     public static func beamCount(forDuration duration: Double) -> Int {
         if duration <= 0.175 { return 3 }
