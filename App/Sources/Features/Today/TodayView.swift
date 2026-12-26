@@ -98,10 +98,11 @@ public struct TodayView: View {
                     }
                 }
             } label: {
-                HStack(spacing: 4) {
+                HStack(spacing: 6) {
                     Text(appState.targetGrade.title)
                         .font(.system(.title2, design: .serif, weight: .bold))
                         .foregroundStyle(ChromaticlyColor.inkPrimary)
+                    GradeStaveMark(grade: appState.targetGrade, compact: true)
                     Image(systemName: ChromaticlyIcon.chevronDown)
                         .font(.caption.weight(.bold))
                         .foregroundStyle(ChromaticlyColor.inkSecondary)

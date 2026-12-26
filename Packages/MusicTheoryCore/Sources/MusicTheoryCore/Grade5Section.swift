@@ -16,7 +16,7 @@ public enum ExamGrade: Int, Codable, CaseIterable, Sendable, Identifiable, Compa
 
     public var title: String { "Grade \(rawValue)" }
 
-    public var shortLabel: String { "G\(rawValue)" }
+    public var shortLabel: String { "Grade \(rawValue)" }
 
     public var subtitle: String {
         switch self {

@@ -455,9 +455,7 @@ public struct LibraryView: View {
                                 .buttonStyle(.plain)
                                 .accessibilityLabel("Play \(item.term)")
                             }
-                            Text("G\(item.grade)")
-                                .font(.caption2.monospacedDigit().weight(.semibold))
-                                .foregroundStyle(ChromaticlyColor.inkSecondary)
+                            GradeBadgePill(grade: ExamGrade(rawValue: item.grade) ?? .grade1)
                         }
                     }
                 }

@@ -186,22 +186,13 @@ public struct OnboardingView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(spacing: 8) {
                         ForEach(ExamGrade.allCases) { grade in
-                            let isSelected = appState.targetGrade == grade
-                            Button {
+                            GradeSelectorTile(
+                                grade: grade,
+                                isSelected: appState.targetGrade == grade
+                            ) {
                                 ChromaticlyHaptics.tap()
                                 appState.targetGrade = grade
-                            } label: {
-                                Text(grade.shortLabel)
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(isSelected ? .white : ChromaticlyColor.inkPrimary)
-                                    .frame(maxWidth: .infinity, minHeight: 40)
-                                    .background(
-                                        isSelected ? ChromaticlyColor.cobaltAccent : ChromaticlyColor.alabasterMuted,
-                                        in: Capsule()
-                                    )
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(grade.title)
                         }
                     }
 
