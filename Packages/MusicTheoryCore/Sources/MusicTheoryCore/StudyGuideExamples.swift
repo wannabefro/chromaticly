@@ -26,15 +26,15 @@ public enum StudyGuideScaleForm: Sendable {
 
 /// Curated conservatory teaching staves for every Grade 1–5 Study Guide (zero quiz-hiding stubs).
 public enum StudyGuideExamples {
-    private static func key(_ id: String) -> KeySignature {
+    static func key(_ id: String) -> KeySignature {
         KeySignature.from(id: id) ?? KeySignature(tonic: .c, mode: .major, accidentalsCount: 0)
     }
 
-    private static func p(_ letter: NoteLetter, _ acc: Accidental = .natural, _ oct: Int) -> Pitch {
+    static func p(_ letter: NoteLetter, _ acc: Accidental = .natural, _ oct: Int) -> Pitch {
         Pitch(letter: letter, accidental: acc, octave: oct)
     }
 
-    private static func note(
+    static func note(
         _ pitch: Pitch,
         _ dur: Double = 4.0,
         acc: Accidental? = nil,
@@ -63,11 +63,11 @@ public enum StudyGuideExamples {
         )
     }
 
-    private static func rest(_ dur: Double, bar: Bool = false) -> StaveNote {
+    static func rest(_ dur: Double, bar: Bool = false) -> StaveNote {
         StaveNote(pitches: [], duration: dur, isRest: true, barlineBefore: bar)
     }
 
-    private static func chord(
+    static func chord(
         _ pitches: [Pitch],
         _ dur: Double = 4.0,
         highlighted: Bool = false,
@@ -149,7 +149,7 @@ public enum StudyGuideExamples {
         return StaveScore(clef: .treble, notes: notes, tempoBPM: 160, systemBreakBar: 2)
     }
 
-    private static func repertoireExample(id: String, title: String, caption: String, takeaway: String, excerptIndex: Int) -> GuideVisualExample {
+    static func repertoireExample(id: String, title: String, caption: String, takeaway: String, excerptIndex: Int) -> GuideVisualExample {
         let excerpts = ClassicalRepertoire.excerpts
         let ex = excerpts[excerptIndex % excerpts.count]
         return GuideVisualExample(

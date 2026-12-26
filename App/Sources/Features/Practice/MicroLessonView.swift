@@ -32,6 +32,10 @@ public struct MicroLessonView: View {
         StudyGuideExamples.examples(for: lesson)
     }
 
+    private var tipExample: GuideVisualExample {
+        StudyGuideExamples.tipExample(for: lesson)
+    }
+
     private var priorGradeGuide: Grade5Lesson? {
         guard lesson.grade.rawValue > 1,
               let prevGrade = ExamGrade(rawValue: lesson.grade.rawValue - 1) else {
@@ -95,25 +99,7 @@ public struct MicroLessonView: View {
                             workedExampleCard(examples: examples, activeIndex: clampedExampleIndex)
                         }
                     } else {
-                        AlabasterCard {
-                            VStack(alignment: .leading, spacing: 12) {
-                                Label("Exam tip", systemImage: ChromaticlyIcon.hintActive)
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(ChromaticlyColor.amberAttention)
-                                formattedText(lesson.teach.smartTip)
-                                    .font(.body)
-                                    .foregroundStyle(ChromaticlyColor.inkPrimary)
-                                    .fixedSize(horizontal: false, vertical: true)
-
-                                if let fact = lesson.teach.didYouKnow, !fact.isEmpty {
-                                    Divider()
-                                    formattedText(fact)
-                                        .font(.subheadline)
-                                        .foregroundStyle(ChromaticlyColor.inkSecondary)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                }
-                            }
-                        }
+                        examTipCard(tip: tipExample)
 
                         if let prior = priorGradeGuide {
                             AlabasterCard {
@@ -304,6 +290,77 @@ public struct MicroLessonView: View {
         }
     }
 
+    private func examTipCard(tip: GuideVisualExample) -> some View {
+        let stave = tip.stave
+        let isCompact = horizontalSizeClass != .regular
+        let staveHeight = StaveView.recommendedHeight(for: stave, compactWidth: isCompact)
+
+        return AlabasterCard {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 8) {
+                    Label("Exam tip", systemImage: ChromaticlyIcon.hintActive)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(ChromaticlyColor.amberAttention)
+                    Spacer()
+                    if stave.hasPlayableAudio {
+                        Button {
+                            AudioTheoryPlayer.shared.play(score: stave)
+                        } label: {
+                            HStack(spacing: 5) {
+                                Image(systemName: ChromaticlyIcon.audioPlay)
+                                Text(String(format: L("Hear on %@"), L(stave.instrumentProgram)))
+                            }
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: 36)
+                            .chromaticlyGlassPill()
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+
+                formattedText(lesson.teach.smartTip)
+                    .font(.body)
+                    .foregroundStyle(ChromaticlyColor.inkPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                StaveView(score: stave, showDiagnosticHighlight: true, minHeight: 112, showFinalBarline: true)
+                    .frame(height: staveHeight)
+
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: ChromaticlyIcon.hintActive)
+                        .font(.caption.bold())
+                        .foregroundStyle(ChromaticlyColor.amberAttention)
+                        .padding(.top, 2)
+                    FormattedChordText(
+                        text: appState.terminology.localize(tip.takeaway),
+                        baseFont: .caption.weight(.semibold),
+                        chordScale: .caption,
+                        accentPositionColor: ChromaticlyColor.amberAttention
+                    )
+                    .foregroundStyle(ChromaticlyColor.inkPrimary)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 9)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(ChromaticlyColor.amberAttention.opacity(0.11), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(ChromaticlyColor.amberAttention.opacity(0.28), lineWidth: 1)
+                )
+
+                if let fact = lesson.teach.didYouKnow, !fact.isEmpty {
+                    Divider()
+                    formattedText(fact)
+                        .font(.subheadline)
+                        .foregroundStyle(ChromaticlyColor.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
     private func formattedText(_ raw: String) -> Text {
         let localized = appState.terminology.localize(raw)
         if let attr = try? AttributedString(
@@ -321,6 +378,7 @@ public struct MicroLessonView: View {
             ForEach(0..<labels.count, id: \.self) { idx in
                 let active = step == idx
                 Button {
+                    AudioTheoryPlayer.shared.stop()
                     withAnimation(.snappy) { step = idx }
                 } label: {
                     Text(LocalizedStringKey(labels[idx]))

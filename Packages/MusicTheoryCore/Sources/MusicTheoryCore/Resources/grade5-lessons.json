@@ -1219,7 +1219,7 @@
           "body": "Follow one reliable 3-step method to build **any** interval — ascending, descending, or compound. First, **lock the letter name**: count letters with the starting note as **1** (for compound intervals above an octave, subtract 7 or count straight through) and never alter the letter. Second, compare against the lower note's major scale and adjust along **Dim ↔ Perf ↔ Aug** (1, 4, 5, 8) or **Dim ↔ Min ↔ Maj ↔ Aug** (2, 3, 6, 7). Step through all three engraved intervals below."
         },
         "smartTip": "Remember: a compound major 3rd is a **major 10th** (add 7 to convert simple → compound).",
-        "didYouKnow": "Two notes can sound identical on the piano yet form completely different written intervals (e.g. Aug 4th vs Dim 5th)."
+        "didYouKnow": "Two notes can sound identical on the keyboard yet form completely different written intervals — compare the augmented 4th and diminished 5th on the stave."
       },
       "unlocks": "chords-4part-melody-cadences-5"
     },

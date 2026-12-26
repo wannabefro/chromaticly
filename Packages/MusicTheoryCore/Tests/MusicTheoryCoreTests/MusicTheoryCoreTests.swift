@@ -532,4 +532,36 @@ struct MusicTheoryCoreTests {
             }
         }
     }
+
+    @Test("Every Grade 1–5 study guide has a bespoke playable Exam Tip visual stave")
+    func examTipVisualExamplesInvariants() {
+        let lessons = CurriculumStore.shared.cumulativeLessons(upTo: .grade5)
+        #expect(lessons.count == 58)
+
+        var seenIDs = Set<String>()
+        let forbiddenASCII = ["F# ", "Gb ", "D# ", "Eb ", "Cx"]
+        let leakedUK = ["crotchet", "minim", "quaver", "semibreve", "barline", "stave"]
+
+        for lesson in lessons {
+            let tip = StudyGuideExamples.tipExample(for: lesson)
+            #expect(seenIDs.insert(tip.id).inserted, "Duplicate tip example id: \(tip.id)")
+            #expect(tip.id.hasPrefix("tip-"), "\(lesson.id) fell through to non-tip example \(tip.id)")
+            #expect(!tip.caption.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "\(lesson.id) missing tip caption")
+            #expect(!tip.takeaway.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "\(lesson.id) missing tip takeaway")
+            #expect(!tip.stave.notes.isEmpty, "\(lesson.id) tip stave has no notes")
+            #expect(tip.stave.hasPlayableAudio, "\(lesson.id) tip stave has no playable audio")
+
+            let rawText = [tip.title, tip.caption, tip.takeaway].joined(separator: " ")
+            for bad in forbiddenASCII {
+                #expect(!rawText.contains(bad), "\(lesson.id) tip contains ASCII '\(bad)'")
+            }
+
+            let usText = TerminologyStandard.us.localize(tip.caption + " " + tip.takeaway)
+                .lowercased()
+                .replacingOccurrences(of: "staves", with: "")
+            for uk in leakedUK {
+                #expect(!usText.contains(uk), "\(lesson.id) tip leaked UK word '\(uk)' in US mode: \(usText)")
+            }
+        }
+    }
 }

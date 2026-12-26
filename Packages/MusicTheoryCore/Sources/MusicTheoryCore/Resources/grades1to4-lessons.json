@@ -227,7 +227,7 @@
           "body": "You now add **A major** (3♯), **B♭ major** (2♭), and **E♭ major** (3♭) alongside your first minor keys: **A, E, and D minor**. Every minor key shares its key signature with a major key **3 semitones higher** (C ↔ Am, G ↔ Em, F ↔ Dm). In a **harmonic minor** scale, raise the **7th degree** by one semitone both ascending and descending. Explore the full engraved scales below."
         },
         "smartTip": "Always write the raised 7th of a harmonic minor as an accidental *in the music*, never in the key signature.",
-        "didYouKnow": "The gap between the 6th and raised 7th in harmonic minor (e.g. F → G♯) spans 3 semitones — that gives it its dramatic, unmistakable colour."
+        "didYouKnow": "The gap between the 6th and raised 7th in harmonic minor spans 3 semitones — hear that dramatic augmented 2nd on the stave above."
       },
       "unlocks": "g2-pitch"
     },
@@ -253,7 +253,7 @@
           "title": "Stepping beyond the 5 lines",
           "body": "Ledger lines extend the stave cleanly above and below so notes can travel further without changing clefs. Count step by step (*line – space – line – space*) just like inside the stave, anchoring on **A5/C6** above treble, **C4/A3** below treble, **C4/E4** above bass, and **E2/C2** below bass. Temporary accidentals stay active until the next **barline** unless cancelled by a natural (♮)."
         },
-        "smartTip": "Memorise C6, A3, E4, and C2 on the second ledger lines — then every neighbouring note is just one step away.",
+        "smartTip": "Memorise the four second-ledger-line landmarks shown below — every neighbouring note is just one step away.",
         "didYouKnow": "Barlines reset all temporary accidentals, so a sharp in bar 1 automatically returns to the key signature in bar 2 (unless tied across)."
       },
       "unlocks": "g2-rhythm"
@@ -334,7 +334,7 @@
           "title": "The telling middle note",
           "body": "Every major and minor tonic triad stacks degrees **1, 3, and 5**. The outer 5th stays constant (7 semitones), so the **middle note (the 3rd)** decides the colour: **4 semitones** for a bright major triad, **3 semitones** for a warmer minor triad. Minor tonic triads never use the raised 7th degree. Hear the engraved triads below."
         },
-        "smartTip": "Check the key signature first: 1 flat (B♭) gives **D–F–A** (D minor), whereas 2 sharps (F♯, C♯) gives **D–F♯–A** (D major).",
+        "smartTip": "Check the key signature first — a minor 3rd builds a minor triad, while a major 3rd builds a major triad (compare D minor and D major below).",
         "didYouKnow": "A minor tonic triad never uses the raised 7th because the chord only needs degrees **1, 3, and 5**."
       },
       "unlocks": "g2-terms"
@@ -425,7 +425,7 @@
           "title": "Two ways to shape a minor scale",
           "body": "You now cover every major and minor key up to **4 sharps and 4 flats** (sharps through **E / C♯ minor**; flats through **A♭ / F minor**). Minor scales take two classic shapes: **harmonic minor** raises the **7th** both up and down, while **melodic minor** raises the **6th and 7th** going **up** and restores the key signature going **down**. Study the full engraved scales below."
         },
-        "smartTip": "Order of sharps: **F–C–G–D–A–E–B**. Order of flats: **B–E–A–D–G–C–F** (exact mirror!).",
+        "smartTip": "The order of flats is the exact mirror of the order of sharps — read both lines on the stave below from left to right.",
         "didYouKnow": "Melodic minor smooths out the wide leap between degrees 6 and 7, making melodies much easier to sing."
       },
       "unlocks": "g3-pitch"
@@ -678,7 +678,7 @@
           "title": "Big notes & borrowed twos",
           "body": "Three rhythmic building blocks expand your vocabulary: a **breve** lasts **2 semibreves** (8 crotchets); a **double dot** adds **½ + ¼** of the note's original length; and a **duplet** fits **2** equal notes into the time of **3** inside compound metres (**6/8, 9/8, 6/4, 9/4**). Hear each engraved pattern below."
         },
-        "smartTip": "Break a double-dotted note into `4 + 2 + 1 = 7` of the quarter-size unit (7 semiquavers for a double-dotted crotchet).",
+        "smartTip": "Break a double-dotted note into 4 + 2 + 1 = 7 of the quarter-size unit — see how one semiquaver completes the beat below.",
         "didYouKnow": "Compound metres with 4, 8, or 16 on the bottom all share the same dotted-beat grouping logic — only the beat note size changes."
       },
       "unlocks": "g4-intervals"
@@ -705,7 +705,7 @@
           "title": "Stretching & shrinking intervals",
           "body": "Measure between **any two notes** in treble, bass, or alto clef using three steps: count **letter names** first (bottom = 1), treat the lower note as a temporary major tonic, then place the semitone count on the quality ladder (**Dim ↔ Perfect ↔ Aug** for 1, 4, 5, 8; **Dim ↔ Minor ↔ Major ↔ Aug** for 2, 3, 6, 7). Compare the engraved intervals below."
         },
-        "smartTip": "Always lock the **letter number** first — F→B is a 4th, while B→F is a 5th, even though both span 6 semitones!",
+        "smartTip": "Always lock the **letter number** first — both intervals below span 6 semitones, yet one is a 4th and the other a 5th.",
         "didYouKnow": "Both the augmented 4th and diminished 5th span exactly 6 semitones — half an octave, often nicknamed the *tritone*."
       },
       "unlocks": "g4-chords"
