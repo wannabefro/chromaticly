@@ -156,7 +156,7 @@ extension Grade5QuestionGenerator {
             feedback: .init(
                 category: .cadenceMisidentification,
                 explanation: "\(type == .imperfect ? "An" : "A") \(type.rawValue) cadence is \(type == .perfect ? "V–I" : type == .plagal ? "IV–I" : "any chord–V"). In \(key.displayName), chord \(answerRoman) is \(names[answerDegree] ?? "").",
-                socratic: "Which degree does a \(type.rawValue) cadence need, and which notes make that chord in \(key.displayName)?",
+                socratic: "Which degree does \(indefiniteArticle(for: type.rawValue)) \(type.rawValue) cadence need, and which notes make that chord in \(key.displayName)?",
                 chips: ["Which degree is needed?", "Build the triad", "Walk me through it"]
             ),
             confusableGroupID: "cadences_perfect_plagal_imperfect",

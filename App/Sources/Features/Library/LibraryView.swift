@@ -149,6 +149,13 @@ public struct LibraryView: View {
                     }
 
                     termsCard
+
+                    Text("Aligned to ABRSM Music Theory Grades 1–5. Independent study tool, not affiliated with or endorsed by ABRSM.")
+                        .font(.caption2)
+                        .foregroundStyle(ChromaticlyColor.inkSecondary)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 4)
                 }
                 .padding(.horizontal, ChromaticlySpacing.screenPadding)
                 .padding(.vertical, 12)
@@ -187,7 +194,7 @@ public struct LibraryView: View {
 
         return AlabasterCard {
             VStack(spacing: 12) {
-                Text("Circle of Fifths")
+                Text("Circle of fifths")
                     .font(.headline)
                     .foregroundStyle(ChromaticlyColor.inkPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -339,7 +346,7 @@ public struct LibraryView: View {
             NavigationLink {
                 ClefExplorerView()
             } label: {
-                quickCard(title: "4 Clefs", subtitle: "Treble · Bass · C", lab: .clefs, isLocked: false)
+                quickCard(title: "4 Clefs", subtitle: "Treble · Alto · Tenor · Bass", lab: .clefs, isLocked: false)
             }
             .buttonStyle(.plain)
 
@@ -424,6 +431,7 @@ public struct LibraryView: View {
                                     .foregroundStyle(ChromaticlyColor.inkPrimary)
                                     .frame(width: 34, height: 34)
                                     .background(ChromaticlyColor.alabasterCanvas, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                    .accessibilityHidden(true)
                             }
                             VStack(alignment: .leading, spacing: 2) {
                                 HStack(spacing: 6) {

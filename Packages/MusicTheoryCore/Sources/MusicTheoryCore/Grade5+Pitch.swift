@@ -31,7 +31,7 @@ extension Grade5QuestionGenerator {
         distractors += otherClefs.map(misread(as:))
         distractors += [1, -1, 2].map { Pitch(letter: NoteLetter.from(diatonicIndex: target.letter.diatonicIndex + $0), accidental: accidental, octave: 0).pitchClassName }
 
-        let keyNote = key.map { " The key signature of \($0.displayName) makes every \(target.letter.rawValue) a \(target.pitchClassName)." } ?? ""
+        let keyNote = key.map { " The key signature of \($0.displayName) makes every \(target.letter.rawValue) \(indefiniteArticle(for: target.pitchClassName)) \(target.pitchClassName)." } ?? ""
         let explanation = "In this clef, \(clef.anchorDescription). Counting lines and spaces from there gives \(target.pitchClassName).\(keyNote)"
         let anchorFirst = clef.anchorDescription.prefix(1).uppercased() + clef.anchorDescription.dropFirst()
         return QuestionFactory.make(

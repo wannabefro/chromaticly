@@ -228,18 +228,21 @@ extension Grade5QuestionGenerator {
                 key: "demisemiquaver",
                 name: "demisemiquaver",
                 duration: 0.125,
-                answer: "8 in one crotchet",
-                distractors: ["4 in one crotchet", "6 in one crotchet", "16 in one crotchet"],
+                answer: "8",
+                distractors: ["4", "6", "16"],
                 explanation: "A demisemiquaver has 3 flags/tails (1/32 note), so 8 fit into a single crotchet."
             ),
         ]
         let chosen = cases.first { $0.key == target } ?? rng.pick(cases)
         let pitch = Pitch(letter: rng.pick([.g, .a, .b, .c]), octave: 4)
+        let prompt = chosen.key == "demisemiquaver"
+            ? "How many of these notes equal one crotchet?"
+            : "How long does this \(chosen.name) last?"
         return QuestionFactory.make(
             id: "g5_values_\(ctx.seed)",
             section: .rhythm,
             atomID: "values_g5:\(chosen.key)",
-            prompt: "How long does this \(chosen.name) last?",
+            prompt: prompt,
             stave: StaveScore(clef: .treble, notes: [StaveNote(pitches: [pitch], duration: chosen.duration)]),
             correct: chosen.answer,
             distractors: chosen.distractors,

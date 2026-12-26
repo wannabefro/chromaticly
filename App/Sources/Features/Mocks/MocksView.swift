@@ -18,8 +18,8 @@ public struct MocksView: View {
 
         func label(for grade: ExamGrade) -> String {
             switch self {
-            case .mini: "Mini · 20m"
-            case .full: grade.rawValue <= 3 ? "Full · 90m" : "Full · 2h"
+            case .mini: "Mini · 20 min"
+            case .full: grade.rawValue <= 3 ? "Full · 90 min" : "Full · 2 hrs"
             }
         }
     }
@@ -43,14 +43,14 @@ public struct MocksView: View {
                         }
                     } secondary: {
                         if appState.mockResults.isEmpty {
-                            ExamBlueprintCard(latestScore: nil)
+                            ExamBlueprintCard(grade: appState.targetGrade, latestScore: nil)
                         } else {
                             let latest = appState.mockResults.last.map {
                                 Int((Double($0.totalScore) / Double(max(1, $0.totalMarks)) * 75.0).rounded())
                             }
                             VStack(spacing: ChromaticlySpacing.sectionGap) {
                                 progressionCard
-                                ExamBlueprintCard(latestScore: latest)
+                                ExamBlueprintCard(grade: appState.targetGrade, latestScore: latest)
                             }
                         }
                     }
@@ -117,7 +117,7 @@ public struct MocksView: View {
                         .font(.caption.weight(.bold))
                         .foregroundStyle(ChromaticlyColor.cobaltAccent)
                     Spacer()
-                    Text("\(mins)m left")
+                    Text("\(mins) min left")
                         .font(.caption.monospacedDigit().weight(.semibold))
                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                 }
@@ -157,7 +157,7 @@ public struct MocksView: View {
                 .pickerStyle(.segmented)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("\(appState.targetGrade.title) \(mode == .mini ? "Mini Paper" : "Mock Paper")")
+                    Text("\(appState.targetGrade.title) \(mode == .mini ? "mini paper" : "mock paper")")
                         .font(.title3.bold())
                         .foregroundStyle(ChromaticlyColor.inkPrimary)
                     Text(mode == .mini
@@ -384,7 +384,7 @@ public struct MockExamRunnerView: View {
                     Spacer()
                     Button { showNavigator = true } label: {
                         HStack(spacing: 4) {
-                            Text("Q\(index + 1)/\(paper.totalMarks)")
+                            Text("Q\(index + 1) of \(paper.questions.count)")
                                 .font(.subheadline.monospacedDigit().weight(.semibold))
                             Image(systemName: ChromaticlyIcon.questionGrid).font(.caption2)
                         }
@@ -725,7 +725,7 @@ public struct MockExamRunnerView: View {
                     Button("Done") { onFinish(res, answers) }
                         .buttonStyle(ChromaticlySecondaryButtonStyle())
                 } else {
-                    Button("Save") { onFinish(res, answers) }
+                    Button("Done") { onFinish(res, answers) }
                         .buttonStyle(ChromaticlyPrimaryButtonStyle())
                 }
             }

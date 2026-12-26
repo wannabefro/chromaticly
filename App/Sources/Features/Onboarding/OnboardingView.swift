@@ -70,7 +70,7 @@ public struct OnboardingView: View {
             .padding(.top, 8)
 
             VStack(spacing: 8) {
-                Text("GRADES 1–5 · 75 MARKS")
+                Text("Grades 1–5 · 75 marks")
                     .font(.caption.weight(.bold))
                     .tracking(1.2)
                     .foregroundStyle(ChromaticlyColor.cobaltAccent)
@@ -94,7 +94,7 @@ public struct OnboardingView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     highlight("Step-by-step practice tailored to Grades 1–5")
                     highlight("Guided hints that highlight what you missed on the stave")
-                    highlight("Smart pacing toward your exam date with zero ads or tracking")
+                    highlight("Smart pacing toward your exam date with zero ads or cross-app tracking")
                 }
             }
         }
@@ -108,7 +108,7 @@ public struct OnboardingView: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                     Spacer()
-                    Text("58 / 75 · PASS")
+                    Text("58 / 75 · Pass")
                         .font(.caption2.monospacedDigit().bold())
                         .foregroundStyle(ChromaticlyColor.cobaltAccent)
                         .padding(.horizontal, 8)
@@ -305,7 +305,7 @@ public struct OnboardingView: View {
     private var bottomActionBar: some View {
         if step == 0 {
             VStack(spacing: 8) {
-                Button("Get Started") {
+                Button("Get started") {
                     withAnimation(.snappy) { step = 1 }
                 }
                 .buttonStyle(ChromaticlyPrimaryButtonStyle())
@@ -317,7 +317,7 @@ public struct OnboardingView: View {
             }
         } else {
             VStack(spacing: 6) {
-                Button("Check my starting score · 2 min") {
+                Button("Check my starting score") {
                     appState.examDate = hasExamDate ? chosenDate : nil
                     if wantsReminders {
                         Task {

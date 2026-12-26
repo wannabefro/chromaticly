@@ -5,6 +5,23 @@ extension Accidental {
     var lowered: Accidental? { Accidental(rawValue: rawValue - 1) }
 }
 
+/// Returns `"an"` or `"a"` for musical terms, interval names, and spoken note letters (A, E, F).
+func indefiniteArticle(for phrase: String) -> String {
+    let trimmed = phrase.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard let first = trimmed.first else { return "a" }
+    let lower = trimmed.lowercased()
+    if lower.hasPrefix("unison") || lower.hasPrefix("one") { return "a" }
+    if ["a", "e", "i", "o", "u"].contains(String(first).lowercased()) { return "an" }
+    // Spoken letter name "F" ("eff") takes "an" when standing as a pitch name.
+    if first == "F" {
+        let rest = trimmed.dropFirst()
+        if rest.isEmpty || rest.first.map({ ["♯", "♭", "♮", "𝄪", "𝄫", "#", "b"].contains($0) }) == true {
+            return "an"
+        }
+    }
+    return "a"
+}
+
 extension Pitch {
     /// Pitch class that always prints its accidental, including ♮ (e.g. "D♮").
     var explicitName: String { "\(letter.rawValue)\(accidental.symbol)" }

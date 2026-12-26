@@ -68,7 +68,7 @@ public struct PracticeView: View {
         HStack(spacing: 10) {
             labTile(title: "Clefs", lab: .clefs) { showClefExplorer = true }
             labTile(title: "Transpose", lab: .transpose) { showTranspositionLab = true }
-            labTile(title: "Meter", lab: .meter) { showMeterPad = true }
+            labTile(title: "Metre", lab: .meter) { showMeterPad = true }
         }
     }
 
@@ -382,7 +382,7 @@ public struct ClefExplorerView: View {
                     lastPitch = .middleC
                     AudioTheoryPlayer.shared.playSinglePitch(.middleC)
                 } label: {
-                    Label("Play C4", systemImage: ChromaticlyIcon.audioPlay)
+                    Label("Play Middle C", systemImage: ChromaticlyIcon.audioPlay)
                         .frame(minWidth: 44, minHeight: 44)
                         .contentShape(Rectangle())
                 }
@@ -531,7 +531,7 @@ public struct TranspositionLabView: View {
                     AlabasterCard {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
-                                Text("Concert · \(concertNote.displayName)").font(.headline)
+                                Text("Concert pitch · \(concertNote.displayName)").font(.headline)
                                 Spacer()
                                 Button {
                                     AudioTheoryPlayer.shared.playSinglePitch(concertNote)
@@ -552,7 +552,7 @@ public struct TranspositionLabView: View {
                 } secondary: {
                     AlabasterCard {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("Written · \(written.displayName)")
+                            Text("Written pitch · \(written.displayName)")
                                 .font(.headline)
                                 .foregroundStyle(ChromaticlyColor.cobaltAccent)
                             StaveView(score: StaveScore(clef: .treble, notes: [StaveNote(pitches: [written], duration: 4.0)]))
@@ -681,7 +681,7 @@ public struct IrregularMeterPadView: View {
             .padding(.vertical, 12)
         }
         .background(ChromaticlyColor.alabasterCanvas)
-        .navigationTitle("Meter")
+        .navigationTitle("Metre")
     }
 
     @MainActor

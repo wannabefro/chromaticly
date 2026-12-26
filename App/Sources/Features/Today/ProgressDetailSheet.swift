@@ -20,9 +20,9 @@ public struct ProgressDetailSheet: View {
                     trajectoryCard(summary: summary)
 
                     HStack(spacing: 10) {
-                        kpiTile("\(summary.projectedTotal) / 75", label: "Projected")
+                        kpiTile("\(summary.projectedTotal) / 75", label: "Estimated score")
                         kpiTile("\(appState.practicedAtomCount) / \(appState.totalConceptCount)", label: "Concepts")
-                        kpiTile("\(floorsMet) / 7", label: "Floors met")
+                        kpiTile("\(floorsMet) / 7", label: "Sections on track")
                     }
 
                     calmRhythmCard
@@ -52,7 +52,7 @@ public struct ProgressDetailSheet: View {
         return AlabasterCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Text("Trajectory")
+                    Text("Score over time")
                         .font(.headline)
                         .foregroundStyle(ChromaticlyColor.inkPrimary)
                     Spacer()
@@ -144,6 +144,8 @@ public struct ProgressDetailSheet: View {
                     }
                 }
                 .padding(.vertical, 4)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Practised on \(activity.filter { $0 }.count) of the last \(activity.count) days")
             }
         }
     }
@@ -158,8 +160,8 @@ public struct ProgressDetailSheet: View {
         let lines = summary.sections.map { "- \($0.section.title): \($0.compactFractionText)" }.joined(separator: "\n")
         return """
         Chromaticly · \(appState.targetGrade.title) Readiness
-        Projected: \(summary.projectedTotal) / 75 (\(summary.calmStageTitle))
-        Floors met: \(floorsMet) / 7 · Concepts: \(appState.practicedAtomCount) / \(appState.totalConceptCount)
+        Estimated score: \(summary.projectedTotal) / 75 (\(summary.calmStageTitle))
+        Sections on track: \(floorsMet) / 7 · Concepts: \(appState.practicedAtomCount) / \(appState.totalConceptCount)
 
         \(lines)
         """

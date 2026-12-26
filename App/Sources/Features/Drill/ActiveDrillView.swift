@@ -361,7 +361,7 @@ public struct ActiveDrillView: View {
                         } label: {
                             HStack(spacing: 6) {
                                 Image(systemName: audiationLocked ? ChromaticlyIcon.audioLocked : ChromaticlyIcon.audioPlay)
-                                Text(audiationLocked ? "Hear after" : "Hear on \(stave.instrumentProgram)")
+                                Text(audiationLocked ? "Hear after answering" : "Hear on \(stave.instrumentProgram)")
                             }
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(audiationLocked ? ChromaticlyColor.inkSecondary : ChromaticlyColor.cobaltAccent)

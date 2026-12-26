@@ -310,7 +310,7 @@ public final class StudyScheduler: @unchecked Sendable {
                         section: card.section,
                         atomID: card.atomID,
                         isFoundationRepair: false,
-                        reason: "Contrastive pair: \(groupID.replacingOccurrences(of: "_", with: " "))"
+                        reason: "Compare side by side: \(Self.readableGroupLabel(for: groupID))"
                     )
                 )
             }
@@ -337,6 +337,22 @@ public final class StudyScheduler: @unchecked Sendable {
             idx += 1
         }
         return plan
+    }
+
+    private static func readableGroupLabel(for groupID: String) -> String {
+        if groupID.hasPrefix("terms_group_") { return "Similar musical terms" }
+        switch groupID {
+        case "enharmonics_double_acc": return "Double accidentals & enharmonics"
+        case "transposing_instruments_bb_a_f": return "Transposing instruments (B♭, A, F)"
+        case "chord_inversions_abc": return "Chord inversions"
+        case "ornaments_grade5": return "Ornaments"
+        case "harmonic_vs_melodic_minor": return "Harmonic vs melodic minor"
+        case "cadences_perfect_plagal_imperfect": return "Cadences"
+        case "compound_intervals": return "Compound intervals"
+        case "interval_quality": return "Interval qualities"
+        case "relative_major_minor": return "Relative major & minor keys"
+        default: return groupID.replacingOccurrences(of: "_", with: " ").capitalized
+        }
     }
 
     /// Convenience wrapper returning ordered sections for smart review.

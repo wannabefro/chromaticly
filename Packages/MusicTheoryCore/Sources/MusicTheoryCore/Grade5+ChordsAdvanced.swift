@@ -135,7 +135,7 @@ extension Grade5QuestionGenerator {
             id: "g5_cad_mel_\(ctx.seed)",
             section: .chordsAndCadences,
             atomID: "cadence_melody:\(chosen.tag)",
-            prompt: "In \(key.displayName), which chords best harmonize the marked cadence melody?",
+            prompt: "In \(key.displayName), which chords best harmonise the marked cadence melody?",
             stave: StaveScore(clef: .treble, keySignature: key, notes: notes),
             correct: chosen.answer,
             distractors: chosen.distractors,

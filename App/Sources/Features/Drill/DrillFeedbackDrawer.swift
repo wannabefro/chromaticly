@@ -140,7 +140,7 @@ struct DrillSessionSummaryView: View {
                 AlabasterCard(showStaffWatermark: true) {
                     HStack(alignment: .center) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Readiness")
+                            Text("Estimated score")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(ChromaticlyColor.inkSecondary)
                             Text("\(record.readinessBefore) → \(record.readinessAfter) / 75")

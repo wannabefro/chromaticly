@@ -23,9 +23,11 @@ public struct ExamBlueprintCard: View {
         return SectionSpec(section: section, shortTitle: shortTitle, marks: section.maxMarks)
     }
 
+    public let grade: ExamGrade
     public let latestScore: Int?
 
-    public init(latestScore: Int? = nil) {
+    public init(grade: ExamGrade = .grade5, latestScore: Int? = nil) {
+        self.grade = grade
         self.latestScore = latestScore
     }
 
@@ -41,7 +43,7 @@ public struct ExamBlueprintCard: View {
                         .font(.headline)
                         .foregroundStyle(ChromaticlyColor.inkPrimary)
                     Spacer()
-                    Text("2 hrs · \(totalMarks) marks")
+                    Text("\(grade.rawValue <= 3 ? "90 mins" : "2 hrs") · \(totalMarks) marks")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                 }

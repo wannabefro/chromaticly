@@ -139,7 +139,7 @@ extension Grade5QuestionGenerator {
                 chips: ["Harmonic = raised 7th", "Melodic up vs down", "Walk me through it"],
                 perOption: { opt in
                     if opt == wrongLetterSeventh?.explicitName {
-                        return "\(opt) sounds the same as the leading note but uses the wrong letter. The 7th degree of \(key.tonicName) minor must be a \(raisedSeventh.letter.rawValue): \(sevenUp)."
+                        return "\(opt) sounds the same as the leading note but uses the wrong letter. The 7th degree of \(key.tonicName) minor must be \(indefiniteArticle(for: raisedSeventh.letter.rawValue)) \(raisedSeventh.letter.rawValue): \(sevenUp)."
                     }
                     return nil
                 },

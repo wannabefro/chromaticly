@@ -507,7 +507,7 @@ public enum ClassicalRepertoire {
                 n(.f, .sharp, 4, 1), n(.a, .natural, 4, 1), n(.d, .natural, 5, 1), n(.c, .sharp, 5, 1), n(.b, .natural, 4, 1),
                 n(.a, .natural, 4, 2, bar: true), n(.f, .sharp, 4, 1), n(.g, .natural, 4, 1), n(.a, .natural, 4, 1),
                 n(.b, .natural, 4, 1, bar: true, dyn: "mf"), n(.g, .natural, 4, 1), n(.e, .natural, 4, 1), n(.a, .natural, 4, 1), rest(1),
-                n(.d, .natural, 4, 5, bar: true, dyn: "p"),
+                n(.d, .natural, 4, 3, bar: true, tied: true, dyn: "p"), n(.d, .natural, 4, 2),
             ],
             restBar: 3,
             tieBar: nil,

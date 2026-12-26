@@ -62,7 +62,7 @@ extension Grade5QuestionGenerator {
         let compoundAlias = number >= 9
             ? " (also called a compound \(TheoryCalculator.intervalLabel(quality: quality, number: number - 7).lowercased()))"
             : ""
-        let explanation = "\(lower.displayName) up to \(upper.displayName) spans \(number) letter names and \(semitones) semitones, which makes a \(expected.lowercased())\(compoundAlias).\(keyNote)"
+        let explanation = "\(lower.displayName) up to \(upper.displayName) spans \(number) letter names and \(semitones) semitones, which makes \(indefiniteArticle(for: expected)) \(expected.lowercased())\(compoundAlias).\(keyNote)"
         let notes = melodic
             ? [StaveNote(pitches: [lower], duration: 2.0), StaveNote(pitches: [upper], duration: 2.0)]
             : [StaveNote(pitches: [lower, upper], duration: 4.0)]
@@ -148,7 +148,7 @@ extension Grade5QuestionGenerator {
             id: "g5_interval_write_\(ctx.seed)",
             section: .intervals,
             atomID: "interval_write:\(number)",
-            prompt: "Which note lies a \(label) \(dirWord) this note in the \(clef.title.lowercased()) clef?",
+            prompt: "Which note lies \(indefiniteArticle(for: label)) \(label) \(dirWord) this note in the \(clef.title.lowercased()) clef?",
             stave: StaveScore(clef: clef, notes: [StaveNote(pitches: [given], duration: 4.0, printedAccidental: given.accidental == .natural ? nil : given.accidental)]),
             correct: target.pitchClassName,
             distractors: enharmonic + wrongAcc + neighbours,

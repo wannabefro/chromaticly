@@ -141,9 +141,9 @@ public struct MockExamResult: Codable, Sendable {
 }
 
 public enum MistakeReflectionTag: String, Codable, CaseIterable, Sendable, Identifiable {
-    case readingSlip = "Reading Slip"
-    case ruleConfusion = "Rule Confusion"
-    case memoryLapse = "Memory Lapse"
+    case readingSlip = "Reading slip"
+    case ruleConfusion = "Rule confusion"
+    case memoryLapse = "Memory lapse"
 
     public var id: String { rawValue }
 

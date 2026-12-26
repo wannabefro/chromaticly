@@ -110,12 +110,13 @@ public struct TodayView: View {
             }
 
             if let days = appState.daysUntilExam {
-                Text("\(days)d")
+                Text("\(days) days left")
                     .font(.caption.monospacedDigit().weight(.bold))
                     .foregroundStyle(ChromaticlyColor.cobaltAccent)
                     .padding(.horizontal, 9)
                     .padding(.vertical, 5)
                     .background(ChromaticlyColor.cobaltAccent.opacity(0.10), in: Capsule())
+                    .accessibilityLabel("\(days) days until exam")
             }
 
             Spacer()
@@ -245,7 +246,7 @@ public struct TodayView: View {
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(activeDays.count) of 7 days practiced this week")
+        .accessibilityLabel("\(activeDays.count) of 7 days practised this week")
     }
 
     private var examBreakdownSection: some View {
@@ -352,7 +353,7 @@ public struct TodayView: View {
             return "8 mins a day to exam readiness"
         }
         if let next = summary.nextBandName, summary.marksToNextBand > 0 {
-            return "\(summary.marksToNextBand) to \(next)"
+            return "\(summary.marksToNextBand) marks to \(next)"
         }
         return "Distinction ready"
     }

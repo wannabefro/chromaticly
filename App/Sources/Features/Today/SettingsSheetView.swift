@@ -86,12 +86,16 @@ public struct SettingsSheetView: View {
                     Text("Calm reminders only — skipped automatically on days you've already practised.")
                 }
 
-                Section("Study") {
-                    Picker("Terms", selection: $state.terminology) {
+                Section {
+                    Picker("Notation terms", selection: $state.terminology) {
                         Text("UK (crotchet, bar)").tag(TerminologyStandard.uk)
                         Text("US (quarter, measure)").tag(TerminologyStandard.us)
                     }
-                    Toggle("Ear training mode", isOn: $state.audiationLockEnabled)
+                    Toggle("Read before hearing", isOn: $state.audiationLockEnabled)
+                } header: {
+                    Text("Study")
+                } footer: {
+                    Text("Hides stave audio until after you answer so you practise hearing music in your head first.")
                 }
 
                 Section {
@@ -142,7 +146,7 @@ public struct SettingsSheetView: View {
                     Text("Aligned to ABRSM Music Theory Grades 1–5. Independent app, not affiliated with or endorsed by ABRSM.")
                         .font(.caption)
                         .foregroundStyle(ChromaticlyColor.inkSecondary)
-                    Text("Zero ads. Zero tracking. Progress stays on your device and private iCloud.")
+                    Text("Zero ads and zero cross-app tracking. Study progress stays on your device and private iCloud; anonymous crash reports help us fix issues.")
                         .font(.caption)
                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                     Link("Privacy Policy", destination: RevenueCatConfig.privacyPolicyURL)
@@ -183,7 +187,7 @@ public struct SettingsSheetView: View {
         case .noActiveEntitlement:
             restoreFeedback = "No active Grades 1–5 Pass found on this Apple Account."
         case .notConfigured:
-            restoreFeedback = "Store purchases aren't configured in this build yet."
+            restoreFeedback = "In-app purchases aren't available right now. Please try again later."
         case .failed(let message):
             restoreFeedback = message
         case .cancelled, .pendingApproval:

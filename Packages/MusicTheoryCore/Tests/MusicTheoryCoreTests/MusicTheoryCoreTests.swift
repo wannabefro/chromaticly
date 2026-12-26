@@ -416,4 +416,29 @@ struct MusicTheoryCoreTests {
             #expect(signQ.prompt == "What does this sign tell the performer?")
         }
     }
+
+    @Test("US localization preserves alla breve, fixes articles, parentheticals, and compound beats")
+    func usLocalizationCopyAuditFixes() {
+        #expect(TerminologyStandard.us.localize("alla breve") == "alla breve")
+        #expect(TerminologyStandard.us.localize("A breve (double whole note)") == "A double whole note")
+        #expect(TerminologyStandard.us.localize("demisemiquavers (32nd notes)") == "thirty-second notes")
+        #expect(TerminologyStandard.us.localize("a quaver beat") == "an eighth-note beat")
+        #expect(TerminologyStandard.us.localize("3 crotchet beats") == "3 quarter-note beats")
+        #expect(TerminologyStandard.us.localize("A quaver rest") == "An eighth rest")
+        #expect(TerminologyStandard.us.localize("minim-beat") == "half-note-beat")
+    }
+
+    @Test("context:key:5 never asks about a passage claiming tonic end when final note is not tonic")
+    func contextKeyEndsOnTonicAccuracy() {
+        for seed: UInt64 in 1...120 {
+            let q = Grade5QuestionGenerator.generate(forAtomID: "context:key:5", grade: .grade5, seed: seed)
+            if q.prompt.contains("ends on the tonic"),
+               let stave = q.stave,
+               let key = stave.keySignature,
+               let last = stave.notes.last {
+                #expect(!last.isRest, "seed \(seed): rest ending should not claim tonic end")
+                #expect(last.pitches.last?.pitchClassName == key.tonicName, "seed \(seed): \(last.pitches.last?.pitchClassName ?? "nil") != \(key.tonicName)")
+            }
+        }
+    }
 }

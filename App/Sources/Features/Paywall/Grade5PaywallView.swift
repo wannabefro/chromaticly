@@ -47,7 +47,7 @@ public struct Grade5PaywallView: View {
                         Text("Grades 1–5 Pass")
                             .font(.system(.title2, design: .serif, weight: .bold))
                             .foregroundStyle(ChromaticlyColor.inkPrimary)
-                        Text("One-time options built for families. Zero subscriptions for Grades 1–5.")
+                        Text("Pay once, with zero subscriptions or auto-renewals for Grades 1–5.")
                             .font(.subheadline)
                             .foregroundStyle(ChromaticlyColor.inkSecondary)
                             .multilineTextAlignment(.center)
@@ -99,7 +99,7 @@ public struct Grade5PaywallView: View {
                                            ? "All Grades 1–5 · Share with up to 5 family members"
                                            : "Focused pre-exam prep · No auto-renewal")
                                         : pkg.storeProduct.localizedDescription,
-                                    badge: lifetime ? "MOST POPULAR · FAMILY SHARING" : nil,
+                                    badge: lifetime ? "Family Sharing · Best value" : nil,
                                     isSelected: selectedPackage?.identifier == pkg.identifier
                                 ) {
                                     ChromaticlyHaptics.tap()
@@ -112,7 +112,7 @@ public struct Grade5PaywallView: View {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(RevenueCatConfig.isConfigured
                                      ? "Couldn't load App Store pricing right now. Check your connection and try again."
-                                     : "Store purchases aren't configured in this build yet.")
+                                     : "In-app purchases aren't available right now. Please try again later.")
                                     .font(.subheadline)
                                     .foregroundStyle(ChromaticlyColor.inkPrimary)
                                 Text("If you already unlocked Grades 1–5 on this Apple Account, tap Restore purchases below.")
@@ -125,8 +125,8 @@ public struct Grade5PaywallView: View {
                     AlabasterCard {
                         VStack(alignment: .leading, spacing: 10) {
                             featureRow("All Grades 1–5 lessons, drills & targeted refreshers")
-                            featureRow("Unlimited 75-mark timed mock papers")
-                            featureRow("Interactive Clef, Transposition & Meter Labs")
+                            featureRow("Unlimited full & mini timed mock papers")
+                            featureRow("Interactive Clef, Transposition & Metre Labs")
                             featureRow("Zero ads · Zero cross-app tracking")
                         }
                     }
@@ -142,8 +142,9 @@ public struct Grade5PaywallView: View {
                                 ProgressView()
                                     .tint(.white)
                             } else {
-                                Text("Unlock \(selected.storeProduct.localizedTitle) — \(selected.localizedPriceString)")
-                                    .multilineTextAlignment(.center)
+                                Text("Unlock now — \(selected.localizedPriceString)")
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.85)
                             }
                         }
                         .buttonStyle(ChromaticlyPrimaryButtonStyle())
@@ -343,7 +344,7 @@ public struct Grade5PaywallView: View {
         case .notConfigured:
             statusMessage = StatusMessage(
                 tone: .info,
-                text: "Store purchases aren't configured in this build yet."
+                text: "In-app purchases aren't available right now. Please try again later."
             )
         case .failed(let message):
             statusMessage = StatusMessage(tone: .error, text: message)
@@ -366,7 +367,7 @@ public struct Grade5PaywallView: View {
         case .notConfigured:
             statusMessage = StatusMessage(
                 tone: .info,
-                text: "Store purchases aren't configured in this build yet."
+                text: "In-app purchases aren't available right now. Please try again later."
             )
         case .failed(let message):
             statusMessage = StatusMessage(tone: .error, text: message)

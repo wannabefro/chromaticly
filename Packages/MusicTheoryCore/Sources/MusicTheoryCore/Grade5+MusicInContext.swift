@@ -228,7 +228,7 @@ extension Grade5QuestionGenerator {
         case 5:
             let value = a.longestSoundingDuration
             let name = ContextPassageBuilder.durationName(value)
-            let pool: [Double] = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5]
+            let pool: [Double] = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4]
             let wrong = pool.filter { abs($0 - value) > 0.01 }
                 .sorted { (abs($0 - value), $0) < (abs($1 - value), $1) }
                 .map { ContextPassageBuilder.durationName($0) }
@@ -496,7 +496,7 @@ extension Grade5QuestionGenerator {
             atomID: "context:bar_compare:5",
             prompt: taskPrompt,
             stave: p.score,
-            correct: "Accurate copy of Bar \(barNumber)",
+            correct: "Accurate rewrite of Bar \(barNumber)",
             distractors: [
                 "First note shifted a step higher",
                 "Second note shifted a step lower",

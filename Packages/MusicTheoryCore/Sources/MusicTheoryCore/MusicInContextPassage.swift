@@ -39,6 +39,7 @@ struct PassageAnalysis {
     let dynamicsByBar: [(bar: Int, mark: String)]
     let articulationsByBar: [(bar: Int, articulation: StaveArticulation)]
     let hasFermataEnd: Bool
+    let endsOnTonic: Bool
     let longestSoundingDuration: Double
     let shortestSoundingDuration: Double
     let pitchClassCounts: [String: Int]
@@ -135,6 +136,11 @@ struct PassageAnalysis {
         self.dynamicsByBar = dyns
         self.articulationsByBar = arts
         self.hasFermataEnd = passage.notes.last(where: { !$0.isRest })?.articulation == .fermata
+        if let lastNote = passage.notes.last, !lastNote.isRest, let lastPitch = lastNote.pitches.last {
+            self.endsOnTonic = lastPitch.pitchClassName == passage.key.tonicName
+        } else {
+            self.endsOnTonic = false
+        }
         self.longestSoundingDuration = longest > 0 ? longest : 1.0
         self.shortestSoundingDuration = shortest < Double.greatestFiniteMagnitude ? shortest : 1.0
         self.pitchClassCounts = pitchCounts
@@ -168,7 +174,7 @@ enum ContextPassageBuilder {
         case 2.0: "Minim"
         case 3.0: "Dotted minim"
         case 4.0: "Semibreve"
-        case 5.0: "Dotted semibreve"
+        case 6.0: "Dotted semibreve"
         default: "Crotchet"
         }
     }
@@ -183,6 +189,7 @@ enum ContextPassageBuilder {
         case 2.0: "minims"
         case 3.0: "dotted minims"
         case 4.0: "semibreves"
+        case 6.0: "dotted semibreves"
         default: "notes"
         }
     }
@@ -243,6 +250,7 @@ enum ContextPassageBuilder {
             )
             let a = temp.analysis
             switch requiredKind {
+            case 4: return a.endsOnTonic
             case 8: return !a.tonicTriadBars.isEmpty || !a.tieBars.isEmpty || !a.restBars.isEmpty || a.hasFermataEnd
             case 9: return !a.repeatedRhythmPairs.isEmpty
             case 10: return !a.tieBars.isEmpty || !a.restBars.isEmpty
@@ -322,8 +330,9 @@ enum ContextPassageBuilder {
 
             let barNotes: [StaveNote]
             if isLast {
-                let leadingStep = key.mode == .minor ? tonicStep + 6 : tonicStep + 1
-                let finalTonicStep = key.mode == .minor ? tonicStep + 7 : tonicStep
+                let canResolveUp = key.mode == .minor && tonicStep + 7 <= high
+                let leadingStep = key.mode == .minor ? (canResolveUp ? tonicStep + 6 : tonicStep - 1) : tonicStep + 1
+                let finalTonicStep = canResolveUp ? tonicStep + 7 : tonicStep
                 barNotes = [
                     StaveNote(pitches: [pitch(at: leadingStep)], duration: d0, barlineBefore: true, dynamicMark: dyn),
                     StaveNote(pitches: [pitch(at: finalTonicStep)], duration: d1 + d2, articulation: useFermataEnd ? .fermata : nil),

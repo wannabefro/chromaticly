@@ -374,7 +374,7 @@
       },
       "teach": {
         "objectives": [
-          "Choose a suitable chord at a cadential point in C, G, D or F major",
+          "Choose a suitable chord at a cadential point across major and minor keys",
           "Name the cadence you are asked for first, then work out which chord is missing",
           "The chord **before** the tonic is what separates a perfect cadence from a plagal one"
         ],
@@ -596,7 +596,7 @@
             "seed": 0
           }
         },
-        "smartTip": "Count the notes and their shape. Three notes flicking to a neighbour = a mordent; five notes winding above **and** below = a turn; a long even wobble = a trill; one small note leaning in = a grace note (slashed = acciaccatura, half-value = appoggiatura).",
+        "smartTip": "Count the notes and their shape. Three notes flicking to a neighbour = a mordent; four notes winding above **and** below = a turn; a long even wobble = a trill; one small note leaning in = a grace note (slashed = acciaccatura, half-value = appoggiatura).",
         "didYouKnow": "Baroque composers often left ornaments as signs precisely because the exact notes were a matter of taste — the same trill sign could be played a dozen ways depending on the player and the tempo."
       },
       "unlocks": "tenor-reading-5",
@@ -902,7 +902,7 @@
         ],
         "concept": {
           "title": "Squeezing extra notes into a beat",
-          "body": "A triplet puts three notes where two would go. The same trick works with any number. In simple time a crotchet beat normally holds four semiquavers; write five under a bracket marked 5 and you have a *quintuplet*, six a *sextuplet*, seven a *septuplet*. The bracket number says how many notes are squeezed in, not what they replace. At this grade they replace one crotchet beat, so a quintuplet and a septuplet both last exactly one beat and the septuplet's notes are simply faster. Elsewhere a bracket can cover more than a beat, so read what it spans before you count it.",
+          "body": "A triplet puts three notes where two would go. The same trick works with any number. In simple time, write five under a bracket marked 5 and you have a *quintuplet*, six a *sextuplet*, seven a *septuplet*. The bracket number says how many notes are squeezed in, not what they replace. They fit an irregular number of notes into the time of a regular group (such as 5 or 7 in the time of 4), so always read what the bracket spans before you count it.",
           "example": {
             "template_id": "tuplet_recognition",
             "grade": 5,
@@ -1080,7 +1080,7 @@
       },
       "teach": {
         "objectives": [
-          "Read a 4-bar numbered excerpt using the full Grade 5 range and vocabulary",
+          "Read a 4- or 8-bar numbered excerpt using the full Grade 5 range and vocabulary",
           "Evaluate true/false score statements and compare bar rhythms",
           "Work from the page, not from memory of the rules"
         ],
@@ -1233,7 +1233,7 @@
           "Choose chords I, II, IV, and V (including cadential 6/4: Ic–V–I) to fit a melody cadence"
         ],
         "concept": {
-          "title": "Grand staff & melody harmonization",
+          "title": "Grand stave & melody harmonisation",
           "body": "On a 4-part grand staff, ignore doubled pitches to find the three unique notes of the triad, then check the **lowest bass note** to name **a**, **b**, or **c**. For melody cadences, match each marked note to I, II, IV, or V — and watch for **Ic – V – I** on degree **3–2–1**."
         },
         "smartTip": "In any inversion, only the **bass note** decides whether it is *a* (root), *b* (3rd), or *c* (5th).",

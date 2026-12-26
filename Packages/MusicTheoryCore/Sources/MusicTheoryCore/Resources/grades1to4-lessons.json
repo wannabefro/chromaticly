@@ -91,7 +91,7 @@
       "atoms": ["g1:context:highest_note:5", "g1:context:lowest_note:5", "g1:context:key:5", "g1:find_bar:longest:5", "g1:context:dynamic_term:5", "g1:context:true_false:5", "g1:context:rhythm_compare:5", "g1:context:bar_feature:5", "g1:context:bar_compare:5", "g1:context:count_feature:5", "g1:context:shortest_or_tie:5", "g1:context:score_marking:5"],
       "templates": ["music_in_context"],
       "teach": {
-        "objectives": ["Find the highest, lowest, and longest notes in a 4-bar excerpt", "Identify the key from the signature and final tonic note"],
+        "objectives": ["Find the highest, lowest, and longest notes in a 4- or 8-bar excerpt", "Identify the key from the signature and final tonic note"],
         "concept": { "title": "Check in order", "body": "When reading any melody excerpt, scan from left to right in the same order: **clef → key signature → time signature → bar numbers → notes**." },
         "smartTip": "Remember that open noteheads (semibreves and minims) last longer than filled black heads.",
         "didYouKnow": "Checking the final note is one of the fastest ways to confirm the key of a melody."
@@ -266,7 +266,7 @@
         "objectives": ["Recognise tonic triads across all Grade 3 keys", "Check key signatures before reading chord notes"],
         "concept": { "title": "Key signature shapes the triad", "body": "Read the bottom note first, then apply the key signature to check the 3rd and 5th. Watch out for enharmonic relatives sharing the same signature." },
         "smartTip": "A minor 3rd has **3 semitones**; a major 3rd has **4 semitones**.",
-        "didYouKnow": "Every tonic triad in Grade 3 is in root position (chord *a*)."
+        "didYouKnow": "Every tonic triad in Grade 3 is in root position, with the tonic as the lowest note."
       },
       "unlocks": "g3-terms"
     },
@@ -292,7 +292,7 @@
       "templates": ["music_in_context"],
       "teach": {
         "objectives": ["Classify the time signature of a multi-bar excerpt", "Spot features across simple and compound metres"],
-        "concept": { "title": "Read the whole picture", "body": "Combine key signature, metre classification, note reading, and rhythm spotting on a 4-bar score excerpt." },
+        "concept": { "title": "Read the whole picture", "body": "Combine key signature, metre classification, note reading, and rhythm spotting on a 4- or 8-bar score excerpt." },
         "smartTip": "Scan the small italic bar numbers above the top line whenever asked about a specific bar.",
         "didYouKnow": "Many real exam excerpts are adapted from Bach, Mozart, and Schumann."
       },
@@ -391,7 +391,7 @@
       "atoms": ["g4:context:interval:5", "g4:context:time_sig:5", "g4:context:key:5", "g4:find_bar:longest:5", "g4:context:dynamic_term:5", "g4:context:true_false:5", "g4:context:rhythm_compare:5", "g4:context:bar_feature:5", "g4:context:bar_compare:5", "g4:context:count_feature:5", "g4:context:shortest_or_tie:5", "g4:context:score_marking:5"],
       "templates": ["music_in_context"],
       "teach": {
-        "objectives": ["Read melodic intervals directly inside a 4-bar excerpt", "Handle occasional alto-clef passages smoothly"],
+        "objectives": ["Read melodic intervals directly inside a 4- or 8-bar excerpt", "Handle occasional alto-clef passages smoothly"],
         "concept": { "title": "Everything except tenor clef & irregular time", "body": "Grade 4 Music in Context pulls together keys to 5♯/5♭, compound metres, alto clef, and melodic intervals — preparing you directly for Grade 5." },
         "smartTip": "Apply the key signature to *both* notes before measuring an interval inside a passage.",
         "didYouKnow": "Once Grade 4 feels effortless, only tenor clef, irregular time, transposition, and inversions separate you from Grade 5."

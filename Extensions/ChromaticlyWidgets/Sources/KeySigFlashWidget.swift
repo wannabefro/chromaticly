@@ -100,7 +100,7 @@ public struct KeySigFlashWidget: Widget {
             .containerBackground(Self.alabaster, for: .widget)
         }
         .configurationDisplayName("Key Signature Flash")
-        .description("Quick Grade 5 key signature practice right from your Home Screen.")
+        .description("Quick key signature practice right from your Home Screen.")
         .supportedFamilies([.systemMedium])
     }
 }

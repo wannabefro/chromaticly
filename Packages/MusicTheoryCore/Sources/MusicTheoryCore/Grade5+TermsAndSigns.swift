@@ -19,7 +19,7 @@ extension Grade5QuestionGenerator {
     private static func termPool(_ ctx: GenContext, _ rng: inout SeededRNG, slug: String?, maxGrade: Int?) -> (DeckTerm, [DeckTerm])? {
         let all = CurriculumStore.shared.allTerms.filter { $0.grade <= (maxGrade ?? 5) }
         guard !all.isEmpty else { return nil }
-        if let slug, let exact = all.first(where: { $0.slug == slug }) { return (exact, all) }
+        if let slug, let exact = all.last(where: { $0.slug == slug }) { return (exact, all) }
         // A meaning that repeats the term ("accent" → "accent the note") would give the answer away.
         let promptable = all.filter { !$0.meaning.lowercased().contains($0.term.lowercased()) }
         let newest = maxGrade ?? 5

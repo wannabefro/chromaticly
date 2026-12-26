@@ -3,7 +3,7 @@ import MusicTheoryCore
 import SwiftUI
 
 public struct StartDailyTheorySprintIntent: AppIntent {
-    public static let title: LocalizedStringResource = "Start Daily Theory Sprint"
+    public static let title: LocalizedStringResource = "Start Smart Theory Review"
     public static let description = IntentDescription("Opens Chromaticly directly into your smart review.")
     public static let openAppWhenRun: Bool = true
 
