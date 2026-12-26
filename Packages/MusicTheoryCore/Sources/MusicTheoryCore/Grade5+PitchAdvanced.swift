@@ -61,11 +61,11 @@ extension Grade5QuestionGenerator {
             atomID: "transpose_melody:\(spec.tag)",
             prompt: "This melody is in \(sourceKey.displayName). Which stave correctly transposes it \(dirWord) a \(spec.label)?",
             stave: sourceStave,
-            correct: "\(targetKey.displayName) — exact transposition",
+            correct: "\(targetKey.displayName), starting on \(firstTo)",
             distractors: [
-                "\(wrongKey.displayName) key signature trap",
-                "Transposed the opposite direction",
-                "One note shifted incorrectly",
+                "\(wrongKey.displayName) key signature",
+                "Opposite direction transposition",
+                "Altered third note",
             ],
             rng: &rng,
             feedback: .init(

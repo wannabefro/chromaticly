@@ -65,7 +65,8 @@ enum Grade1To4QuestionGenerator {
             if grade >= .grade4 && arg == "alto" {
                 q = G5.clefReading(ctx, &rng, clef: .alto)
             } else {
-                q = noteName(ctx, &rng, positions: grade == .grade1 ? 0...8 : -4...12, accidentals: grade >= .grade2)
+                let forcedClef: Clef? = arg == "treble" ? .treble : (arg == "bass" ? .bass : nil)
+                q = noteName(ctx, &rng, positions: grade == .grade1 ? 0...8 : -4...12, accidentals: grade >= .grade2, clef: forcedClef)
             }
         case "enharmonic": q = grade >= .grade4 ? G5.enharmonic(ctx, &rng) : pitch(grade, ctx, &rng)
         case "transpose": q = G5.clefTransposition(ctx, &rng, clefs: staveClefs)
@@ -206,8 +207,8 @@ enum Grade1To4QuestionGenerator {
         }
     }
 
-    private static func noteName(_ ctx: GenContext, _ rng: inout SeededRNG, positions: ClosedRange<Int>, accidentals: Bool) -> ExerciseQuestion {
-        let clef: Clef = rng.pick([.treble, .bass])
+    private static func noteName(_ ctx: GenContext, _ rng: inout SeededRNG, positions: ClosedRange<Int>, accidentals: Bool, clef forcedClef: Clef? = nil) -> ExerciseQuestion {
+        let clef: Clef = forcedClef ?? rng.pick([.treble, .bass])
         let pos = rng.int(in: positions)
         let natural = clef.pitch(atPosition: pos)
         let acc: Accidental = accidentals && rng.chance(0.35) ? rng.pick([.sharp, .flat]) : .natural

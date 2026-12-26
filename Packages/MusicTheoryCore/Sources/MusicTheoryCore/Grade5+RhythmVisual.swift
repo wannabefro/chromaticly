@@ -91,7 +91,7 @@ extension Grade5QuestionGenerator {
             atomID: "beaming:\(chosen.label)",
             prompt: "Which bar shows the correct beaming and grouping for \(chosen.label)?",
             stave: nil,
-            correct: "Correct \(chosen.label) grouping",
+            correct: "\(chosen.label) beat grouping",
             distractors: chosen.traps.map(\.0),
             rng: &rng,
             feedback: .init(
@@ -124,13 +124,13 @@ extension Grade5QuestionGenerator {
                 ts: TimeSignature(5, 8),
                 notes: [
                     StaveNote(pitches: [g4], duration: 1.5),
-                    StaveNote(pitches: [a4], duration: 0.5, annotation: "A"),
-                    StaveNote(pitches: [b4], duration: 0.5, annotation: "B"),
+                    StaveNote(pitches: [a4], duration: 1.0, annotation: "A"),
+                    StaveNote(pitches: [b4], duration: 1.0, annotation: "B"),
                     StaveNote(pitches: [c5], duration: 1.0, annotation: "C"),
-                    StaveNote(pitches: [d5], duration: 1.0, annotation: "D"),
+                    StaveNote(pitches: [d5], duration: 0.5, annotation: "D"),
                 ],
                 correctLabel: "Before B",
-                explanation: "5/8 lasts 5 quavers. The first dotted crotchet (3) + quaver (1) = 4; wait, add carefully: dotted crotchet (3) + quaver A (1) = 4, and quaver B (1) completes 5 quavers — so the barline goes before C."
+                explanation: "In 5/8, each bar holds 5 quavers: dotted crotchet (3) + crotchet A (2) = 5 quavers, so the barline goes before B."
             ),
             BarCase(
                 ts: TimeSignature(5, 8),
@@ -159,19 +159,17 @@ extension Grade5QuestionGenerator {
             BarCase(
                 ts: TimeSignature(3, 4),
                 notes: [
-                    StaveNote(pitches: [g4], duration: 1.5),
+                    StaveNote(pitches: [g4], duration: 1.0),
                     StaveNote(pitches: [a4], duration: 0.5, annotation: "A"),
-                    StaveNote(pitches: [b4], duration: 1.0, annotation: "B"),
-                    StaveNote(pitches: [c5], duration: 1.5, annotation: "C"),
-                    StaveNote(pitches: [d5], duration: 0.5, annotation: "D"),
+                    StaveNote(pitches: [b4], duration: 0.5, annotation: "B"),
+                    StaveNote(pitches: [c5], duration: 1.0, annotation: "C"),
+                    StaveNote(pitches: [d5], duration: 3.0, annotation: "D"),
                 ],
-                correctLabel: "Before C",
-                explanation: "In 3/4, each bar holds 3 crotchets: dotted crotchet (1.5) + quaver (0.5) + crotchet (1) = 3, so the barline belongs before C."
+                correctLabel: "Before D",
+                explanation: "In 3/4, each bar holds 3 crotchets: crotchet (1) + quaver A (0.5) + quaver B (0.5) + crotchet C (1) = 3 crotchets, so the barline belongs before D."
             ),
         ]
-        // Drop the first draft case so every case has an exact mathematically verified answer.
-        let verifiedCases = Array(cases.dropFirst())
-        let pool = targetTS.flatMap { ts in verifiedCases.filter { $0.ts.display == ts }.nilIfEmpty } ?? verifiedCases
+        let pool = targetTS.flatMap { ts in cases.filter { $0.ts.display == ts }.nilIfEmpty } ?? cases
         let chosen = rng.pick(pool)
         return QuestionFactory.make(
             id: "g5_barlines_\(ctx.seed)",

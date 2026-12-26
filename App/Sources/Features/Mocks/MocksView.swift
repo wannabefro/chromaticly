@@ -296,6 +296,9 @@ public struct MockExamRunnerView: View {
 
     @State private var index: Int
     @State private var answers: [String: Int]
+    @State private var customPitchSelections: [String: (letter: NoteLetter, accidental: Accidental)] = [:]
+    @State private var customStaffPositions: [String: Int] = [:]
+    @State private var customAnswerLabels: [String: String] = [:]
     @State private var flaggedIDs: Set<String>
     @State private var remainingSeconds: Int
     @State private var result: MockExamResult?
@@ -443,8 +446,11 @@ public struct MockExamRunnerView: View {
                             target: target,
                             isResolved: false,
                             isSuccess: false,
-                            isMockMode: true
+                            isMockMode: true,
+                            initialPosition: customStaffPositions[q.id]
                         ) { pos in
+                            customStaffPositions[q.id] = pos
+                            customAnswerLabels[q.id] = "\(target.targetClef.title) clef, \(target.targetClef.pitch(atPosition: pos).displayName)"
                             answers[q.id] = q.optionIndex(matchingStaffPosition: pos) ?? -1
                         }
                     } else if q.interactionMode == .pitchProduction {
@@ -452,8 +458,11 @@ public struct MockExamRunnerView: View {
                             expectedPitchName: q.expectedPitchName ?? q.correctAnswer,
                             allowDoubleAccidentals: paper.grade.rawValue >= 4,
                             isResolved: false,
-                            isMockMode: true
+                            isMockMode: true,
+                            initialSelection: customPitchSelections[q.id]
                         ) { letter, accidental in
+                            customPitchSelections[q.id] = (letter, accidental)
+                            customAnswerLabels[q.id] = "\(letter.rawValue)\(accidental == .natural ? "" : accidental.symbol)"
                             if q.matchesPitch(letter: letter, accidental: accidental) {
                                 answers[q.id] = q.correctIndex
                             } else {
@@ -465,6 +474,17 @@ public struct MockExamRunnerView: View {
                             optionStaves: optionStaves,
                             optionLabels: q.options,
                             selectedIndex: answers[q.id]
+                        ) { optIdx in
+                            answers[q.id] = optIdx
+                        }
+                    } else if BeatGroupingPad.matches(q.options) {
+                        BeatGroupingPad(
+                            options: q.options,
+                            eliminatedIndices: [],
+                            solvedIndex: nil,
+                            revealDisabled: false,
+                            selectedIndex: answers[q.id],
+                            isMockMode: true
                         ) { optIdx in
                             answers[q.id] = optIdx
                         }
@@ -644,7 +664,13 @@ public struct MockExamRunnerView: View {
                 }
 
                 ForEach(res.missedQuestions) { q in
-                    let chosenText = answers[q.id].flatMap { q.options.indices.contains($0) ? q.options[$0] : nil } ?? "Skipped"
+                    let chosenText: String = if let custom = customAnswerLabels[q.id] {
+                        custom
+                    } else if let ans = answers[q.id], q.options.indices.contains(ans) {
+                        q.options[ans]
+                    } else {
+                        "Skipped"
+                    }
                     AlabasterCard {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(q.section.title)

@@ -50,8 +50,8 @@ extension Grade5QuestionGenerator {
             atomID: "key_sig_layout:\(clef.rawValue)",
             prompt: "Which key signature for \(key.displayName) is engraved correctly in the \(clef.title.lowercased()) clef?",
             stave: nil,
-            correct: "Canonical \(clef.title) placement",
-            distractors: ["Wrong opening octave", "Wrong accidental order", "Misplaced final accidental"],
+            correct: "\(key.displayName) in \(clef.title.lowercased()) clef",
+            distractors: ["Shifted opening octave", "Altered accidental order", "Altered final accidental"],
             rng: &rng,
             feedback: .init(
                 category: .keySignatureOmission,

@@ -328,4 +328,61 @@ struct MusicTheoryCoreTests {
             }
         }
     }
+
+    @Test("barlinePlacement covers Before B, Before C, and Before D across seeds")
+    func barlinePlacementVariety() {
+        var answers = Set<String>()
+        for seed: UInt64 in 1...40 {
+            let q = Grade5QuestionGenerator.generate(forAtomID: "barlines:5/8", grade: .grade5, seed: seed)
+            answers.insert(q.correctAnswer)
+        }
+        for seed: UInt64 in 1...40 {
+            let q = Grade5QuestionGenerator.generate(forAtomID: "barlines:3/4", grade: .grade5, seed: seed)
+            answers.insert(q.correctAnswer)
+        }
+        #expect(answers.contains("Before B"))
+        #expect(answers.contains("Before C"))
+        #expect(answers.contains("Before D"))
+    }
+
+    @Test("musicInContext Kind 7 matches stave term and Kind 10 uses correct grammar")
+    func musicInContextTermAndGrammar() {
+        var checkedKind7 = false
+        for seed: UInt64 in 0..<200 {
+            if seed % 11 == 7 {
+                let q = Grade5QuestionGenerator.generate(section: .musicInContext, grade: .grade5, seed: seed)
+                if let tempo = q.stave?.tempoText {
+                    #expect(q.prompt.contains("\"\(tempo)\""), "Prompt mismatch: \(q.prompt) vs \(tempo)")
+                    checkedKind7 = true
+                }
+            } else if seed % 11 == 10 {
+                let q = Grade5QuestionGenerator.generate(section: .musicInContext, grade: .grade5, seed: seed)
+                #expect(!q.prompt.contains("does two tied notes"), "Grammar error: \(q.prompt)")
+            }
+        }
+        #expect(checkedKind7)
+    }
+
+    @Test("Grade 4 note_read atoms respect explicitly requested treble and bass clefs")
+    func grade4NoteReadRespectsClef() {
+        let treble = Grade5QuestionGenerator.generate(forAtomID: "g4:note_read:treble:G4", grade: .grade4, seed: 1)
+        let bass = Grade5QuestionGenerator.generate(forAtomID: "g4:note_read:bass:F3", grade: .grade4, seed: 1)
+        #expect(treble.stave?.clef == .treble)
+        #expect(bass.stave?.clef == .bass)
+    }
+
+    @Test("Visual stave choice option labels contain no answer spoilers")
+    func visualStaveChoiceLabelsNoSpoilers() {
+        let banned = ["canonical", "exact transposition", "correct ", "trap"]
+        for atom in ["key_sig_layout:tenor", "transpose_melody:M2_up", "beaming:4/4"] {
+            let q = Grade5QuestionGenerator.generate(forAtomID: atom, grade: .grade5, seed: 3)
+            #expect(q.optionStaves?.count == 4, "\(atom)")
+            for opt in q.options {
+                let lower = opt.lowercased()
+                for word in banned {
+                    #expect(!lower.contains(word), "\(atom) option '\(opt)' contains '\(word)'")
+                }
+            }
+        }
+    }
 }

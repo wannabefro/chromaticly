@@ -278,6 +278,14 @@ extension Grade5QuestionGenerator {
                     explanation: "\"\(term.term)\" (\(term.language)) means \"\(term.meaning)\".",
                     socratic: "Does \"\(term.term)\" describe speed, volume, or character?",
                     chips: ["Speed, volume or mood?", "Look for a root word", "Walk me through it"]
+                ),
+                staveOverride: StaveScore(
+                    clef: p.clef,
+                    keySignature: p.key,
+                    timeSignature: p.metre.ts,
+                    notes: p.notes,
+                    tempoText: term.term,
+                    dynamicMark: p.dynamicMark
                 )
             )
         case 8:
@@ -329,9 +337,12 @@ extension Grade5QuestionGenerator {
                 return musicInContext(GenContext(seed: ctx.seed &+ 1, foundation: ctx.foundation, reason: ctx.reason), &rng, scope: scope)
             }
             let feature = askTie ? "two tied notes" : "a rest"
+            let prompt = askTie
+                ? "In which bar of this excerpt do two tied notes appear?"
+                : "In which bar of this excerpt does a rest appear?"
             return make(
                 "context:bar_feature:5",
-                prompt: "In which bar of this excerpt does \(feature) appear?",
+                prompt: prompt,
                 correct: "Bar \(correctBar)",
                 distractors: (1...4).filter { $0 != correctBar }.map { "Bar \($0)" },
                 feedback: .init(

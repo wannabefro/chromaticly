@@ -204,6 +204,8 @@ struct BeatGroupingPad: View {
     let eliminatedIndices: Set<Int>
     let solvedIndex: Int?
     let revealDisabled: Bool
+    var selectedIndex: Int? = nil
+    var isMockMode: Bool = false
     let onSelect: (Int) -> Void
 
     static func matches(_ options: [String]) -> Bool {
@@ -220,11 +222,14 @@ struct BeatGroupingPad: View {
                 let groups = opt.split(separator: "+").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }
                 let isEliminated = eliminatedIndices.contains(idx)
                 let isSolved = solvedIndex == idx
+                let isSelected = isMockMode && selectedIndex == idx
 
                 let borderColor: Color = if isSolved {
                     ChromaticlyColor.sageMastery
                 } else if isEliminated {
                     ChromaticlyColor.coralError.opacity(0.75)
+                } else if isSelected {
+                    ChromaticlyColor.cobaltAccent
                 } else {
                     ChromaticlyColor.hairline
                 }
@@ -239,7 +244,9 @@ struct BeatGroupingPad: View {
 
                 Button {
                     ChromaticlyHaptics.tap()
-                    AudioTheoryPlayer.shared.playIrregularPulse(grouping: groups)
+                    if !isMockMode {
+                        AudioTheoryPlayer.shared.playIrregularPulse(grouping: groups)
+                    }
                     onSelect(idx)
                 } label: {
                     HStack(spacing: 10) {
@@ -271,6 +278,9 @@ struct BeatGroupingPad: View {
                         if isSolved {
                             Image(systemName: ChromaticlyIcon.masteryCheck)
                                 .foregroundStyle(ChromaticlyColor.sageMastery)
+                        } else if isSelected {
+                            Image(systemName: ChromaticlyIcon.masteryCheck)
+                                .foregroundStyle(ChromaticlyColor.cobaltAccent)
                         } else if isEliminated {
                             Image(systemName: ChromaticlyIcon.dismiss)
                                 .font(.caption.bold())
@@ -281,12 +291,12 @@ struct BeatGroupingPad: View {
                     .padding(.vertical, 12)
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .background(
-                        isSolved ? ChromaticlyColor.sageMastery.opacity(0.11) : ChromaticlyColor.cardWhite,
+                        isSolved ? ChromaticlyColor.sageMastery.opacity(0.11) : (isSelected ? ChromaticlyColor.cobaltAccent.opacity(0.08) : ChromaticlyColor.cardWhite),
                         in: RoundedRectangle(cornerRadius: 15, style: .continuous)
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: 15, style: .continuous)
-                            .strokeBorder(borderColor, lineWidth: isSolved || isEliminated ? 1.8 : 1)
+                            .strokeBorder(borderColor, lineWidth: isSolved || isEliminated || isSelected ? 1.8 : 1)
                     )
                     .opacity(isEliminated ? 0.72 : 1.0)
                 }

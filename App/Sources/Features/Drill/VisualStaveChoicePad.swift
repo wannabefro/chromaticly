@@ -48,7 +48,7 @@ struct VisualStaveChoicePad: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(revealDisabled || isEliminated)
-                .accessibilityLabel("Option \(badge): \(idx < optionLabels.count ? optionLabels[idx] : "")")
+                .accessibilityLabel("Option \(badge)\(isSolved ? ", correct" : (isEliminated ? ", eliminated" : (isSelected ? ", selected" : "")))")
             }
         }
     }
