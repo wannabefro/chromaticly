@@ -319,9 +319,11 @@ extension Grade5QuestionGenerator {
         ]
         let (ts, filled, answer) = rng.pick(cases.filter { allowed($0.0) }.nilIfEmpty ?? cases)
         let answerValue = rests.first { $0.0 == answer }?.1 ?? 1
-        let distractors = rests.filter { $0.0 != answer }
+        let distractorPairs = rests.filter { $0.0 != answer }
             .sorted { abs($0.1 - answerValue) < abs($1.1 - answerValue) }
-            .map(\.0)
+        let restStave: (Double) -> StaveScore = { dur in
+            StaveScore(clef: .treble, notes: [StaveNote(pitches: [], duration: dur, isRest: true)])
+        }
         let isCompound = ts.numerator % 3 == 0 && ts.numerator > 3
         let barLength = Double(ts.numerator) * 4.0 / Double(ts.denominator)
         let quavers = { (v: Double) in Int((v * 2).rounded()) }
@@ -334,7 +336,7 @@ extension Grade5QuestionGenerator {
             prompt: "Which single rest correctly completes this bar of \(ts.display)?",
             stave: StaveScore(clef: .treble, timeSignature: ts, notes: barNotes(filled, rng: &rng)),
             correct: answer,
-            distractors: distractors,
+            distractors: distractorPairs.map(\.0),
             rng: &rng,
             feedback: .init(
                 category: .irregularBeaming,
@@ -343,7 +345,9 @@ extension Grade5QuestionGenerator {
                 chips: ["Count in quavers", "Subtract what's there", "Walk me through it"]
             ),
             confusableGroupID: "rest_completion",
-            reason: ctx.reason
+            reason: ctx.reason,
+            correctStave: restStave(answerValue),
+            distractorStaves: distractorPairs.map { restStave($0.1) }
         )
     }
 }

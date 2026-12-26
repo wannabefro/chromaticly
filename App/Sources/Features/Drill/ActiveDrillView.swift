@@ -184,16 +184,6 @@ public struct ActiveDrillView: View {
                             ) { letter, accidental in
                                 submitPitch(letter: letter, accidental: accidental, for: question)
                             }
-                        } else if question.interactionMode == .noteLetterProduction {
-                            TactileNoteEntryPad(
-                                options: question.options,
-                                eliminatedIndices: eliminatedIndices,
-                                solvedIndex: solvedIndex ?? (hasRevealed ? question.correctIndex : nil),
-                                revealDisabled: isResolved,
-                                showAccidentals: false
-                            ) { idx in
-                                submitAnswer(idx, for: question)
-                            }
                         } else if let optionStaves = question.optionStaves, optionStaves.count == question.options.count {
                             VisualStaveChoicePad(
                                 optionStaves: optionStaves,

@@ -13,7 +13,8 @@ public enum RevenueCatConfig {
         guard let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines),
               !trimmed.isEmpty,
               trimmed != "$(REVENUECAT_API_KEY)",
-              !trimmed.hasPrefix("appl_YOUR_") else {
+              !trimmed.hasPrefix("appl_YOUR_"),
+              trimmed.hasPrefix("appl_") else {
             return nil
         }
         return trimmed

@@ -194,7 +194,6 @@ public struct DiagnosticPayload: Codable, Hashable, Sendable {
 
 public enum QuestionInteractionMode: String, Codable, Hashable, Sendable {
     case multipleChoice
-    case noteLetterProduction
     case pitchProduction
     case staveNotePlacement
 }

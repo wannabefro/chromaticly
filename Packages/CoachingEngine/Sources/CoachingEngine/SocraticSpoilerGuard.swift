@@ -66,7 +66,7 @@ public enum SocraticSpoilerGuard {
             }
         }
 
-        // 2. Single note letter answer check (e.g. .noteLetterProduction "G")
+        // 2. Single note letter answer check (e.g. .pitchProduction "G")
         if normAnswer.count == 1, let ch = normAnswer.first, "abcdefg".contains(ch) {
             let letter = String(ch)
             let leakedPhrases = [

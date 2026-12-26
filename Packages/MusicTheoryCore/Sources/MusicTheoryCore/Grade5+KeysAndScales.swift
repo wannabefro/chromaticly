@@ -352,12 +352,19 @@ extension Grade5QuestionGenerator {
         ].filter { $0.count == 4 }
         let tripleLabel = label(triple)
         let repeatedLabel = label(repeated)
+        let chromaticStave: ([Pitch]) -> StaveScore = { run in
+            StaveScore(
+                clef: .treble,
+                keySignature: nil,
+                notes: run.map { StaveNote(pitches: [$0], duration: 1.0) }
+            )
+        }
         return QuestionFactory.make(
             id: "g5_chromatic_\(ctx.seed)",
             section: .keysAndScales,
             atomID: "chromatic:spelling",
             prompt: "Which of these is a correctly written \(dirWord) chromatic scale, starting on \(start.pitchClassName)?",
-            stave: StaveScore(clef: .treble, keySignature: nil, notes: [StaveNote(pitches: [start], duration: 4.0, printedAccidental: start.accidental == .natural ? nil : start.accidental)]),
+            stave: nil,
             correct: label(correctRun),
             distractors: wrongRuns.map(label),
             rng: &rng,
@@ -373,7 +380,9 @@ extension Grade5QuestionGenerator {
                 }
             ),
             confusableGroupID: "chromatic_spelling",
-            reason: ctx.reason
+            reason: ctx.reason,
+            correctStave: chromaticStave(correctRun),
+            distractorStaves: wrongRuns.map(chromaticStave)
         )
     }
 }

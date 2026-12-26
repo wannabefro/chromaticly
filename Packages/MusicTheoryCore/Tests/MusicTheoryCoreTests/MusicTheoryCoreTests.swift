@@ -385,4 +385,38 @@ struct MusicTheoryCoreTests {
             }
         }
     }
+
+    @Test("barCompletion, chromatic spelling, and ornament realization emit engraved optionStaves")
+    func visualOptionStavesUpgrades() {
+        let barQ = Grade5QuestionGenerator.generate(forAtomID: "bar_completion:6/8", grade: .grade5, seed: 4)
+        #expect(barQ.optionStaves?.count == 4)
+        for stave in barQ.optionStaves ?? [] {
+            #expect(stave.notes.count == 1 && stave.notes[0].isRest)
+        }
+
+        let chromQ = Grade5QuestionGenerator.generate(forAtomID: "chromatic:spelling", grade: .grade5, seed: 3)
+        #expect(chromQ.optionStaves?.count == 4)
+        for stave in chromQ.optionStaves ?? [] {
+            #expect(stave.notes.count == 4)
+        }
+
+        var sawOrnamentOptionStaves = false
+        for seed: UInt64 in 1...30 {
+            let ornQ = Grade5QuestionGenerator.generate(forAtomID: "ornament:trill:written_to_sign", grade: .grade5, seed: seed)
+            if let optionStaves = ornQ.optionStaves {
+                #expect(optionStaves.count == 4)
+                for stave in optionStaves {
+                    #expect(stave.notes.first?.ornament != nil)
+                }
+                sawOrnamentOptionStaves = true
+            }
+        }
+        #expect(sawOrnamentOptionStaves)
+
+        for slug in ["staccato_dot", "pause", "tie"] {
+            let signQ = Grade5QuestionGenerator.generate(forAtomID: "term:\(slug)", grade: .grade1, seed: 2)
+            #expect(signQ.stave != nil, "Missing engraved stave for sign \(slug)")
+            #expect(signQ.prompt == "What does this sign tell the performer?")
+        }
+    }
 }

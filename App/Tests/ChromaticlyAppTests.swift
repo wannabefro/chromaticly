@@ -6,10 +6,25 @@ import Testing
 
 @Suite("ChromaticlyAppTests", .serialized)
 struct ChromaticlyAppTests {
+    private func resetPersistedProgress() {
+        let keys = [
+            "chromaticly.cardStates",
+            "chromaticly.sessionHistory",
+            "chromaticly.mockResults",
+            "chromaticly.targetGrade",
+            "chromaticly.weeklySessions",
+        ]
+        for key in keys {
+            UserDefaults.standard.removeObject(forKey: key)
+            NSUbiquitousKeyValueStore.default.removeObject(forKey: key)
+        }
+        NSUbiquitousKeyValueStore.default.synchronize()
+    }
+
     @Test("AppState starts empty without demo fixtures and updates readiness on review")
     @MainActor
     func emptyInitialStateAndReviewUpdate() {
-        UserDefaults.standard.removeObject(forKey: "chromaticly.cardStates")
+        resetPersistedProgress()
         let state = AppState()
         state.targetGrade = .grade5
         #expect(state.readiness.projectedTotal == 0)
@@ -18,7 +33,7 @@ struct ChromaticlyAppTests {
         state.recordAnswer(question: q, wasCorrect: true)
         #expect(state.readiness.projectedTotal > 0)
         #expect(state.readiness.projectedTotal < 5)
-        UserDefaults.standard.removeObject(forKey: "chromaticly.cardStates")
+        resetPersistedProgress()
     }
 
     @Test("NotificationPlanBuilder returns empty when reminders are disabled")
@@ -203,6 +218,8 @@ struct ChromaticlyAppTests {
         #expect(RevenueCatConfig.sanitizedAPIKey("   \n ") == nil)
         #expect(RevenueCatConfig.sanitizedAPIKey("$(REVENUECAT_API_KEY)") == nil)
         #expect(RevenueCatConfig.sanitizedAPIKey("appl_YOUR_PUBLIC_SDK_KEY_HERE") == nil)
+        #expect(RevenueCatConfig.sanitizedAPIKey("test_12345") == nil)
+        #expect(RevenueCatConfig.sanitizedAPIKey("goog_12345") == nil)
         #expect(RevenueCatConfig.sanitizedAPIKey("  appl_TestKey123  ") == "appl_TestKey123")
     }
 
@@ -247,7 +264,7 @@ struct ChromaticlyAppTests {
     @Test("Readiness and dueCardCount are isolated per target grade")
     @MainActor
     func gradeReadinessIsolation() {
-        UserDefaults.standard.removeObject(forKey: "chromaticly.cardStates")
+        resetPersistedProgress()
         let state = AppState()
         state.targetGrade = .grade1
 
@@ -269,15 +286,13 @@ struct ChromaticlyAppTests {
 
         state.targetGrade = .grade1
         #expect(state.readiness.projectedTotal > 0)
-        UserDefaults.standard.removeObject(forKey: "chromaticly.cardStates")
-        UserDefaults.standard.removeObject(forKey: "chromaticly.targetGrade")
+        resetPersistedProgress()
     }
 
     @Test("Guide and partial drills do not consume daily Today session limit")
     @MainActor
     func dailySessionLimitAccounting() throws {
-        UserDefaults.standard.removeObject(forKey: "chromaticly.sessionHistory")
-        UserDefaults.standard.removeObject(forKey: "chromaticly.weeklySessions")
+        resetPersistedProgress()
         let state = AppState()
         let before = state.readiness
 
@@ -297,7 +312,31 @@ struct ChromaticlyAppTests {
         let decoded = try JSONDecoder().decode(StudySessionRecord.self, from: legacyJSON)
         #expect(decoded.countsTowardDailyLimit == true)
 
-        UserDefaults.standard.removeObject(forKey: "chromaticly.sessionHistory")
-        UserDefaults.standard.removeObject(forKey: "chromaticly.weeklySessions")
+        resetPersistedProgress()
+    }
+
+    @Test("Legacy MockExamResult JSON decodes cleanly without id or completedAt")
+    func legacyMockExamResultDecodes() throws {
+        let legacyJSON = """
+        {"paperID":"mock_g5_1","totalScore":60,"totalMarks":75,"band":"Merit","sectionScores":[],"missedQuestions":[]}
+        """.data(using: .utf8)!
+        let decoded = try JSONDecoder().decode(MockExamResult.self, from: legacyJSON)
+        #expect(decoded.paperID == "mock_g5_1")
+        #expect(decoded.totalScore == 60)
+    }
+
+    @Test("Entitlements declare iCloud KVS and PrivacyInfo keeps tracking disabled")
+    func entitlementsAndPrivacyManifestValid() throws {
+        let appDir = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+
+        let entData = try Data(contentsOf: appDir.appendingPathComponent("Chromaticly.entitlements"))
+        let entPlist = try PropertyListSerialization.propertyList(from: entData, format: nil) as? [String: Any]
+        #expect(entPlist?["com.apple.developer.ubiquity-kvstore-identifier"] as? String == "$(TeamIdentifierPrefix)$(CFBundleIdentifier)")
+
+        let privData = try Data(contentsOf: appDir.appendingPathComponent("Resources/PrivacyInfo.xcprivacy"))
+        let privPlist = try PropertyListSerialization.propertyList(from: privData, format: nil) as? [String: Any]
+        #expect(privPlist?["NSPrivacyTracking"] as? Bool == false)
     }
 }

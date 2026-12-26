@@ -86,12 +86,50 @@ public struct MockExamPaper: Codable, Sendable, Identifiable {
 }
 
 public struct MockExamResult: Codable, Sendable {
+    public let id: UUID
     public let paperID: String
     public let totalScore: Int
     public let totalMarks: Int
     public let band: ExamBand
     public let sectionScores: [Grade5Section: Int]
     public let missedQuestions: [ExerciseQuestion]
+    public let completedAt: Date
+
+    public init(
+        id: UUID = UUID(),
+        paperID: String,
+        totalScore: Int,
+        totalMarks: Int,
+        band: ExamBand,
+        sectionScores: [Grade5Section: Int],
+        missedQuestions: [ExerciseQuestion],
+        completedAt: Date = Date()
+    ) {
+        self.id = id
+        self.paperID = paperID
+        self.totalScore = totalScore
+        self.totalMarks = totalMarks
+        self.band = band
+        self.sectionScores = sectionScores
+        self.missedQuestions = missedQuestions
+        self.completedAt = completedAt
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, paperID, totalScore, totalMarks, band, sectionScores, missedQuestions, completedAt
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        paperID = try c.decode(String.self, forKey: .paperID)
+        totalScore = try c.decode(Int.self, forKey: .totalScore)
+        totalMarks = try c.decode(Int.self, forKey: .totalMarks)
+        band = try c.decode(ExamBand.self, forKey: .band)
+        sectionScores = try c.decode([Grade5Section: Int].self, forKey: .sectionScores)
+        missedQuestions = try c.decode([ExerciseQuestion].self, forKey: .missedQuestions)
+        completedAt = try c.decodeIfPresent(Date.self, forKey: .completedAt) ?? Date()
+    }
 }
 
 public enum MistakeReflectionTag: String, Codable, CaseIterable, Sendable, Identifiable {

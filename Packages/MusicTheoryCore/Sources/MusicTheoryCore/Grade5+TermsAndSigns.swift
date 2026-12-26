@@ -29,17 +29,60 @@ extension Grade5QuestionGenerator {
         return (rng.pick(pool.nilIfEmpty ?? promptable.nilIfEmpty ?? all), all)
     }
 
+    private static func signStave(for slug: String) -> StaveScore? {
+        let g4 = Pitch(letter: .g, octave: 4)
+        switch slug {
+        case "staccato_dot":
+            return StaveScore(clef: .treble, notes: [StaveNote(pitches: [g4], duration: 1.0, articulation: .staccato)])
+        case "accent", "marcato_accent":
+            return StaveScore(clef: .treble, notes: [StaveNote(pitches: [g4], duration: 1.0, articulation: .accent)])
+        case "tenuto":
+            return StaveScore(clef: .treble, notes: [StaveNote(pitches: [g4], duration: 1.0, articulation: .tenuto)])
+        case "pause":
+            return StaveScore(clef: .treble, notes: [StaveNote(pitches: [g4], duration: 2.0, articulation: .fermata)])
+        case "tie":
+            return StaveScore(clef: .treble, notes: [
+                StaveNote(pitches: [g4], duration: 1.0, tiedToNext: true),
+                StaveNote(pitches: [g4], duration: 1.0),
+            ])
+        case "common_time":
+            return StaveScore(clef: .treble, timeSignature: TimeSignature(4, 4), notes: [])
+        case "cut_common_time":
+            return StaveScore(clef: .treble, timeSignature: TimeSignature(2, 2), notes: [])
+        case "tr", "trill":
+            return StaveScore(clef: .treble, notes: [StaveNote(pitches: [g4], duration: 2.0, ornament: .trill)])
+        case "turn":
+            return StaveScore(clef: .treble, notes: [StaveNote(pitches: [g4], duration: 2.0, ornament: .turn)])
+        case "upper_mordent":
+            return StaveScore(clef: .treble, notes: [StaveNote(pitches: [g4], duration: 2.0, ornament: .upperMordent)])
+        case "lower_mordent":
+            return StaveScore(clef: .treble, notes: [StaveNote(pitches: [g4], duration: 2.0, ornament: .lowerMordent)])
+        case "acciaccatura":
+            return StaveScore(clef: .treble, notes: [StaveNote(pitches: [g4], duration: 2.0, ornament: .acciaccatura)])
+        case "appoggiatura":
+            return StaveScore(clef: .treble, notes: [StaveNote(pitches: [g4], duration: 2.0, ornament: .appoggiatura)])
+        default:
+            return nil
+        }
+    }
+
     static func termMeaning(_ ctx: GenContext, _ rng: inout SeededRNG, slug: String? = nil, maxGrade: Int? = nil) -> ExerciseQuestion {
         guard let picked = termPool(ctx, &rng, slug: slug, maxGrade: maxGrade) else { return ornament(ctx, &rng) }
         let (target, deck) = picked
+        let engravedSign = target.category == "signs" ? signStave(for: target.slug) : nil
+        let prompt: String = if engravedSign != nil {
+            "What does this sign tell the performer?"
+        } else if target.category == "signs" {
+            "What does the sign \"\(target.term)\" tell the performer?"
+        } else {
+            "What does the \(target.language) term \"\(target.term)\" mean?"
+        }
         return QuestionFactory.make(
             id: "g5_terms_\(ctx.seed)",
             section: .termsAndSigns,
             atomID: "term:\(target.slug)",
-            prompt: target.category == "signs"
-                ? "What does the sign \"\(target.term)\" tell the performer?"
-                : "What does the \(target.language) term \"\(target.term)\" mean?",
-            stave: nil,
+            prompt: prompt,
+            stave: engravedSign,
             correct: target.meaning,
             distractors: termDistractors(for: target, in: deck, rng: &rng, key: \.meaning),
             rng: &rng,
@@ -144,6 +187,10 @@ extension Grade5QuestionGenerator {
         case .appoggiatura:
             [StaveNote(pitches: [noteUp], duration: 1.0), StaveNote(pitches: [mainPitch], duration: 1.0)]
         }
+        let partnerSet = Set(chosen.3)
+        let partnerTuples = chosen.3.compactMap { name in ornaments.first { $0.1 == name } }
+        let remainingTuples = ornaments.filter { $0.0 != chosen.0 && !partnerSet.contains($0.1) }.shuffled(using: &rng)
+        let distractorOrnaments = partnerTuples + remainingTuples
         return QuestionFactory.make(
             id: "g5_ornament_desc_\(ctx.seed)",
             section: .termsAndSigns,
@@ -151,11 +198,13 @@ extension Grade5QuestionGenerator {
             prompt: "Which ornament could replace this written-out phrase?",
             stave: StaveScore(clef: .treble, notes: realization),
             correct: chosen.1,
-            distractors: chosen.3 + allNames.filter { $0 != chosen.1 }.shuffled(using: &rng),
+            distractors: distractorOrnaments.map(\.1),
             rng: &rng,
             feedback: feedback,
             confusableGroupID: "ornaments_grade5",
-            reason: ctx.reason
+            reason: ctx.reason,
+            correctStave: ornStave,
+            distractorStaves: distractorOrnaments.map { StaveScore(clef: .treble, notes: [StaveNote(pitches: [mainPitch], duration: 2.0, ornament: $0.4)]) }
         )
     }
 

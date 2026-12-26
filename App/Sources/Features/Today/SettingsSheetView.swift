@@ -142,7 +142,7 @@ public struct SettingsSheetView: View {
                     Text("Aligned to ABRSM Music Theory Grades 1–5. Independent app, not affiliated with or endorsed by ABRSM.")
                         .font(.caption)
                         .foregroundStyle(ChromaticlyColor.inkSecondary)
-                    Text("Zero ads. Zero tracking. Progress stays on your device.")
+                    Text("Zero ads. Zero tracking. Progress stays on your device and private iCloud.")
                         .font(.caption)
                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                     Link("Privacy Policy", destination: RevenueCatConfig.privacyPolicyURL)
