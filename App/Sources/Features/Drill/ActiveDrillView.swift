@@ -22,7 +22,7 @@ public struct ActiveDrillView: View {
     @State private var usedHint = false
     @State private var coaching: SocraticCoachingResponse?
     @State private var coachingTask: Task<Void, Never>?
-    @State private var activeExplanation: String?
+    @State private var resolvedFeedback: ResolvedFeedback?
     @State private var activeHighlightNoteIndex: Int?
     @State private var triedPitches: [String] = []
     @State private var triedPositions: [Int] = []
@@ -41,6 +41,21 @@ public struct ActiveDrillView: View {
         case firstTry
         case retried
         case missed
+    }
+
+    private struct ResolvedFeedback: Equatable {
+        let questionIndex: Int
+        let isSuccess: Bool
+        let answerText: String
+        let explanation: String?
+        let stave: StaveScore?
+        let buttonTitle: String
+    }
+
+    private func performWithoutAnimation(_ updates: () -> Void) {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction, updates)
     }
 
     public init(
@@ -143,95 +158,106 @@ public struct ActiveDrillView: View {
 
     private func drillBody(for rawQuestion: ExerciseQuestion) -> some View {
         let question = rawQuestion.applying(terminology: appState.terminology)
-        let isResolved = solvedIndex != nil || hasRevealed
+        let isResolved = resolvedFeedback?.questionIndex == currentIndex
         let showDiagnostic = !eliminatedIndices.isEmpty || usedHint || hasRevealed
         let lesson = CurriculumStore.shared.lesson(containingAtom: question.atomID, grade: appState.targetGrade)
 
-        return ScrollView {
-            VStack(spacing: 14) {
-                topStepHeader(for: question)
+        return ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: 14) {
+                    Color.clear.frame(height: 0).id("drill_top")
+                    topStepHeader(for: question)
 
-                DuoAdaptiveSplitView {
-                    musicStandCard(for: question, showDiagnostic: showDiagnostic, lesson: lesson)
-                } secondary: {
-                    VStack(spacing: 12) {
-                        if let coaching, !isResolved {
-                            SocraticRetryBanner(
-                                prompt: coaching.prompt,
-                                canReveal: !eliminatedIndices.isEmpty || usedHint
-                            ) {
-                                revealAnswer(for: question)
+                    DuoAdaptiveSplitView {
+                        musicStandCard(for: question, showDiagnostic: showDiagnostic, lesson: lesson)
+                    } secondary: {
+                        VStack(spacing: 12) {
+                            if let coaching, !isResolved {
+                                SocraticRetryBanner(
+                                    prompt: coaching.prompt,
+                                    canReveal: !eliminatedIndices.isEmpty || usedHint
+                                ) {
+                                    revealAnswer(for: question)
+                                }
+                            }
+
+                            if question.interactionMode == .staveNotePlacement, let target = question.staveNoteTarget {
+                                InteractiveStaveNotePad(
+                                    target: target,
+                                    isResolved: isResolved,
+                                    isSuccess: solvedIndex != nil,
+                                    triedPositions: triedPositions,
+                                    audiationLocked: appState.audiationLockEnabled && !isResolved
+                                ) { pos in
+                                    submitStaffPosition(pos, for: question)
+                                }
+                            } else if question.interactionMode == .pitchProduction {
+                                PitchNotePickerPad(
+                                    expectedPitchName: question.expectedPitchName ?? question.correctAnswer,
+                                    allowDoubleAccidentals: grade.rawValue >= 4,
+                                    isResolved: isResolved,
+                                    triedPitches: triedPitches,
+                                    audiationLocked: appState.audiationLockEnabled && !isResolved
+                                ) { letter, accidental in
+                                    submitPitch(letter: letter, accidental: accidental, for: question)
+                                }
+                            } else if let optionStaves = question.optionStaves, optionStaves.count == question.options.count {
+                                VisualStaveChoicePad(
+                                    optionStaves: optionStaves,
+                                    optionLabels: question.options,
+                                    eliminatedIndices: eliminatedIndices,
+                                    solvedIndex: solvedIndex ?? (hasRevealed ? question.correctIndex : nil),
+                                    revealDisabled: isResolved
+                                ) { idx in
+                                    submitAnswer(idx, for: question)
+                                }
+                            } else if BeatGroupingPad.matches(question.options) {
+                                BeatGroupingPad(
+                                    options: question.options,
+                                    eliminatedIndices: eliminatedIndices,
+                                    solvedIndex: solvedIndex ?? (hasRevealed ? question.correctIndex : nil),
+                                    revealDisabled: isResolved
+                                ) { idx in
+                                    submitAnswer(idx, for: question)
+                                }
+                            } else {
+                                CleanChoicePad(
+                                    options: question.options,
+                                    eliminatedIndices: eliminatedIndices,
+                                    solvedIndex: solvedIndex ?? (hasRevealed ? question.correctIndex : nil),
+                                    revealDisabled: isResolved
+                                ) { idx in
+                                    submitAnswer(idx, for: question)
+                                }
                             }
                         }
-
-                        if question.interactionMode == .staveNotePlacement, let target = question.staveNoteTarget {
-                            InteractiveStaveNotePad(
-                                target: target,
-                                isResolved: isResolved,
-                                isSuccess: solvedIndex != nil,
-                                triedPositions: triedPositions,
-                                audiationLocked: appState.audiationLockEnabled && !isResolved
-                            ) { pos in
-                                submitStaffPosition(pos, for: question)
-                            }
-                        } else if question.interactionMode == .pitchProduction {
-                            PitchNotePickerPad(
-                                expectedPitchName: question.expectedPitchName ?? question.correctAnswer,
-                                allowDoubleAccidentals: grade.rawValue >= 4,
-                                isResolved: isResolved,
-                                triedPitches: triedPitches,
-                                audiationLocked: appState.audiationLockEnabled && !isResolved
-                            ) { letter, accidental in
-                                submitPitch(letter: letter, accidental: accidental, for: question)
-                            }
-                        } else if let optionStaves = question.optionStaves, optionStaves.count == question.options.count {
-                            VisualStaveChoicePad(
-                                optionStaves: optionStaves,
-                                optionLabels: question.options,
-                                eliminatedIndices: eliminatedIndices,
-                                solvedIndex: solvedIndex ?? (hasRevealed ? question.correctIndex : nil),
-                                revealDisabled: isResolved
-                            ) { idx in
-                                submitAnswer(idx, for: question)
-                            }
-                        } else if BeatGroupingPad.matches(question.options) {
-                            BeatGroupingPad(
-                                options: question.options,
-                                eliminatedIndices: eliminatedIndices,
-                                solvedIndex: solvedIndex ?? (hasRevealed ? question.correctIndex : nil),
-                                revealDisabled: isResolved
-                            ) { idx in
-                                submitAnswer(idx, for: question)
-                            }
-                        } else {
-                            CleanChoicePad(
-                                options: question.options,
-                                eliminatedIndices: eliminatedIndices,
-                                solvedIndex: solvedIndex ?? (hasRevealed ? question.correctIndex : nil),
-                                revealDisabled: isResolved
-                            ) { idx in
-                                submitAnswer(idx, for: question)
-                            }
-                        }
+                        .animation(nil, value: eliminatedIndices)
+                        .animation(nil, value: coaching?.prompt)
                     }
-                    .animation(nil, value: eliminatedIndices)
-                    .animation(nil, value: coaching?.prompt)
+                    .id("\(currentIndex)_\(question.id)")
                 }
-                .id(question.id)
+                .padding(.horizontal, ChromaticlySpacing.screenPadding)
+                .padding(.vertical, 10)
             }
-            .padding(.horizontal, ChromaticlySpacing.screenPadding)
-            .padding(.vertical, 10)
+            .onChange(of: currentIndex) { _, _ in
+                performWithoutAnimation {
+                    proxy.scrollTo("drill_top", anchor: .top)
+                }
+            }
         }
         .safeAreaInset(edge: .bottom) {
-            if isResolved {
+            if let feedback = resolvedFeedback, feedback.questionIndex == currentIndex {
                 DockedPayoffDrawer(
-                    isSuccess: solvedIndex != nil,
-                    answerText: solvedIndex != nil ? question.correctAnswer : "Answer: \(question.correctAnswer)",
-                    explanation: activeExplanation,
-                    stave: question.stave,
-                    buttonTitle: currentIndex + 1 == queue.count ? "Finish" : "Continue",
+                    isSuccess: feedback.isSuccess,
+                    answerText: feedback.answerText,
+                    explanation: feedback.explanation,
+                    stave: feedback.stave,
+                    buttonTitle: feedback.buttonTitle,
                     onContinue: advance
                 )
+                .id("payoff_\(feedback.questionIndex)")
+                .transition(.identity)
+                .transaction { $0.animation = nil }
             }
         }
         .sheet(item: $teachLesson) { lesson in
@@ -370,6 +396,7 @@ public struct ActiveDrillView: View {
     ) {
         coachingTask?.cancel()
         let expectedID = question.id
+        let expectedIndex = currentIndex
         coaching = SocraticCoachingResponse(
             headline: "Take a closer look",
             prompt: diag.socraticPrompt,
@@ -383,31 +410,35 @@ public struct ActiveDrillView: View {
                 includeSubmittedAnswer: includeSubmittedAnswer
             )
             guard !Task.isCancelled else { return }
-            guard currentIndex < queue.count,
+            guard currentIndex == expectedIndex,
+                  currentIndex < queue.count,
                   queue[currentIndex].id == expectedID,
-                  solvedIndex == nil,
-                  !hasRevealed
+                  resolvedFeedback == nil
             else { return }
-            coaching = response
+            performWithoutAnimation {
+                coaching = response
+            }
         }
     }
 
     private func triggerHint(for question: ExerciseQuestion) {
         ChromaticlyHaptics.tap()
-        usedHint = true
-        let fallbackDiag = question.diagnosticsByOption.values.first
-        activeHighlightNoteIndex = fallbackDiag?.highlightNoteIndex
-        guard let diag = fallbackDiag else {
-            coachingTask?.cancel()
-            coaching = SocraticCoachingResponse(
-                headline: "Take a closer look",
-                prompt: "Check the clef, key signature, and accidentals on the stave before choosing.",
-                chips: [],
-                usedAppleIntelligence: false
-            )
-            return
+        performWithoutAnimation {
+            usedHint = true
+            let fallbackDiag = question.diagnosticsByOption.values.first
+            activeHighlightNoteIndex = fallbackDiag?.highlightNoteIndex
+            guard let diag = fallbackDiag else {
+                coachingTask?.cancel()
+                coaching = SocraticCoachingResponse(
+                    headline: "Take a closer look",
+                    prompt: "Check the clef, key signature, and accidentals on the stave before choosing.",
+                    chips: [],
+                    usedAppleIntelligence: false
+                )
+                return
+            }
+            requestCoaching(for: diag, question: question, includeSubmittedAnswer: false)
         }
-        requestCoaching(for: diag, question: question, includeSubmittedAnswer: false)
     }
 
     private func submitAnswer(_ idx: Int, for question: ExerciseQuestion) {
@@ -419,18 +450,25 @@ public struct ActiveDrillView: View {
             ChromaticlyHaptics.success()
             let cleanFirstTry = eliminatedIndices.isEmpty && triedPitches.isEmpty && triedPositions.isEmpty && !usedHint
             let hadWrongGuess = !eliminatedIndices.isEmpty || !triedPitches.isEmpty || !triedPositions.isEmpty
-            var transaction = Transaction()
-            transaction.disablesAnimations = true
-            withTransaction(transaction) {
+            let explanation = hadWrongGuess
+                ? (lastWrongIndex.flatMap { question.diagnostic(forSelectedIndex: $0)?.deterministicExplanation } ?? question.baseExplanation)
+                : question.baseExplanation
+            performWithoutAnimation {
+                coaching = nil
                 solvedIndex = idx
                 if cleanFirstTry && currentIndex < baseCount {
                     firstTryCorrectCount += 1
                 }
                 stepOutcomes.append(cleanFirstTry ? .firstTry : .retried)
                 appState.recordAnswer(question: question, wasCorrect: !hadWrongGuess, usedHint: usedHint || hadWrongGuess)
-                activeExplanation = hadWrongGuess
-                    ? (lastWrongIndex.flatMap { question.diagnostic(forSelectedIndex: $0)?.deterministicExplanation } ?? question.baseExplanation)
-                    : question.baseExplanation
+                resolvedFeedback = ResolvedFeedback(
+                    questionIndex: currentIndex,
+                    isSuccess: true,
+                    answerText: question.correctAnswer,
+                    explanation: explanation,
+                    stave: question.stave,
+                    buttonTitle: currentIndex + 1 == queue.count ? "Finish" : "Continue"
+                )
             }
             if let stave = question.stave, appState.audiationLockEnabled {
                 AudioTheoryPlayer.shared.play(score: stave)
@@ -440,9 +478,7 @@ public struct ActiveDrillView: View {
 
         // True Socratic Retry: 1st miss dims only that option and keeps remaining choices live.
         ChromaticlyHaptics.retry()
-        var transaction = Transaction()
-        transaction.disablesAnimations = true
-        withTransaction(transaction) {
+        performWithoutAnimation {
             eliminatedIndices.insert(idx)
             lastWrongIndex = idx
             if eliminatedIndices.count == 1 {
@@ -459,16 +495,27 @@ public struct ActiveDrillView: View {
     private func revealAnswer(for question: ExerciseQuestion) {
         coachingTask?.cancel()
         coachingTask = nil
-        hasRevealed = true
-        stepOutcomes.append(.missed)
-        appState.recordAnswer(question: question, wasCorrect: false, usedHint: usedHint)
-        activeExplanation = lastWrongIndex.flatMap { question.diagnostic(forSelectedIndex: $0)?.deterministicExplanation } ?? question.baseExplanation
-        if !missedQuestions.contains(where: { $0.id == question.id }) {
-            missedQuestions.append(question)
-        }
-        if !recheckedIDs.contains(question.id), queue.count < baseCount + 2 {
-            recheckedIDs.insert(question.id)
-            queue.append(question)
+        let explanation = lastWrongIndex.flatMap { question.diagnostic(forSelectedIndex: $0)?.deterministicExplanation } ?? question.baseExplanation
+        performWithoutAnimation {
+            coaching = nil
+            hasRevealed = true
+            stepOutcomes.append(.missed)
+            appState.recordAnswer(question: question, wasCorrect: false, usedHint: usedHint)
+            if !missedQuestions.contains(where: { $0.id == question.id }) {
+                missedQuestions.append(question)
+            }
+            if !recheckedIDs.contains(question.id), queue.count < baseCount + 2 {
+                recheckedIDs.insert(question.id)
+                queue.append(question)
+            }
+            resolvedFeedback = ResolvedFeedback(
+                questionIndex: currentIndex,
+                isSuccess: false,
+                answerText: "Answer: \(question.correctAnswer)",
+                explanation: explanation,
+                stave: question.stave,
+                buttonTitle: currentIndex + 1 == queue.count ? "Finish" : "Continue"
+            )
         }
         if let stave = question.stave, appState.audiationLockEnabled {
             AudioTheoryPlayer.shared.play(score: stave)
@@ -482,9 +529,7 @@ public struct ActiveDrillView: View {
         }
         let label = "\(letter.rawValue)\(accidental == .natural ? "♮" : accidental.symbol)"
         ChromaticlyHaptics.retry()
-        var transaction = Transaction()
-        transaction.disablesAnimations = true
-        withTransaction(transaction) {
+        performWithoutAnimation {
             if !triedPitches.contains(label) {
                 triedPitches.append(label)
             }
@@ -511,9 +556,7 @@ public struct ActiveDrillView: View {
             return
         }
         ChromaticlyHaptics.retry()
-        var transaction = Transaction()
-        transaction.disablesAnimations = true
-        withTransaction(transaction) {
+        performWithoutAnimation {
             if !triedPositions.contains(position) {
                 triedPositions.append(position)
             }
@@ -536,43 +579,57 @@ public struct ActiveDrillView: View {
     private func advance() {
         coachingTask?.cancel()
         coachingTask = nil
-        eliminatedIndices = []
-        triedPitches = []
-        triedPositions = []
-        lastWrongIndex = nil
-        solvedIndex = nil
-        hasRevealed = false
-        usedHint = false
-        coaching = nil
-        activeExplanation = nil
-        activeHighlightNoteIndex = nil
-        if currentIndex + 1 < queue.count {
-            currentIndex += 1
-        } else {
-            let before = initialReadiness ?? appState.readiness
-            let after = appState.readiness
-            sessionRecord = appState.recordSession(
-                correctCount: firstTryCorrectCount,
-                totalCount: baseCount,
-                before: before,
-                after: after,
-                countsTowardDailyLimit: countsTowardDailyLimit
-            )
+        performWithoutAnimation {
+            resolvedFeedback = nil
+            eliminatedIndices = []
+            triedPitches = []
+            triedPositions = []
+            lastWrongIndex = nil
+            solvedIndex = nil
+            hasRevealed = false
+            usedHint = false
+            coaching = nil
+            activeHighlightNoteIndex = nil
+            if currentIndex + 1 < queue.count {
+                currentIndex += 1
+            } else {
+                let before = initialReadiness ?? appState.readiness
+                let after = appState.readiness
+                sessionRecord = appState.recordSession(
+                    correctCount: firstTryCorrectCount,
+                    totalCount: baseCount,
+                    before: before,
+                    after: after,
+                    countsTowardDailyLimit: countsTowardDailyLimit
+                )
+            }
         }
     }
 
     private func startMissedReview() {
         coachingTask?.cancel()
         coachingTask = nil
-        let retry = missedQuestions
-        missedQuestions = []
-        recheckedIDs = []
-        queue = retry
-        baseCount = retry.count
-        currentIndex = 0
-        firstTryCorrectCount = 0
-        stepOutcomes = []
-        sessionRecord = nil
-        initialReadiness = appState.readiness
+        performWithoutAnimation {
+            let retry = missedQuestions
+            missedQuestions = []
+            recheckedIDs = []
+            queue = retry
+            baseCount = retry.count
+            currentIndex = 0
+            firstTryCorrectCount = 0
+            stepOutcomes = []
+            resolvedFeedback = nil
+            eliminatedIndices = []
+            triedPitches = []
+            triedPositions = []
+            lastWrongIndex = nil
+            solvedIndex = nil
+            hasRevealed = false
+            usedHint = false
+            coaching = nil
+            activeHighlightNoteIndex = nil
+            sessionRecord = nil
+            initialReadiness = appState.readiness
+        }
     }
 }

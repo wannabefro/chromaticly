@@ -45,6 +45,8 @@ struct SocraticRetryBanner: View {
             RoundedRectangle(cornerRadius: 15, style: .continuous)
                 .strokeBorder(ChromaticlyColor.amberAttention.opacity(0.32), lineWidth: 1)
         )
+        .transition(.identity)
+        .transaction { $0.animation = nil }
     }
 }
 
@@ -105,6 +107,8 @@ struct DockedPayoffDrawer: View {
         .overlay(alignment: .top) {
             Rectangle().fill(tint.opacity(0.25)).frame(height: 1)
         }
+        .transition(.identity)
+        .transaction { $0.animation = nil }
     }
 }
 

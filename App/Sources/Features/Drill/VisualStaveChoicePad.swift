@@ -51,6 +51,7 @@ struct VisualStaveChoicePad: View {
                 .accessibilityLabel("Option \(badge)\(isSolved ? ", correct" : (isEliminated ? ", eliminated" : (isSelected ? ", selected" : "")))")
             }
         }
+        .transaction { $0.animation = nil }
     }
 
     private func badgeBackground(isSolved: Bool, isEliminated: Bool, isSelected: Bool) -> Color {
