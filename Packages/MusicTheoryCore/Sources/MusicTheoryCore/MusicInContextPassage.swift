@@ -35,15 +35,20 @@ struct PassageAnalysis {
     let restBars: Set<Int>
     let tieBars: Set<Int>
     let tonicTriadBars: Set<Int>
+    let completeTonicTriadBars: Set<Int>
+    let raisedLeadingNoteBars: Set<Int>
     let repeatedRhythmPairs: [(Int, Int)]
     let dynamicsByBar: [(bar: Int, mark: String)]
+    let dynamicChangeBars: Set<Int>
     let articulationsByBar: [(bar: Int, articulation: StaveArticulation)]
+    let ornamentsByBar: [(bar: Int, ornament: StaveOrnament)]
     let hasFermataEnd: Bool
     let endsOnTonic: Bool
     let longestSoundingDuration: Double
     let shortestSoundingDuration: Double
     let pitchClassCounts: [String: Int]
     let durationCounts: [Double: Int]
+    let restCount: Int
 
     init(passage: ContextPassage) {
         var splitBars: [[StaveNote]] = []
@@ -66,10 +71,15 @@ struct PassageAnalysis {
         var rests: Set<Int> = []
         var ties: Set<Int> = []
         var triads: Set<Int> = []
+        var fullTriads: Set<Int> = []
+        var raisedLeading: Set<Int> = []
         var dyns: [(bar: Int, mark: String)] = []
+        var dynChanges: Set<Int> = []
         var arts: [(bar: Int, articulation: StaveArticulation)] = []
+        var orns: [(bar: Int, ornament: StaveOrnament)] = []
         var pitchCounts: [String: Int] = [:]
         var durCounts: [Double: Int] = [:]
+        var totalRests = 0
         var longest = 0.0
         var shortest = Double.greatestFiniteMagnitude
 
@@ -78,38 +88,50 @@ struct PassageAnalysis {
             passage.key.pitch(ofDegree: 3, tonicOctave: 4).letter,
             passage.key.pitch(ofDegree: 5, tonicOctave: 4).letter,
         ]
-        let triadAccidentals = [
+        let triadSet = Set([
             passage.key.pitch(ofDegree: 1, tonicOctave: 4).pitchClassName,
             passage.key.pitch(ofDegree: 3, tonicOctave: 4).pitchClassName,
             passage.key.pitch(ofDegree: 5, tonicOctave: 4).pitchClassName,
-        ]
-        let triadSet = Set(triadAccidentals)
+        ])
+        let raisedSeventh: Pitch? = passage.key.mode == .minor
+            ? passage.key.pitch(ofDegree: 7, tonicOctave: 4, raised: true)
+            : nil
 
         for (offset, barNotes) in splitBars.enumerated() {
             let barNo = offset + 1
             if barNotes.contains(where: \.isRest) {
                 rests.insert(barNo)
+                totalRests += barNotes.filter(\.isRest).count
             }
             let hasIntraBarTie = barNotes.indices.dropLast().contains { i in
                 barNotes[i].tiedToNext && !barNotes[i].isRest && !barNotes[i + 1].isRest
             }
-            if hasIntraBarTie {
-                ties.insert(barNo)
-            }
+            if hasIntraBarTie { ties.insert(barNo) }
+
             let sounding = barNotes.filter { !$0.isRest && !$0.pitches.isEmpty }
-            if sounding.count >= 2 && sounding.allSatisfy({ note in
-                note.pitches.allSatisfy { triadSet.contains($0.pitchClassName) && triadLetters.contains($0.letter) }
+            let barPitches = sounding.flatMap(\.pitches)
+            let distinctLetters = Set(barPitches.map(\.letter))
+            if sounding.count >= 2 && distinctLetters.count >= 2 && barPitches.allSatisfy({
+                triadSet.contains($0.pitchClassName) && triadLetters.contains($0.letter)
             }) {
                 triads.insert(barNo)
+                if distinctLetters.count == 3 {
+                    fullTriads.insert(barNo)
+                }
             }
+
+            if let target = raisedSeventh, barPitches.contains(where: { $0.pitchClassName == target.pitchClassName }) {
+                raisedLeading.insert(barNo)
+            }
+
             for (noteIdx, note) in barNotes.enumerated() {
                 let resolvedDyn = note.dynamicMark ?? ((offset == 0 && noteIdx == 0) ? passage.dynamicMark : nil)
                 if let resolvedDyn, !resolvedDyn.isEmpty {
                     dyns.append((bar: barNo, mark: resolvedDyn))
+                    if offset > 0 { dynChanges.insert(barNo) }
                 }
-                if let art = note.articulation {
-                    arts.append((bar: barNo, articulation: art))
-                }
+                if let art = note.articulation { arts.append((bar: barNo, articulation: art)) }
+                if let orn = note.ornament { orns.append((bar: barNo, ornament: orn)) }
                 if !note.isRest {
                     durCounts[note.duration, default: 0] += 1
                     longest = max(longest, note.duration)
@@ -132,9 +154,13 @@ struct PassageAnalysis {
         self.restBars = rests
         self.tieBars = ties
         self.tonicTriadBars = triads
+        self.completeTonicTriadBars = fullTriads
+        self.raisedLeadingNoteBars = raisedLeading
         self.repeatedRhythmPairs = pairs
         self.dynamicsByBar = dyns
+        self.dynamicChangeBars = dynChanges
         self.articulationsByBar = arts
+        self.ornamentsByBar = orns
         self.hasFermataEnd = passage.notes.last(where: { !$0.isRest })?.articulation == .fermata
         if let lastNote = passage.notes.last, !lastNote.isRest, let lastPitch = lastNote.pitches.last {
             self.endsOnTonic = lastPitch.pitchClassName == passage.key.tonicName
@@ -145,6 +171,7 @@ struct PassageAnalysis {
         self.shortestSoundingDuration = shortest < Double.greatestFiniteMagnitude ? shortest : 1.0
         self.pitchClassCounts = pitchCounts
         self.durationCounts = durCounts
+        self.restCount = totalRests
     }
 
     func tiedPairDuration(inBar barNumber: Int) -> Double? {
@@ -156,6 +183,14 @@ struct PassageAnalysis {
             }
         }
         return nil
+    }
+
+    /// True if `barA` and `barB` share an identical left-to-right duration/rest pattern.
+    func barsShareRhythm(_ barA: Int, _ barB: Int) -> Bool {
+        guard barA >= 1, barB >= 1, barA <= bars.count, barB <= bars.count else { return false }
+        let sigA = bars[barA - 1].map { "\($0.duration):\($0.isRest ? 1 : 0)" }
+        let sigB = bars[barB - 1].map { "\($0.duration):\($0.isRest ? 1 : 0)" }
+        return sigA == sigB
     }
 }
 
@@ -206,8 +241,19 @@ enum ContextPassageBuilder {
         }
     }
 
+    static func ornamentLabel(_ ornament: StaveOrnament) -> String {
+        switch ornament {
+        case .trill: "trill"
+        case .turn: "turn"
+        case .upperMordent: "upper mordent"
+        case .lowerMordent: "lower mordent"
+        case .acciaccatura: "acciaccatura"
+        case .appoggiatura: "appoggiatura"
+        }
+    }
+
     /// Generates a 4-bar or 8-bar passage with randomized bar feature placement, mid-score dynamics,
-    /// articulations, and pitches kept within 2 ledger lines for the clef.
+    /// articulations, optional Grade 5 ornaments, and pitches kept within 2 ledger lines for the clef.
     static func build(
         rng: inout SeededRNG,
         clef requestedClef: Clef? = nil,
@@ -216,7 +262,7 @@ enum ContextPassageBuilder {
         allowRepertoire: Bool = true,
         requiredKind: Int? = nil
     ) -> ContextPassage {
-        if barCount == 4 && allowRepertoire && requestedClef == nil && rng.chance(0.6) {
+        if barCount == 4 && allowRepertoire && requestedClef == nil && rng.chance(0.65) {
             if let repertoire = pickRepertoire(rng: &rng, scope: scope, requiredKind: requiredKind) {
                 return repertoire
             }
@@ -232,10 +278,12 @@ enum ContextPassageBuilder {
         let keyIDs = Set(scope.keys.map(\.id))
         let clefSet = Set(scope.clefs + scope.rareClefs)
         let metreSet = Set(scope.metres.map(\.ts.display))
-        let candidates = ClassicalRepertoire.excerpts.filter { ex in
+        let candidates = ClassicalRepertoire.allExcerpts.filter { ex in
             guard keyIDs.contains(ex.key.id),
                   clefSet.contains(ex.clef),
                   metreSet.contains(ex.timeSignature.display) else { return false }
+            let hasOrnament = ex.notes.contains { $0.ornament != nil }
+            if scope.maxGrade < 5 && hasOrnament { return false }
             let temp = ContextPassage(
                 key: ex.key,
                 clef: ex.clef,
@@ -250,13 +298,23 @@ enum ContextPassageBuilder {
             )
             let a = temp.analysis
             switch requiredKind {
-            case 4: return a.endsOnTonic
-            case 8: return !a.tonicTriadBars.isEmpty || !a.tieBars.isEmpty || !a.restBars.isEmpty || a.hasFermataEnd
-            case 9: return !a.repeatedRhythmPairs.isEmpty
-            case 10: return !a.tieBars.isEmpty || !a.restBars.isEmpty
-            case 13: return !a.tieBars.isEmpty || a.shortestSoundingDuration < a.longestSoundingDuration
-            case 14: return !a.articulationsByBar.isEmpty || Set(a.dynamicsByBar.map(\.mark)).count >= 2
-            default: return true
+            case 3:
+                let ps = temp.pitches
+                return ps.indices.dropLast().contains { ps[$0].diatonicStep != ps[$0 + 1].diatonicStep }
+            case 4:
+                return a.endsOnTonic
+            case 8:
+                return !a.tonicTriadBars.isEmpty || !a.tieBars.isEmpty || !a.restBars.isEmpty || a.hasFermataEnd || !a.ornamentsByBar.isEmpty
+            case 9:
+                return !a.repeatedRhythmPairs.isEmpty
+            case 10:
+                return !a.tieBars.isEmpty || !a.restBars.isEmpty || !a.completeTonicTriadBars.isEmpty || !a.ornamentsByBar.isEmpty
+            case 13:
+                return !a.tieBars.isEmpty || a.shortestSoundingDuration < a.longestSoundingDuration
+            case 14:
+                return !a.ornamentsByBar.isEmpty || !a.articulationsByBar.isEmpty || Set(a.dynamicsByBar.map(\.mark)).count >= 2
+            default:
+                return true
             }
         }
         guard let ex = candidates.isEmpty ? nil : rng.pick(candidates) else { return nil }
@@ -290,16 +348,17 @@ enum ContextPassageBuilder {
         let tonicBase = bottom + 1 + ((key.tonic.diatonicIndex - (bottom + 1)) % 7 + 7) % 7
         let tonicStep = tonicBase - bottom > 5 ? tonicBase - 7 : tonicBase
 
-        func pitch(at step: Int) -> Pitch {
+        func noteAt(step: Int, dur: Double, bar: Bool = false, tied: Bool = false, art: StaveArticulation? = nil, orn: StaveOrnament? = nil, dyn: String? = nil) -> StaveNote {
             let clamped = min(high, max(low, step))
             let degree = (((clamped - tonicStep) % 7) + 7) % 7 + 1
-            return Pitch.fromDiatonicStep(clamped, accidental: key.accidental(ofDegree: degree, raised: key.mode == .minor && degree == 7))
+            let raise = key.mode == .minor && degree == 7
+            let p = Pitch.fromDiatonicStep(clamped, accidental: key.accidental(ofDegree: degree, raised: raise))
+            return StaveNote(pitches: [p], duration: dur, printedAccidental: raise ? p.accidental : nil, barlineBefore: bar, ornament: orn, articulation: art, tiedToNext: tied, dynamicMark: dyn)
         }
 
         let barDuration = metre.bar.reduce(0, +)
         let (d0, d1, d2): (Double, Double, Double) = barBeatTemplate(total: barDuration)
 
-        // Randomize which bars receive triad, rest, tie, and rhythm-echo roles so bar numbers cannot be memorized.
         var interior = Array(1...(max(2, barCount - 1)))
         interior.shuffle(using: &rng)
         let triadBar = interior[0]
@@ -315,6 +374,8 @@ enum ContextPassageBuilder {
         let lateDynBar = barCount >= 6 ? rng.int(in: 6...barCount) : nil
         let artBar = rng.int(in: 1...max(1, barCount - 1))
         let chosenArt: StaveArticulation = rng.pick([.staccato, .accent, .tenuto])
+        let ornBar: Int? = scope.maxGrade >= 5 && (barCount >= 6 || rng.chance(0.55)) ? rng.int(in: 1...max(1, barCount - 1)) : nil
+        let chosenOrn: StaveOrnament = rng.pick([.trill, .upperMordent, .lowerMordent, .turn, .acciaccatura, .appoggiatura])
         let useFermataEnd = rng.chance(0.65)
 
         let tempoPool = CurriculumStore.shared.allTerms.filter { $0.category == "tempo" && $0.grade <= scope.maxGrade }
@@ -327,6 +388,7 @@ enum ContextPassageBuilder {
             let isLast = bar == barCount
             let dyn: String? = isFirst ? openingDyn : (bar == midDynBar ? midDyn : (bar == lateDynBar ? lateDyn : nil))
             let barArt: StaveArticulation? = (bar == artBar) ? chosenArt : nil
+            let barOrn: StaveOrnament? = (bar == ornBar) ? chosenOrn : nil
 
             let barNotes: [StaveNote]
             if isLast {
@@ -334,38 +396,38 @@ enum ContextPassageBuilder {
                 let leadingStep = key.mode == .minor ? (canResolveUp ? tonicStep + 6 : tonicStep - 1) : tonicStep + 1
                 let finalTonicStep = canResolveUp ? tonicStep + 7 : tonicStep
                 barNotes = [
-                    StaveNote(pitches: [pitch(at: leadingStep)], duration: d0, barlineBefore: true, dynamicMark: dyn),
-                    StaveNote(pitches: [pitch(at: finalTonicStep)], duration: d1 + d2, articulation: useFermataEnd ? .fermata : nil),
+                    noteAt(step: leadingStep, dur: d0, bar: true, dyn: dyn),
+                    noteAt(step: finalTonicStep, dur: d1 + d2, art: useFermataEnd ? .fermata : nil),
                 ]
             } else if bar == triadBar {
                 let degrees = rng.chance(0.5) ? [0, 2, 4] : [0, 4, 2]
                 barNotes = [
-                    StaveNote(pitches: [pitch(at: tonicStep + degrees[0])], duration: d0, barlineBefore: !isFirst, articulation: barArt, dynamicMark: dyn),
-                    StaveNote(pitches: [pitch(at: tonicStep + degrees[1])], duration: d1),
-                    StaveNote(pitches: [pitch(at: tonicStep + degrees[2])], duration: d2),
+                    noteAt(step: tonicStep + degrees[0], dur: d0, bar: !isFirst, art: barArt, orn: barOrn, dyn: dyn),
+                    noteAt(step: tonicStep + degrees[1], dur: d1),
+                    noteAt(step: tonicStep + degrees[2], dur: d2),
                 ]
             } else if bar == restBar {
                 let sA = rng.pick([1, 2, 3, 4])
                 let sB = rng.pick([0, 1, 2, 3])
                 barNotes = [
-                    StaveNote(pitches: [pitch(at: tonicStep + sA)], duration: d0, barlineBefore: !isFirst, articulation: barArt, dynamicMark: dyn),
-                    StaveNote(pitches: [pitch(at: tonicStep + sB)], duration: d1),
+                    noteAt(step: tonicStep + sA, dur: d0, bar: !isFirst, art: barArt, orn: barOrn, dyn: dyn),
+                    noteAt(step: tonicStep + sB, dur: d1),
                     StaveNote(pitches: [], duration: d2, isRest: true),
                 ]
             } else if bar == tieBar {
                 let hold = rng.pick([0, 2, 4])
                 let lead = rng.pick([1, 3, 5])
                 barNotes = [
-                    StaveNote(pitches: [pitch(at: tonicStep + lead)], duration: d0, barlineBefore: !isFirst, articulation: barArt, dynamicMark: dyn),
-                    StaveNote(pitches: [pitch(at: tonicStep + hold)], duration: d1, tiedToNext: true),
-                    StaveNote(pitches: [pitch(at: tonicStep + hold)], duration: d2),
+                    noteAt(step: tonicStep + lead, dur: d0, bar: !isFirst, art: barArt, orn: barOrn, dyn: dyn),
+                    noteAt(step: tonicStep + hold, dur: d1, tied: true),
+                    noteAt(step: tonicStep + hold, dur: d2),
                 ]
             } else if bar == echoTargetBar {
                 let shift = rng.pick([1, 2, 3])
                 barNotes = [
-                    StaveNote(pitches: [pitch(at: tonicStep + shift)], duration: d0, barlineBefore: !isFirst, articulation: barArt, dynamicMark: dyn),
-                    StaveNote(pitches: [pitch(at: tonicStep + shift + 1)], duration: d1),
-                    StaveNote(pitches: [pitch(at: tonicStep + shift + 2)], duration: d2),
+                    noteAt(step: tonicStep + shift, dur: d0, bar: !isFirst, art: barArt, orn: barOrn, dyn: dyn),
+                    noteAt(step: tonicStep + shift + 1, dur: d1),
+                    noteAt(step: tonicStep + shift + 2, dur: d2),
                 ]
             } else {
                 let contour = rng.int(in: 0...2)
@@ -376,14 +438,14 @@ enum ContextPassageBuilder {
                 }
                 if rng.chance(0.45) && bar != echoTargetBar {
                     barNotes = [
-                        StaveNote(pitches: [pitch(at: tonicStep + s0)], duration: d0, barlineBefore: !isFirst, articulation: barArt, dynamicMark: dyn),
-                        StaveNote(pitches: [pitch(at: tonicStep + s1)], duration: d1 + d2),
+                        noteAt(step: tonicStep + s0, dur: d0, bar: !isFirst, art: barArt, orn: barOrn, dyn: dyn),
+                        noteAt(step: tonicStep + s1, dur: d1 + d2),
                     ]
                 } else {
                     barNotes = [
-                        StaveNote(pitches: [pitch(at: tonicStep + s0)], duration: d0, barlineBefore: !isFirst, articulation: barArt, dynamicMark: dyn),
-                        StaveNote(pitches: [pitch(at: tonicStep + s1)], duration: d1),
-                        StaveNote(pitches: [pitch(at: tonicStep + s2)], duration: d2),
+                        noteAt(step: tonicStep + s0, dur: d0, bar: !isFirst, art: barArt, orn: barOrn, dyn: dyn),
+                        noteAt(step: tonicStep + s1, dur: d1),
+                        noteAt(step: tonicStep + s2, dur: d2),
                     ]
                 }
             }

@@ -5,7 +5,7 @@ import Testing
 
 @Suite("CoachingEngine")
 struct CoachingEngineTests {
-    @Test("CoachingEngine always returns grounded prompt and reasoning chips")
+    @Test("CoachingEngine returns tailored conservatory headline, grounded prompt, and chips")
     func groundedCoachingFallback() async {
         let payload = DiagnosticPayload(
             errorCategory: .keySignatureOmission,
@@ -20,9 +20,64 @@ struct CoachingEngineTests {
 
         let engine = CoachingEngine()
         let response = await engine.coach(for: payload)
-        #expect(response.headline == "Take a closer look")
+        #expect(response.headline == "Check the key signature")
         #expect(!response.prompt.isEmpty)
         #expect(response.chips == payload.reasoningChips)
+        #expect(SocraticSpoilerGuard.isSafe(response.prompt, for: payload))
+
+        let walk = await engine.followUp(chip: "Walk me through it", for: payload)
+        #expect(walk == payload.deterministicExplanation)
+        let hintFollowUp = await engine.followUp(chip: "Check the key signature", for: payload)
+        #expect(hintFollowUp.contains(payload.deterministicExplanation))
+    }
+
+    @Test("Every ErrorCategory has a distinct calm Tier 3 template and spoiler-free prompt")
+    func allErrorCategoriesHaveDistinctTemplates() async {
+        let categories: [ErrorCategory] = [
+            .keySignatureOmission,
+            .clefMisread,
+            .enharmonicMisspelling,
+            .compoundIntervalArithmetic,
+            .transpositionDirection,
+            .chordInversionConfusion,
+            .irregularBeaming,
+            .termConfusion,
+            .cadenceMisidentification,
+        ]
+        var headlines = Set<String>()
+        var stepChecks = Set<String>()
+        let engine = CoachingEngine()
+
+        for category in categories {
+            let tpl = DeterministicCoachingTemplates.template(for: category)
+            #expect(!tpl.headline.isEmpty)
+            #expect(!tpl.stepCheck.isEmpty)
+            headlines.insert(tpl.headline)
+            stepChecks.insert(tpl.stepCheck)
+
+            let payload = DiagnosticPayload(
+                errorCategory: category,
+                section: .intervals,
+                expectedAnswer: "Minor 10th",
+                submittedAnswer: "Major 10th",
+                deterministicExplanation: "Check the accidental carefully.",
+                socraticPrompt: "",
+                reasoningChips: ["Walk me through it"]
+            )
+            let deterministic = DeterministicCoachingTemplates.prompt(for: payload)
+            #expect(deterministic == tpl.stepCheck)
+            #expect(SocraticSpoilerGuard.isSafe(deterministic, for: payload))
+
+            let response = await engine.coach(for: payload)
+            #expect(response.headline == tpl.headline)
+            if !response.usedAppleIntelligence {
+                #expect(response.prompt == tpl.stepCheck)
+            }
+            #expect(!response.prompt.isEmpty)
+            #expect(SocraticSpoilerGuard.isSafe(response.prompt, for: payload))
+        }
+        #expect(headlines.count == categories.count)
+        #expect(stepChecks.count == categories.count)
     }
 
     @Test("SocraticSpoilerGuard rejects real-world D# melodic minor leak and variants")
@@ -58,8 +113,8 @@ struct CoachingEngineTests {
         #expect(fallback.prompt == diag.socraticPrompt)
     }
 
-    @Test("SocraticSpoilerGuard rejects banned lead-ins, single-letter, quality, cadence, grouping, and length violations")
-    func rejectsAllSpoilerClasses() {
+    @Test("SocraticSpoilerGuard rejects dynamic markings, spaced Roman numerals, smart-quoted lead-ins, and strict clue leaks")
+    func rejectsExtendedSpoilerClasses() {
         let intervalDiag = DiagnosticPayload(
             errorCategory: .compoundIntervalArithmetic,
             section: .intervals,
@@ -70,10 +125,48 @@ struct CoachingEngineTests {
             reasoningChips: []
         )
         #expect(SocraticSpoilerGuard.isSafe("An augmented interval spans an extra semitone.", for: intervalDiag) == false)
+        #expect(SocraticSpoilerGuard.isSafe("It’s a classic tritone here.", for: intervalDiag) == false)
         #expect(SocraticSpoilerGuard.isSafe("The answer is right in front of you.", for: intervalDiag) == false)
         #expect(SocraticSpoilerGuard.isSafe("", for: intervalDiag) == false)
-        #expect(SocraticSpoilerGuard.isSafe(String(repeating: "a", count: 245), for: intervalDiag) == false)
+        #expect(SocraticSpoilerGuard.isSafe(String(repeating: "a", count: 241), for: intervalDiag) == false)
+        #expect(SocraticSpoilerGuard.isSafe(String(repeating: "a", count: 240), for: intervalDiag) == true)
         #expect(SocraticSpoilerGuard.isSafe("Count carefully. Check the bottom note. Check the top note. Count semitones.", for: intervalDiag) == false)
+
+        let dynamicDiag = DiagnosticPayload(
+            errorCategory: .termConfusion,
+            section: .termsAndSigns,
+            expectedAnswer: "pp",
+            submittedAnswer: "mf",
+            deterministicExplanation: "pp means very quiet.",
+            socraticPrompt: "Compare the number of letters under the stave.",
+            reasoningChips: []
+        )
+        #expect(SocraticSpoilerGuard.isSafe("Notice the pp printed beneath the notes.", for: dynamicDiag) == false)
+        #expect(SocraticSpoilerGuard.isSafe("Look closely at the dynamic letters beneath the notes.", for: dynamicDiag) == true)
+
+        let inversionDiag = DiagnosticPayload(
+            errorCategory: .chordInversionConfusion,
+            section: .chordsAndCadences,
+            expectedAnswer: "Ib",
+            submittedAnswer: "Ia",
+            deterministicExplanation: "First inversion puts the 3rd in the bass.",
+            socraticPrompt: "Check which chord tone sits in the bass.",
+            reasoningChips: []
+        )
+        #expect(SocraticSpoilerGuard.isSafe("Could this be chord I b?", for: inversionDiag) == false)
+        #expect(SocraticSpoilerGuard.isSafe("Could this be chord Ib?", for: inversionDiag) == false)
+
+        // allowClueContext: false catches a leak even if it appeared inside socraticPrompt itself.
+        let leakyClueDiag = DiagnosticPayload(
+            errorCategory: .cadenceMisidentification,
+            section: .chordsAndCadences,
+            expectedAnswer: "Plagal",
+            submittedAnswer: "Perfect",
+            deterministicExplanation: "IV to I is plagal.",
+            socraticPrompt: "Notice the plagal feel of the final chords.",
+            reasoningChips: []
+        )
+        #expect(SocraticSpoilerGuard.isSafe(leakyClueDiag.socraticPrompt, for: leakyClueDiag, questionPrompt: "Name this cadence.", allowClueContext: false) == false)
 
         let cadenceDiag = DiagnosticPayload(
             errorCategory: .cadenceMisidentification,

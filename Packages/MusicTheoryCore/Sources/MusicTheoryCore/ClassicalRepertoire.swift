@@ -23,12 +23,37 @@ public struct RepertoireExcerpt: Sendable {
 }
 
 public enum ClassicalRepertoire {
-    private static func n(_ letter: NoteLetter, _ acc: Accidental = .natural, _ oct: Int, _ dur: Double, bar: Bool = false, tied: Bool = false, art: StaveArticulation? = nil, dyn: String? = nil) -> StaveNote {
-        StaveNote(pitches: [Pitch(letter: letter, accidental: acc, octave: oct)], duration: dur, barlineBefore: bar, articulation: art, tiedToNext: tied, dynamicMark: dyn)
+    static func n(
+        _ letter: NoteLetter,
+        _ acc: Accidental = .natural,
+        _ oct: Int,
+        _ dur: Double,
+        bar: Bool = false,
+        tied: Bool = false,
+        art: StaveArticulation? = nil,
+        orn: StaveOrnament? = nil,
+        printed: Accidental? = nil,
+        dyn: String? = nil
+    ) -> StaveNote {
+        StaveNote(
+            pitches: [Pitch(letter: letter, accidental: acc, octave: oct)],
+            duration: dur,
+            printedAccidental: printed,
+            barlineBefore: bar,
+            ornament: orn,
+            articulation: art,
+            tiedToNext: tied,
+            dynamicMark: dyn
+        )
     }
 
-    private static func rest(_ dur: Double, bar: Bool = false) -> StaveNote {
+    static func rest(_ dur: Double, bar: Bool = false) -> StaveNote {
         StaveNote(pitches: [], duration: dur, isRest: true, barlineBefore: bar)
+    }
+
+    /// Combined pool of all curated public-domain excerpts (core 22 + extended syllabus set).
+    public static var allExcerpts: [RepertoireExcerpt] {
+        excerpts + extendedExcerpts
     }
 
     public static let excerpts: [RepertoireExcerpt] = [

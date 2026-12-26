@@ -281,20 +281,28 @@ public final class StudyScheduler: @unchecked Sendable {
         )
     }
 
-    /// Builds an interleaved SOTA review plan with automatic Grade 1–4 Foundation Repair
-    /// (from `prerequisites.json`) and contrastive confusable-group pairing.
+    /// Builds an interleaved review plan with deduplicated Grade 1–4 Foundation Repair
+    /// (from `prerequisites.json`), side-by-side confusable-group pairing, and deferred due-card interleaving.
     public static func nextSmartReviewPlan(
         from states: [StudyCardState],
         count: Int = 8,
         now: Date = Date()
     ) -> [ReviewTarget] {
+        guard count > 0 else { return [] }
         var plan: [ReviewTarget] = []
+        var seenRepairEdges = Set<String>()
+        var seenAtoms = Set<String>()
 
-        // 1. Inject Foundation Repair for struggling atoms that lean on Grade 1–4 prerequisites.
-        let struggling = states.filter { $0.card.lapses > 0 || ($0.attempts > 0 && $0.accuracy < 0.65) }
+        // 1. Inject deduplicated Foundation Repair edges and pair struggling confusable atoms side by side.
+        let struggling = states
+            .filter { $0.card.lapses > 0 || ($0.attempts > 0 && $0.accuracy < 0.65) }
+            .sorted { ($0.accuracy, -$0.card.lapses) < ($1.accuracy, -$1.card.lapses) }
+
         for card in struggling where plan.count < count {
             let prereqs = CurriculumStore.shared.prerequisites(forAtomID: card.atomID)
             for edge in prereqs where plan.count < count {
+                let edgeKey = "\(edge.requiredSection.rawValue)_\(edge.requiresGrade)"
+                guard seenRepairEdges.insert(edgeKey).inserted else { continue }
                 plan.append(
                     ReviewTarget(
                         section: edge.requiredSection,
@@ -305,26 +313,50 @@ public final class StudyScheduler: @unchecked Sendable {
                 )
             }
             if let groupID = card.confusableGroupID, plan.count < count {
-                plan.append(
-                    ReviewTarget(
-                        section: card.section,
-                        atomID: card.atomID,
-                        isFoundationRepair: false,
-                        reason: "Compare side by side: \(Self.readableGroupLabel(for: groupID))"
+                let label = Self.readableGroupLabel(for: groupID)
+                if seenAtoms.insert(card.atomID).inserted {
+                    plan.append(
+                        ReviewTarget(
+                            section: card.section,
+                            atomID: card.atomID,
+                            isFoundationRepair: false,
+                            reason: "Compare side by side: \(label)"
+                        )
                     )
-                )
+                }
+                if plan.count < count,
+                   let sibling = states.first(where: { $0.confusableGroupID == groupID && $0.atomID != card.atomID && !seenAtoms.contains($0.atomID) })
+                {
+                    seenAtoms.insert(sibling.atomID)
+                    plan.append(
+                        ReviewTarget(
+                            section: sibling.section,
+                            atomID: sibling.atomID,
+                            isFoundationRepair: false,
+                            reason: "Compare side by side: \(label)"
+                        )
+                    )
+                }
             }
         }
 
-        // 2. Interleaved due FSRS cards.
-        let dueCards = states.filter { $0.card.due <= now }.sorted { $0.card.due < $1.card.due }
-        for card in dueCards where plan.count < count {
-            if plan.last?.section != card.section || dueCards.allSatisfy({ $0.section == card.section }) {
-                plan.append(ReviewTarget(section: card.section, atomID: card.atomID))
-            }
+        // 2. Interleaved due FSRS cards — defer matching-section cards instead of dropping them.
+        var dueQueue = states
+            .filter { $0.card.due <= now && !seenAtoms.contains($0.atomID) }
+            .sorted { $0.card.due < $1.card.due }
+
+        while !dueQueue.isEmpty && plan.count < count {
+            let lastSection = plan.last?.section
+            let lastAtom = plan.last?.atomID
+            let pickIndex = dueQueue.firstIndex(where: { $0.section != lastSection && $0.atomID != lastAtom })
+                ?? dueQueue.firstIndex(where: { $0.atomID != lastAtom })
+                ?? 0
+            let chosen = dueQueue.remove(at: pickIndex)
+            seenAtoms.insert(chosen.atomID)
+            plan.append(ReviewTarget(section: chosen.section, atomID: chosen.atomID))
         }
 
-        // 3. Fill remaining slots from weakest sections, interleaved.
+        // 3. Fill remaining slots from weakest sections, avoiding back-to-back repeats when alternatives exist.
         let readiness = computeReadiness(from: states)
         let weakestFirst = readiness.sections
             .sorted { (Double($0.projectedMarks) / Double($0.maxMarks)) < (Double($1.projectedMarks) / Double($1.maxMarks)) }
@@ -332,7 +364,11 @@ public final class StudyScheduler: @unchecked Sendable {
 
         var idx = 0
         while plan.count < count {
-            let candidate = weakestFirst[idx % weakestFirst.count]
+            var candidate = weakestFirst[idx % weakestFirst.count]
+            if weakestFirst.count > 1 && plan.last?.section == candidate {
+                idx += 1
+                candidate = weakestFirst[idx % weakestFirst.count]
+            }
             plan.append(ReviewTarget(section: candidate))
             idx += 1
         }
@@ -346,11 +382,13 @@ public final class StudyScheduler: @unchecked Sendable {
         case "transposing_instruments_bb_a_f": return "Transposing instruments (B♭, A, F)"
         case "chord_inversions_abc": return "Chord inversions"
         case "ornaments_grade5": return "Ornaments"
-        case "harmonic_vs_melodic_minor": return "Harmonic vs melodic minor"
-        case "cadences_perfect_plagal_imperfect": return "Cadences"
+        case "harmonic_vs_melodic_minor", "melodic_vs_harmonic_minor": return "Harmonic vs melodic minor"
+        case "cadences_perfect_plagal_imperfect", "cadence_types": return "Cadences"
         case "compound_intervals": return "Compound intervals"
         case "interval_quality": return "Interval qualities"
         case "relative_major_minor": return "Relative major & minor keys"
+        case "simple_compound_irregular": return "Simple, compound & irregular metres"
+        case "ledger_lines_clefs", "clef_reading_c_clefs": return "Alto & tenor clefs"
         default: return groupID.replacingOccurrences(of: "_", with: " ").capitalized
         }
     }

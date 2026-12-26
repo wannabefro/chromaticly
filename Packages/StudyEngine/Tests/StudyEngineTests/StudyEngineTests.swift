@@ -105,4 +105,68 @@ struct StudyEngineTests {
         #expect(stage(for: 64) == "Merit")
         #expect(stage(for: 65) == "Distinction")
     }
+
+    @Test("Smart review plan deduplicates Foundation Repair edges and returns empty when count <= 0")
+    func deduplicatedFoundationRepairAndZeroCount() {
+        #expect(StudyScheduler.nextSmartReviewPlan(from: [], count: 0).isEmpty)
+        #expect(StudyScheduler.nextSmartReviewPlan(from: [], count: -3).isEmpty)
+
+        let lessonAtoms = CurriculumStore.shared.grade5Lessons.first(where: { $0.id == "transposing-instruments-5" })?.atoms
+            ?? ["transpose_instrument:bb", "transpose_instrument:f"]
+        var lapsed = Card()
+        lapsed.lapses = 2
+        let states = lessonAtoms.prefix(2).enumerated().map { idx, atom in
+            StudyCardState(id: "rep_\(idx)", section: .pitchAndTransposition, atomID: atom, card: lapsed, attempts: 3, correctCount: 0)
+        }
+        let plan = StudyScheduler.nextSmartReviewPlan(from: states, count: 8)
+        let repairIDs = plan.filter(\.isFoundationRepair).map(\.id)
+        #expect(!repairIDs.isEmpty)
+        #expect(Set(repairIDs).count == repairIDs.count)
+    }
+
+    @Test("Smart review plan pairs confusable siblings and defers instead of dropping due FSRS cards")
+    func confusablePairingAndDeferredInterleaving() {
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        var lapsed = Card()
+        lapsed.lapses = 1
+        lapsed.due = now.addingTimeInterval(-3600)
+
+        var dueEarlier = Card()
+        dueEarlier.due = now.addingTimeInterval(-7200)
+        var dueSameSection = Card()
+        dueSameSection.due = now.addingTimeInterval(-7100)
+        var dueOtherSection = Card()
+        dueOtherSection.due = now.addingTimeInterval(-7000)
+
+        let states = [
+            StudyCardState(id: "c1", section: .chordsAndCadences, atomID: "chord:I:b", confusableGroupID: "chord_inversions_abc", card: lapsed, attempts: 4, correctCount: 1),
+            StudyCardState(id: "c2", section: .chordsAndCadences, atomID: "chord:I:c", confusableGroupID: "chord_inversions_abc", card: Card(), attempts: 2, correctCount: 2),
+            StudyCardState(id: "d1", section: .rhythm, atomID: "metre:5/8", card: dueEarlier, attempts: 2, correctCount: 2),
+            StudyCardState(id: "d2", section: .rhythm, atomID: "tuplet:5", card: dueSameSection, attempts: 2, correctCount: 2),
+            StudyCardState(id: "d3", section: .intervals, atomID: "interval_compound:9", card: dueOtherSection, attempts: 2, correctCount: 2),
+        ]
+
+        let plan = StudyScheduler.nextSmartReviewPlan(from: states, count: 6, now: now)
+        let plannedAtoms = plan.compactMap(\.atomID)
+        #expect(plannedAtoms.contains("chord:I:b"))
+        #expect(plannedAtoms.contains("chord:I:c"))
+        // Deferred due card d2 (tuplet:5) must still be scheduled rather than dropped.
+        #expect(plannedAtoms.contains("metre:5/8"))
+        #expect(plannedAtoms.contains("tuplet:5"))
+        #expect(plannedAtoms.contains("interval_compound:9"))
+        // Verify d1 and d2 are separated by another section rather than back-to-back.
+        if let i1 = plan.firstIndex(where: { $0.atomID == "metre:5/8" }),
+           let i2 = plan.firstIndex(where: { $0.atomID == "tuplet:5" }) {
+            #expect(abs(i1 - i2) >= 2)
+        }
+    }
+
+    @Test("Fill phase avoids back-to-back identical sections when multiple sections exist")
+    func fillPhaseAvoidsConsecutiveRepeats() {
+        let plan = StudyScheduler.nextSmartReviewPlan(from: [], count: 8)
+        #expect(plan.count == 8)
+        for i in 1..<plan.count {
+            #expect(plan[i].section != plan[i - 1].section)
+        }
+    }
 }

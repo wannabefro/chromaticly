@@ -24,37 +24,55 @@ public struct MockExamPaper: Codable, Sendable, Identifiable {
         self.durationSeconds = durationSeconds
     }
 
-    /// Builds an exact 75-mark mock exam (15 Keys & Scales + 6 × 10 marks) for the given grade, with no repeated questions.
-    public static func build(grade: ExamGrade = .grade5, seed: UInt64, terminology: TerminologyStandard = .uk) -> MockExamPaper {
-        struct Fingerprint: Hashable {
-            let prompt: String
-            let answer: String
-            let stave: StaveScore?
+    private struct Fingerprint: Hashable {
+        let prompt: String
+        let answer: String
+        let stave: StaveScore?
+    }
+
+    /// Extracts the sub-topic family prefix from an atom ID (stripping any `gN:` grade prefix).
+    private static func atomFamily(of atomID: String) -> String {
+        let parts = atomID.split(separator: ":").map(String.init)
+        guard !parts.isEmpty else { return "general" }
+        if parts.count >= 2 && parts[0].count == 2 && parts[0].hasPrefix("g") && parts[0].last?.isNumber == true {
+            return parts[1]
         }
+        return parts[0]
+    }
+
+    /// Builds an exact 75-mark mock exam (15 Keys & Scales + 6 × 10 marks) for the given grade,
+    /// stratifying sub-topics evenly within each section with no repeated questions.
+    public static func build(grade: ExamGrade = .grade5, seed: UInt64, terminology: TerminologyStandard = .uk) -> MockExamPaper {
         var questions: [ExerciseQuestion] = []
         var seen = Set<Fingerprint>()
-        var offset: UInt64 = 0
+        var usedIDs = Set<String>()
+        var sectionIndex: UInt64 = 0
+
         for section in Grade5Section.dashboardOrder {
+            sectionIndex += 1
             if section == .musicInContext {
                 let examSet = Grade5QuestionGenerator.musicInContextExamSet(grade: grade, seed: seed, count: section.maxMarks)
                 for q in examSet {
                     questions.append(q.applying(terminology: terminology))
-                    offset += 1
+                    usedIDs.insert(q.id)
                 }
                 continue
             }
-            for _ in 0..<section.maxMarks {
-                let qSeed = seed &* 1000 &+ offset &+ 1
-                // Re-roll duplicates by multiples of 840 (lcm of 2–8) so the sub-topic rotation (`seed % n`) is preserved.
-                var question = Grade5QuestionGenerator.generate(section: section, grade: grade, seed: qSeed)
-                for attempt in 1...24 where seen.contains(Fingerprint(prompt: question.prompt, answer: question.correctAnswer, stave: question.stave)) {
-                    question = Grade5QuestionGenerator.generate(section: section, grade: grade, seed: qSeed &+ UInt64(attempt) &* 840_000)
-                }
-                seen.insert(Fingerprint(prompt: question.prompt, answer: question.correctAnswer, stave: question.stave))
-                questions.append(question.applying(terminology: terminology))
-                offset += 1
+
+            let picked = stratifiedSectionQuestions(
+                section: section,
+                grade: grade,
+                paperSeed: seed,
+                sectionSalt: sectionIndex,
+                count: section.maxMarks,
+                seen: &seen,
+                usedIDs: &usedIDs
+            )
+            for q in picked {
+                questions.append(q.applying(terminology: terminology))
             }
         }
+
         return MockExamPaper(
             id: "mock_g\(grade.rawValue)_\(seed)",
             grade: grade,
@@ -62,6 +80,106 @@ public struct MockExamPaper: Codable, Sendable, Identifiable {
             questions: questions,
             durationSeconds: grade.mockDurationSeconds
         )
+    }
+
+    /// Draws a deterministic candidate pool per section and deals round-robin across distinct atom families
+    /// so no sub-topic clusters while preserving exact section mark totals and zero duplicate fingerprints.
+    private static func stratifiedSectionQuestions(
+        section: Grade5Section,
+        grade: ExamGrade,
+        paperSeed: UInt64,
+        sectionSalt: UInt64,
+        count: Int,
+        seen: inout Set<Fingerprint>,
+        usedIDs: inout Set<String>
+    ) -> [ExerciseQuestion] {
+        let baseSeed = paperSeed &* 1000 &+ sectionSalt &* 41
+        let poolSize = max(count * 5, 64)
+        var byFamily: [String: [ExerciseQuestion]] = [:]
+        var fallbackPool: [ExerciseQuestion] = []
+        var localFingerprints = Set<Fingerprint>()
+
+        for step in 0..<poolSize {
+            let qSeed = baseSeed &+ UInt64(step)
+            var candidate = Grade5QuestionGenerator.generate(section: section, grade: grade, seed: qSeed)
+            var fp = Fingerprint(prompt: candidate.prompt, answer: candidate.correctAnswer, stave: candidate.stave)
+            var retry = 1
+            while (seen.contains(fp) || localFingerprints.contains(fp)) && retry <= 8 {
+                let altSeed = qSeed &+ UInt64(retry) &* 840_000
+                candidate = Grade5QuestionGenerator.generate(section: section, grade: grade, seed: altSeed)
+                fp = Fingerprint(prompt: candidate.prompt, answer: candidate.correctAnswer, stave: candidate.stave)
+                retry += 1
+            }
+            guard !seen.contains(fp), !localFingerprints.contains(fp) else { continue }
+            localFingerprints.insert(fp)
+            let family = atomFamily(of: candidate.atomID)
+            byFamily[family, default: []].append(candidate)
+            fallbackPool.append(candidate)
+        }
+
+        var rng = SeededRNG(seed: paperSeed &* 7919 &+ sectionSalt &* 97)
+        var families = Array(byFamily.keys).sorted()
+        families.shuffle(using: &rng)
+
+        var selected: [ExerciseQuestion] = []
+        var round = 0
+        let maxRounds = max(count, 16)
+
+        while selected.count < count && round < maxRounds {
+            var addedThisRound = false
+            for family in families where selected.count < count {
+                guard let bucket = byFamily[family], bucket.count > round else { continue }
+                let candidate = bucket[round]
+                let fp = Fingerprint(prompt: candidate.prompt, answer: candidate.correctAnswer, stave: candidate.stave)
+                guard !seen.contains(fp) else { continue }
+                let safeID = uniqueID(for: candidate, section: section, grade: grade, paperSeed: paperSeed, slot: selected.count, usedIDs: &usedIDs)
+                seen.insert(fp)
+                selected.append(candidate.retagged(id: safeID, atomID: candidate.atomID))
+                addedThisRound = true
+            }
+            if !addedThisRound { break }
+            round += 1
+        }
+
+        // Safety fill if a narrow section scope had fewer distinct buckets than required.
+        for candidate in fallbackPool where selected.count < count {
+            let fp = Fingerprint(prompt: candidate.prompt, answer: candidate.correctAnswer, stave: candidate.stave)
+            guard !seen.contains(fp) else { continue }
+            let safeID = uniqueID(for: candidate, section: section, grade: grade, paperSeed: paperSeed, slot: selected.count, usedIDs: &usedIDs)
+            seen.insert(fp)
+            selected.append(candidate.retagged(id: safeID, atomID: candidate.atomID))
+        }
+
+        var attempt = 0
+        while selected.count < count && attempt < 80 {
+            let extraSeed = baseSeed &+ UInt64(poolSize + attempt) &* 131
+            let candidate = Grade5QuestionGenerator.generate(section: section, grade: grade, seed: extraSeed)
+            let fp = Fingerprint(prompt: candidate.prompt, answer: candidate.correctAnswer, stave: candidate.stave)
+            if !seen.contains(fp) {
+                let safeID = uniqueID(for: candidate, section: section, grade: grade, paperSeed: paperSeed, slot: selected.count, usedIDs: &usedIDs)
+                seen.insert(fp)
+                selected.append(candidate.retagged(id: safeID, atomID: candidate.atomID))
+            }
+            attempt += 1
+        }
+        return selected
+    }
+
+    private static func uniqueID(
+        for candidate: ExerciseQuestion,
+        section: Grade5Section,
+        grade: ExamGrade,
+        paperSeed: UInt64,
+        slot: Int,
+        usedIDs: inout Set<String>
+    ) -> String {
+        if !usedIDs.contains(candidate.id) {
+            usedIDs.insert(candidate.id)
+            return candidate.id
+        }
+        let fallback = "mock_g\(grade.rawValue)_\(section.rawValue)_\(paperSeed)_\(slot)"
+        usedIDs.insert(fallback)
+        return fallback
     }
 
     public static func grade(paper: MockExamPaper, answers: [String: Int]) -> MockExamResult {
