@@ -10,10 +10,12 @@ extension Grade5QuestionGenerator {
         let notes: [StaveNote]
         let tempoText: String?
         let dynamicMark: String?
-        let restBar: Int
-        let tieBar: Int
-        let tonicTriadBar: Int
-        let repeatedRhythmPair: (Int, Int)
+        let attribution: String?
+        let restBar: Int?
+        let tieBar: Int?
+        let tonicTriadBar: Int?
+        let repeatedRhythmPair: (Int, Int)?
+        let hasFermataEnd: Bool
         var pitches: [Pitch] { notes.filter { !$0.isRest }.flatMap(\.pitches) }
     }
 
@@ -22,8 +24,43 @@ extension Grade5QuestionGenerator {
         2: "Minim", 3: "Dotted minim", 4: "Semibreve",
     ]
 
-    /// 4-bar numbered excerpt in `key` with tempo/dynamic markings, rest bar, tie bar, and repeated rhythm bar.
-    private static func passage(_ rng: inout SeededRNG, clef requested: Clef? = nil, scope: ContextScope) -> Passage {
+    /// 4-bar numbered excerpt: 60% curated public-domain classical repertoire when scope matches,
+    /// falling back seamlessly to a procedural 4-bar excerpt.
+    private static func passage(_ rng: inout SeededRNG, clef requested: Clef? = nil, scope: ContextScope, requiredKind: Int? = nil) -> Passage {
+        if requested == nil && rng.chance(0.6) {
+            let keyIDs = Set(scope.keys.map(\.id))
+            let clefSet = Set(scope.clefs + scope.rareClefs)
+            let metreSet = Set(scope.metres.map(\.ts.display))
+            let candidates = ClassicalRepertoire.excerpts.filter { ex in
+                guard keyIDs.contains(ex.key.id),
+                      clefSet.contains(ex.clef),
+                      metreSet.contains(ex.timeSignature.display) else { return false }
+                switch requiredKind {
+                case 8: return ex.tonicTriadBar != nil || ex.tieBar != nil || ex.restBar != nil || ex.hasFermataEnd
+                case 9: return ex.repeatedRhythmPair != nil
+                case 10: return ex.tieBar != nil || ex.restBar != nil
+                default: return true
+                }
+            }
+            if let ex = candidates.isEmpty ? nil : rng.pick(candidates) {
+                let metre = Grade5QuestionGenerator.metres.first { $0.ts == ex.timeSignature }
+                    ?? Metre(ts: ex.timeSignature, kind: ex.metreKind, beats: ex.metreBeats, bar: [1])
+                return Passage(
+                    key: ex.key,
+                    clef: ex.clef,
+                    metre: metre,
+                    notes: ex.notes,
+                    tempoText: "\(ex.tempoText) — \(ex.composer)",
+                    dynamicMark: ex.dynamicMark,
+                    attribution: ex.attribution,
+                    restBar: ex.restBar,
+                    tieBar: ex.tieBar,
+                    tonicTriadBar: ex.tonicTriadBar,
+                    repeatedRhythmPair: ex.repeatedRhythmPair,
+                    hasFermataEnd: ex.hasFermataEnd
+                )
+            }
+        }
         let key = rng.pick(scope.keys)
         let clef = requested ?? (rng.chance(0.8) || scope.rareClefs.isEmpty ? rng.pick(scope.clefs) : rng.pick(scope.rareClefs))
         let metre = rng.pick(scope.metres.filter { $0.ts.denominator != 16 && $0.ts.denominator != 2 }.nilIfEmpty ?? scope.metres)
@@ -72,10 +109,12 @@ extension Grade5QuestionGenerator {
             notes: bar1 + bar2 + bar3 + bar4,
             tempoText: tempoText,
             dynamicMark: dynamicMark,
+            attribution: nil,
             restBar: 2,
             tieBar: 3,
             tonicTriadBar: 1,
-            repeatedRhythmPair: (1, 3)
+            repeatedRhythmPair: (1, 3),
+            hasFermataEnd: true
         )
     }
 
@@ -90,7 +129,8 @@ extension Grade5QuestionGenerator {
     }
 
     static func musicInContext(_ ctx: GenContext, _ rng: inout SeededRNG, scope: ContextScope = ContextScope()) -> ExerciseQuestion {
-        var p = passage(&rng, scope: scope)
+        let kind = scope.kinds[Int(ctx.seed % UInt64(scope.kinds.count))]
+        var p = passage(&rng, scope: scope, requiredKind: kind)
         let stave = { (p: Passage) in
             StaveScore(
                 clef: p.clef,
@@ -126,7 +166,6 @@ extension Grade5QuestionGenerator {
             )
         }
 
-        let kind = scope.kinds[Int(ctx.seed % UInt64(scope.kinds.count))]
         switch kind {
         case 0, 1:
             let highest = kind == 0
@@ -242,18 +281,20 @@ extension Grade5QuestionGenerator {
                 )
             )
         case 8:
-            let trueStatements = [
-                "All notes in bar \(p.tonicTriadBar) belong to the tonic triad",
-                "Bar \(p.tieBar) contains two tied notes of the same pitch",
-                "Bar \(p.restBar) contains a rest",
-                "Bar 4 ends with a pause (fermata) on the tonic",
-            ]
-            let falseStatements = [
-                "Bar 1 contains a rest",
-                "Bar 4 contains a tied note",
-                "Bar 2 ends with a pause (fermata)",
-                "All four bars have identical rhythms",
-            ]
+            var trueStatements: [String] = []
+            if let tb = p.tonicTriadBar { trueStatements.append("All notes in bar \(tb) belong to the tonic triad") }
+            if let tie = p.tieBar { trueStatements.append("Bar \(tie) contains two tied notes of the same pitch") }
+            if let rb = p.restBar { trueStatements.append("Bar \(rb) contains a rest") }
+            if p.hasFermataEnd { trueStatements.append("Bar 4 ends with a fermata on the tonic") }
+            guard !trueStatements.isEmpty else {
+                return musicInContext(GenContext(seed: ctx.seed &+ 1, foundation: ctx.foundation, reason: ctx.reason), &rng, scope: scope)
+            }
+            var falseStatements: [String] = []
+            if p.restBar != 1 { falseStatements.append("Bar 1 contains a rest") }
+            if p.tieBar != 4 { falseStatements.append("Bar 4 contains a tied note") }
+            if p.hasFermataEnd == false { falseStatements.append("Bar 4 ends with a fermata") }
+            if p.restBar != 2 { falseStatements.append("Bar 2 contains a rest") }
+            falseStatements.append("All four bars have identical rhythms")
             let answer = rng.pick(trueStatements)
             return make(
                 "context:true_false:5",
@@ -262,27 +303,31 @@ extension Grade5QuestionGenerator {
                 distractors: falseStatements,
                 feedback: .init(
                     category: .clefMisread,
-                    explanation: "Checking the score bar by bar confirms: \(answer.lowercased()).",
+                    explanation: "Checking the score bar by bar confirms: \(answer.lowercased())." + (p.attribution.map { " (\($0).)" } ?? ""),
                     socratic: "Inspect each named bar directly on the score — look for rests, ties, chord tones, and the fermata.",
                     chips: ["Check bar numbers", "Look for ties & rests", "Walk me through it"]
                 )
             )
         case 9:
+            let pair = p.repeatedRhythmPair ?? (1, 3)
+            let others = [1, 2, 3, 4].filter { $0 != pair.0 && $0 != pair.1 }.map { "Bar \($0)" }
             return make(
                 "context:rhythm_compare:5",
-                prompt: "Which bar has the exact same rhythm as Bar \(p.repeatedRhythmPair.0)?",
-                correct: "Bar \(p.repeatedRhythmPair.1)",
-                distractors: ["Bar 2", "Bar 4", "None of them"],
+                prompt: "Which bar has the exact same rhythm as Bar \(pair.0)?",
+                correct: "Bar \(pair.1)",
+                distractors: others + ["None of them"],
                 feedback: .init(
                     category: .irregularBeaming,
-                    explanation: "Bars \(p.repeatedRhythmPair.0) and \(p.repeatedRhythmPair.1) share the same rhythmic pattern (long – short – short).",
+                    explanation: "Bars \(pair.0) and \(pair.1) share the exact same rhythmic pattern." + (p.attribution.map { " (\($0).)" } ?? ""),
                     socratic: "Compare the note values and rests of each bar from left to right, ignoring pitch.",
                     chips: ["Ignore the pitches", "Compare durations", "Walk me through it"]
                 )
             )
         case 10:
-            let askTie = rng.chance(0.5)
-            let correctBar = askTie ? p.tieBar : p.restBar
+            let askTie: Bool = if p.tieBar != nil && p.restBar != nil { rng.chance(0.5) } else { p.tieBar != nil }
+            guard let correctBar = askTie ? p.tieBar : p.restBar else {
+                return musicInContext(GenContext(seed: ctx.seed &+ 1, foundation: ctx.foundation, reason: ctx.reason), &rng, scope: scope)
+            }
             let feature = askTie ? "two tied notes" : "a rest"
             return make(
                 "context:bar_feature:5",
@@ -291,7 +336,7 @@ extension Grade5QuestionGenerator {
                 distractors: (1...4).filter { $0 != correctBar }.map { "Bar \($0)" },
                 feedback: .init(
                     category: .irregularBeaming,
-                    explanation: "You can see \(feature) printed in Bar \(correctBar).",
+                    explanation: "You can see \(feature) printed in Bar \(correctBar)." + (p.attribution.map { " (\($0).)" } ?? ""),
                     socratic: "Scan each bar using the small italic bar numbers above the top line.",
                     chips: ["Follow bar numbers", "Scan left to right", "Walk me through it"]
                 )

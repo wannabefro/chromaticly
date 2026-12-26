@@ -312,4 +312,20 @@ struct MusicTheoryCoreTests {
             }
         }
     }
+
+    @Test("All 12 curated public-domain ClassicalRepertoire excerpts are valid and stay within 2 ledger lines")
+    func classicalRepertoireValidity() {
+        #expect(ClassicalRepertoire.excerpts.count == 12)
+        for ex in ClassicalRepertoire.excerpts {
+            #expect(ex.notes.count >= 8, "\(ex.attribution)")
+            #expect(ex.notes.filter(\.barlineBefore).count == 3, "\(ex.attribution) should have 4 bars")
+            for note in ex.notes where !note.isRest {
+                for p in note.pitches {
+                    let pos = ex.clef.staffPosition(for: p)
+                    let ledger = pos < 0 ? (-pos) / 2 : (pos > 8 ? (pos - 8) / 2 : 0)
+                    #expect(ledger <= 2, "\(ex.attribution): \(p.displayName) has \(ledger) ledger lines in \(ex.clef)")
+                }
+            }
+        }
+    }
 }

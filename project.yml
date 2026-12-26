@@ -10,10 +10,6 @@ options:
   knownRegions:
     - en
     - en-GB
-    - fr
-    - de
-    - es
-    - ja
 
 settings:
   base:

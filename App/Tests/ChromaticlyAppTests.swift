@@ -212,10 +212,33 @@ struct ChromaticlyAppTests {
     }
 
     @Test("ExamBlueprintCard sections sum to 75 marks across 7 distinct sections")
+    @MainActor
     func examBlueprintSumsTo75() {
         let sections = ExamBlueprintCard.sections
         #expect(sections.count == 7)
         #expect(Set(sections.map(\.section)).count == 7)
         #expect(sections.reduce(0) { $0 + $1.marks } == 75)
+    }
+
+    @Test("ActiveMockDraft saves, reloads, and clears cleanly on AppState")
+    @MainActor
+    func mockDraftPersistence() {
+        let state = AppState()
+        state.clearMockDraft()
+        #expect(state.activeMockDraft == nil)
+
+        let paper = MockExamPaper.build(grade: .grade5, seed: 99)
+        let draft = ActiveMockDraft(paper: paper, index: 3, answers: [paper.questions[0].id: 1], flaggedIDs: [paper.questions[2].id], remainingSeconds: 3500)
+        state.saveMockDraft(draft)
+        #expect(state.activeMockDraft?.index == 3)
+        #expect(state.activeMockDraft?.remainingSeconds == 3500)
+
+        let reloaded = AppState()
+        #expect(reloaded.activeMockDraft?.paper.id == paper.id)
+        #expect(reloaded.activeMockDraft?.answers.count == 1)
+        #expect(reloaded.activeMockDraft?.flaggedIDs.count == 1)
+
+        reloaded.clearMockDraft()
+        #expect(reloaded.activeMockDraft == nil)
     }
 }

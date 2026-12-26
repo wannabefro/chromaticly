@@ -10,7 +10,10 @@ public struct StartDailyTheorySprintIntent: AppIntent {
     public init() {}
 
     public func perform() async throws -> some IntentResult {
-        .result()
+        await MainActor.run {
+            NotificationCenter.default.post(name: AppState.startSmartReviewNotification, object: nil)
+        }
+        return .result()
     }
 }
 
@@ -38,11 +41,21 @@ struct ChromaticlyApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
+                #if DEBUG
+                if ProcessInfo.processInfo.arguments.contains("--qa-engraving-showcase") {
+                    EngravingQAShowcaseView()
+                } else if appState.hasCompletedOnboarding {
+                    MainTabShell()
+                } else {
+                    OnboardingView()
+                }
+                #else
                 if appState.hasCompletedOnboarding {
                     MainTabShell()
                 } else {
                     OnboardingView()
                 }
+                #endif
             }
             .environment(appState)
             .tint(ChromaticlyColor.cobaltAccent)
@@ -59,6 +72,10 @@ struct ChromaticlyApp: App {
                     appState.syncNotifications()
                     Task { await appState.refreshEntitlement() }
                 }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: AppState.startSmartReviewNotification)) { _ in
+                appState.selectedTab = .today
+                appState.pendingStartSmartReview = true
             }
         }
     }

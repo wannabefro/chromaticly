@@ -27,6 +27,8 @@ public struct MocksView: View {
     @Environment(AppState.self) private var appState
     @State private var mode: MockMode = .mini
     @State private var activePaper: MockExamPaper?
+    @State private var resumeDraft: ActiveMockDraft?
+    @State private var missedDrillQuestions: [ExerciseQuestion]?
     @State private var showPaywall = false
 
     private enum MockMode: CaseIterable {
@@ -52,7 +54,12 @@ public struct MocksView: View {
                         .foregroundStyle(ChromaticlyColor.inkPrimary)
 
                     DuoAdaptiveSplitView {
-                        launchCard
+                        VStack(spacing: ChromaticlySpacing.sectionGap) {
+                            if let draft = appState.activeMockDraft {
+                                resumeDraftCard(draft)
+                            }
+                            launchCard
+                        }
                     } secondary: {
                         if appState.mockResults.isEmpty {
                             ExamBlueprintCard(latestScore: nil)
@@ -72,25 +79,83 @@ public struct MocksView: View {
             }
             .background(ChromaticlyColor.alabasterCanvas)
             .fullScreenCover(item: $activePaper) { paper in
+                let draftForPaper = resumeDraft?.paper.id == paper.id ? resumeDraft : nil
                 MockExamRunnerView(
                     paper: paper,
+                    initialDraft: draftForPaper,
+                    onSaveDraft: { draft in
+                        appState.saveMockDraft(draft)
+                    },
+                    onDiscardDraft: {
+                        appState.clearMockDraft()
+                        resumeDraft = nil
+                    },
                     onGraded: { result, answers in
+                        appState.clearMockDraft()
+                        resumeDraft = nil
                         for q in paper.questions {
                             let wasCorrect = answers[q.id] == q.correctIndex
                             appState.recordAnswer(question: q, wasCorrect: wasCorrect, usedHint: false)
                         }
                         appState.recordMockResult(result)
                     },
+                    onDrillMissed: { missed in
+                        activePaper = nil
+                        resumeDraft = nil
+                        missedDrillQuestions = Array(missed.prefix(8))
+                    },
                     onFinish: { _, _ in
                         activePaper = nil
+                        resumeDraft = nil
                     }
                 )
+            }
+            .fullScreenCover(isPresented: Binding(
+                get: { missedDrillQuestions != nil },
+                set: { if !$0 { missedDrillQuestions = nil } }
+            )) {
+                if let missed = missedDrillQuestions {
+                    ActiveDrillView(title: "Missed Mock Questions", questions: missed)
+                }
             }
             .sheet(isPresented: $showPaywall) {
                 Grade5PaywallView()
                     .presentationDetents([.large])
                     .presentationSizing(.page)
                     .presentationDragIndicator(.visible)
+            }
+        }
+    }
+
+    private func resumeDraftCard(_ draft: ActiveMockDraft) -> some View {
+        let mins = max(1, draft.remainingSeconds / 60)
+        return AlabasterCard {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text("Paper in progress")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(ChromaticlyColor.cobaltAccent)
+                    Spacer()
+                    Text("\(mins)m left")
+                        .font(.caption.monospacedDigit().weight(.semibold))
+                        .foregroundStyle(ChromaticlyColor.inkSecondary)
+                }
+                Text("\(draft.paper.grade.title) · \(draft.answers.count) / \(draft.paper.totalMarks) answered")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(ChromaticlyColor.inkPrimary)
+                HStack(spacing: 10) {
+                    Button("Resume paper") {
+                        resumeDraft = draft
+                        activePaper = draft.paper
+                    }
+                    .buttonStyle(ChromaticlyPrimaryButtonStyle())
+
+                    Button("Discard") {
+                        appState.clearMockDraft()
+                    }
+                    .buttonStyle(ChromaticlySecondaryButtonStyle())
+                    .frame(maxWidth: 110)
+                }
             }
         }
     }
@@ -221,13 +286,17 @@ public struct MocksView: View {
 
 public struct MockExamRunnerView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     let paper: MockExamPaper
+    let onSaveDraft: ((ActiveMockDraft) -> Void)?
+    let onDiscardDraft: (() -> Void)?
     let onGraded: ((MockExamResult, [String: Int]) -> Void)?
+    let onDrillMissed: (([ExerciseQuestion]) -> Void)?
     let onFinish: (MockExamResult, [String: Int]) -> Void
 
-    @State private var index = 0
-    @State private var answers: [String: Int] = [:]
-    @State private var flaggedIDs: Set<String> = []
+    @State private var index: Int
+    @State private var answers: [String: Int]
+    @State private var flaggedIDs: Set<String>
     @State private var remainingSeconds: Int
     @State private var result: MockExamResult?
     @State private var hasRecordedResult = false
@@ -239,13 +308,23 @@ public struct MockExamRunnerView: View {
 
     public init(
         paper: MockExamPaper,
+        initialDraft: ActiveMockDraft? = nil,
+        onSaveDraft: ((ActiveMockDraft) -> Void)? = nil,
+        onDiscardDraft: (() -> Void)? = nil,
         onGraded: ((MockExamResult, [String: Int]) -> Void)? = nil,
+        onDrillMissed: (([ExerciseQuestion]) -> Void)? = nil,
         onFinish: @escaping (MockExamResult, [String: Int]) -> Void
     ) {
         self.paper = paper
+        self.onSaveDraft = onSaveDraft
+        self.onDiscardDraft = onDiscardDraft
         self.onGraded = onGraded
+        self.onDrillMissed = onDrillMissed
         self.onFinish = onFinish
-        self._remainingSeconds = State(initialValue: paper.durationSeconds)
+        self._index = State(initialValue: min(max(0, initialDraft?.index ?? 0), max(0, paper.questions.count - 1)))
+        self._answers = State(initialValue: initialDraft?.answers ?? [:])
+        self._flaggedIDs = State(initialValue: initialDraft?.flaggedIDs ?? [])
+        self._remainingSeconds = State(initialValue: max(1, initialDraft?.remainingSeconds ?? paper.durationSeconds))
     }
 
     public var body: some View {
@@ -276,6 +355,27 @@ public struct MockExamRunnerView: View {
             }
         }
         .onDisappear { endLiveActivity() }
+        .onChange(of: answers) { _, _ in persistDraftIfActive() }
+        .onChange(of: index) { _, _ in persistDraftIfActive() }
+        .onChange(of: flaggedIDs) { _, _ in persistDraftIfActive() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background {
+                persistDraftIfActive()
+            }
+        }
+    }
+
+    private func persistDraftIfActive() {
+        guard result == nil else { return }
+        let draft = ActiveMockDraft(
+            paper: paper,
+            index: index,
+            answers: answers,
+            flaggedIDs: flaggedIDs,
+            remainingSeconds: remainingSeconds,
+            savedAt: Date()
+        )
+        onSaveDraft?(draft)
     }
 
     private var examBody: some View {
@@ -423,10 +523,17 @@ public struct MockExamRunnerView: View {
             .padding(.vertical, 12)
         }
         .alert("Leave paper?", isPresented: $showExitConfirm) {
+            Button("Save & pause") {
+                persistDraftIfActive()
+                dismiss()
+            }
+            Button("Discard paper", role: .destructive) {
+                onDiscardDraft?()
+                dismiss()
+            }
             Button("Keep going", role: .cancel) {}
-            Button("Leave and discard", role: .destructive) { dismiss() }
         } message: {
-            Text("Your progress on this paper will not be saved.")
+            Text("Save your progress to resume later, or discard this paper.")
         }
         .confirmationDialog(
             "\(unansweredCount) unanswered \(unansweredCount == 1 ? "question" : "questions")",
@@ -547,8 +654,9 @@ public struct MockExamRunnerView: View {
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(ChromaticlyColor.inkPrimary)
                             if let stave = q.stave {
-                                StaveView(score: stave, minHeight: 115)
-                                    .frame(height: 122)
+                                let h: CGFloat = stave.secondaryNotes != nil ? 195 : 128
+                                StaveView(score: stave, minHeight: h - 6)
+                                    .frame(height: h)
                             }
                             Text("Your answer: \(chosenText)")
                                 .font(.caption)
@@ -577,8 +685,19 @@ public struct MockExamRunnerView: View {
                     }
                 }
 
-                Button("Save") { onFinish(res, answers) }
+                if !res.missedQuestions.isEmpty, let onDrillMissed {
+                    let count = min(8, res.missedQuestions.count)
+                    Button("Drill \(count) missed \(count == 1 ? "question" : "questions")") {
+                        onDrillMissed(res.missedQuestions)
+                    }
                     .buttonStyle(ChromaticlyPrimaryButtonStyle())
+
+                    Button("Done") { onFinish(res, answers) }
+                        .buttonStyle(ChromaticlySecondaryButtonStyle())
+                } else {
+                    Button("Save") { onFinish(res, answers) }
+                        .buttonStyle(ChromaticlyPrimaryButtonStyle())
+                }
             }
             .padding(.horizontal, ChromaticlySpacing.screenPadding)
             .padding(.vertical, 12)

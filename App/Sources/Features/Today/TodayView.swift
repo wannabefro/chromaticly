@@ -68,7 +68,17 @@ public struct TodayView: View {
                     .presentationSizing(.page)
                     .presentationDragIndicator(.visible)
             }
+            .onAppear { consumePendingSmartReview() }
+            .onChange(of: appState.pendingStartSmartReview) { _, _ in
+                consumePendingSmartReview()
+            }
         }
+    }
+
+    private func consumePendingSmartReview() {
+        guard appState.pendingStartSmartReview else { return }
+        appState.pendingStartSmartReview = false
+        activeReviewPlan = appState.smartReviewPlan(count: 8)
     }
 
     private var headerRow: some View {

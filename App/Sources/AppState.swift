@@ -3,13 +3,42 @@ import MusicTheoryCore
 import Observation
 import StudyEngine
 
+public struct ActiveMockDraft: Codable, Sendable, Identifiable {
+    public var id: String { paper.id }
+    public let paper: MockExamPaper
+    public var index: Int
+    public var answers: [String: Int]
+    public var flaggedIDs: Set<String>
+    public var remainingSeconds: Int
+    public var savedAt: Date
+
+    public init(
+        paper: MockExamPaper,
+        index: Int = 0,
+        answers: [String: Int] = [:],
+        flaggedIDs: Set<String> = [],
+        remainingSeconds: Int,
+        savedAt: Date = Date()
+    ) {
+        self.paper = paper
+        self.index = index
+        self.answers = answers
+        self.flaggedIDs = flaggedIDs
+        self.remainingSeconds = remainingSeconds
+        self.savedAt = savedAt
+    }
+}
+
 @MainActor
 @Observable
 public final class AppState {
+    public static let startSmartReviewNotification = Notification.Name("chromaticly.startSmartReview")
+
     public var targetGrade: ExamGrade {
         didSet {
             UserDefaults.standard.set(targetGrade.rawValue, forKey: "chromaticly.targetGrade")
             syncNotifications()
+            syncToICloud()
         }
     }
     public var hasCompletedOnboarding: Bool {
@@ -56,8 +85,13 @@ public final class AppState {
         }
     }
     public var selectedTab: AppTab = .today
+    public var pendingStartSmartReview: Bool = false
+    public var activeMockDraft: ActiveMockDraft?
     public var weeklySessionsCompleted: Int {
-        didSet { UserDefaults.standard.set(weeklySessionsCompleted, forKey: "chromaticly.weeklySessions") }
+        didSet {
+            UserDefaults.standard.set(weeklySessionsCompleted, forKey: "chromaticly.weeklySessions")
+            syncToICloud()
+        }
     }
     public let weeklySessionGoal: Int = 4
 
@@ -123,6 +157,36 @@ public final class AppState {
         }
         let mockTS = UserDefaults.standard.double(forKey: "chromaticly.lastMockDate")
         self.lastMockDate = mockTS > 0 ? Date(timeIntervalSince1970: mockTS) : nil
+
+        if let data = UserDefaults.standard.data(forKey: "chromaticly.activeMockDraft"),
+           let draft = try? JSONDecoder().decode(ActiveMockDraft.self, from: data) {
+            self.activeMockDraft = draft
+        } else {
+            self.activeMockDraft = nil
+        }
+
+        mergeFromICloud()
+        NotificationCenter.default.addObserver(
+            forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
+            object: NSUbiquitousKeyValueStore.default,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                self?.mergeFromICloud()
+            }
+        }
+    }
+
+    public func saveMockDraft(_ draft: ActiveMockDraft) {
+        activeMockDraft = draft
+        if let data = try? JSONEncoder().encode(draft) {
+            UserDefaults.standard.set(data, forKey: "chromaticly.activeMockDraft")
+        }
+    }
+
+    public func clearMockDraft() {
+        activeMockDraft = nil
+        UserDefaults.standard.removeObject(forKey: "chromaticly.activeMockDraft")
     }
 
     public var daysUntilExam: Int? {
@@ -264,6 +328,7 @@ public final class AppState {
         }
         lastMockDate = Date()
         syncNotifications()
+        syncToICloud()
     }
 
     public var weeklyMarksDelta: Int {
@@ -369,11 +434,85 @@ public final class AppState {
         if let data = try? JSONEncoder().encode(cardStates) {
             UserDefaults.standard.set(data, forKey: "chromaticly.cardStates")
         }
+        syncToICloud()
     }
 
     private func persistHistory() {
         if let data = try? JSONEncoder().encode(sessionHistory) {
             UserDefaults.standard.set(data, forKey: "chromaticly.sessionHistory")
+        }
+        syncToICloud()
+    }
+
+    private func syncToICloud() {
+        let store = NSUbiquitousKeyValueStore.default
+        store.set(Int64(targetGrade.rawValue), forKey: "chromaticly.targetGrade")
+        store.set(terminology.rawValue, forKey: "chromaticly.terminology")
+        store.set(Int64(weeklySessionsCompleted), forKey: "chromaticly.weeklySessions")
+        if let examDate {
+            store.set(examDate.timeIntervalSince1970, forKey: "chromaticly.examDate")
+        } else {
+            store.removeObject(forKey: "chromaticly.examDate")
+        }
+        if let data = try? JSONEncoder().encode(cardStates), data.count < 48_000 {
+            store.set(data, forKey: "chromaticly.cardStates")
+        }
+        if let data = try? JSONEncoder().encode(sessionHistory), data.count < 48_000 {
+            store.set(data, forKey: "chromaticly.sessionHistory")
+        }
+        if let data = try? JSONEncoder().encode(mockResults), data.count < 48_000 {
+            store.set(data, forKey: "chromaticly.mockResults")
+        }
+        store.synchronize()
+    }
+
+    private func mergeFromICloud() {
+        let store = NSUbiquitousKeyValueStore.default
+        if let data = store.data(forKey: "chromaticly.cardStates"),
+           let remote = try? JSONDecoder().decode([StudyCardState].self, from: data) {
+            var merged = Dictionary(uniqueKeysWithValues: cardStates.map { ($0.atomID, $0) })
+            var changed = false
+            for card in remote {
+                if let local = merged[card.atomID] {
+                    if card.attempts > local.attempts {
+                        merged[card.atomID] = card
+                        changed = true
+                    }
+                } else {
+                    merged[card.atomID] = card
+                    changed = true
+                }
+            }
+            if changed {
+                cardStates = Array(merged.values)
+                if let encoded = try? JSONEncoder().encode(cardStates) {
+                    UserDefaults.standard.set(encoded, forKey: "chromaticly.cardStates")
+                }
+            }
+        }
+        if let data = store.data(forKey: "chromaticly.sessionHistory"),
+           let remote = try? JSONDecoder().decode([StudySessionRecord].self, from: data) {
+            let localIDs = Set(sessionHistory.map(\.id))
+            let newRecords = remote.filter { !localIDs.contains($0.id) }
+            if !newRecords.isEmpty {
+                sessionHistory = (sessionHistory + newRecords).sorted { $0.completedAt < $1.completedAt }
+                if sessionHistory.count > 90 { sessionHistory.removeFirst(sessionHistory.count - 90) }
+                if let encoded = try? JSONEncoder().encode(sessionHistory) {
+                    UserDefaults.standard.set(encoded, forKey: "chromaticly.sessionHistory")
+                }
+            }
+        }
+        if let data = store.data(forKey: "chromaticly.mockResults"),
+           let remote = try? JSONDecoder().decode([MockExamResult].self, from: data) {
+            let localIDs = Set(mockResults.map(\.paperID))
+            let newMocks = remote.filter { !localIDs.contains($0.paperID) }
+            if !newMocks.isEmpty {
+                mockResults = mockResults + newMocks
+                if mockResults.count > 30 { mockResults.removeFirst(mockResults.count - 30) }
+                if let encoded = try? JSONEncoder().encode(mockResults) {
+                    UserDefaults.standard.set(encoded, forKey: "chromaticly.mockResults")
+                }
+            }
         }
     }
 }
