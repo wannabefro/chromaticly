@@ -1,43 +1,195 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+
+const APP_STORE_URL = "https://apps.apple.com/app/chromaticly-music-theory/id6789273733";
+
+const sampleSections = [
+  { name: "Keys & Scales", score: 13, max: 15, tone: "sage" },
+  { name: "Rhythm", score: 8, max: 10, tone: "sage" },
+  { name: "Pitch & Transposition", score: 9, max: 10, tone: "sage" },
+  { name: "Intervals", score: 8, max: 10, tone: "sage" },
+  { name: "Chords & Cadences", score: 6, max: 10, tone: "amber" },
+  { name: "Terms, Signs & Instruments", score: 9, max: 10, tone: "sage" },
+  { name: "Music in Context", score: 9, max: 10, tone: "sage" },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://chromaticly.com/" },
+      { "@type": "ListItem", position: 2, name: "For Teachers & Schools", item: "https://chromaticly.com/teachers" },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: [
+      {
+        "@type": "Question",
+        name: "How can instrumental teachers use Chromaticly between lessons?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Students practise Grades 1–5 independently in calm 10-minute sessions between lessons—handling clefs, key signatures, intervals, and mock papers—so weekly lesson time stays focused on playing, tone, and repertoire.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "Can students share their readiness score with their teacher?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Yes. Every student sees a live /75 readiness breakdown across all 7 exam sections (e.g. Chords & Cadences 6/10 flagged in amber below floor) they can show or screenshot before a lesson—with zero teacher account or student personal data required.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "Does Chromaticly support UK and US terminology and Apple School Manager?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Yes. Students switch freely between UK (crotchet, quaver, semibreve) and US (quarter, eighth, whole) note names, and schools can license iPad seats via Apple School Manager volume purchasing.",
+        },
+      },
+    ],
+  },
+];
 ---
 <BaseLayout
-  title="For Teachers & Schools \u2014 Apple School Manager | Chromaticly"
-  description="Deploy Chromaticly across music hubs, independent schools, and private studios with Apple School Manager multiseat purchasing and UK GDPR due-diligence."
+  title="For Teachers & Schools — Grade 1–5 Theory Between Lessons | Chromaticly"
+  description="Keep lesson time on repertoire. Students self-study ABRSM Grades 1–5 Music Theory between lessons with /75 readiness visibility, UK/US terminology toggle, a free browser Reference Hub, and Apple School Manager licensing."
   canonicalPath="/teachers"
-  appArgument="https://chromaticly.com/"
+  appArgument={APP_STORE_URL}
   activeNav="teachers"
+  jsonLd={jsonLd}
 >
-<section class="hero">
-      <div class="container">
-        <span class="eyebrow">Private Tutors • Music Hubs • Independent Schools</span>
-        <h1>Built for school iPad fleets and private studios.</h1>
-        <p class="lead">
-          Assign Chromaticly seats in minutes via Apple School Manager volume purchasing, reclaim seats when pupils finish Grade 5, and satisfy UK GDPR / DPIA requirements out of the box.
-        </p>
+  <section class="hero teachers-hero">
+    <div class="container">
+      <span class="eyebrow">Instrumental Teachers • Theory Tutors • Schools</span>
+      <h1>Keep lesson time on repertoire—not marking theory sheets.</h1>
+      <p class="lead">
+        Chromaticly handles Grades 1–5 theory drill, authentic score engraving, and timed 75-mark mock papers between lessons. Students arrive confident with a clear <strong>/75 readiness snapshot</strong> showing exactly which section needs 5 minutes of coaching.
+      </p>
+      <div class="cta-row" style="margin-top:1.5rem;">
+        <a class="btn btn-primary" href="/reference">Open Free Lesson Reference Hub</a>
+        <a class="btn btn-secondary" href={APP_STORE_URL} rel="noopener">Preview on iPhone &amp; iPad</a>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="section">
-      <div class="container grid-2">
-        <div class="card">
-          <h3>Apple School Manager Multiseat Purchasing</h3>
-          <p>Compatible with Apple School Manager multiseat volume licensing, allowing Music Heads and IT admins to purchase student iPad seats in a single transaction and dynamically reassign licences each term.</p>
+  <section class="section section-stone">
+    <div class="container grid-2 split-panel">
+      <div>
+        <span class="eyebrow">Instant Diagnostic Clarity</span>
+        <h2>7-section /75 readiness visibility</h2>
+        <p>Every student builds an objective projected mark across the exact 7 sections of the online Grade 5 paper (15 + 6×10 = 75). Below-floor topics highlight in warm amber so you spend 5 minutes on the real bottleneck instead of guessing.</p>
+        <ul class="workflow-list">
+          <li><strong>Step 1 — Set Grade &amp; terminology:</strong> Choose Grade 1–5 and toggle UK (crotchet/quaver) or US (quarter/eighth) note names.</li>
+          <li><strong>Step 2 — Assign 10 calm minutes between lessons:</strong> Students use engraved notation, audio playback, and guided retries—with Foundation Repair catching Grades 1–4 gaps automatically.</li>
+          <li><strong>Step 3 — Spot check in lesson:</strong> Students open or screenshot their /75 breakdown to show exactly where to focus.</li>
+        </ul>
+      </div>
+
+      <div class="card readiness-mock">
+        <div class="rm-head">
+          <div>
+            <span class="rm-label">Sample Student Readiness</span>
+            <h3 style="margin:0.15rem 0 0;">Projected Grade 5 Score</h3>
+          </div>
+          <div class="rm-score tabular">62<span>/75</span></div>
         </div>
-        <div class="card">
-          <h3>UK GDPR &amp; School Privacy Ready</h3>
-          <p>Zero student personal data leaves the device. Chromaticly uses anonymous purchase IDs, zero ad tracking, and local-only progress storage to make school privacy sign-off straightforward.</p>
-        </div>
-        <div class="card">
-          <h3>Grade 1–8 Syllabus Alignment Checklist</h3>
-          <p>Every Grade 5 lesson maps directly to the 75-mark ABRSM online specification, with automatic Grade 1–4 prerequisite repair whenever a student struggles with fundamentals.</p>
-          <a class="btn btn-secondary" href="/grade-5-guide">View Grade 5 Syllabus Breakdown</a>
-        </div>
-        <div class="card">
-          <h3>Sample Teacher Readiness Report</h3>
-          <p>Students see a live /75 Readiness breakdown across all 7 exam sections (for example, Keys &amp; Scales 12/15 and Pitch 8/10) that they can screenshot or share in lessons to guide 1-to-1 tuition.</p>
-          <a class="btn btn-primary" href="mailto:schools@chromaticly.com?subject=Chromaticly%20School%20DPIA%20%26%20Volume%20Pack">Request School Info Pack</a>
+        <span class="rm-chip">Merit band · Focus: Chords &amp; Cadences</span>
+        <div class="rm-bars">
+          {sampleSections.map((s) => (
+            <div class="rm-row">
+              <div class="rm-row-top">
+                <span>{s.name}</span>
+                <span class="tabular"><strong>{s.score}</strong>/{s.max}</span>
+              </div>
+              <div class="rm-track">
+                <div class={`rm-fill ${s.tone}`} style={`width:${Math.round((s.score / s.max) * 100)}%;`}></div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
-    </section>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Everything your studio &amp; department needs</h2>
+      <div class="grid-2" style="margin-top:1.35rem;">
+        <article class="card">
+          <span class="eyebrow forest">Free In-Lesson Tool</span>
+          <h3>Browser Reference Hub for Teaching</h3>
+          <p>Pull up the interactive Circle of Fifths, 4-clef alignment map, transposing instruments calculator, 103 lesson explanations, and 139 searchable terms with Flashcard Mode on any classroom whiteboard or laptop—100% free, no login.</p>
+          <div class="cta-row" style="margin-top:1rem;">
+            <a class="btn btn-secondary" href="/reference">Explore Reference Hub</a>
+            <a class="btn btn-secondary" href="/tools">Calculators</a>
+          </div>
+        </article>
+        <article class="card">
+          <span class="eyebrow">International Studios</span>
+          <h3>UK &amp; US Terminology Toggle</h3>
+          <p>Teach pupils across the UK, North America, Asia, and Europe with one syllabus. Switch between UK (semibreve, minim, crotchet, quaver) and US (whole, half, quarter, eighth) names instantly without losing progress.</p>
+        </article>
+        <article class="card">
+          <span class="eyebrow">Syllabus Rigour</span>
+          <h3>58 Original Study Guides &amp; 75-Mark Papers</h3>
+          <p>Every concept maps cleanly to the cumulative Grades 1–5 specification with authentic multi-system excerpts, double accidentals, irregular metres (5/4, 7/8), transposition, and chord inversions—zero copied past papers.</p>
+          <div class="cta-row" style="margin-top:1rem;">
+            <a class="btn btn-secondary" href="/grade-5-guide">View 75-Mark Syllabus Breakdown</a>
+          </div>
+        </article>
+        <article class="card">
+          <span class="eyebrow forest">Schools &amp; Music Hubs</span>
+          <h3>Apple School Manager &amp; UK GDPR Ready</h3>
+          <p>Assign and reclaim student iPad seats dynamically via Apple School Manager volume licensing. Zero student accounts, zero ad trackers, and local-only progress storage make school privacy review straightforward.</p>
+          <div class="cta-row" style="margin-top:1rem;">
+            <a class="btn btn-primary" href="mailto:schools@chromaticly.com?subject=Chromaticly%20School%20%26%20Studio%20Info%20Pack">Request School Info Pack</a>
+          </div>
+        </article>
+      </div>
+      <p class="non-affil">Independent app aligned to the ABRSM Grades 1–5 Music Theory syllabus. Not affiliated with or endorsed by ABRSM.</p>
+    </div>
+  </section>
 </BaseLayout>
+
+<style>
+  .teachers-hero { padding-bottom: 2.75rem; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .split-panel { align-items: center; gap: 2.25rem; }
+  .workflow-list { list-style: none; padding-left: 0; margin-top: 1.15rem; display: flex; flex-direction: column; gap: 0.7rem; }
+  .workflow-list li {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.75rem 0.95rem;
+    font-size: 0.93rem;
+    color: var(--ink-muted);
+    margin: 0;
+  }
+  .workflow-list strong { color: var(--ink); }
+  .readiness-mock { background: var(--surface); border-width: 1.5px; }
+  .rm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+  .rm-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cobalt); }
+  .rm-score { font-family: "Source Serif 4", Georgia, serif; font-size: 2.3rem; font-weight: 700; color: var(--ink); line-height: 1; }
+  .rm-score span { font-size: 1.05rem; color: var(--ink-muted); font-weight: 500; }
+  .rm-chip {
+    display: inline-flex;
+    margin: 0.85rem 0 1rem;
+    padding: 0.28rem 0.72rem;
+    border-radius: var(--radius-pill);
+    background: var(--amber-soft);
+    color: var(--amber);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .rm-bars { display: flex; flex-direction: column; gap: 0.7rem; }
+  .rm-row-top { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--ink); margin-bottom: 0.25rem; }
+  .rm-track { height: 8px; border-radius: var(--radius-pill); background: var(--surface-alt); overflow: hidden; }
+  .rm-fill { height: 100%; border-radius: var(--radius-pill); }
+  .rm-fill.sage { background: var(--forest); }
+  .rm-fill.amber { background: var(--amber); }
+  .non-affil { margin-top: 1.25rem; font-size: 0.85rem; color: var(--ink-muted); }
+</style>

@@ -1,74 +1,427 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { NON_DEFAULT_LOCALES, UI, type Locale } from "../../i18n/ui";
+import { NON_DEFAULT_LOCALES, localePath, type Locale } from "../../i18n/ui";
 
 export function getStaticPaths() {
   return NON_DEFAULT_LOCALES.map((locale) => ({ params: { locale } }));
 }
 
-const { locale } = Astro.params as { locale: Locale };
-const p = UI[locale].pricing;
+const APP_STORE_URL = "https://apps.apple.com/app/chromaticly-music-theory/id6789273733";
+const { locale } = Astro.params as { locale: Exclude<Locale, "en"> };
+
+const copy = {
+  fr: {
+    title: "Tarifs transparents — Sans abonnement Grades 1–5 | Chromaticly",
+    description: "Tarifs clairs Chromaticly : Gratuit (0 £), Sprint Examen 3 Mois (14,99 £, sans renouvellement) et Accès à vie Grades 1–5 (24,99 £ avec Partage familial jusqu'à 6).",
+    eyebrow: "Zéro pub • Zéro piège d'abonnement • Classé 4+",
+    h1: "Des tarifs transparents conçus pour les familles.",
+    lead: "Moins cher qu'un seul cours particulier de solfège (environ 40 £/h au Royaume-Uni). Essayez gratuitement, puis débloquez les Grades 1–5 en un seul paiement.",
+    pills: ["24,99 £ une fois vs ~40 £/h", "Jusqu'à 6 membres inclus", "0 £ de renouvellement surprise"],
+    freeTag: "Débuter sereinement",
+    freeTitle: "Gratuit",
+    freePrice: "0 £",
+    freeSub: "Sans compte ni carte bancaire. Découvrez l'app et la bibliothèque à votre rythme.",
+    freeItems: ["1 session gratuite par jour (8 questions)", "Laboratoire interactif des 4 clés", "2 guides d'étude en aperçu", "Mini-épreuve chronométrée 20 min (25 pts)", "Bibliothèque web complète (139 termes)"],
+    freeCta: "Télécharger gratuitement",
+    lifeBadge: "Meilleur choix · Partage familial",
+    lifeChip: "Moins qu'1 cours",
+    lifeTitle: "Accès à vie Grades 1–5",
+    lifePrice: "24,99 £",
+    lifeSub: "Paiement unique. Partageable avec jusqu'à 6 membres du foyer via Apple Family Sharing.",
+    lifeItems: ["Les 58 guides d'étude et astuces d'examen", "Examens blancs 75 points illimités", "Tous les laboratoires (Clés, Transposition, Rythme)", "Planification adaptative et rattrapage des bases", "Partage familial Apple (jusqu'à 6 membres)", "Hors ligne sur iPhone et iPad"],
+    lifeCta: "Débloquer l'accès à vie",
+    lifeNote: "Achat unique App Store · Restauration à tout moment",
+    sprintTag: "Sans renouvellement auto",
+    sprintTitle: "Sprint Examen 3 Mois",
+    sprintPrice: "14,99 £",
+    sprintSub: "Accès ponctuel de 90 jours pour la dernière ligne droite. S'arrête automatiquement.",
+    sprintItems: ["Programme complet Grades 1–5 (58 guides)", "Examens blancs 75 pts et mini-épreuves illimités", "Tous les laboratoires interactifs", "Rythme calé sur la date d'examen", "Aucun renouvellement automatique"],
+    sprintCta: "Démarrer le Sprint 3 Mois",
+    sprintNote: "Paiement unique · Expire après 90 jours",
+    soonTag: "Bientôt sur iPad",
+    soonTitle: "Option Harmonie Grades 6–8",
+    soonBody: "Après l'examen Grade 5, un module optionnel Grades 6–8 sur iPad (5,99 £/mois ou 39,99 £/an) accompagnera l'harmonie à 4 voix et la basse chiffrée. Les Grades 1–5 ne nécessitent jamais d'abonnement.",
+    tableH2: "Comparatif complet",
+    cols: ["Fonctionnalité", "Gratuit (0 £)", "Sprint 3 Mois (14,99 £)", "Accès à vie (24,99 £)"],
+    rows: [
+      ["Sessions quotidiennes de 8 questions", "1 / jour", "Illimité", "Illimité"],
+      ["Laboratoire des 4 clés", "Inclus", "Inclus", "Inclus"],
+      ["Labos Transposition, Rythme, Intervalles", "—", "Inclus", "Inclus"],
+      ["Guides d'étude (58 guides)", "2 aperçus", "Les 58 guides", "Les 58 guides"],
+      ["Mini-épreuve 20 min (25 pts)", "Incluse", "Illimitée", "Illimitée"],
+      ["Examens blancs 75 pts (2 h)", "—", "Illimités", "Illimités"],
+      ["Partage familial Apple (6 membres)", "—", "1 utilisateur", "Jusqu'à 6"],
+      ["Renouvellement automatique", "Jamais", "Jamais", "Paiement unique"],
+      ["Publicités et pistage", "Zéro", "Zéro", "Zéro"],
+    ],
+    faqH2: "Questions fréquentes",
+    faqs: [
+      { q: "Y a-t-il un abonnement pour les Grades 1–5 ?", a: "Non. Les Grades 1–5 sont uniquement proposés en paiement unique (24,99 £ à vie) ou en pass de 3 mois non renouvelable (14,99 £)." },
+      { q: "Comment fonctionne le Partage familial ?", a: "Un seul achat à vie (24,99 £) débloque automatiquement l'application pour jusqu'à 6 membres du foyer via Apple Family Sharing, chacun avec sa progression privée." },
+      { q: "L'application fonctionne-t-elle hors ligne ?", a: "Oui. Les leçons, partitions gravées, sons de piano et examens blancs fonctionnent hors ligne, avec bascule terminologie UK/US." },
+    ],
+    disclaimer: "Application indépendante alignée sur le programme ABRSM Music Theory Grades 1–5. Non affiliée ni approuvée par ABRSM.",
+    ctaH2: "Essayez votre première session gratuite",
+    ctaP: "Téléchargez Chromaticly sur iPhone ou iPad — sans compte ni publicité.",
+    ctaGuide: "Faire le test de 5 questions",
+  },
+  de: {
+    title: "Transparente Preise — Kein Abo für Grades 1–5 | Chromaticly",
+    description: "Klare Einmalpreise: Kostenloser Start (0 £), 3-Monats-Prüfungssprint (14,99 £, keine Verlängerung) und Lifetime-Pass Grades 1–5 (24,99 £ mit Familienfreigabe).",
+    eyebrow: "Keine Werbung • Keine Abo-Falle • Ab 4 Jahren",
+    h1: "Transparente Preise für Familien.",
+    lead: "Günstiger als eine einzige Privatstunde Musiktheorie (~40 £/Std. UK-Durchschnitt). Kostenlos starten und Grades 1–5 einmalig ohne automatische Verlängerung freischalten.",
+    pills: ["24,99 £ einmalig vs. ~40 £/Std.", "Bis zu 6 Familienmitglieder", "0 £ automatische Verlängerung"],
+    freeTag: "Ruhig starten",
+    freeTitle: "Kostenlos",
+    freePrice: "0 £",
+    freeSub: "Kein Konto, keine Karte nötig. Entdecke App und Nachschlagewerk in deinem Tempo.",
+    freeItems: ["1 kostenlose Tagessitzung (8 Fragen)", "Interaktives Schlüssel-Labor (4 Schlüssel)", "2 Vorschau-Lernleitfäden", "Kostenloser 20-Min.-Kurztest (25 Punkte)", "Komplettes Web-Nachschlagewerk (139 Begriffe)"],
+    freeCta: "Kostenlos laden",
+    lifeBadge: "Bester Wert · Familienfreigabe",
+    lifeChip: "Weniger als 1 Stunde",
+    lifeTitle: "Grades 1–5 Lifetime-Pass",
+    lifePrice: "24,99 £",
+    lifeSub: "Einmaliger Kauf. Für bis zu 6 Personen im Haushalt über Apple Familienfreigabe.",
+    lifeItems: ["Alle 58 Lernleitfäden & Prüfungstipps", "Unbegrenzte 75-Punkte-Probeprüfungen", "Alle Labore (Schlüssel, Transposition, Rhythmus)", "Prüfungs-Lernplan & Grundlagen-Wiederholung", "Apple Familienfreigabe (bis zu 6 Mitglieder)", "Offline auf iPhone & iPad nutzbar"],
+    lifeCta: "Lifetime-Pass freischalten",
+    lifeNote: "Einmaliger App-Store-Kauf · Jederzeit wiederherstellbar",
+    sprintTag: "Keine Verlängerung",
+    sprintTitle: "3-Monats-Prüfungssprint",
+    sprintPrice: "14,99 £",
+    sprintSub: "Einmaliger 90-Tage-Pass für die gezielte Vorbereitung. Endet ruhig ohne Kündigung.",
+    sprintItems: ["Kompletter Stoff Grades 1–5 (58 Leitfäden)", "Unbegrenzte 75-Pkt.- & 20-Min.-Tests", "Alle interaktiven Übungslabore", "Adaptive Wiederholung bis zum Prüfungstag", "Keine automatische Verlängerung"],
+    sprintCta: "3-Monats-Sprint starten",
+    sprintNote: "Einmalzahlung · Endet nach 90 Tagen",
+    soonTag: "Bald für iPad",
+    soonTitle: "Add-on Harmonielehre Grades 6–8",
+    soonBody: "Nach Grade 5 hilft ein optionales Grades 6–8 Add-on für iPad (5,99 £/Monat oder 39,99 £/Jahr) bei vierstimmigem Satz und Generalbass. Grades 1–5 brauchen niemals ein Abo.",
+    tableH2: "Vollständiger Vergleich",
+    cols: ["Funktion", "Kostenlos (0 £)", "3-Monats-Sprint (14,99 £)", "Lifetime-Pass (24,99 £)"],
+    rows: [
+      ["Tägliche 8-Fragen-Sitzung", "1 / Tag", "Unbegrenzt", "Unbegrenzt"],
+      ["Schlüssel-Labor (4 Schlüssel)", "Enthalten", "Enthalten", "Enthalten"],
+      ["Transpositions-, Rhythmus- & Intervall-Labor", "—", "Enthalten", "Enthalten"],
+      ["Lernleitfäden (58)", "2 Vorschau", "Alle 58", "Alle 58"],
+      ["20-Min.-Kurztest (25 Pkt.)", "Enthalten", "Unbegrenzt", "Unbegrenzt"],
+      ["Volle 75-Pkt.-Probeprüfungen (2 Std.)", "—", "Unbegrenzt", "Unbegrenzt"],
+      ["Apple Familienfreigabe (6 Personen)", "—", "1 Person", "Bis zu 6"],
+      ["Automatische Verlängerung", "Nie", "Nie", "Einmalig"],
+      ["Werbung & Tracking", "Keine", "Keine", "Keine"],
+    ],
+    faqH2: "Häufige Fragen",
+    faqs: [
+      { q: "Braucht man für Grades 1–5 ein Abo?", a: "Nein. Es gibt ausschließlich den einmaligen Lifetime-Pass (24,99 £) oder den nicht verlängernden 3-Monats-Sprint (14,99 £)." },
+      { q: "Wie funktioniert die Familienfreigabe?", a: "Einmal 24,99 £ kaufen und automatisch mit bis zu 6 Haushaltsmitgliedern teilen — jedes Kind behält seinen eigenen Lernfortschritt." },
+      { q: "Funktioniert Chromaticly offline?", a: "Ja, inklusive Notengrafik, Klavierwiedergabe, Probeprüfungen sowie umschaltbarer UK-/US-Begriffe." },
+    ],
+    disclaimer: "Unabhängige App, ausgerichtet am ABRSM Music Theory Lehrplan Grades 1–5. Nicht mit ABRSM verbunden oder von ABRSM unterstützt.",
+    ctaH2: "Erste 8-Fragen-Sitzung kostenlos testen",
+    ctaP: "Lade Chromaticly für iPhone oder iPad — ohne Anmeldung, ohne Werbung.",
+    ctaGuide: "5-Fragen-Check starten",
+  },
+  es: {
+    title: "Precios transparentes — Sin suscripción Grades 1–5 | Chromaticly",
+    description: "Precios claros de Chromaticly: Gratis (0 £), Sprint de Examen 3 Meses (14,99 £, sin renovación) y Pase Vitalicio Grades 1–5 (24,99 £ con En familia hasta 6 personas).",
+    eyebrow: "Sin anuncios • Sin trampas de suscripción • +4 años",
+    h1: "Precios transparentes pensados para familias.",
+    lead: "Menos que una sola clase particular de teoría (~40 £/hora en Reino Unido). Empieza gratis y desbloquea los Grades 1–5 con un pago único.",
+    pills: ["24,99 £ pago único vs ~40 £/h", "Hasta 6 familiares incluidos", "0 £ de renovaciones sorpresa"],
+    freeTag: "Empieza con calma",
+    freeTitle: "Gratis",
+    freePrice: "0 £",
+    freeSub: "Sin cuenta ni tarjeta. Explora la app y la biblioteca de referencia a tu ritmo.",
+    freeItems: ["1 sesión diaria gratuita (8 preguntas)", "Laboratorio interactivo de 4 claves", "2 guías de estudio de muestra", "Mini simulacro de 20 min (25 puntos)", "Biblioteca web completa (139 términos)"],
+    freeCta: "Descargar gratis",
+    lifeBadge: "Mejor valor · En familia",
+    lifeChip: "Menos de 1 clase",
+    lifeTitle: "Pase Vitalicio Grades 1–5",
+    lifePrice: "24,99 £",
+    lifeSub: "Pago único. Compártelo con hasta 6 miembros del hogar mediante En familia de Apple.",
+    lifeItems: ["Las 58 guías de estudio y consejos de examen", "Simulacros completos de 75 puntos ilimitados", "Todos los laboratorios (Claves, Transposición, Ritmo)", "Repaso adaptativo y refuerzo de bases", "En familia de Apple (hasta 6 personas)", "Funciona sin conexión en iPhone e iPad"],
+    lifeCta: "Desbloquear Pase Vitalicio",
+    lifeNote: "Pago único en App Store · Restaura cuando quieras",
+    sprintTag: "Sin renovación automática",
+    sprintTitle: "Sprint de Examen (3 meses)",
+    sprintPrice: "14,99 £",
+    sprintSub: "Pase único de 90 días para preparar el examen. Termina solo, sin tener que cancelar.",
+    sprintItems: ["Temario completo Grades 1–5 (58 guías)", "Simulacros de 75 pts y mini simulacros ilimitados", "Todos los laboratorios interactivos", "Plan de repaso ajustado a la fecha del examen", "Sin cobros recurrentes"],
+    sprintCta: "Iniciar Sprint 3 meses",
+    sprintNote: "Un solo pago · Expira a los 90 días",
+    soonTag: "Próximamente en iPad",
+    soonTitle: "Complemento Armonía Grades 6–8",
+    soonBody: "Tras aprobar Grade 5, un complemento opcional para iPad (5,99 £/mes o 39,99 £/año) cubrirá armonía a 4 voces y bajo cifrado. Grades 1–5 nunca requerirán suscripción.",
+    tableH2: "Comparativa completa",
+    cols: ["Función", "Gratis (0 £)", "Sprint 3 meses (14,99 £)", "Vitalicio (24,99 £)"],
+    rows: [
+      ["Sesión diaria de 8 preguntas", "1 / día", "Ilimitado", "Ilimitado"],
+      ["Laboratorio de 4 claves", "Incluido", "Incluido", "Incluido"],
+      ["Labs Transposición, Ritmo e Intervalos", "—", "Incluido", "Incluido"],
+      ["Guías de estudio (58)", "2 muestras", "Las 58", "Las 58"],
+      ["Mini simulacro 20 min (25 pts)", "Incluido", "Ilimitado", "Ilimitado"],
+      ["Simulacros de 75 pts (2 h)", "—", "Ilimitados", "Ilimitados"],
+      ["En familia de Apple (6 miembros)", "—", "1 usuario", "Hasta 6"],
+      ["Renovación automática", "Nunca", "Nunca", "Pago único"],
+      ["Anuncios y rastreo", "Cero", "Cero", "Cero"],
+    ],
+    faqH2: "Preguntas frecuentes",
+    faqs: [
+      { q: "¿Hay que pagar suscripción para Grades 1–5?", a: "No. Solo existe el Pase Vitalicio (24,99 £ pago único) o el Sprint de 3 meses sin renovación (14,99 £)." },
+      { q: "¿Cómo funciona En familia de Apple?", a: "Compras el Pase Vitalicio una sola vez y hasta 6 personas de tu familia lo usan en sus dispositivos con progreso independiente." },
+      { q: "¿Funciona sin conexión?", a: "Sí. Partituras, audio de piano, simulacros y selector de terminología UK/US funcionan sin internet." },
+    ],
+    disclaimer: "Aplicación independiente alineada con el temario ABRSM Music Theory Grades 1–5. No está afiliada ni avalada por ABRSM.",
+    ctaH2: "Prueba tu primera sesión gratis",
+    ctaP: "Descarga Chromaticly en iPhone o iPad: sin registro ni anuncios.",
+    ctaGuide: "Hacer test de 5 preguntas",
+  },
+  ja: {
+    title: "透明な料金体系 — Grades 1–5はサブスク不要 | Chromaticly",
+    description: "Chromaticlyの明快な料金：無料スターター（£0）、3か月試験スプリント（£14.99・自動更新なし）、Grades 1–5買い切りパス（£24.99・最大6人のファミリー共有対応）。",
+    eyebrow: "広告ゼロ • 自動更新トラップなし • 4歳以上対象",
+    h1: "ご家族に安心の、透明な料金設計。",
+    lead: "英国の音楽理論個人レッスン1回分（平均£40/時間）より手頃。まずは無料で試して、Grades 1–5は自動更新なしの買い切りで解放できます。",
+    pills: ["買い切り£24.99 vs レッスン約£40/回", "最大6人でファミリー共有", "自動更新なし £0"],
+    freeTag: "まずは気軽に",
+    freeTitle: "無料スターター",
+    freePrice: "£0",
+    freeSub: "アカウント作成・カード登録不要。アプリとWeb辞典を自分のペースで体験できます。",
+    freeItems: ["毎日1回・8問の無料セッション", "4音部記号インタラクティブ・ラボ", "学習ガイド 2本プレビュー無料", "20分ミニ模試（25点）無料", "Webリファレンス全編（139用語）"],
+    freeCta: "無料でダウンロード",
+    lifeBadge: "最もお得・ファミリー共有対応",
+    lifeChip: "レッスン1回分未満",
+    lifeTitle: "Grades 1–5 買い切りパス",
+    lifePrice: "£24.99",
+    lifeSub: "一度の購入で永久利用。Appleファミリー共有で最大6人まで追加費用なしで使えます。",
+    lifeItems: ["全58本の学習ガイド＆試験のコツ", "75点満点の本番形式模試が無制限", "全ラボ（音部記号・移調・リズム・音程）", "試験日に合わせた復習ペース＆基礎補修", "Appleファミリー共有（最大6名）", "iPhone・iPadでオフライン利用可能"],
+    lifeCta: "買い切りパスを解放",
+    lifeNote: "App Store一回払い · いつでも購入復元可能",
+    sprintTag: "自動更新なし",
+    sprintTitle: "3か月試験スプリント",
+    sprintPrice: "£14.99",
+    sprintSub: "試験直前の集中対策向け90日パス。期間終了後は静かに終了し、解約手続き不要です。",
+    sprintItems: ["Grades 1–5 全範囲と58本の学習ガイド", "75点模試＆20分ミニ模試が無制限", "全インタラクティブ・ラボ", "試験日に合わせた最適復習スケジュール", "自動更新なし・追加請求ゼロ"],
+    sprintCta: "3か月スプリントを開始",
+    sprintNote: "一回払い · 90日後に自動終了",
+    soonTag: "iPad向けに準備中",
+    soonTitle: "Grades 6–8 和声アドオン",
+    soonBody: "Grade 5合格後のステップとして、四声体和声や通奏低音を扱うiPad向けアドオン（£5.99/月 または £39.99/年）を準備中です。Grades 1–5は常にサブスク不要です。",
+    tableH2: "プラン比較表",
+    cols: ["機能", "無料 (£0)", "3か月スプリント (£14.99)", "買い切り (£24.99)"],
+    rows: [
+      ["毎日の8問セッション", "1日1回", "無制限", "無制限"],
+      ["4音部記号ラボ", "利用可", "利用可", "利用可"],
+      ["移調・リズム・音程ラボ", "—", "利用可", "利用可"],
+      ["学習ガイド（全58本）", "2本プレビュー", "全58本", "全58本"],
+      ["20分ミニ模試（25点）", "利用可", "無制限", "無制限"],
+      ["75点満点の本番模試（2時間）", "—", "無制限", "無制限"],
+      ["Appleファミリー共有（6名）", "—", "1名のみ", "最大6名"],
+      ["自動更新", "なし", "なし", "一回買い切り"],
+      ["広告・トラッキング", "ゼロ", "ゼロ", "ゼロ"],
+    ],
+    faqH2: "よくある質問",
+    faqs: [
+      { q: "Grades 1–5に月額サブスクは必要ですか？", a: "不要です。買い切りパス（£24.99）または自動更新なしの3か月スプリント（£14.99）のみです。" },
+      { q: "ファミリー共有はどう使えますか？", a: "買い切りパス（£24.99）を一度購入すれば、Appleファミリー共有で最大6名まで各自の進捗を保ったまま利用できます。" },
+      { q: "オフラインでも使えますか？", a: "はい。楽譜表示、ピアノ試聴、模試、UK/US用語切替すべてオフラインで利用できます。" },
+    ],
+    disclaimer: "本アプリはABRSM Music Theory Grades 1–5シラバス準拠の独立アプリであり、ABRSMとの提携・公認はありません。",
+    ctaH2: "最初の8問セッションを無料で試す",
+    ctaP: "iPhone・iPadで今すぐ開始。登録不要・広告ゼロ。",
+    ctaGuide: "5問チェックに挑戦",
+  },
+}[locale];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: "Chromaticly — Grades 1–5 Music Theory",
+    brand: { "@type": "Brand", name: "Chromaticly" },
+    offers: [
+      { "@type": "Offer", name: copy.freeTitle, price: "0.00", priceCurrency: "GBP", url: APP_STORE_URL },
+      { "@type": "Offer", name: copy.sprintTitle, price: "14.99", priceCurrency: "GBP", url: APP_STORE_URL },
+      { "@type": "Offer", name: copy.lifeTitle, price: "24.99", priceCurrency: "GBP", url: APP_STORE_URL },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: copy.faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  },
+];
 ---
 <BaseLayout
-  title={p.title}
-  description={p.description}
+  title={copy.title}
+  description={copy.description}
   canonicalPath="/pricing"
+  appArgument={APP_STORE_URL}
   activeNav="pricing"
   locale={locale}
+  jsonLd={jsonLd}
 >
-  <section class="hero">
+  <section class="hero pricing-hero">
     <div class="container">
-      <span class="eyebrow">{p.eyebrow}</span>
-      <h1>{p.h1}</h1>
-      <p class="lead">{p.lead}</p>
+      <span class="eyebrow forest">{copy.eyebrow}</span>
+      <h1>{copy.h1}</h1>
+      <p class="lead">{copy.lead}</p>
+      <div class="value-strip">
+        {copy.pills.map((pill) => <div class="value-pill"><strong>{pill}</strong></div>)}
+      </div>
     </div>
   </section>
 
   <section class="section section-stone">
-    <div class="container grid-3">
-      <div class="card pricing-card">
-        <h3>{p.freeTitle}</h3>
-        <div class="stat-value">{p.freePrice}</div>
-        <p>{p.freeSub}</p>
-        <ul>
-          {p.freeItems.map((item) => <li>{item}</li>)}
-        </ul>
-        <div class="pricing-cta">
-          <a class="btn btn-secondary" href="https://apps.apple.com/app/id6740000000" rel="noopener">{UI[locale].nav.download}</a>
-        </div>
+    <div class="container">
+      <div class="grid-3 tier-grid">
+        <article class="card pricing-card">
+          <span class="tier-tag">{copy.freeTag}</span>
+          <h3>{copy.freeTitle}</h3>
+          <div class="stat-value tabular">{copy.freePrice}</div>
+          <p class="tier-sub">{copy.freeSub}</p>
+          <ul>{copy.freeItems.map((i) => <li>{i}</li>)}</ul>
+          <div class="pricing-cta">
+            <a class="btn btn-secondary" href={APP_STORE_URL} rel="noopener">{copy.freeCta}</a>
+          </div>
+        </article>
+
+        <article class="card pricing-card pricing-featured">
+          <div class="featured-head">
+            <span class="eyebrow">{copy.lifeBadge}</span>
+            <span class="savings-chip">{copy.lifeChip}</span>
+          </div>
+          <h3>{copy.lifeTitle}</h3>
+          <div class="stat-value tabular" style="color:var(--cobalt);">{copy.lifePrice}</div>
+          <p class="tier-sub">{copy.lifeSub}</p>
+          <ul>{copy.lifeItems.map((i) => <li>{i}</li>)}</ul>
+          <div class="pricing-cta">
+            <a class="btn btn-primary" href={APP_STORE_URL} rel="noopener">{copy.lifeCta}</a>
+            <p class="micro-note">{copy.lifeNote}</p>
+          </div>
+        </article>
+
+        <article class="card pricing-card">
+          <span class="tier-tag amber">{copy.sprintTag}</span>
+          <h3>{copy.sprintTitle}</h3>
+          <div class="stat-value tabular">{copy.sprintPrice}</div>
+          <p class="tier-sub">{copy.sprintSub}</p>
+          <ul>{copy.sprintItems.map((i) => <li>{i}</li>)}</ul>
+          <div class="pricing-cta">
+            <a class="btn btn-secondary" href={APP_STORE_URL} rel="noopener">{copy.sprintCta}</a>
+            <p class="micro-note">{copy.sprintNote}</p>
+          </div>
+        </article>
       </div>
 
-      <div class="card pricing-card pricing-featured">
-        <span class="eyebrow" style="align-self:flex-start;">{p.lifeBadge}</span>
-        <h3>{p.lifeTitle}</h3>
-        <div class="stat-value" style="color:var(--cobalt);">{p.lifePrice}</div>
-        <p>{p.lifeSub}</p>
-        <ul>
-          {p.lifeItems.map((item) => <li>{item}</li>)}
-        </ul>
-        <div class="pricing-cta">
-          <a class="btn btn-primary" href="https://apps.apple.com/app/id6740000000" rel="noopener">{UI[locale].nav.download}</a>
-        </div>
-      </div>
-
-      <div class="card pricing-card">
-        <h3>{p.sprintTitle}</h3>
-        <div class="stat-value">{p.sprintPrice}</div>
-        <p>{p.sprintSub}</p>
-        <ul>
-          {p.sprintItems.map((item) => <li>{item}</li>)}
-        </ul>
-        <div class="pricing-cta">
-          <a class="btn btn-secondary" href="https://apps.apple.com/app/id6740000000" rel="noopener">{UI[locale].nav.download}</a>
-        </div>
+      <div class="card coming-soon-card">
+        <span class="tier-tag" style="margin-bottom:0.45rem;">{copy.soonTag}</span>
+        <h3>{copy.soonTitle}</h3>
+        <p style="margin-bottom:0;">{copy.soonBody}</p>
       </div>
     </div>
+  </section>
 
-    <div class="container" style="margin-top:2rem;">
-      <div class="card" style="background:var(--surface-alt);">
-        <h3>{p.soonTitle}</h3>
-        <p style="margin-bottom:0;">{p.soonBody}</p>
+  <section class="section">
+    <div class="container">
+      <h2>{copy.tableH2}</h2>
+      <div class="card table-wrap" style="margin-top:1.15rem;">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>{copy.cols[0]}</th>
+              <th>{copy.cols[1]}</th>
+              <th>{copy.cols[2]}</th>
+              <th class="col-featured">{copy.cols[3]}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {copy.rows.map((r) => (
+              <tr>
+                <td><strong>{r[0]}</strong></td>
+                <td>{r[1]}</td>
+                <td>{r[2]}</td>
+                <td class="col-featured"><strong>{r[3]}</strong></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="non-affil">{copy.disclaimer}</p>
+    </div>
+  </section>
+
+  <section class="section section-stone">
+    <div class="container">
+      <h2>{copy.faqH2}</h2>
+      <div class="faq-list">
+        {copy.faqs.map((f, idx) => (
+          <details class="faq-item" open={idx === 0}>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container final-cta">
+      <div>
+        <h2>{copy.ctaH2}</h2>
+        <p style="margin-bottom:0;">{copy.ctaP}</p>
+      </div>
+      <div class="cta-row" style="margin:0;">
+        <a class="btn btn-primary" href={APP_STORE_URL} rel="noopener">{copy.freeCta}</a>
+        <a class="btn btn-secondary" href={localePath(locale, "/grade-5-guide")}>{copy.ctaGuide}</a>
       </div>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .pricing-hero { padding-bottom: 2.5rem; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .value-strip { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.5rem; }
+  .value-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    padding: 0.45rem 0.95rem;
+    font-size: 0.88rem;
+    color: var(--ink);
+  }
+  .tier-grid { align-items: stretch; }
+  .tier-tag {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: var(--surface-alt);
+    color: var(--ink-muted);
+    margin-bottom: 0.75rem;
+  }
+  .tier-tag.amber { background: var(--amber-soft); color: var(--amber); }
+  .featured-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+  .featured-head .eyebrow { margin-bottom: 0; }
+  .savings-chip { font-size: 0.74rem; font-weight: 700; color: var(--forest); background: var(--forest-soft); padding: 0.24rem 0.6rem; border-radius: var(--radius-pill); }
+  .tier-sub { margin-top: 0.35rem; font-size: 0.94rem; }
+  .micro-note { text-align: center; font-size: 0.79rem; color: var(--ink-muted); margin: 0.5rem 0 0; }
+  .coming-soon-card { margin-top: 1.5rem; }
+  .table-wrap { overflow-x: auto; padding: 0; }
+  .compare-table th, .compare-table td { padding: 0.9rem 1rem; vertical-align: top; }
+  .compare-table .col-featured { background: var(--cobalt-soft); }
+  .non-affil { margin-top: 1rem; font-size: 0.85rem; color: var(--ink-muted); }
+  .faq-list { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1.25rem; }
+  .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.25rem; }
+  .faq-item summary { cursor: pointer; font-weight: 600; color: var(--ink); list-style-position: inside; }
+  .faq-item p { margin: 0.65rem 0 0; font-size: 0.94rem; }
+  .final-cta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem; }
+</style>

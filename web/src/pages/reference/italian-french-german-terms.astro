@@ -153,6 +153,16 @@ const extraJsonLd = [
             </article>
           ))}
         </div>
+        <div class="card terms-cta-bridge">
+          <div>
+            <strong>Master all 139 terms with audio &amp; smart revision</strong>
+            <span>Practise Italian, French, and German terms inside Chromaticly on iPhone &amp; iPad—zero ads, free daily session.</span>
+          </div>
+          <div class="tcb-actions">
+            <a class="btn btn-primary" href="https://apps.apple.com/app/chromaticly-music-theory/id6789273733" rel="noopener">Get Free App</a>
+            <a class="btn btn-secondary" href="/pricing">Pricing</a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -208,3 +218,21 @@ const extraJsonLd = [
     </div>
   </section>
 </ReferenceShell>
+
+<style>
+  .terms-cta-bridge {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.35rem;
+    background: var(--cobalt-soft);
+    border-color: var(--cobalt);
+  }
+  .terms-cta-bridge strong { display: block; color: var(--ink); font-size: 0.96rem; }
+  .terms-cta-bridge span { display: block; color: var(--ink-muted); font-size: 0.86rem; margin-top: 0.15rem; }
+  .tcb-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .tcb-actions .btn { padding: 0.48rem 0.95rem; font-size: 0.85rem; }
+</style>

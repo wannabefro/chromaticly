@@ -1,36 +1,207 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { NON_DEFAULT_LOCALES, UI, localePath, type Locale } from "../../i18n/ui";
+import { NON_DEFAULT_LOCALES, localePath, type Locale } from "../../i18n/ui";
 
 export function getStaticPaths() {
   return NON_DEFAULT_LOCALES.map((locale) => ({ params: { locale } }));
 }
 
-const { locale } = Astro.params as { locale: Locale };
-const g = UI[locale].guide;
+const APP_STORE_URL = "https://apps.apple.com/app/chromaticly-music-theory/id6789273733";
+const { locale } = Astro.params as { locale: Exclude<Locale, "en"> };
+
+const copy = {
+  fr: {
+    title: "Guide de l'examen ABRSM Grade 5 (75 points) | Chromaticly",
+    description: "Répartition exacte des 7 sections (75 points, 2 heures), seuils 50/60/65, pièges fréquents et mini-test pour réussir le Grade 5.",
+    eyebrow: "ABRSM Music Theory en ligne • 75 points • 2 heures",
+    h1: "Réussir le Grade 5 : barème sur 75 points et guide des 7 sections",
+    lead: "L'épreuve en ligne comporte 7 sections 100 % objectives sur 75 points. Gammes & tonalités (15 pts) représente à elle seule 20 % de la note.",
+    ctaPrimary: "S'entraîner gratuitement",
+    ctaPricing: "Voir les tarifs",
+    bands: [
+      { score: "50 / 75", label: "Pass (66,7 %)", note: "Ouvre l'accès aux examens pratiques Grades 6 à 8." },
+      { score: "60 / 75", label: "Merit (80,0 %)", note: "Bonne maîtrise des clés, intervalles et cadences." },
+      { score: "65 / 75", label: "Distinction (86,7 %)", note: "Lecture fluide dans les 4 clés et jusqu'à 6 altérations." },
+    ],
+    tableH2: "Les 7 sections (15 + 6×10 = 75 points)",
+    cols: ["Section", "Points", "Points clés & piège fréquent", "Pratique"],
+    pracLabel: "S'entraîner →",
+    sections: [
+      ["Tonalités & gammes", "15", "Jusqu'à 6 altérations, mineurs harmonique/mélodique. Piège : oublier la sensible élevée.", "/reference/key-signatures"],
+      ["Rythme", "10", "Mesures irrégulières (5/4, 7/8), duolets/triolets. Piège : regrouper 6/8 en 3×2.", "/reference/time-signatures-and-rhythm"],
+      ["Hauteur & transposition", "10", "Clés d'Ut 3 et Ut 4, instruments transpositeurs. Piège : oublier de transposer l'armure.", "/reference/clefs-treble-bass-alto-tenor"],
+      ["Intervalles", "10", "Simples et composés (9e–15e). Piège : compter les demi-tons avant les noms de notes.", "/reference/intervals-simple-and-compound"],
+      ["Accords & cadences", "10", "Accords I, II, IV, V (a, b, c) et cadences. Piège : se fier à la basse sans empiler en tierces.", "/reference/chords-inversions-and-cadences"],
+      ["Termes & instruments", "10", "Termes italiens, français et allemands, ornements. Piège : ritenuto vs ritardando.", "/reference/italian-french-german-terms"],
+      ["Musique en contexte", "10", "Lecture d'un extrait de partition réel. Piège : manquer un changement de clé.", "/reference/grade-5-syllabus"],
+    ],
+    disclaimer: "Application indépendante alignée sur le programme ABRSM Grades 1–5. Non affiliée ni approuvée par ABRSM.",
+  },
+  de: {
+    title: "ABRSM Grade 5 Leitfaden — 75 Punkte & Bestehensgrenzen | Chromaticly",
+    description: "Exakte Aufschlüsselung der 7 Prüfungsbereiche (75 Punkte, 2 Std.), Grenzen 50/60/65, häufige Fehler und Direktlinks zum Üben.",
+    eyebrow: "ABRSM Music Theory online • 75 Punkte • 2 Stunden",
+    h1: "Grade 5 bestehen: Leitfaden zur 75-Punkte-Prüfung",
+    lead: "Die Online-Prüfung umfasst 7 objektive Bereiche über 2 Stunden. Tonarten & Skalen (15 Punkte) allein macht 20 % der Gesamtnote aus.",
+    ctaPrimary: "Kostenlos üben",
+    ctaPricing: "Preise ansehen",
+    bands: [
+      { score: "50 / 75", label: "Pass (66,7 %)", note: "Voraussetzung für praktische Prüfungen Grades 6–8." },
+      { score: "60 / 75", label: "Merit (80,0 %)", note: "Sichere Beherrschung von Schlüsseln, Intervallen und Akkorden." },
+      { score: "65 / 75", label: "Distinction (86,7 %)", note: "Flüssiges Lesen in allen 4 Schlüsseln bis 6 Vorzeichen." },
+    ],
+    tableH2: "Alle 7 Prüfungsbereiche (15 + 6×10 = 75 Punkte)",
+    cols: ["Bereich", "Punkte", "Schwerpunkt & häufiger Fehler", "Üben"],
+    pracLabel: "Üben →",
+    sections: [
+      ["Tonarten & Skalen", "15", "Bis zu 6 Vorzeichen, harmonisch/melodisch Moll. Fehler: erhöhten Leitton vergessen.", "/reference/key-signatures"],
+      ["Rhythmus", "10", "Unregelmäßige Takte (5/4, 7/8), N-tolen. Fehler: 6/8 falsch gruppieren.", "/reference/time-signatures-and-rhythm"],
+      ["Tonhöhe & Transposition", "10", "Alt- & Tenorschlüssel, Transposition. Fehler: Vorzeichen nicht zuerst transponieren.", "/reference/clefs-treble-bass-alto-tenor"],
+      ["Intervalle", "10", "Einfach & zusammengesetzt (9.–15.). Fehler: Halbtonschritte vor Stammtönen zählen.", "/reference/intervals-simple-and-compound"],
+      ["Akkorde & Kadenzen", "10", "I, II, IV, V (a, b, c) & Kadenzen. Fehler: Basston statt Grundton bestimmen.", "/reference/chords-inversions-and-cadences"],
+      ["Begriffe & Instrumente", "10", "Italienisch, Französisch, Deutsch & Verzierungen. Fehler: ritenuto vs. ritardando.", "/reference/italian-french-german-terms"],
+      ["Musik im Kontext", "10", "Analyse eines Partiturausschnitts. Fehler: Schlüsselwechsel übersehen.", "/reference/grade-5-syllabus"],
+    ],
+    disclaimer: "Unabhängige App, ausgerichtet am ABRSM Lehrplan Grades 1–5. Nicht mit ABRSM verbunden oder von ABRSM unterstützt.",
+  },
+  es: {
+    title: "Guía ABRSM Grade 5 — 75 puntos y nota de aprobado | Chromaticly",
+    description: "Desglose exacto de las 7 secciones (75 puntos, 2 horas), umbrales 50/60/65, errores típicos y enlaces para practicar.",
+    eyebrow: "ABRSM Music Theory online • 75 puntos • 2 horas",
+    h1: "Aprobar Grade 5: guía completa del examen de 75 puntos",
+    lead: "El examen online tiene 7 secciones objetivas en 2 horas. Tonalidades y escalas (15 puntos) representa el 20 % del total.",
+    ctaPrimary: "Practicar gratis",
+    ctaPricing: "Ver precios",
+    bands: [
+      { score: "50 / 75", label: "Pass (66,7 %)", note: "Desbloquea los exámenes prácticos Grades 6–8." },
+      { score: "60 / 75", label: "Merit (80,0 %)", note: "Dominio sólido de claves, intervalos y cadencias." },
+      { score: "65 / 75", label: "Distinction (86,7 %)", note: "Lectura fluida en las 4 claves y hasta 6 alteraciones." },
+    ],
+    tableH2: "Las 7 secciones (15 + 6×10 = 75 puntos)",
+    cols: ["Sección", "Puntos", "Temas clave y error típico", "Practicar"],
+    pracLabel: "Practicar →",
+    sections: [
+      ["Tonalidades y escalas", "15", "Hasta 6 alteraciones, menor armónica/melódica. Error: olvidar la sensible elevada.", "/reference/key-signatures"],
+      ["Ritmo", "10", "Compases irregulares (5/4, 7/8), grupos irregulares. Error: agrupar mal 6/8.", "/reference/time-signatures-and-rhythm"],
+      ["Altura y transposición", "10", "Claves de Do en 3.ª y 4.ª, transposición. Error: olvidar la armadura al transponer.", "/reference/clefs-treble-bass-alto-tenor"],
+      ["Intervalos", "10", "Simples y compuestos (9.ª–15.ª). Error: contar semitonos antes que letras.", "/reference/intervals-simple-and-compound"],
+      ["Acordes y cadencias", "10", "I, II, IV, V (a, b, c) y cadencias. Error: confundir bajo con fundamental.", "/reference/chords-inversions-and-cadences"],
+      ["Términos e instrumentos", "10", "Italiano, francés, alemán y adornos. Error: ritenuto frente a ritardando.", "/reference/italian-french-german-terms"],
+      ["Música en contexto", "10", "Lectura de un fragmento real. Error: pasar por alto un cambio de clave.", "/reference/grade-5-syllabus"],
+    ],
+    disclaimer: "Aplicación independiente alineada con el temario ABRSM Grades 1–5. No afiliada ni avalada por ABRSM.",
+  },
+  ja: {
+    title: "ABRSM Grade 5 合格ガイド — 75点配点と出題構成 | Chromaticly",
+    description: "2時間・75点満点のGrade 5オンライン試験を完全解説。7分野の配点、50/60/65の合格ライン、よくある減点ポイントまとめ。",
+    eyebrow: "ABRSM Music Theory オンライン • 75点満点 • 2時間",
+    h1: "Grade 5 合格ガイド：75点満点の配点と7分野対策",
+    lead: "全7分野・客観式75点満点・試験時間2時間。「調と音階（15点）」だけで全体の20%を占めます。",
+    ctaPrimary: "無料で練習を始める",
+    ctaPricing: "料金を見る",
+    bands: [
+      { score: "50 / 75", label: "Pass (66.7%)", note: "Grades 6–8 実技試験の受験要件を満たします。" },
+      { score: "60 / 75", label: "Merit (80.0%)", note: "音部記号・複音程・転回形を安定して理解。" },
+      { score: "65 / 75", label: "Distinction (86.7%)", note: "4音部記号と調号6個までを自在に読解。" },
+    ],
+    tableH2: "全7分野の配点（15 + 6×10 = 75点）",
+    cols: ["分野", "配点", "主な出題と減点ポイント", "演習"],
+    pracLabel: "練習 →",
+    sections: [
+      ["調と音階", "15", "調号6個まで、和声的/旋律的短音階。注意：第7音の上昇漏れ。", "/reference/key-signatures"],
+      ["リズム", "10", "変拍子（5/4, 7/8）・連符・書き換え。注意：6/8の誤った連桁。", "/reference/time-signatures-and-rhythm"],
+      ["音高と移調", "10", "アルト・テノール記号、移調楽器。注意：調号の移調忘れ。", "/reference/clefs-treble-bass-alto-tenor"],
+      ["音程", "10", "単音程・複音程（9〜15度）。注意：音名数より半音数を先に数えること。", "/reference/intervals-simple-and-compound"],
+      ["和音と終止", "10", "I, II, IV, V（a, b, c）と終止形。注意：最低音を根音と誤認。", "/reference/chords-inversions-and-cadences"],
+      ["用語・記号・楽器", "10", "伊・仏・独語と装飾音。注意：ritenuto と ritardando の混同。", "/reference/italian-french-german-terms"],
+      ["楽曲読解", "10", "実際のスコア抜粋からの出題。注意：途中の音部記号変更の見落とし。", "/reference/grade-5-syllabus"],
+    ],
+    disclaimer: "本アプリはABRSM Grades 1–5シラバス準拠の独立アプリであり、ABRSMとの提携・公認はありません。",
+  },
+}[locale];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: copy.h1,
+    description: copy.description,
+    url: `https://chromaticly.com${localePath(locale, "/grade-5-guide")}`,
+    dateModified: "2026-12-26",
+  },
+];
 ---
 <BaseLayout
-  title={g.title}
-  description={g.description}
+  title={copy.title}
+  description={copy.description}
   canonicalPath="/grade-5-guide"
+  appArgument={APP_STORE_URL}
   activeNav="grade-5-guide"
   locale={locale}
+  jsonLd={jsonLd}
 >
   <section class="hero">
     <div class="container">
-      <span class="eyebrow">{g.eyebrow}</span>
-      <h1>{g.h1}</h1>
-      <p class="lead">{g.lead}</p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href={localePath(locale, "/tools")}>{g.cta}</a>
+      <span class="eyebrow">{copy.eyebrow}</span>
+      <h1>{copy.h1}</h1>
+      <p class="lead">{copy.lead}</p>
+      <div class="cta-row" style="margin-top:1.35rem;">
+        <a class="btn btn-primary" href={APP_STORE_URL} rel="noopener">{copy.ctaPrimary}</a>
+        <a class="btn btn-secondary" href={localePath(locale, "/pricing")}>{copy.ctaPricing}</a>
       </div>
     </div>
   </section>
-  <section class="section">
-    <div class="container grid-3">
-      <div class="card"><div class="stat-value">75</div><h3>{g.stats.totalMarks}</h3><p>{g.stats.passLine}</p></div>
-      <div class="card"><div class="stat-value">2h</div><h3>{g.stats.onlineExam}</h3><p>{g.stats.sevenSections}</p></div>
-      <div class="card"><div class="stat-value">6–8</div><h3>{g.stats.gateway}</h3><p>{g.stats.gatewayNote}</p></div>
+
+  <section class="section section-stone">
+    <div class="container">
+      <div class="grid-3">
+        {copy.bands.map((b) => (
+          <article class="card">
+            <div class="stat-value tabular">{b.score}</div>
+            <h3>{b.label}</h3>
+            <p style="margin:0;">{b.note}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="card" style="margin-top:1.75rem; overflow-x:auto;">
+        <h2>{copy.tableH2}</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>{copy.cols[0]}</th>
+              <th>{copy.cols[1]}</th>
+              <th>{copy.cols[2]}</th>
+              <th>{copy.cols[3]}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {copy.sections.map((s) => (
+              <tr>
+                <td><a href={s[3]}><strong>{s[0]}</strong></a></td>
+                <td class="mono tabular"><strong>{s[1]}</strong></td>
+                <td>{s[2]}</td>
+                <td><a class="mini-cta" href={APP_STORE_URL} rel="noopener">{copy.pracLabel}</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:1.15rem; font-size:0.85rem; color:var(--ink-muted);">{copy.disclaimer}</p>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .tabular { font-variant-numeric: tabular-nums; }
+  .mini-cta {
+    display: inline-flex;
+    white-space: nowrap;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--cobalt);
+    background: var(--cobalt-soft);
+    padding: 0.35rem 0.7rem;
+    border-radius: var(--radius-pill);
+  }
+</style>

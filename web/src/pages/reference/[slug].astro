@@ -131,5 +131,35 @@ const toc = [
     </section>
   ))}
 
+  <div class="container" style="margin-top:0.5rem;">
+    <aside class="card topic-bridge">
+      <div>
+        <strong>Hear &amp; practise {topic.strand} on iPhone &amp; iPad</strong>
+        <span>Engraved questions, piano audio playback, and guided hints—start with a free daily 8-question session.</span>
+      </div>
+      <div class="tb-actions">
+        <a class="btn btn-primary" href="https://apps.apple.com/app/chromaticly-music-theory/id6789273733" rel="noopener">Get Free App</a>
+        <a class="btn btn-secondary" href="/pricing">Pricing</a>
+      </div>
+    </aside>
+  </div>
+
   <ReferenceMiniQuiz items={topic.miniQuiz} topicTitle={topic.strand} />
 </ReferenceShell>
+
+<style>
+  .topic-bridge {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.15rem 1.4rem;
+    background: var(--surface-alt);
+    border-color: var(--border);
+  }
+  .topic-bridge strong { display: block; color: var(--ink); font-size: 0.98rem; }
+  .topic-bridge span { display: block; color: var(--ink-muted); font-size: 0.88rem; margin-top: 0.15rem; }
+  .tb-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .tb-actions .btn { padding: 0.5rem 1rem; font-size: 0.86rem; }
+</style>

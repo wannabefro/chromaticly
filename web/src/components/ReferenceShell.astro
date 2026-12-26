@@ -47,6 +47,7 @@ const {
   extraJsonLd = [],
 } = Astro.props;
 
+const APP_STORE_URL = "https://apps.apple.com/app/chromaticly-music-theory/id6789273733";
 const fullUrl = `https://chromaticly.com${canonicalPath}`;
 const fullImageUrl = `https://chromaticly.com${heroImage}`;
 const eyebrowClass = eyebrowTone === "cobalt" ? "eyebrow" : `eyebrow ${eyebrowTone}`;
@@ -81,7 +82,7 @@ const jsonLd: Record<string, unknown>[] = [
       url: "https://chromaticly.com/",
       logo: { "@type": "ImageObject", url: "https://chromaticly.com/icon-192.png" },
     },
-    dateModified: "2026-12-25",
+    dateModified: "2026-12-26",
   },
   ...extraJsonLd,
 ];
@@ -105,6 +106,7 @@ if (faqs.length > 0) {
   title={metaTitle}
   description={description}
   canonicalPath={canonicalPath}
+  appArgument={APP_STORE_URL}
   activeNav="reference"
   localizedPage={false}
   ogImage="https://chromaticly.com/images/reference/chromaticly-og-reference.png"
@@ -158,6 +160,22 @@ if (faqs.length > 0) {
 
   <slot />
 
+  <section class="section ref-bridge-wrap">
+    <div class="container">
+      <aside class="card ref-bridge-card" aria-label="Practise on iPhone and iPad">
+        <div class="ref-bridge-copy">
+          <span class="eyebrow">iPhone &amp; iPad • Free Daily Session</span>
+          <h2>Studying for Grade 1–5?</h2>
+          <p>Practise playable engraved questions on iPhone &amp; iPad with piano playback, guided hints, and timed 75-mark mock exams. Start free—unlock once with Family Sharing, never a subscription.</p>
+        </div>
+        <div class="ref-bridge-actions">
+          <a class="btn btn-primary" href={APP_STORE_URL} rel="noopener">Download Free on App Store</a>
+          <a class="btn btn-secondary" href="/pricing">See £24.99 Family Pass</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
   {pitfalls.length > 0 && (
     <section class="section" id="exam-pitfalls">
       <div class="container">
@@ -206,20 +224,74 @@ if (faqs.length > 0) {
   )}
 
   <section class="section section-stone">
-    <div class="container" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1.5rem;">
+    <div class="container ref-footer-cta">
       <div>
         <h2>Practise this topic with instant stave feedback</h2>
-        <p style="margin-bottom:0;">Chromaticly covers every ABRSM Grades 1–5 skill with guided hints, audio playback, and timed 75-mark mock papers.</p>
+        <p style="margin-bottom:0.45rem;">Chromaticly covers every Grades 1–5 skill with engraved notation, piano audio, guided hints, and timed 75-mark mock papers.</p>
+        <p style="font-size:0.8rem; color:var(--ink-muted); margin:0;">Independent app aligned to the ABRSM Grades 1–5 Music Theory syllabus. Not affiliated with or endorsed by ABRSM.</p>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
-        <a class="btn btn-primary" href="/grade-5-guide">Take 5-Question Check</a>
-        <a class="btn btn-secondary" href="/tools">Open Free Calculators</a>
+        <a class="btn btn-primary" href={APP_STORE_URL} rel="noopener">Get Chromaticly Free</a>
+        <a class="btn btn-secondary" href="/pricing">Pricing</a>
+        <a class="btn btn-secondary" href="/grade-5-guide">5-Question Check</a>
       </div>
     </div>
   </section>
+
+  <div class="ref-sticky-cta" role="region" aria-label="Download Chromaticly">
+    <span class="ref-sticky-text"><strong>Grades 1–5?</strong> Practise playable questions free</span>
+    <a class="btn btn-primary ref-sticky-btn" href={APP_STORE_URL} rel="noopener">Get App</a>
+  </div>
 
   {hasStaves && (
     <script src="https://cdn.jsdelivr.net/npm/abcjs@6.4.3/dist/abcjs-basic-min.js" defer></script>
   )}
   <script src="/reference-interactive.js" defer></script>
 </BaseLayout>
+
+<style>
+  .ref-bridge-wrap { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+  .ref-bridge-card {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    background: linear-gradient(180deg, #FFFFFF 0%, var(--cobalt-soft) 100%);
+    border-color: var(--cobalt);
+    border-width: 1.5px;
+  }
+  .ref-bridge-copy { max-width: 60ch; }
+  .ref-bridge-copy .eyebrow { margin-bottom: 0.6rem; }
+  .ref-bridge-copy h2 { margin-bottom: 0.45rem; font-size: clamp(1.4rem, 2.3vw, 1.85rem); }
+  .ref-bridge-copy p { margin-bottom: 0; font-size: 0.96rem; }
+  .ref-bridge-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+  .ref-footer-cta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .ref-sticky-cta { display: none; }
+  @media (max-width: 780px) {
+    .ref-sticky-cta {
+      position: sticky;
+      bottom: 0.75rem;
+      z-index: 40;
+      margin: 0 1rem 0.75rem;
+      padding: 0.65rem 0.8rem 0.65rem 1rem;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 28px rgba(24, 24, 27, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .ref-sticky-text { font-size: 0.82rem; color: var(--ink); line-height: 1.25; }
+    .ref-sticky-btn { padding: 0.45rem 0.95rem; font-size: 0.82rem; white-space: nowrap; }
+  }
+</style>

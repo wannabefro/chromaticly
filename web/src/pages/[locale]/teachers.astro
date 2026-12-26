@@ -1,36 +1,120 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { NON_DEFAULT_LOCALES, UI, type Locale } from "../../i18n/ui";
+import { NON_DEFAULT_LOCALES, localePath, type Locale } from "../../i18n/ui";
 
 export function getStaticPaths() {
   return NON_DEFAULT_LOCALES.map((locale) => ({ params: { locale } }));
 }
 
-const { locale } = Astro.params as { locale: Locale };
-const t = UI[locale].teachers;
+const APP_STORE_URL = "https://apps.apple.com/app/chromaticly-music-theory/id6789273733";
+const { locale } = Astro.params as { locale: Exclude<Locale, "en"> };
+
+const copy = {
+  fr: {
+    title: "Pour les professeurs & écoles — Théorie musicale Grades 1–5 | Chromaticly",
+    description: "Consacrez les cours au répertoire : vos élèves révisent les Grades 1–5 entre deux leçons avec score /75, bascule UK/US et bibliothèque gratuite.",
+    eyebrow: "Professeurs d'instrument • Solfège • Écoles",
+    h1: "Consacrez vos cours au répertoire, pas à la correction d'exercices.",
+    lead: "Chromaticly prend en charge l'entraînement Grades 1–5, les partitions gravées et les examens blancs de 75 points entre deux leçons.",
+    ctaRef: "Ouvrir la bibliothèque gratuite",
+    ctaApp: "Découvrir sur iPhone & iPad",
+    cards: [
+      { tag: "Visibilité /75", title: "Score estimé sur les 7 sections", body: "Les élèves visualisent leur estimation /75 (les points faibles ressortent en ambre) et peuvent partager une capture avant la leçon, sans compte professeur requis." },
+      { tag: "Flux studio", title: "10 minutes calmes entre deux cours", body: "Rattrapage automatique des lacunes Grades 1–4, indices guidés et écoute piano permettent à l'élève d'avancer sereinement en autonomie." },
+      { tag: "International", title: "Bascule terminologie UK / US", body: "Passez librement des noms britanniques (crotchet, quaver) aux noms américains (quarter, eighth) pour les studios internationaux." },
+      { tag: "Écoles", title: "Apple School Manager & conformité RGPD", body: "Licences en volume réassignables, zéro donnée personnelle transmise, zéro publicité ni traceur. Dossier d'information sur simple demande." },
+    ],
+    mailCta: "Demander le dossier écoles",
+    disclaimer: "Application indépendante alignée sur le programme ABRSM Grades 1–5. Non affiliée ni approuvée par ABRSM.",
+  },
+  de: {
+    title: "Für Lehrkräfte & Musikschulen — Theorie Grades 1–5 | Chromaticly",
+    description: "Mehr Zeit fürs Repertoire im Unterricht: Schüler üben Grades 1–5 selbstständig mit /75-Bereitschaftsanzeige, UK/US-Umschaltung und freier Web-Bibliothek.",
+    eyebrow: "Instrumentallehrkräfte • Musikschulen • Studios",
+    h1: "Unterrichtszeit fürs Repertoire nutzen — nicht fürs Korrigieren.",
+    lead: "Chromaticly übernimmt Grades 1–5 Theorieübungen, Notengrafik und 75-Punkte-Probeprüfungen zwischen den Unterrichtsstunden.",
+    ctaRef: "Kostenlose Bibliothek öffnen",
+    ctaApp: "Auf iPhone & iPad testen",
+    cards: [
+      { tag: "Einblick /75", title: "Bereitschaft in allen 7 Bereichen", body: "Schüler sehen ihren geschätzten Punktestand /75 (Schwächen in Bernstein markiert) und können vor der Stunde einfach einen Screenshot zeigen." },
+      { tag: "Übungsalltag", title: "10 ruhige Minuten zwischen den Stunden", body: "Automatische Grundlagen-Wiederholung (Grades 1–4), Hinweise und Klavierwiedergabe sichern selbstständigen Fortschritt." },
+      { tag: "Terminologie", title: "UK-/US-Begriffe umschaltbar", body: "Wechsle jederzeit zwischen britischen (crotchet, quaver) und US-amerikanischen Notennamen (quarter, eighth)." },
+      { tag: "Schulen", title: "Apple School Manager & DSGVO-freundlich", body: "Volumenlizenzen flexibel neu zuweisbar, keine Schülerkonten, keine Werbung, lokale Fortschrittsspeicherung." },
+    ],
+    mailCta: "Schul-Infopaket anfordern",
+    disclaimer: "Unabhängige App, ausgerichtet am ABRSM Lehrplan Grades 1–5. Nicht mit ABRSM verbunden oder von ABRSM unterstützt.",
+  },
+  es: {
+    title: "Para profesores y escuelas — Teoría Grades 1–5 | Chromaticly",
+    description: "Dedica la clase al repertorio: los alumnos practican Grades 1–5 entre clases con visibilidad /75, cambio UK/US y biblioteca web gratuita.",
+    eyebrow: "Profesores de instrumento • Teoría • Escuelas",
+    h1: "Dedica las clases al repertorio, no a corregir fichas.",
+    lead: "Chromaticly gestiona la práctica de Grades 1–5, partituras grabadas y simulacros de 75 puntos entre lecciones semanales.",
+    ctaRef: "Abrir biblioteca gratuita",
+    ctaApp: "Ver en iPhone e iPad",
+    cards: [
+      { tag: "Visibilidad /75", title: "Desglose en las 7 secciones", body: "El alumno ve su nota proyectada /75 (áreas débiles en ámbar) y puede mostrar una captura antes de clase sin crear cuentas." },
+      { tag: "Entre clases", title: "10 minutos tranquilos al día", body: "Refuerzo automático de bases Grades 1–4, pistas guiadas y audio de piano para estudiar con autonomía." },
+      { tag: "Internacional", title: "Selector de terminología UK / US", body: "Cambia entre nombres británicos (crotchet, quaver) y estadounidenses (quarter, eighth) al instante." },
+      { tag: "Escuelas", title: "Apple School Manager y privacidad", body: "Licencias por volumen reasignables, sin datos personales ni anuncios, todo guardado localmente." },
+    ],
+    mailCta: "Solicitar dossier escolar",
+    disclaimer: "Aplicación independiente alineada con el temario ABRSM Grades 1–5. No afiliada ni avalada por ABRSM.",
+  },
+  ja: {
+    title: "指導者・学校向け — Grades 1–5 楽典自習サポート | Chromaticly",
+    description: "レッスン時間は演奏指導に集中。生徒がレッスン間にGrades 1–5を自習し、75点満点の習熟度確認・UK/US切替・無料Web辞典を活用できます。",
+    eyebrow: "楽器講師 • 楽典指導者 • 音楽教室・学校",
+    h1: "レッスン時間は演奏に集中。楽典の反復はChromaticlyへ。",
+    lead: "レッスン間のGrades 1–5演習・楽譜表示・75点満点模試をChromaticlyが担当し、7分野ごとの習熟度をひと目で把握できます。",
+    ctaRef: "無料のWebリファレンスを開く",
+    ctaApp: "iPhone・iPadで見る",
+    cards: [
+      { tag: "7分野の可視化", title: "75点満点の予測スコア", body: "苦手分野がアンバー色で強調表示。先生用アカウント不要で、レッスン前に画面を見せるだけで弱点が分かります。" },
+      { tag: "自習フロー", title: "1日10分の穏やかな復習", body: "Grades 1–4の基礎自動補修、ステップヒント、ピアノ試聴により、生徒が一人で着実に進められます。" },
+      { tag: "国際対応", title: "UK / US 用語のワンタップ切替", body: "英国式（crotchet等）と米国式（quarter等）をいつでも切り替え可能。海外の生徒指導にも対応します。" },
+      { tag: "学校導入", title: "Apple School Manager対応", body: "一括ライセンスの割り当て・再利用に対応。個人データ送信ゼロ・広告ゼロで安心して導入できます。" },
+    ],
+    mailCta: "学校導入資料を請求",
+    disclaimer: "本アプリはABRSM Grades 1–5シラバス準拠の独立アプリであり、ABRSMとの提携・公認はありません。",
+  },
+}[locale];
 ---
 <BaseLayout
-  title={t.title}
-  description={t.description}
+  title={copy.title}
+  description={copy.description}
   canonicalPath="/teachers"
+  appArgument={APP_STORE_URL}
   activeNav="teachers"
   locale={locale}
 >
   <section class="hero">
     <div class="container">
-      <span class="eyebrow">{t.eyebrow}</span>
-      <h1>{t.h1}</h1>
-      <p class="lead">{t.lead}</p>
+      <span class="eyebrow">{copy.eyebrow}</span>
+      <h1>{copy.h1}</h1>
+      <p class="lead">{copy.lead}</p>
+      <div class="cta-row" style="margin-top:1.5rem;">
+        <a class="btn btn-primary" href="/reference">{copy.ctaRef}</a>
+        <a class="btn btn-secondary" href={APP_STORE_URL} rel="noopener">{copy.ctaApp}</a>
+      </div>
     </div>
   </section>
-  <section class="section">
-    <div class="container grid-3">
-      {t.cards.map((c) => (
-        <div class="card">
+  <section class="section section-stone">
+    <div class="container grid-2">
+      {copy.cards.map((c) => (
+        <article class="card">
+          <span class="eyebrow" style="margin-bottom:0.65rem;">{c.tag}</span>
           <h3>{c.title}</h3>
           <p>{c.body}</p>
-        </div>
+        </article>
       ))}
+    </div>
+    <div class="container" style="margin-top:1.5rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+      <a class="btn btn-secondary" href="mailto:schools@chromaticly.com?subject=Chromaticly%20School%20Info%20Pack">{copy.mailCta}</a>
+      <a class="btn btn-secondary" href={localePath(locale, "/grade-5-guide")}>Grade 5 (75 marks)</a>
+    </div>
+    <div class="container">
+      <p style="margin-top:1rem; font-size:0.85rem; color:var(--ink-muted);">{copy.disclaimer}</p>
     </div>
   </section>
 </BaseLayout>

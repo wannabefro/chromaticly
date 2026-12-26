@@ -56,6 +56,16 @@ function renderRichText(text: string): string {
           </a>
         ))}
       </div>
+      <div class="card syllabus-inline-cta">
+        <div>
+          <strong>Preparing for Grade {guide.grade} Music Theory?</strong>
+          <span>Practise every Grade {guide.grade} topic with engraved staves, piano audio, and calm guided hints on iPhone &amp; iPad.</span>
+        </div>
+        <div class="sic-actions">
+          <a class="btn btn-primary" href="https://apps.apple.com/app/chromaticly-music-theory/id6789273733" rel="noopener">Get Free App</a>
+          <a class="btn btn-secondary" href="/pricing">Pricing</a>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -156,3 +166,21 @@ function renderRichText(text: string): string {
     </div>
   </section>
 </ReferenceShell>
+
+<style>
+  .syllabus-inline-cta {
+    margin-top: 1.15rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.35rem;
+    background: var(--cobalt-soft);
+    border-color: var(--cobalt);
+  }
+  .syllabus-inline-cta strong { display: block; color: var(--ink); font-size: 0.98rem; }
+  .syllabus-inline-cta span { display: block; color: var(--ink-muted); font-size: 0.88rem; margin-top: 0.15rem; }
+  .sic-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .sic-actions .btn { padding: 0.5rem 1rem; font-size: 0.86rem; }
+</style>

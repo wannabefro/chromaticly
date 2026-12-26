@@ -1,36 +1,159 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { NON_DEFAULT_LOCALES, UI, type Locale } from "../../i18n/ui";
+import { NON_DEFAULT_LOCALES, localePath, type Locale } from "../../i18n/ui";
 
 export function getStaticPaths() {
   return NON_DEFAULT_LOCALES.map((locale) => ({ params: { locale } }));
 }
 
-const { locale } = Astro.params as { locale: Locale };
-const p = UI[locale].parents;
+const APP_STORE_URL = "https://apps.apple.com/app/chromaticly-music-theory/id6789273733";
+const { locale } = Astro.params as { locale: Exclude<Locale, "en"> };
+
+const copy = {
+  fr: {
+    title: "Parents & sécurité des enfants — UK ICO Children's Code | Chromaticly",
+    description: "Zéro pub, zéro chat social, zéro collecte de données, Partage familial et rythme hebdomadaire calme pour préparer le Grade 5 sereinement.",
+    eyebrow: "UK ICO Children's Code • Classé 4+ • Zéro pub",
+    h1: "Une préparation sereine au Grade 5, pensée pour les jeunes musiciens.",
+    lead: "Chromaticly remplace la culpabilité des séries, les pubs et les traceurs par une étude calme et privée, conforme au UK ICO Age Appropriate Design Code.",
+    badges: ["Classé 4+", "Zéro pub ni traceur", "Zéro chat social", "Aucun compte requis", "Partage familial (6)"],
+    ctaPrimary: "Télécharger gratuitement",
+    ctaSecondary: "Voir le Pass Famille 24,99 £",
+    cards: [
+      { tag: "Vie privée", tone: "forest", title: "Zéro pub, zéro pistage, zéro collecte", body: "Aucun identifiant publicitaire, aucun SDK tiers de ciblage, et aucune demande de nom, d'e-mail ou de localisation." },
+      { tag: "Sécurité", tone: "forest", title: "Zéro réseau social ni messagerie", body: "Pas de profils publics, pas de classements stressants entre inconnus, pas de chat : uniquement de la concentration musicale." },
+      { tag: "Rythme sain", tone: "amber", title: "Objectifs hebdomadaires sans anxiété", body: "Pas de vies perdues, pas d'alertes culpabilisantes. Une semaine chargée ? Chromaticly ajuste les révisions en douceur." },
+      { tag: "Stockage local", tone: "", title: "Progression privée & indices intégrés", body: "L'historique reste sur l'appareil (ou dans le compte iCloud familial). Les indices guidés fonctionnent même hors ligne et sur les comptes enfant." },
+    ],
+    familyH3: "Un seul achat pour toute la famille",
+    familyP: "Le Pass à vie Grades 1–5 (24,99 £) couvre jusqu'à 6 membres via Apple Family Sharing, avec prise en charge complète de Temps d'écran et Demander l'autorisation d'achat.",
+    policyNote: "Politique de confidentialité complète disponible en anglais sur ",
+    disclaimer: "Application indépendante alignée sur le programme ABRSM Grades 1–5. Non affiliée ni approuvée par ABRSM.",
+  },
+  de: {
+    title: "Eltern & Kindersicherheit — UK ICO Children's Code | Chromaticly",
+    description: "Keine Werbung, kein Chat, kein Tracking, Familienfreigabe und ruhige Wochenziele für entspannte Grade-5-Prüfungsvorbereitung.",
+    eyebrow: "UK ICO Children's Code • Ab 4 Jahren • Keine Werbung",
+    h1: "Ruhige Grade-5-Vorbereitung, der Eltern vertrauen können.",
+    lead: "Statt Streak-Druck, Werbetrackern und Ablenkung setzt Chromaticly auf konzentriertes, privates Lernen gemäß dem UK ICO Age Appropriate Design Code.",
+    badges: ["Alter 4+", "Keine Werbung", "Kein Social/Chat", "Kein Konto nötig", "Familienfreigabe (6)"],
+    ctaPrimary: "Kostenlos laden",
+    ctaSecondary: "Familien-Pass (24,99 £)",
+    cards: [
+      { tag: "Datenschutz", tone: "forest", title: "Keine Werbung, kein Tracking, kein Datenhandel", body: "Keine Werbe-IDs, keine Drittanbieter-Tracker, keine Abfrage von Name, E-Mail oder Standort." },
+      { tag: "Sicherheit", tone: "forest", title: "Keine Chats oder öffentlichen Ranglisten", body: "Keine fremden Nachrichten, keine Kommentare, kein sozialer Druck — nur ruhige Musiktheorie." },
+      { tag: "Gesundes Tempo", tone: "amber", title: "Wochenziele statt Streak-Angst", body: "Keine verlorenen Herzen oder Schuldgefühle bei Pausen. Chromaticly passt die Wiederholung gelassen an." },
+      { tag: "Lokal & Privat", tone: "", title: "Fortschritt bleibt auf dem Gerät", body: "Lernstände liegen lokal (optional über Ihr eigenes Apple iCloud). Hinweise funktionieren direkt auf dem Gerät, auch offline und bei Kinderkonten." },
+    ],
+    familyH3: "Einmal kaufen für die ganze Familie",
+    familyP: "Der Grades 1–5 Lifetime-Pass (24,99 £) gilt über Apple Familienfreigabe für bis zu 6 Mitglieder — voll kompatibel mit Bildschirmzeit und Kaufanfrage.",
+    policyNote: "Vollständige Datenschutzerklärung: ",
+    disclaimer: "Unabhängige App, ausgerichtet am ABRSM Lehrplan Grades 1–5. Nicht mit ABRSM verbunden oder von ABRSM unterstützt.",
+  },
+  es: {
+    title: "Padres y seguridad infantil — UK ICO Children's Code | Chromaticly",
+    description: "Sin anuncios, sin chat social, sin rastreo, En familia y ritmo semanal tranquilo para superar Grade 5 con confianza.",
+    eyebrow: "UK ICO Children's Code • +4 años • Sin anuncios",
+    h1: "Preparación tranquila para Grade 5 con total seguridad infantil.",
+    lead: "Chromaticly sustituye la culpa de rachas, los anuncios y los rastreadores por estudio sereno y privado, conforme al UK ICO Age Appropriate Design Code.",
+    badges: ["Clasificación 4+", "Cero anuncios", "Cero chat social", "Sin cuenta", "En familia (6)"],
+    ctaPrimary: "Descargar gratis",
+    ctaSecondary: "Ver Pase Familiar (24,99 £)",
+    cards: [
+      { tag: "Privacidad", tone: "forest", title: "Cero anuncios, cero rastreo ni recolección", body: "Sin identificadores publicitarios ni SDK de terceros. Nunca pedimos nombre, correo ni ubicación." },
+      { tag: "Seguridad", tone: "forest", title: "Sin redes sociales ni chat", body: "Sin perfiles públicos, sin mensajería ni rankings entre desconocidos: solo concentración musical." },
+      { tag: "Hábito sano", tone: "amber", title: "Metas semanales sin ansiedad de rachas", body: "Sin vidas perdidas ni avisos culpabilizadores. Si hay una semana intensa, el repaso se adapta con calma." },
+      { tag: "Privado por defecto", tone: "", title: "Progreso local y pistas integradas", body: "El progreso se guarda en el dispositivo (opcionalmente en tu iCloud familiar) y funciona sin conexión y en cuentas infantiles." },
+    ],
+    familyH3: "Una compra para todo el hogar",
+    familyP: "El Pase Vitalicio Grades 1–5 (24,99 £) se comparte con hasta 6 miembros mediante En familia de Apple, compatible con Tiempo de uso y Solicitar la compra.",
+    policyNote: "Consulta la política completa en ",
+    disclaimer: "Aplicación independiente alineada con el temario ABRSM Grades 1–5. No afiliada ni avalada por ABRSM.",
+  },
+  ja: {
+    title: "保護者の方へ・安全性 — UK ICO Children's Code | Chromaticly",
+    description: "広告ゼロ・チャットなし・データ収集なし。Appleファミリー共有と穏やかな週間目標で、お子さまのGrade 5合格を安心して支えます。",
+    eyebrow: "UK ICO Children's Code • 4歳以上 • 広告ゼロ",
+    h1: "お子さまに安心して渡せる、静かなGrade 5対策。",
+    lead: "連続ログインのプレッシャーや広告トラッカーを排除。UK ICO年齢適格デザインコードに準拠した、プライバシー重視の学習アプリです。",
+    badges: ["4歳以上対象", "広告・追跡ゼロ", "SNS・チャットなし", "登録不要", "ファミリー共有(6名)"],
+    ctaPrimary: "無料でダウンロード",
+    ctaSecondary: "買い切りパス (£24.99)",
+    cards: [
+      { tag: "プライバシー", tone: "forest", title: "広告ゼロ・追跡ゼロ・データ収集ゼロ", body: "広告IDやサードパーティ追跡SDKは一切なし。氏名・メール・位置情報の入力も求めません。" },
+      { tag: "安全性", tone: "forest", title: "SNS・ランキング・チャットなし", body: "公開プロフィールや見知らぬ人とのやり取りはなく、音楽理論の学習だけに集中できます。" },
+      { tag: "健全なペース", tone: "amber", title: "罰則なしの穏やかな週間目標", body: "ハート消費や連続記録切れの警告はありません。忙しい週のあとも、優しく復習を再開できます。" },
+      { tag: "端末完結", tone: "", title: "進捗は端末に保存・オフライン対応", body: "学習履歴は端末内（任意でご家族のApple iCloud）に保存。お子さま用アカウントやオフライン環境でもヒントが使えます。" },
+    ],
+    familyH3: "一度の購入でご家族みんなに",
+    familyP: "買い切りパス（£24.99）はAppleファミリー共有で最大6名に対応。スクリーンタイムや承認と購入のリクエストとも連携します。",
+    policyNote: "プライバシーポリシー全文：",
+    disclaimer: "本アプリはABRSM Grades 1–5シラバス準拠の独立アプリであり、ABRSMとの提携・公認はありません。",
+  },
+}[locale];
 ---
 <BaseLayout
-  title={p.title}
-  description={p.description}
+  title={copy.title}
+  description={copy.description}
   canonicalPath="/parents-safety"
+  appArgument={APP_STORE_URL}
   activeNav="parents-safety"
   locale={locale}
 >
-  <section class="hero">
+  <section class="hero safety-hero">
     <div class="container">
-      <span class="eyebrow forest">{p.eyebrow}</span>
-      <h1>{p.h1}</h1>
-      <p class="lead">{p.lead}</p>
+      <span class="eyebrow forest">{copy.eyebrow}</span>
+      <h1>{copy.h1}</h1>
+      <p class="lead">{copy.lead}</p>
+      <div class="trust-badges">
+        {copy.badges.map((b) => <span class="trust-badge">{b}</span>)}
+      </div>
+      <div class="cta-row" style="margin-top:1.5rem;">
+        <a class="btn btn-primary" href={APP_STORE_URL} rel="noopener">{copy.ctaPrimary}</a>
+        <a class="btn btn-secondary" href={localePath(locale, "/pricing")}>{copy.ctaSecondary}</a>
+      </div>
     </div>
   </section>
-  <section class="section">
+
+  <section class="section section-stone">
     <div class="container grid-2">
-      {p.cards.map((c) => (
-        <div class="card">
+      {copy.cards.map((c) => (
+        <article class="card">
+          <span class={c.tone ? `eyebrow ${c.tone}` : "eyebrow"} style="margin-bottom:0.7rem;">{c.tag}</span>
           <h3>{c.title}</h3>
           <p>{c.body}</p>
-        </div>
+        </article>
       ))}
     </div>
   </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="card family-box">
+        <h3>{copy.familyH3}</h3>
+        <p>{copy.familyP}</p>
+        <p style="font-size:0.88rem; margin-top:0.85rem;">{copy.policyNote}<a href="/privacy">/privacy</a> · {copy.disclaimer}</p>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
+
+<style>
+  .safety-hero { padding-bottom: 2.5rem; }
+  .trust-badges { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 1.35rem; }
+  .trust-badge {
+    display: inline-flex;
+    padding: 0.38rem 0.85rem;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+  .family-box {
+    border-color: var(--forest);
+    border-width: 1.5px;
+    background: linear-gradient(180deg, #FFFFFF 0%, var(--forest-soft) 100%);
+  }
+</style>

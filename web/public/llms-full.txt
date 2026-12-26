@@ -1,9 +1,13 @@
 # Chromaticly — ABRSM Grades 1–5 Music Theory Reference Compendium
 
-> Canonical, concise reference tables for ABRSM Music Theory Grades 1–5 (including the 75-mark, 2-hour Grade 5 Online exam). All content is original and aligned nominatively to the ABRSM syllabus.
+> Canonical, concise reference tables for ABRSM Music Theory Grades 1–5 (including the 75-mark, 2-hour Grade 5 Online exam). All content is original and aligned nominatively to the ABRSM syllabus. Independent app; not affiliated with or endorsed by ABRSM.
+> App Store (iPhone & iPad, 4+): https://apps.apple.com/app/chromaticly-music-theory/id6789273733
+> Pricing: https://chromaticly.com/pricing (Free Starter £0: 1 daily 8-question session, Clefs Lab, 2 preview Study Guides, 20-min Mini Mock; 3-Month Exam Sprint £14.99 one-off, never auto-renews; Grades 1–5 Lifetime Pass £24.99 one-time with Apple Family Sharing for up to 6 members)
 > Full interactive library: https://chromaticly.com/reference
 > Calculators & glossary: https://chromaticly.com/tools
 > Grade 5 exam format: https://chromaticly.com/grade-5-guide
+> Parents & safety (UK ICO Children's Code): https://chromaticly.com/parents-safety
+> Teachers & schools: https://chromaticly.com/teachers
 
 ## Grade 5 Online Exam Format (75 Marks, 2 Hours)
 - Pass: 50/75 (66.7%) — unlocks ABRSM Grades 6–8 Practical exams

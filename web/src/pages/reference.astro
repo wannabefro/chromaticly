@@ -2,6 +2,8 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { REFERENCE_TOPICS, TERMS_GUIDE_META, GRADE_GUIDES } from "../data/reference";
 
+const APP_STORE_URL = "https://apps.apple.com/app/chromaticly-music-theory/id6789273733";
+
 const jsonLd = [
   {
     "@context": "https://schema.org",
@@ -48,6 +50,7 @@ const topicCards = [
   title="Music Theory Reference Library — ABRSM Grades 1–5 Visual Guides | Chromaticly"
   description="Complete free ABRSM Grades 1–5 Music Theory visual reference library: interactive Circle of Fifths, playable scale and interval keyboards, 4-clef maps, rhythm pulse player, playable cadences, 139 terms with flashcards, and full Grades 1–5 syllabus guides."
   canonicalPath="/reference"
+  appArgument={APP_STORE_URL}
   activeNav="reference"
   localizedPage={false}
   ogImage="https://chromaticly.com/images/reference/chromaticly-og-reference.png"
@@ -184,4 +187,34 @@ const topicCards = [
       </div>
     </div>
   </section>
+
+  <section class="section section-stone">
+    <div class="container">
+      <aside class="card ref-hub-cta">
+        <div>
+          <span class="eyebrow" style="margin-bottom:0.55rem;">iPhone &amp; iPad • Rated 4+ • Zero Ads</span>
+          <h2 style="margin-bottom:0.45rem;">Studying for Grade 1–5?</h2>
+          <p style="margin-bottom:0.4rem;">Practise playable engraved questions on iPhone &amp; iPad—with piano playback, guided hints, and timed 75-mark mock papers. Free daily 8-question session, or one-time £24.99 Family Pass.</p>
+          <p style="font-size:0.8rem; color:var(--ink-muted); margin:0;">Independent app aligned to the ABRSM Grades 1–5 Music Theory syllabus. Not affiliated with or endorsed by ABRSM.</p>
+        </div>
+        <div class="cta-row" style="margin:0;">
+          <a class="btn btn-primary" href={APP_STORE_URL} rel="noopener">Download Free on App Store</a>
+          <a class="btn btn-secondary" href="/pricing">See Pricing</a>
+        </div>
+      </aside>
+    </div>
+  </section>
 </BaseLayout>
+
+<style>
+  .ref-hub-cta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    background: linear-gradient(180deg, #FFFFFF 0%, var(--cobalt-soft) 100%);
+    border-color: var(--cobalt);
+    border-width: 1.5px;
+  }
+</style>
