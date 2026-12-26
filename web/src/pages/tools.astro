@@ -1,6 +1,10 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { GLOSSARY_ENTRIES } from "../data/glossary";
+import { UI, APP_STORE_URL, localePath } from "../i18n/ui";
+
+const locale = "en";
+const t = UI[locale].tools;
 
 const jsonLd = [
   {
@@ -18,81 +22,87 @@ const jsonLd = [
     applicationCategory: "EducationalApplication",
     operatingSystem: "Any (Web Browser)",
     offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
-    description: "Free interactive Key Signature Finder, Transposing Instruments Calculator, UCAS Music Tariff Points Calculator, and searchable ABRSM Grades 1–5 terms glossary.",
+    description: t.description,
     url: "https://chromaticly.com/tools",
   },
 ];
 ---
 <BaseLayout
-  title="Free ABRSM Music Theory Tools — Key Signatures, Transposition, UCAS & Terms | Chromaticly"
-  description="Free interactive music theory tools: Key Signature & Relative Minor Finder, Clarinet/Horn/Trumpet Transposition Calculator, UCAS Music Points Calculator, and searchable ABRSM Grades 1–5 terms, signs & UK/US note-value glossary."
+  title={t.title}
+  description={t.description}
   canonicalPath="/tools"
-  appArgument="https://chromaticly.com/"
+  appArgument="https://chromaticly.com/tools"
   activeNav="tools"
+  locale={locale}
   jsonLd={jsonLd}
 >
   <section class="hero">
     <div class="container">
-      <span class="eyebrow">Free Music Theory Toolkit</span>
-      <h1>Free ABRSM Grades 1–5 Tools &amp; Calculators</h1>
-      <p class="lead">
-        Instant browser utilities for students, parents, and teachers—find key signatures, transpose Clarinet in B♭ or Horn in F parts, calculate UCAS Tariff points, and search all Grades 1–5 terms.
-      </p>
+      <span class="eyebrow">{t.eyebrow}</span>
+      <h1>{t.h1}</h1>
+      <p class="lead">{t.lead}</p>
       <div class="cta-row" style="margin-top:1.25rem;">
-        <a class="btn btn-secondary" href="#key-signatures">Key Signatures</a>
-        <a class="btn btn-secondary" href="#transposition">Transposition</a>
-        <a class="btn btn-secondary" href="#ucas">UCAS Points</a>
-        <a class="btn btn-secondary" href="#glossary">Terms &amp; Note Values</a>
+        <a class="btn btn-secondary" href="#key-signatures">{t.jumpKeySig}</a>
+        <a class="btn btn-secondary" href="#transposition">{t.jumpTranspose}</a>
+        <a class="btn btn-secondary" href="#ucas">{t.jumpUcas}</a>
+        <a class="btn btn-secondary" href="#glossary">{t.jumpGlossary}</a>
       </div>
     </div>
   </section>
 
-  <!-- 1. Key Signature & Relative Minor Finder -->
   <section class="section" id="key-signatures">
     <div class="container">
       <div class="card">
-        <span class="eyebrow">Circle of Fifths</span>
-        <h2>Key Signature &amp; Relative Minor Finder</h2>
-        <p>Pick any major key, minor key, or sharp/flat count to see its exact ABRSM Grade 5 key signature, order of accidentals, and primary triads. <a href="/reference/key-signatures">Read the complete Key Signatures chart →</a></p>
+        <span class="eyebrow">{t.keySigEyebrow}</span>
+        <h2>{t.keySigH2}</h2>
+        <p>{t.keySigLead} <a href="/reference/key-signatures">{t.keySigRefLink}</a></p>
 
         <div class="grid-2" style="margin-top:1.15rem;" data-keysig-tool>
-          <div>
-            <label for="keysig-select"><strong>Choose a Major Key or Sharp/Flat Count</strong></label>
-            <select id="keysig-select" style="margin-top:0.45rem;">
-              <option value="0">0 sharps / flats — C Major / A Minor</option>
-              <option value="1s">1 sharp — G Major / E Minor</option>
-              <option value="2s">2 sharps — D Major / B Minor</option>
-              <option value="3s">3 sharps — A Major / F♯ Minor</option>
-              <option value="4s">4 sharps — E Major / C♯ Minor</option>
-              <option value="5s">5 sharps — B Major / G♯ Minor</option>
-              <option value="6s">6 sharps — F♯ Major / D♯ Minor</option>
-              <option value="1f">1 flat — F Major / D Minor</option>
-              <option value="2f">2 flats — B♭ Major / G Minor</option>
-              <option value="3f" selected>3 flats — E♭ Major / C Minor</option>
-              <option value="4f">4 flats — A♭ Major / F Minor</option>
-              <option value="5f">5 flats — D♭ Major / B♭ Minor</option>
-              <option value="6f">6 flats — G♭ Major / E♭ Minor</option>
-            </select>
+          <div style="display:flex; flex-direction:column; gap:0.85rem;">
+            <div>
+              <label for="keysig-select"><strong>{t.keySigSelectLabel}</strong></label>
+              <select id="keysig-select" style="margin-top:0.45rem;">
+                <option value="0">0 sharps / flats — C Major / A Minor</option>
+                <option value="1s">1 sharp — G Major / E Minor</option>
+                <option value="2s">2 sharps — D Major / B Minor</option>
+                <option value="3s">3 sharps — A Major / F♯ Minor</option>
+                <option value="4s">4 sharps — E Major / C♯ Minor</option>
+                <option value="5s">5 sharps — B Major / G♯ Minor</option>
+                <option value="6s">6 sharps — F♯ Major / D♯ Minor</option>
+                <option value="1f">1 flat — F Major / D Minor</option>
+                <option value="2f">2 flats — B♭ Major / G Minor</option>
+                <option value="3f" selected>3 flats — E♭ Major / C Minor</option>
+                <option value="4f">4 flats — A♭ Major / F Minor</option>
+                <option value="5f">5 flats — D♭ Major / B♭ Minor</option>
+                <option value="6f">6 flats — G♭ Major / E♭ Minor</option>
+              </select>
+            </div>
+            <div>
+              <button class="hear-pill" type="button" data-ks-hear>
+                <span class="sound-bars" aria-hidden="true"><b></b><b></b><b></b></span>
+                <span>{t.hearTriad}</span>
+              </button>
+            </div>
           </div>
           <div class="card" style="background:var(--surface-alt); padding:1.25rem;">
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.85rem;">
               <div>
-                <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-muted);">Major Key</div>
+                <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-muted);">{t.keySigMajorLabel}</div>
                 <div id="ks-major" style="font-family:'Source Serif 4', Georgia, serif; font-size:1.35rem; font-weight:700; color:var(--ink);">E<span class="acc">♭</span> Major</div>
               </div>
               <div>
-                <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-muted);">Relative Minor</div>
+                <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-muted);">{t.keySigMinorLabel}</div>
                 <div id="ks-minor" style="font-family:'Source Serif 4', Georgia, serif; font-size:1.35rem; font-weight:700; color:var(--cobalt);">C Minor</div>
               </div>
               <div style="grid-column:1 / -1;">
-                <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-muted);">Accidentals in Key Signature</div>
+                <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-muted);">{t.keySigAccLabel}</div>
                 <div id="ks-accidentals" style="font-weight:600; color:var(--ink); margin-top:0.15rem;">B♭, E♭, A♭ (3 flats)</div>
               </div>
               <div style="grid-column:1 / -1;">
                 <div id="ks-stave" class="stave-card" style="background:#FFFFFF; margin:0.15rem 0 0; padding:0.45rem 0.65rem; min-height:86px;"></div>
               </div>
               <div style="grid-column:1 / -1;">
-                <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-muted);">Grade 5 Tip (Harmonic Minor Leading Note)</div>
+                <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-muted);">{t.keySigTipLabel}</div>
                 <div id="ks-tip" style="font-size:0.92rem; color:var(--ink-muted); margin-top:0.15rem;">In C harmonic minor, raise the 7th degree (B♭ → B♮) with an accidental.</div>
               </div>
             </div>
@@ -102,18 +112,17 @@ const jsonLd = [
     </div>
   </section>
 
-  <!-- 2. Transposing Instruments Calculator -->
   <section class="section" id="transposition">
     <div class="container">
       <div class="card">
-        <span class="eyebrow amber">Grade 5 Exam Essential</span>
-        <h2>Transposing Instruments Calculator</h2>
-        <p>Check whether an instrument sounds higher or lower than written—covering Clarinet in B♭/A, Trumpet in B♭, French Horn in F, Cor Anglais, and Alto Saxophone. <a href="/reference/transposing-instruments">Read the Transposing Instruments guide →</a></p>
+        <span class="eyebrow amber">{t.trEyebrow}</span>
+        <h2>{t.trH2}</h2>
+        <p>{t.trLead} <a href="/reference/transposing-instruments">{t.trRefLink}</a></p>
 
         <div class="grid-2" style="margin-top:1.15rem;" data-transpose-tool>
           <div style="display:flex; flex-direction:column; gap:0.85rem;">
             <div>
-              <label for="tr-instrument"><strong>Instrument</strong></label>
+              <label for="tr-instrument"><strong>{t.trInstLabel}</strong></label>
               <select id="tr-instrument" style="margin-top:0.35rem;">
                 <option value="bb" selected>Clarinet / Trumpet in B♭ (sounds Major 2nd lower)</option>
                 <option value="a">Clarinet in A (sounds Minor 3rd lower)</option>
@@ -122,14 +131,14 @@ const jsonLd = [
               </select>
             </div>
             <div>
-              <label for="tr-direction"><strong>Conversion Direction</strong></label>
+              <label for="tr-direction"><strong>{t.trDirLabel}</strong></label>
               <select id="tr-direction" style="margin-top:0.35rem;">
-                <option value="to-sounding" selected>Written Pitch → Sounding (Concert) Pitch</option>
-                <option value="to-written">Sounding (Concert) Pitch → Written Pitch</option>
+                <option value="to-sounding" selected>{t.trToSounding}</option>
+                <option value="to-written">{t.trToWritten}</option>
               </select>
             </div>
             <div>
-              <label for="tr-note"><strong>Starting Note</strong></label>
+              <label for="tr-note"><strong>{t.trNoteLabel}</strong></label>
               <select id="tr-note" style="margin-top:0.35rem;">
                 <option value="C" selected>C</option>
                 <option value="C#">C♯</option>
@@ -148,35 +157,40 @@ const jsonLd = [
             </div>
           </div>
 
-          <div class="card" style="background:var(--amber-soft); border-color:#FDE68A; padding:1.35rem; display:flex; flex-direction:column; justify-content:center;">
-            <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--amber); font-weight:700;">Result</div>
-            <div id="tr-result" style="font-family:'Source Serif 4', Georgia, serif; font-size:2.1rem; font-weight:700; color:var(--ink); margin:0.35rem 0;">B♭</div>
+          <div class="card" style="background:var(--amber-soft); border-color:#FDE68A; padding:1.35rem; display:flex; flex-direction:column; justify-content:center; gap:0.55rem;">
+            <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--amber); font-weight:700;">{t.trResultLabel}</div>
+            <div id="tr-result" style="font-family:'Source Serif 4', Georgia, serif; font-size:2.1rem; font-weight:700; color:var(--ink);">B♭</div>
             <p id="tr-explanation" style="color:#78350F; font-size:0.95rem; margin:0;">
               Clarinet / Trumpet in B♭ sounds a <strong>major 2nd lower</strong> than written. Written <strong>C</strong> sounds concert <strong>B♭</strong>.
             </p>
+            <div style="margin-top:0.35rem;">
+              <button class="hear-pill" type="button" data-tr-hear>
+                <span class="sound-bars" aria-hidden="true"><b></b><b></b><b></b></span>
+                <span>{t.hearInterval}</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 3. UCAS Music Tariff Points Calculator -->
   <section class="section" id="ucas">
     <div class="container">
       <div class="card">
-        <span class="eyebrow forest">UK University Applications</span>
-        <h2>UCAS Music Tariff Points Calculator</h2>
-        <p>Passing Grade 5 Theory unlocks Grades 6–8 Practical and Theory exams—worth up to 40 combined UCAS Tariff points for UK university applications.</p>
+        <span class="eyebrow forest">{t.ucasEyebrow}</span>
+        <h2>{t.ucasH2}</h2>
+        <p>{t.ucasLead}</p>
         <form data-ucas-form class="grid-2" style="margin-top:1.15rem;">
           <div>
-            <label for="ucas-practical-grade"><strong>Practical Grade</strong></label>
+            <label for="ucas-practical-grade"><strong>{t.ucasPGrade}</strong></label>
             <select id="ucas-practical-grade" style="margin-top:0.35rem; margin-bottom:0.85rem;">
-              <option value="none">None / Grade 5 or below (0 pts)</option>
+              <option value="none">{t.ucasNone}</option>
               <option value="6">Grade 6 Practical</option>
               <option value="7">Grade 7 Practical</option>
               <option value="8" selected>Grade 8 Practical</option>
             </select>
-            <label for="ucas-practical-result"><strong>Practical Result</strong></label>
+            <label for="ucas-practical-result"><strong>{t.ucasPResult}</strong></label>
             <select id="ucas-practical-result" style="margin-top:0.35rem;">
               <option value="Pass">Pass</option>
               <option value="Merit">Merit</option>
@@ -184,14 +198,14 @@ const jsonLd = [
             </select>
           </div>
           <div>
-            <label for="ucas-theory-grade"><strong>Music Theory Grade</strong></label>
+            <label for="ucas-theory-grade"><strong>{t.ucasTGrade}</strong></label>
             <select id="ucas-theory-grade" style="margin-top:0.35rem; margin-bottom:0.85rem;">
-              <option value="none">None / Grade 5 or below (0 pts)</option>
+              <option value="none">{t.ucasNone}</option>
               <option value="6">Grade 6 Theory</option>
               <option value="7">Grade 7 Theory</option>
               <option value="8" selected>Grade 8 Theory</option>
             </select>
-            <label for="ucas-theory-result"><strong>Theory Result</strong></label>
+            <label for="ucas-theory-result"><strong>{t.ucasTResult}</strong></label>
             <select id="ucas-theory-result" style="margin-top:0.35rem;">
               <option value="Pass">Pass</option>
               <option value="Merit">Merit</option>
@@ -202,15 +216,15 @@ const jsonLd = [
 
         <div class="grid-3" style="margin-top:1.25rem;">
           <div class="card" style="background:var(--surface-alt);">
-            <span>Practical Points</span>
+            <span>{t.ucasPPts}</span>
             <div class="stat-value" id="ucas-practical-pts">30</div>
           </div>
           <div class="card" style="background:var(--surface-alt);">
-            <span>Theory Points</span>
+            <span>{t.ucasTPts}</span>
             <div class="stat-value" id="ucas-theory-pts">10</div>
           </div>
           <div class="card" style="background:var(--cobalt-soft); border-color:var(--cobalt);">
-            <span>Total UCAS Tariff</span>
+            <span>{t.ucasTotal}</span>
             <div class="stat-value" id="ucas-total-pts" style="color:var(--cobalt);">40</div>
           </div>
         </div>
@@ -218,53 +232,63 @@ const jsonLd = [
     </div>
   </section>
 
-  <!-- 4. Comprehensive Glossary -->
   <section class="section" id="glossary">
     <div class="container">
       <div class="card">
         <span class="eyebrow">Instant Reference</span>
-        <h2>ABRSM Terms, Signs &amp; UK/US Note-Value Glossary</h2>
-        <p>Search all 139 official Grades 1–5 Italian, German, and French performance directions, musical signs, and UK/US note names. Switch UK/US terminology anytime inside Chromaticly. <a href="/reference/italian-french-german-terms">Open full dictionary with grade filters &amp; exam traps →</a></p>
+        <h2>{t.glossaryH2}</h2>
+        <p>{t.glossaryLead} <a href="/reference/italian-french-german-terms">{t.glossaryRefLink}</a></p>
 
         <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin:1rem 0 0.75rem;" data-glossary-filters>
-          <button class="btn btn-primary" type="button" data-cat="all" style="padding:0.45rem 0.9rem; font-size:0.85rem;">All ({GLOSSARY_ENTRIES.length})</button>
-          <button class="btn btn-secondary" type="button" data-cat="note" style="padding:0.45rem 0.9rem; font-size:0.85rem;">UK / US Note Values</button>
-          <button class="btn btn-secondary" type="button" data-cat="italian" style="padding:0.45rem 0.9rem; font-size:0.85rem;">Italian</button>
-          <button class="btn btn-secondary" type="button" data-cat="german" style="padding:0.45rem 0.9rem; font-size:0.85rem;">German</button>
-          <button class="btn btn-secondary" type="button" data-cat="french" style="padding:0.45rem 0.9rem; font-size:0.85rem;">French</button>
-          <button class="btn btn-secondary" type="button" data-cat="sign" style="padding:0.45rem 0.9rem; font-size:0.85rem;">Musical Signs</button>
+          <button class="btn btn-primary" type="button" data-cat="all" style="padding:0.45rem 0.9rem; font-size:0.85rem;">{t.filterAll} ({GLOSSARY_ENTRIES.length})</button>
+          <button class="btn btn-secondary" type="button" data-cat="note" style="padding:0.45rem 0.9rem; font-size:0.85rem;">{t.filterNote}</button>
+          <button class="btn btn-secondary" type="button" data-cat="italian" style="padding:0.45rem 0.9rem; font-size:0.85rem;">{t.filterItalian}</button>
+          <button class="btn btn-secondary" type="button" data-cat="german" style="padding:0.45rem 0.9rem; font-size:0.85rem;">{t.filterGerman}</button>
+          <button class="btn btn-secondary" type="button" data-cat="french" style="padding:0.45rem 0.9rem; font-size:0.85rem;">{t.filterFrench}</button>
+          <button class="btn btn-secondary" type="button" data-cat="sign" style="padding:0.45rem 0.9rem; font-size:0.85rem;">{t.filterSign}</button>
         </div>
 
-        <input type="search" data-glossary-search placeholder="Filter by term, UK name, US name, or meaning (e.g. crotchet, adagio, morendo, langsam, vite)..." style="margin:0.5rem 0 0.25rem;" />
+        <input type="search" data-glossary-search placeholder={t.searchPlaceholder} style="margin:0.5rem 0 0.25rem;" />
         <p class="glossary-meta" data-glossary-count>Showing {GLOSSARY_ENTRIES.length} of {GLOSSARY_ENTRIES.length} terms</p>
-        <table>
-          <thead>
-            <tr><th>Term / UK Name</th><th>Category / US Equivalent</th><th>Meaning / Beats (in 4/4)</th></tr>
-          </thead>
-          <tbody>
-            {GLOSSARY_ENTRIES.map((item) => (
-              <tr data-glossary-row data-cat={item.cat}>
-                <td><strong>{item.term}</strong></td>
-                <td>{item.label}</td>
-                <td>{item.meaning}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>{t.glossaryCol1}</th><th>{t.glossaryCol2}</th><th>{t.glossaryCol3}</th></tr>
+            </thead>
+            <tbody>
+              {GLOSSARY_ENTRIES.map((item) => (
+                <tr data-glossary-row data-cat={item.cat}>
+                  <td><strong>{item.term}</strong></td>
+                  <td>{item.label}</td>
+                  <td>{item.meaning}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- CTA -->
-  <section class="section">
-    <div class="container" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1.5rem;">
-      <div>
-        <h2>Practice every Grades 1–5 topic on your iPhone or iPad</h2>
-        <p style="margin-bottom:0;">Full-screen notation, built-in audio playback, and timed 75-mark mock exams—free to start.</p>
-      </div>
-      <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
-        <a class="btn btn-primary" href="/grade-5-guide">Take the 5-Question Check</a>
-        <a class="btn btn-secondary" href="/pricing">See Pricing</a>
+  <section class="section final-cta-section">
+    <div class="container">
+      <div class="final-cta-card">
+        <div>
+          <h2>{t.ctaH2}</h2>
+          <p>{t.ctaBody}</p>
+        </div>
+        <div class="final-cta-actions">
+          <a class="app-store-badge" href={APP_STORE_URL} rel="noopener">
+            <svg width="20" height="24" viewBox="0 0 20 24" fill="currentColor" aria-hidden="true">
+              <path d="M16.52 12.7c-.03-2.95 2.41-4.37 2.52-4.44-1.37-2-3.51-2.27-4.27-2.3-1.82-.19-3.55 1.07-4.47 1.07-.93 0-2.36-1.05-3.88-1.02-1.99.03-3.83 1.16-4.86 2.94-2.08 3.6-.53 8.94 1.49 11.86.99 1.43 2.17 3.04 3.72 2.98 1.49-.06 2.06-.96 3.86-.96 1.8 0 2.31.96 3.88.93 1.61-.03 2.62-1.46 3.6-2.9 1.14-1.66 1.61-3.27 1.64-3.35-.04-.02-3.19-1.22-3.23-4.81zM13.59 4.13c.82-1 1.38-2.39 1.23-3.78-1.19.05-2.63.79-3.48 1.79-.76.88-1.43 2.29-1.25 3.64 1.32.1 2.68-.66 3.5-1.65z"/>
+            </svg>
+            <span>
+              <span class="small">{UI[locale].appStore.small}</span>
+              <span class="big">{UI[locale].appStore.big}</span>
+            </span>
+          </a>
+          <a class="btn final-secondary-btn" href={localePath(locale, "/grade-5-guide")}>{t.ctaCheck}</a>
+        </div>
       </div>
     </div>
   </section>

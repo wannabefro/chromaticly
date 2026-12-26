@@ -1,5 +1,5 @@
 ---
-import { UI, LOCALE_LABELS, localePath, type Locale } from "../i18n/ui";
+import { UI, LOCALE_LABELS, APP_STORE_ID, APP_STORE_URL, localePath, type Locale } from "../i18n/ui";
 
 interface Props {
   title: string;
@@ -10,6 +10,7 @@ interface Props {
   locale?: Locale;
   localizedPage?: boolean;
   ogImage?: string;
+  ogImageAlt?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
@@ -21,11 +22,15 @@ const {
   activeNav = "",
   locale = "en",
   localizedPage = true,
-  ogImage = "https://chromaticly.com/icon-192.png",
+  ogImage = "https://chromaticly.com/images/marketing/chromaticly-og-home.jpg",
+  ogImageAlt = "Chromaticly — Grades 1–5 Music Theory for iPhone and iPad",
   jsonLd,
 } = Astro.props;
 
-const isWideOg = ogImage.includes("og-reference") || ogImage.includes("/images/reference/");
+const isWideOg =
+  ogImage.includes("og-reference") ||
+  ogImage.includes("/images/reference/") ||
+  ogImage.includes("chromaticly-og-home");
 
 const t = UI[locale];
 const htmlLang = LOCALE_LABELS[locale].htmlLang;
@@ -39,15 +44,20 @@ const ogLocaleMap: Record<Locale, string> = {
   es: "es_ES",
   ja: "ja_JP",
 };
+
+const qrPath =
+  "M4 4h7v1h-7zM13 4h2v1h-2zM16 4h4v1h-4zM25 4h1v1h-1zM30 4h1v1h-1zM34 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM14 5h3v1h-3zM20 5h1v1h-1zM24 5h2v1h-2zM27 5h2v1h-2zM31 5h2v1h-2zM34 5h1v1h-1zM40 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM12 6h2v1h-2zM15 6h1v1h-1zM18 6h2v1h-2zM22 6h1v1h-1zM25 6h1v1h-1zM27 6h1v1h-1zM31 6h1v1h-1zM34 6h1v1h-1zM36 6h3v1h-3zM40 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM15 7h4v1h-4zM21 7h1v1h-1zM24 7h1v1h-1zM26 7h2v1h-2zM29 7h2v1h-2zM32 7h1v1h-1zM34 7h1v1h-1zM36 7h3v1h-3zM40 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h2v1h-2zM16 8h12v1h-12zM32 8h1v1h-1zM34 8h1v1h-1zM36 8h3v1h-3zM40 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM21 9h1v1h-1zM24 9h2v1h-2zM29 9h1v1h-1zM31 9h1v1h-1zM34 9h1v1h-1zM40 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM32 10h1v1h-1zM34 10h7v1h-7zM12 11h1v1h-1zM14 11h1v1h-1zM16 11h2v1h-2zM21 11h2v1h-2zM25 11h2v1h-2zM28 11h1v1h-1zM31 11h1v1h-1zM4 12h1v1h-1zM6 12h5v1h-5zM13 12h2v1h-2zM17 12h1v1h-1zM20 12h1v1h-1zM25 12h1v1h-1zM29 12h1v1h-1zM31 12h2v1h-2zM34 12h5v1h-5zM5 13h3v1h-3zM9 13h1v1h-1zM11 13h1v1h-1zM13 13h2v1h-2zM16 13h4v1h-4zM21 13h2v1h-2zM24 13h3v1h-3zM28 13h3v1h-3zM38 13h2v1h-2zM4 14h1v1h-1zM6 14h3v1h-3zM10 14h1v1h-1zM13 14h1v1h-1zM15 14h3v1h-3zM19 14h2v1h-2zM22 14h2v1h-2zM25 14h1v1h-1zM30 14h2v1h-2zM34 14h2v1h-2zM39 14h2v1h-2zM5 15h1v1h-1zM7 15h1v1h-1zM11 15h3v1h-3zM17 15h1v1h-1zM19 15h1v1h-1zM23 15h3v1h-3zM28 15h1v1h-1zM31 15h1v1h-1zM33 15h2v1h-2zM36 15h1v1h-1zM40 15h1v1h-1zM6 16h8v1h-8zM15 16h2v1h-2zM19 16h3v1h-3zM23 16h1v1h-1zM28 16h3v1h-3zM32 16h3v1h-3zM36 16h1v1h-1zM38 16h3v1h-3zM5 17h1v1h-1zM7 17h1v1h-1zM9 17h1v1h-1zM11 17h1v1h-1zM16 17h2v1h-2zM20 17h1v1h-1zM22 17h3v1h-3zM27 17h1v1h-1zM32 17h2v1h-2zM35 17h1v1h-1zM4 18h1v1h-1zM9 18h2v1h-2zM12 18h1v1h-1zM14 18h1v1h-1zM17 18h4v1h-4zM22 18h1v1h-1zM24 18h1v1h-1zM26 18h1v1h-1zM29 18h5v1h-5zM35 18h3v1h-3zM40 18h1v1h-1zM4 19h1v1h-1zM7 19h3v1h-3zM13 19h8v1h-8zM24 19h1v1h-1zM27 19h1v1h-1zM30 19h2v1h-2zM33 19h1v1h-1zM35 19h2v1h-2zM39 19h1v1h-1zM5 20h1v1h-1zM7 20h2v1h-2zM10 20h1v1h-1zM12 20h1v1h-1zM15 20h1v1h-1zM17 20h3v1h-3zM22 20h8v1h-8zM31 20h6v1h-6zM38 20h1v1h-1zM40 20h1v1h-1zM5 21h2v1h-2zM8 21h1v1h-1zM11 21h2v1h-2zM15 21h2v1h-2zM19 21h2v1h-2zM30 21h1v1h-1zM35 21h1v1h-1zM39 21h1v1h-1zM6 22h1v1h-1zM10 22h1v1h-1zM12 22h4v1h-4zM18 22h1v1h-1zM21 22h2v1h-2zM24 22h1v1h-1zM26 22h3v1h-3zM30 22h3v1h-3zM34 22h1v1h-1zM36 22h2v1h-2zM39 22h2v1h-2zM4 23h3v1h-3zM11 23h2v1h-2zM14 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM25 23h3v1h-3zM30 23h1v1h-1zM32 23h1v1h-1zM34 23h1v1h-1zM40 23h1v1h-1zM4 24h1v1h-1zM7 24h1v1h-1zM9 24h2v1h-2zM17 24h1v1h-1zM20 24h2v1h-2zM26 24h4v1h-4zM31 24h1v1h-1zM33 24h2v1h-2zM36 24h3v1h-3zM4 25h5v1h-5zM14 25h4v1h-4zM20 25h6v1h-6zM27 25h2v1h-2zM32 25h2v1h-2zM37 25h1v1h-1zM4 26h1v1h-1zM6 26h2v1h-2zM10 26h1v1h-1zM12 26h1v1h-1zM14 26h2v1h-2zM17 26h5v1h-5zM24 26h2v1h-2zM29 26h1v1h-1zM31 26h1v1h-1zM35 26h3v1h-3zM39 26h2v1h-2zM8 27h2v1h-2zM13 27h1v1h-1zM17 27h10v1h-10zM30 27h1v1h-1zM32 27h5v1h-5zM39 27h2v1h-2zM5 28h1v1h-1zM9 28h2v1h-2zM12 28h1v1h-1zM14 28h2v1h-2zM20 28h1v1h-1zM23 28h1v1h-1zM25 28h1v1h-1zM27 28h3v1h-3zM32 28h5v1h-5zM38 28h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM8 29h2v1h-2zM11 29h1v1h-1zM13 29h1v1h-1zM19 29h1v1h-1zM21 29h2v1h-2zM24 29h3v1h-3zM28 29h3v1h-3zM35 29h1v1h-1zM37 29h2v1h-2zM4 30h1v1h-1zM6 30h2v1h-2zM10 30h5v1h-5zM16 30h1v1h-1zM19 30h2v1h-2zM23 30h1v1h-1zM29 30h3v1h-3zM34 30h4v1h-4zM39 30h2v1h-2zM4 31h1v1h-1zM7 31h1v1h-1zM9 31h1v1h-1zM12 31h1v1h-1zM15 31h1v1h-1zM17 31h1v1h-1zM19 31h1v1h-1zM22 31h7v1h-7zM32 31h1v1h-1zM34 31h3v1h-3zM40 31h1v1h-1zM4 32h1v1h-1zM6 32h1v1h-1zM9 32h3v1h-3zM15 32h2v1h-2zM19 32h1v1h-1zM21 32h1v1h-1zM23 32h1v1h-1zM26 32h1v1h-1zM28 32h11v1h-11zM40 32h1v1h-1zM12 33h1v1h-1zM18 33h1v1h-1zM20 33h1v1h-1zM23 33h2v1h-2zM27 33h1v1h-1zM31 33h2v1h-2zM36 33h2v1h-2zM4 34h7v1h-7zM13 34h1v1h-1zM15 34h1v1h-1zM19 34h2v1h-2zM22 34h1v1h-1zM26 34h1v1h-1zM29 34h2v1h-2zM32 34h1v1h-1zM34 34h1v1h-1zM36 34h1v1h-1zM38 34h3v1h-3zM4 35h1v1h-1zM10 35h1v1h-1zM12 35h1v1h-1zM15 35h1v1h-1zM18 35h3v1h-3zM23 35h1v1h-1zM27 35h1v1h-1zM30 35h3v1h-3zM36 35h2v1h-2zM39 35h1v1h-1zM4 36h1v1h-1zM6 36h3v1h-3zM10 36h1v1h-1zM12 36h2v1h-2zM15 36h3v1h-3zM22 36h1v1h-1zM24 36h4v1h-4zM29 36h1v1h-1zM31 36h6v1h-6zM38 36h1v1h-1zM40 36h1v1h-1zM4 37h1v1h-1zM6 37h3v1h-3zM10 37h1v1h-1zM12 37h5v1h-5zM19 37h3v1h-3zM27 37h2v1h-2zM30 37h1v1h-1zM32 37h3v1h-3zM36 37h1v1h-1zM40 37h1v1h-1zM4 38h1v1h-1zM6 38h3v1h-3zM10 38h1v1h-1zM12 38h3v1h-3zM16 38h1v1h-1zM22 38h1v1h-1zM24 38h2v1h-2zM29 38h1v1h-1zM31 38h1v1h-1zM33 38h1v1h-1zM39 38h2v1h-2zM4 39h1v1h-1zM10 39h1v1h-1zM13 39h1v1h-1zM15 39h3v1h-3zM20 39h1v1h-1zM25 39h1v1h-1zM27 39h2v1h-2zM30 39h1v1h-1zM32 39h3v1h-3zM36 39h1v1h-1zM40 39h1v1h-1zM4 40h7v1h-7zM12 40h1v1h-1zM15 40h2v1h-2zM18 40h1v1h-1zM21 40h2v1h-2zM24 40h1v1h-1zM26 40h1v1h-1zM28 40h4v1h-4zM34 40h1v1h-1zM36 40h5v1h-5z";
 ---
 <!DOCTYPE html>
 <html lang={htmlLang}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#F7F6F3" />
+  <meta name="apple-mobile-web-app-title" content="Chromaticly" />
   <title>{title}</title>
   <meta name="description" content={description} />
-  <meta name="apple-itunes-app" content={`app-id=6740000000, app-argument=${appArgument}`} />
+  <meta name="apple-itunes-app" content={`app-id=${APP_STORE_ID}, app-argument=${appArgument}`} />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Chromaticly" />
   <meta property="og:title" content={title} />
@@ -55,6 +65,7 @@ const ogLocaleMap: Record<Locale, string> = {
   <meta property="og:url" content={fullCanonical} />
   <meta property="og:locale" content={ogLocaleMap[locale]} />
   <meta property="og:image" content={ogImage} />
+  <meta property="og:image:alt" content={ogImageAlt} />
   <meta name="twitter:card" content={isWideOg ? "summary_large_image" : "summary"} />
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
@@ -80,8 +91,8 @@ const ogLocaleMap: Record<Locale, string> = {
 <body>
   <header class="site-header">
     <div class="container nav-inner">
-      <a class="brand" href={localePath(locale, "/")}><img src="/icon-192.png" alt="" width="32" height="32" style="border-radius:8px;" /> Chromaticly</a>
-      <button class="mobile-toggle" type="button" data-nav-toggle aria-label="Toggle navigation">Menu</button>
+      <a class="brand" href={localePath(locale, "/")}><img src="/icon-192.png" alt="" width="32" height="32" class="brand-icon" /> Chromaticly</a>
+      <button class="mobile-toggle" type="button" data-nav-toggle aria-label={t.nav.menu}>{t.nav.menu}</button>
       <nav class="nav-links" data-nav-links>
         <a href={localePath(locale, "/how-it-works")} class={activeNav === "how-it-works" ? "active" : ""}>{t.nav.howItWorks}</a>
         <a href={localePath(locale, "/grade-5-guide")} class={activeNav === "grade-5-guide" ? "active" : ""}>{t.nav.grade5Guide}</a>
@@ -92,7 +103,7 @@ const ogLocaleMap: Record<Locale, string> = {
         <a href={localePath(locale, "/tools")} class={activeNav === "tools" ? "active" : ""}>{t.nav.tools}</a>
         {localizedPage && (
           <details class="lang-dropdown" data-lang-dropdown>
-            <summary aria-label="Language">
+            <summary aria-label={t.nav.langAria}>
               {LOCALE_LABELS[locale].code}
               <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M3 4.5l3 3 3-3"/>
@@ -112,7 +123,7 @@ const ogLocaleMap: Record<Locale, string> = {
             </div>
           </details>
         )}
-        <a class="nav-cta" href="https://apps.apple.com/app/id6740000000" rel="noopener">{t.nav.download}</a>
+        <a class="nav-cta" href={APP_STORE_URL} rel="noopener">{t.nav.download}</a>
       </nav>
     </div>
   </header>
@@ -125,16 +136,15 @@ const ogLocaleMap: Record<Locale, string> = {
     <div class="container">
       <div class="footer-grid">
         <div>
-          <a class="brand" href={localePath(locale, "/")}><img src="/icon-192.png" alt="" width="32" height="32" style="border-radius:8px;" /> Chromaticly</a>
+          <a class="brand" href={localePath(locale, "/")}><img src="/icon-192.png" alt="" width="32" height="32" class="brand-icon" /> Chromaticly</a>
           <p style="margin-top:0.65rem;">{t.footer.tagline}</p>
           {localizedPage && (
-            <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.85rem; font-size:0.82rem;">
+            <div class="footer-langs">
               {allLocales.map((loc) => (
                 <a
                   href={localePath(loc, canonicalPath)}
-                  style={loc === locale
-                    ? "font-weight:700; color:var(--cobalt); text-decoration:underline;"
-                    : "color:var(--ink-muted);"}
+                  class={loc === locale ? "active" : ""}
+                  hreflang={LOCALE_LABELS[loc].htmlLang}
                 >
                   {LOCALE_LABELS[loc].name}
                 </a>
@@ -151,11 +161,11 @@ const ogLocaleMap: Record<Locale, string> = {
           <a href={localePath(locale, "/tools")}>{t.nav.tools}</a>
         </div>
         <div class="footer-col">
-          <h4>Reference Library</h4>
-          <a href="/reference/key-signatures">Key Signatures</a>
-          <a href="/reference/intervals-simple-and-compound">Intervals Chart</a>
-          <a href="/reference/italian-french-german-terms">Terms &amp; Signs</a>
-          <a href="/reference/grade-5-syllabus">Grades 1–5 Syllabuses</a>
+          <h4>{t.footer.refLib}</h4>
+          <a href="/reference/key-signatures">{t.footer.refLinks.keys}</a>
+          <a href="/reference/intervals-simple-and-compound">{t.footer.refLinks.intervals}</a>
+          <a href="/reference/italian-french-german-terms">{t.footer.refLinks.terms}</a>
+          <a href="/reference/grade-5-syllabus">{t.footer.refLinks.syllabuses}</a>
         </div>
         <div class="footer-col">
           <h4>{t.footer.forFamilies}</h4>
@@ -175,6 +185,34 @@ const ogLocaleMap: Record<Locale, string> = {
       </div>
     </div>
   </footer>
+
+  <div class="sticky-mobile-cta" data-sticky-cta hidden>
+    <img src="/icon-192.png" alt="" width="34" height="34" class="sticky-cta-icon" />
+    <div class="sticky-cta-copy">
+      <strong>{t.stickyCta.title}</strong>
+      <span>{t.stickyCta.sub}</span>
+    </div>
+    <a class="sticky-cta-btn" href={APP_STORE_URL} rel="noopener">{t.stickyCta.button}</a>
+    <button class="sticky-cta-dismiss" type="button" data-sticky-dismiss aria-label={t.stickyCta.dismissAria}>×</button>
+  </div>
+
+  <div class="qr-modal-backdrop" data-qr-modal hidden role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="qr-modal">
+      <button class="qr-modal-close" type="button" data-qr-close aria-label={t.qrModal.closeAria}>×</button>
+      <div class="qr-modal-frame">
+        <svg viewBox="0 0 45 45" width="210" height="210" shape-rendering="crispEdges" role="img" aria-label={t.qrModal.qrAlt}>
+          <rect width="45" height="45" fill="#FFFFFF" />
+          <path d={qrPath} fill="#18181B" />
+        </svg>
+      </div>
+      <h3 id="qr-modal-title">{t.qrModal.title}</h3>
+      <p>{t.qrModal.subtitle}</p>
+      <div class="qr-modal-actions">
+        <button class="btn btn-secondary" type="button" data-qr-copy={APP_STORE_URL} data-qr-copied={t.qrModal.copied} data-qr-copy-label={t.qrModal.copyBtn}>{t.qrModal.copyBtn}</button>
+        <a class="btn btn-primary" href={APP_STORE_URL} rel="noopener">{t.qrModal.openAppStore}</a>
+      </div>
+    </div>
+  </div>
 
   <script src="/app.js" defer></script>
 </body>

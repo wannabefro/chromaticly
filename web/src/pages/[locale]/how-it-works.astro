@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { NON_DEFAULT_LOCALES, UI, localePath, type Locale } from "../../i18n/ui";
+import { NON_DEFAULT_LOCALES, UI, APP_STORE_URL, localePath, type Locale } from "../../i18n/ui";
 
 export function getStaticPaths() {
   return NON_DEFAULT_LOCALES.map((locale) => ({ params: { locale } }));
@@ -9,11 +9,13 @@ export function getStaticPaths() {
 const { locale } = Astro.params as { locale: Locale };
 const t = UI[locale];
 const h = t.howItWorks;
+const home = t.home;
 ---
 <BaseLayout
   title={h.title}
   description={h.description}
   canonicalPath="/how-it-works"
+  appArgument={`https://chromaticly.com${localePath(locale, "/how-it-works")}`}
   activeNav="how-it-works"
   locale={locale}
 >
@@ -22,28 +24,79 @@ const h = t.howItWorks;
       <span class="eyebrow">{h.eyebrow}</span>
       <h1>{h.h1}</h1>
       <p class="lead">{h.lead}</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href={APP_STORE_URL} rel="noopener">{h.ctaPrimary}</a>
+        <a class="btn btn-secondary" href={localePath(locale, "/tools")}>{h.ctaSecondary}</a>
+      </div>
+      <div class="stats-banner">
+        {h.statsRow.map((s) => (
+          <div class="stats-banner-item">
+            <strong class="tabular">{s.value}</strong>
+            <span>{s.label}</span>
+          </div>
+        ))}
+      </div>
     </div>
   </section>
 
-  <section class="section">
-    <div class="container grid-3">
-      {h.steps.map((s) => (
-        <div class="card">
-          <span class="eyebrow">{s.badge}</span>
-          <h3>{s.title}</h3>
-          <p>{s.body}</p>
-        </div>
-      ))}
+  <section class="section section-stone">
+    <div class="container">
+      <div class="grid-3">
+        {h.steps.map((s, idx) => (
+          <div class="card">
+            <span class={`eyebrow${idx === 1 ? " amber" : idx === 2 ? " forest" : ""}`}>{s.badge}</span>
+            <h3>{s.title}</h3>
+            <p>{s.body}</p>
+          </div>
+        ))}
+      </div>
     </div>
   </section>
 
   <section class="section">
     <div class="container">
+      <span class="eyebrow">{h.pathEyebrow}</span>
+      <h2>{h.pathH2}</h2>
+      <p class="lead">{h.pathLead}</p>
+      <div class="grid-3" style="margin-top:1.5rem;">
+        {h.pathSteps.map((ps) => (
+          <div class="card">
+            <div class="syllabus-top" style="margin-bottom:0.5rem;">
+              <span class="grade-badge">{ps.grade}</span>
+              <span class="mark-pill" style="color:var(--ink-muted);">{ps.count}</span>
+            </div>
+            <h3>{ps.title}</h3>
+          </div>
+        ))}
+      </div>
+
+      <div class="card" style="margin-top:1.75rem;">
+        <span class="eyebrow forest">{h.reassureEyebrow}</span>
+        <h2>{h.reassureH2}</h2>
+        <p>{h.reassureBody}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-stone">
+    <div class="container">
       <h2>{h.syllabusH2}</h2>
       <p class="lead">{h.syllabusLead}</p>
+      <div class="grid-2 diag-compare-grid">
+        <div class="card diag-card is-before">
+          <span class="diag-pill is-coral">{home.diagBeforeTag}</span>
+          <h3>{home.diagBeforeTitle}</h3>
+          <p>{home.diagBeforeBody}</p>
+        </div>
+        <div class="card diag-card is-after">
+          <span class="diag-pill is-amber">{home.diagAfterTag}</span>
+          <h3>{home.diagAfterTitle}</h3>
+          <p>{home.diagAfterBody}</p>
+        </div>
+      </div>
       <div class="cta-row">
-        <a class="btn btn-primary" href={localePath(locale, "/tools")}>{t.nav.tools}</a>
-        <a class="btn btn-secondary" href={localePath(locale, "/pricing")}>{t.nav.pricing}</a>
+        <a class="btn btn-primary" href={localePath(locale, "/pricing")}>{t.nav.pricing}</a>
+        <a class="btn btn-secondary" href={localePath(locale, "/grade-5-guide")}>{t.nav.grade5Guide}</a>
       </div>
     </div>
   </section>

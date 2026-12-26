@@ -1,270 +1,402 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { UI, APP_STORE_URL, localePath } from "../i18n/ui";
 
-const jsonLd = [
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "Chromaticly",
-    url: "https://chromaticly.com/",
-    logo: "https://chromaticly.com/icon-192.png",
-    email: "support@chromaticly.com",
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "Chromaticly",
-    url: "https://chromaticly.com/",
-    inLanguage: ["en-GB", "fr", "de", "es", "ja"],
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: "Chromaticly",
-    operatingSystem: "iOS 26+, iPadOS 26+",
-    applicationCategory: "EducationalApplication",
-    description: "ABRSM Grades 1–5 Music Theory mastery app with step-by-step lessons, guided hints, smart revision, audio playback, and timed 75-mark mock papers.",
-    url: "https://chromaticly.com/",
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "GBP",
-      description: "Free starter tier with 10 questions/day; optional £24.99 one-time Family Sharing unlock.",
+const locale = "en";
+const t = UI[locale];
+const h = t.home;
+const imgSuffix = "en-GB";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://chromaticly.com/#org",
+      name: "Chromaticly",
+      url: "https://chromaticly.com/",
+      logo: "https://chromaticly.com/icon-192.png",
+      email: "support@chromaticly.com",
     },
-  },
-];
+    {
+      "@type": "WebSite",
+      "@id": "https://chromaticly.com/#site",
+      name: "Chromaticly",
+      url: "https://chromaticly.com/",
+      inLanguage: ["en-GB", "fr", "de", "es", "ja"],
+      publisher: { "@id": "https://chromaticly.com/#org" },
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://chromaticly.com/#app",
+      name: "Chromaticly: Music Theory",
+      operatingSystem: "iOS 26+, iPadOS 26+",
+      applicationCategory: "EducationalApplication",
+      contentRating: "4+",
+      url: "https://chromaticly.com/",
+      downloadUrl: APP_STORE_URL,
+      installUrl: APP_STORE_URL,
+      description: h.description,
+      offers: [
+        {
+          "@type": "Offer",
+          name: "Free Starter",
+          price: "0",
+          priceCurrency: "GBP",
+          description: "1 free daily 8-question session, interactive Clefs Lab, 2 preview Study Guides, and a 20-minute Mini Paper.",
+        },
+        {
+          "@type": "Offer",
+          name: "3-Month Exam Sprint",
+          price: "14.99",
+          priceCurrency: "GBP",
+          description: "One-off 3-month pass covering all Grades 1–5 Study Guides and unlimited timed mock papers. Never auto-renews.",
+        },
+        {
+          "@type": "Offer",
+          name: "Grades 1–5 Lifetime Pass",
+          price: "24.99",
+          priceCurrency: "GBP",
+          description: "One-time purchase with Apple Family Sharing for up to 6 family members.",
+        },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://chromaticly.com/#faq",
+      mainEntity: h.faq.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: { "@type": "Answer", text: item.a },
+      })),
+    },
+  ],
+};
+
+const heroPayload = JSON.stringify({
+  questions: h.heroQuestions,
+  nextLabel: h.demoNext,
+  counterPrefix: h.demoCounterPrefix,
+  hintPrefix: h.demoHintPrefix,
+  successPrefix: h.demoSuccessPrefix,
+  unlockCta: h.demoUnlockCta,
+  appStoreUrl: APP_STORE_URL,
+});
+
+const q0 = h.heroQuestions[0];
+const featSection = h.examSections[0];
+const restSections = h.examSections.slice(1);
 ---
 <BaseLayout
-  title="Chromaticly — ABRSM Grades 1–5 Music Theory for iPhone & iPad"
-  description="Master ABRSM Grades 1–5 Music Theory on iPhone and iPad. Step-by-step lessons from Grade 1 to Grade 5, guided hints, smart revision, and timed 75-mark mock papers."
+  title={h.title}
+  description={h.description}
   canonicalPath="/"
   appArgument="https://chromaticly.com/"
+  locale={locale}
+  ogImage="https://chromaticly.com/images/marketing/chromaticly-og-home.jpg"
   jsonLd={jsonLd}
 >
-  <!-- Hero -->
-  <section class="hero">
+  <section class="hero hero-flagship">
     <div class="container hero-grid">
       <div>
-        <span class="eyebrow">ABRSM Grades 1–5 Exam Prep • iPhone &amp; iPad</span>
-        <h1>Master ABRSM Grades 1–5 Theory. From first notes to Distinction.</h1>
-        <p class="lead">
-          Whether you are starting Grade 1 or preparing for the mandatory Grade 5 gateway before Grades 6–8 practical exams, Chromaticly builds lasting confidence with short daily drills, instant audio playback, and timed mock papers.
-        </p>
+        <span class="eyebrow">{h.eyebrow}</span>
+        <h1>{h.h1}</h1>
+        <p class="lead">{h.lead}</p>
 
         <div class="cta-row">
           <div class="app-store-badge-wrap">
-            <a class="app-store-badge" href="https://apps.apple.com/app/id6740000000" rel="noopener">
+            <a class="app-store-badge" href={APP_STORE_URL} rel="noopener">
               <svg width="20" height="24" viewBox="0 0 20 24" fill="currentColor" aria-hidden="true">
                 <path d="M16.52 12.7c-.03-2.95 2.41-4.37 2.52-4.44-1.37-2-3.51-2.27-4.27-2.3-1.82-.19-3.55 1.07-4.47 1.07-.93 0-2.36-1.05-3.88-1.02-1.99.03-3.83 1.16-4.86 2.94-2.08 3.6-.53 8.94 1.49 11.86.99 1.43 2.17 3.04 3.72 2.98 1.49-.06 2.06-.96 3.86-.96 1.8 0 2.31.96 3.88.93 1.61-.03 2.62-1.46 3.6-2.9 1.14-1.66 1.61-3.27 1.64-3.35-.04-.02-3.19-1.22-3.23-4.81zM13.59 4.13c.82-1 1.38-2.39 1.23-3.78-1.19.05-2.63.79-3.48 1.79-.76.88-1.43 2.29-1.25 3.64 1.32.1 2.68-.66 3.5-1.65z"/>
               </svg>
               <span>
-                <span class="small">Download on the</span>
-                <span class="big">App Store</span>
+                <span class="small">{t.appStore.small}</span>
+                <span class="big">{t.appStore.big}</span>
               </span>
             </a>
           </div>
-          <a class="btn btn-secondary" href="/grade-5-guide">Take 5-Question Readiness Check</a>
+          <button class="btn btn-secondary qr-trigger-btn" type="button" data-qr-open>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <rect x="1.5" y="1.5" width="4.5" height="4.5" rx="0.8"/>
+              <rect x="10" y="1.5" width="4.5" height="4.5" rx="0.8"/>
+              <rect x="1.5" y="10" width="4.5" height="4.5" rx="0.8"/>
+              <path d="M10 10h2v2h-2zM13 10h1.5v4.5H10V13"/>
+            </svg>
+            {t.qrModal.trigger}
+          </button>
+          <a class="hero-text-link" href={localePath(locale, "/grade-5-guide")}>{h.ctaCheck} →</a>
         </div>
 
-        <div style="display:flex; flex-wrap:wrap; gap:0.65rem 1.25rem; margin-top:1rem; font-size:0.88rem; color:var(--ink-muted); font-weight:500;">
-          <span>✓ Complete Grades 1–5 syllabus</span>
-          <span>✓ Timed 75-mark mocks</span>
-          <span>✓ £24.99 once • Family Sharing</span>
+        <div class="trust-strip">
+          {h.trustItems.map((item) => (
+            <span><i aria-hidden="true">✓</i> {item}</span>
+          ))}
         </div>
       </div>
 
-      <!-- Interactive Grade 5 Question Preview -->
-      <div class="card" style="padding: 1.5rem;" data-abc-demo>
+      <div class="card hero-demo-card" data-hero-demo>
         <div class="demo-head">
-          <span class="eyebrow amber">Try a Grade 5 Question</span>
-          <span style="font-size:0.8rem; color:var(--ink-muted); font-weight:500;" data-demo-meta>Section 2 • Transposition</span>
+          <span class="eyebrow amber">{h.demoTag}</span>
+          <span class="demo-meta-label" data-hero-meta>{q0.meta}</span>
         </div>
 
-        <p style="font-size:1.02rem; color:var(--ink); font-weight:600; line-height:1.42; margin-bottom:0.95rem;" data-demo-question>
-          In a part written for Clarinet in B<span class="acc">♭</span>, what pitch sounds when the player reads written C5?
-        </p>
+        <p class="hero-demo-question" data-hero-question>{q0.question}</p>
 
-        <div class="stave-card" style="padding: 0.75rem 0.9rem;">
+        <div class="stave-card hero-stave-plate">
           <div class="stave-head">
-            <span style="font-size:0.74rem; font-weight:600; color:var(--ink-muted); letter-spacing:0.03em; text-transform:uppercase;" data-demo-stave-label>Clarinet in B♭ (written)</span>
-            <button class="stave-next-btn" type="button" data-demo-next>Next question →</button>
+            <span class="hero-stave-label" data-hero-stave-label>{q0.staveLabel}</span>
+            <div class="hero-stave-controls">
+              <button class="hear-pill" type="button" data-hero-hear>
+                <span class="sound-bars" aria-hidden="true"><b></b><b></b><b></b></span>
+                <span data-hero-hear-label>{q0.hearLabel}</span>
+              </button>
+            </div>
           </div>
-          <div id="demo-stave" style="width:100%; min-height:92px;"></div>
+          <div class="hero-stave-svg-wrap" data-hero-stave aria-live="polite"></div>
+          <div class="hero-stave-foot">
+            <span class="hero-sound-hint">{h.demoSoundHint}</span>
+            <button class="stave-next-btn" type="button" data-hero-next>{h.demoNext}</button>
+          </div>
         </div>
 
-        <div class="demo-choices" data-demo-choices>
-          <button class="choice-btn" type="button" data-demo-choice data-correct="true">B♭4 (a major 2nd lower)</button>
-          <button class="choice-btn" type="button" data-demo-choice data-correct="false" data-hint="Clarinet in B♭ sounds LOWER than written—when it reads written C, it sounds concert B♭.">D5 (a major 2nd higher)</button>
-          <button class="choice-btn" type="button" data-demo-choice data-correct="false" data-hint="Only non-transposing instruments like flute or oboe sound at concert pitch.">C5 (concert pitch)</button>
+        <div class="demo-choices hero-choices-grid" data-hero-choices>
+          {q0.choices.map((c, idx) => (
+            <button class="choice-btn hero-choice-btn" type="button" data-choice-idx={idx}>
+              <strong class="hero-choice-main">{c.label}</strong>
+              <span class="hero-choice-sub">{c.sub}</span>
+            </button>
+          ))}
         </div>
-        <div class="hint-box" data-demo-feedback hidden></div>
+
+        <div class="hint-box hero-feedback" data-hero-feedback hidden></div>
+        <a class="hero-unlock-strip" href={APP_STORE_URL} rel="noopener" data-hero-unlock hidden>{h.demoUnlockCta}</a>
+        <script type="application/json" data-hero-questions set:html={heroPayload} />
       </div>
     </div>
   </section>
 
-  <!-- 3 Clear Outcomes / Value -->
-  <section class="section">
-    <div class="container">
-      <h2>Structured daily mastery for less than one private lesson</h2>
-      <p class="lead">Private music theory tuition averages £40/hour across the UK (over £55/hour in London), and single-grade workbook bundles cost £37.90. Chromaticly gives your child calm, structured daily practice for a single £24.99 family unlock.</p>
-      <div class="grid-3" style="margin-top:1.75rem;">
-        <div class="card">
-          <div class="stat-value">Grades 1–5</div>
-          <h3>Complete Syllabus Path</h3>
-          <p>Step-by-step lessons from Grade 1 fundamentals all the way to the 75-mark Grade 5 online exam.</p>
-        </div>
-        <div class="card">
-          <div class="stat-value">10 Min/Day</div>
-          <h3>Smart Daily Revision</h3>
-          <p>Short, focused sessions automatically bring back tricky key signatures, clefs, and terms right before they fade.</p>
-        </div>
-        <div class="card">
-          <div class="stat-value">£24.99</div>
-          <h3>One-Time Family Unlock</h3>
-          <p>No monthly subscription for Grades 1–5. Pay once and share across up to 5 family members with Apple Family Sharing.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- All 7 Exam Sections -->
   <section class="section section-stone">
     <div class="container">
-      <span class="eyebrow">100% Syllabus Aligned</span>
-      <h2>Every topic tested on the 75-mark Grade 5 paper</h2>
-      <p class="lead">Chromaticly covers all 7 sections of the official 2-hour online exam, highlighting the exact areas where students lose the most marks.</p>
+      <div class="section-head-center">
+        <span class="eyebrow">{h.proofEyebrow}</span>
+        <h2>{h.proofH2}</h2>
+        <p class="lead">{h.proofLead}</p>
+      </div>
+      <div class="proof-grid">
+        {h.proofCards.map((pc) => (
+          <figure class="card proof-card">
+            <div class="proof-media">
+              <img
+                src={`/images/marketing/chromaticly-${pc.file}-${imgSuffix}.webp`}
+                alt={pc.alt}
+                width="330"
+                height="715"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <figcaption>
+              <h3>{pc.title}</h3>
+              <p>{pc.body}</p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="value-split">
+        <div>
+          <span class="eyebrow forest">{h.valueEyebrow}</span>
+          <h2>{h.valueH2}</h2>
+          <p class="lead">{h.valueLead}</p>
+        </div>
+        <div class="compare-stack">
+          {h.compareRows.map((row) => (
+            <div class={`compare-row${row.featured ? " is-featured" : ""}`}>
+              <div>
+                <strong>{row.label}</strong>
+                <span>{row.note}</span>
+              </div>
+              <div class="compare-price">{row.price}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:2rem;">
+        {h.cards.map((c) => (
+          <div class="card">
+            <div class="stat-value">{c.stat}</div>
+            <h3>{c.title}</h3>
+            <p>{c.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-stone">
+    <div class="container">
+      <span class="eyebrow">{h.syllabusEyebrow}</span>
+      <h2>{h.syllabusH2}</h2>
+      <p class="lead">{h.syllabusLead}</p>
 
       <div style="margin-top:1.75rem;">
-        <a class="card syllabus-featured ref-card-link" href="/reference/key-signatures">
+        <a class="card syllabus-featured ref-card-link" href={featSection.href}>
           <div class="syllabus-top">
             <div class="syllabus-title-wrap">
-              <span class="section-icon" aria-hidden="true">♯</span>
+              <span class="section-icon" aria-hidden="true">{featSection.icon}</span>
               <div>
-                <h3>Keys &amp; Scales</h3>
-                <p style="font-size:0.9rem; margin:0;">All major and minor keys up to 6 sharps/flats, harmonic and melodic minors, chromatic scales, and technical degree names.</p>
+                <h3>{featSection.title}</h3>
+                <p style="font-size:0.9rem; margin:0;">{featSection.body}</p>
               </div>
             </div>
-            <span class="mark-pill" style="color:var(--cobalt);">15 marks</span>
+            <span class="mark-pill" style="color:var(--cobalt);">{featSection.marks} {h.marksUnit}</span>
           </div>
-          <div class="mark-bar"><div class="mark-bar-fill" style="width:100%;"></div></div>
+          <div class="mark-bar"><div class="mark-bar-fill" style={`width:${featSection.pct}%;`}></div></div>
         </a>
 
         <div class="syllabus-grid">
-          <a class="card syllabus-card ref-card-link" href="/reference/time-signatures-and-rhythm">
-            <div class="syllabus-top">
-              <div class="syllabus-title-wrap">
-                <span class="section-icon sage" aria-hidden="true">♩</span>
-                <h3>Rhythm</h3>
+          {restSections.map((sec) => (
+            <a class="card syllabus-card ref-card-link" href={sec.href}>
+              <div class="syllabus-top">
+                <div class="syllabus-title-wrap">
+                  <span class={`section-icon${sec.tone ? ` ${sec.tone}` : ""}`} aria-hidden="true" style={sec.icon === "tr" ? "font-family:'Source Serif 4', Georgia, serif; font-style:italic;" : undefined}>{sec.icon}</span>
+                  <h3>{sec.title}</h3>
+                </div>
+                <span class="mark-pill">{sec.marks} {h.marksUnit}</span>
               </div>
-              <span class="mark-pill">10 marks</span>
-            </div>
-            <div class="mark-bar"><div class="mark-bar-fill muted" style="width:66.7%;"></div></div>
-            <p style="font-size:0.9rem; margin:0;">Irregular time signatures (5/4, 7/8), compound grouping, triplets, duplets, and rests.</p>
-          </a>
-
-          <a class="card syllabus-card ref-card-link" href="/reference/clefs-treble-bass-alto-tenor">
-            <div class="syllabus-top">
-              <div class="syllabus-title-wrap">
-                <span class="section-icon" aria-hidden="true">𝄡</span>
-                <h3>Pitch &amp; Transposition</h3>
-              </div>
-              <span class="mark-pill">10 marks</span>
-            </div>
-            <div class="mark-bar"><div class="mark-bar-fill muted" style="width:66.7%;"></div></div>
-            <p style="font-size:0.9rem; margin:0;">Alto and tenor C clefs, ledger lines, enharmonics, and Clarinet, Horn, and Trumpet transposition.</p>
-          </a>
-
-          <a class="card syllabus-card ref-card-link" href="/reference/intervals-simple-and-compound">
-            <div class="syllabus-top">
-              <div class="syllabus-title-wrap">
-                <span class="section-icon amber" aria-hidden="true">↕</span>
-                <h3>Intervals</h3>
-              </div>
-              <span class="mark-pill">10 marks</span>
-            </div>
-            <div class="mark-bar"><div class="mark-bar-fill muted" style="width:66.7%;"></div></div>
-            <p style="font-size:0.9rem; margin:0;">Simple and compound intervals (major, minor, perfect, augmented, diminished) across all clefs.</p>
-          </a>
-
-          <a class="card syllabus-card ref-card-link" href="/reference/chords-inversions-and-cadences">
-            <div class="syllabus-top">
-              <div class="syllabus-title-wrap">
-                <span class="section-icon sage" aria-hidden="true">I</span>
-                <h3>Chords &amp; Cadences</h3>
-              </div>
-              <span class="mark-pill">10 marks</span>
-            </div>
-            <div class="mark-bar"><div class="mark-bar-fill muted" style="width:66.7%;"></div></div>
-            <p style="font-size:0.9rem; margin:0;">Tonic, subdominant, dominant, and supertonic triads in root, 1st, and 2nd inversions (Ic–V–I).</p>
-          </a>
-
-          <a class="card syllabus-card ref-card-link" href="/reference/italian-french-german-terms">
-            <div class="syllabus-top">
-              <div class="syllabus-title-wrap">
-                <span class="section-icon amber" aria-hidden="true" style="font-family:'Source Serif 4', Georgia, serif; font-style:italic;">tr</span>
-                <h3>Terms &amp; Signs</h3>
-              </div>
-              <span class="mark-pill">10 marks</span>
-            </div>
-            <div class="mark-bar"><div class="mark-bar-fill muted" style="width:66.7%;"></div></div>
-            <p style="font-size:0.9rem; margin:0;">Italian, German, and French performance directions, ornaments, and orchestral instruments.</p>
-          </a>
-
-          <a class="card syllabus-card ref-card-link" href="/reference/grade-5-syllabus">
-            <div class="syllabus-top">
-              <div class="syllabus-title-wrap">
-                <span class="section-icon" aria-hidden="true">𝄞</span>
-                <h3>Music in Context</h3>
-              </div>
-              <span class="mark-pill">10 marks</span>
-            </div>
-            <div class="mark-bar"><div class="mark-bar-fill muted" style="width:66.7%;"></div></div>
-            <p style="font-size:0.9rem; margin:0;">Reading a real score excerpt to identify key, transposition, dynamics, and cadences in context.</p>
-          </a>
+              <div class="mark-bar"><div class="mark-bar-fill muted" style={`width:${sec.pct}%;`}></div></div>
+              <p style="font-size:0.9rem; margin:0;">{sec.body}</p>
+            </a>
+          ))}
         </div>
         <div style="margin-top:1.25rem; text-align:right;">
-          <a href="/reference" style="font-weight:600; font-size:0.95rem;">Explore full Grades 1–5 Reference Library →</a>
+          <a href="/reference" style="font-weight:600; font-size:0.95rem;">{h.syllabusRefCta}</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- How it gets you ready -->
   <section class="section">
     <div class="container">
-      <h2>How Chromaticly gets you exam-ready</h2>
-      <div class="grid-3" style="margin-top:1.75rem;">
-        <div class="card">
-          <span class="eyebrow">Step 1</span>
-          <h3>Pinpoint what’s holding you back</h3>
-          <p>Start with a quick diagnostic across all 7 sections so you don’t waste time drilling topics you already know.</p>
+      <span class="eyebrow amber">{h.diagEyebrow}</span>
+      <h2>{h.diagH2}</h2>
+      <p class="lead">{h.diagLead}</p>
+
+      <div class="grid-2 diag-compare-grid">
+        <div class="card diag-card is-before">
+          <span class="diag-pill is-coral">{h.diagBeforeTag}</span>
+          <h3>{h.diagBeforeTitle}</h3>
+          <p>{h.diagBeforeBody}</p>
+          <div class="diag-mock-box is-coral">
+            <div class="diag-mock-q">{h.diagBeforePrompt}</div>
+            <div class="diag-mock-wrong">{h.diagBeforeWrong}</div>
+          </div>
         </div>
-        <div class="card">
-          <span class="eyebrow amber">Step 2</span>
-          <h3>Learn from mistakes on the stave</h3>
-          <p>Instead of a dead-end red cross, Chromaticly highlights the exact note or bar and guides you to the rule.</p>
+
+        <div class="card diag-card is-after">
+          <span class="diag-pill is-amber">{h.diagAfterTag}</span>
+          <h3>{h.diagAfterTitle}</h3>
+          <p>{h.diagAfterBody}</p>
+          <div class="diag-mock-box is-amber">
+            <div class="diag-mock-hint">{h.diagAfterHint}</div>
+            <div class="diag-mock-action">{h.diagAfterAction}</div>
+          </div>
         </div>
-        <div class="card">
-          <span class="eyebrow forest">Step 3</span>
-          <h3>Pass timed 75-mark mocks</h3>
-          <p>Practise full 2-hour papers under realistic exam conditions until you are consistently hitting Merit and Distinction.</p>
+      </div>
+
+      <div class="labs-block">
+        <span class="eyebrow">{h.labsEyebrow}</span>
+        <h2>{h.labsH2}</h2>
+        <p class="lead">{h.labsLead}</p>
+        <div class="grid-4 labs-grid">
+          {h.labs.map((lab) => (
+            <a class="card lab-card ref-card-link" href={lab.href}>
+              <span class="lab-glyph" aria-hidden="true">{lab.icon}</span>
+              <h3>{lab.title}</h3>
+              <p>{lab.body}</p>
+              <span class="lab-link">{lab.cta}</span>
+            </a>
+          ))}
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Bottom CTA -->
   <section class="section section-stone">
-    <div class="container" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1.5rem;">
-      <div>
-        <h2>Start preparing for Grades 1–5 today with 10 free questions a day</h2>
-        <p style="margin-bottom:0;">No account required, zero ads, and instant switching between UK (Crotchet) and US (Quarter note) terms.</p>
+    <div class="container">
+      <span class="eyebrow">{h.personaEyebrow}</span>
+      <h2>{h.personaH2}</h2>
+      <div class="grid-3" style="margin-top:1.5rem;">
+        {h.personas.map((p) => (
+          <a class="card persona-card ref-card-link" href={p.href}>
+            <span class={`eyebrow${p.tone ? ` ${p.tone}` : ""}`}>{p.badge}</span>
+            <h3>{p.title}</h3>
+            <p>{p.body}</p>
+            <span class="lab-link">{p.cta}</span>
+          </a>
+        ))}
       </div>
-      <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
-        <a class="btn btn-primary" href="/grade-5-guide">Take the 5-Question Check</a>
-        <a class="btn btn-secondary" href="/tools">Open Free Theory Tools</a>
+
+      <div class="calm-panel card">
+        <div class="calm-head">
+          <span class="eyebrow forest">{h.calmEyebrow}</span>
+          <h2>{h.calmH2}</h2>
+          <p>{h.calmLead}</p>
+        </div>
+        <div class="calm-grid">
+          {h.calmItems.map((ci) => (
+            <div class="calm-item">
+              <span class="calm-badge">{ci.badge}</span>
+              <h3>{ci.title}</h3>
+              <p>{ci.body}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   </section>
-  <script src="https://cdn.jsdelivr.net/npm/abcjs@6.4.3/dist/abcjs-basic-min.js" defer></script>
+
+  <section class="section">
+    <div class="container faq-wrap">
+      <span class="eyebrow">{h.faqEyebrow}</span>
+      <h2>{h.faqH2}</h2>
+      <div class="faq-list">
+        {h.faq.map((item, idx) => (
+          <details class="faq-item" open={idx === 0}>
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section final-cta-section">
+    <div class="container">
+      <div class="final-cta-card">
+        <div>
+          <h2>{h.bottomH2}</h2>
+          <p>{h.bottomBody}</p>
+        </div>
+        <div class="final-cta-actions">
+          <a class="app-store-badge" href={APP_STORE_URL} rel="noopener">
+            <svg width="20" height="24" viewBox="0 0 20 24" fill="currentColor" aria-hidden="true">
+              <path d="M16.52 12.7c-.03-2.95 2.41-4.37 2.52-4.44-1.37-2-3.51-2.27-4.27-2.3-1.82-.19-3.55 1.07-4.47 1.07-.93 0-2.36-1.05-3.88-1.02-1.99.03-3.83 1.16-4.86 2.94-2.08 3.6-.53 8.94 1.49 11.86.99 1.43 2.17 3.04 3.72 2.98 1.49-.06 2.06-.96 3.86-.96 1.8 0 2.31.96 3.88.93 1.61-.03 2.62-1.46 3.6-2.9 1.14-1.66 1.61-3.27 1.64-3.35-.04-.02-3.19-1.22-3.23-4.81zM13.59 4.13c.82-1 1.38-2.39 1.23-3.78-1.19.05-2.63.79-3.48 1.79-.76.88-1.43 2.29-1.25 3.64 1.32.1 2.68-.66 3.5-1.65z"/>
+            </svg>
+            <span>
+              <span class="small">{t.appStore.small}</span>
+              <span class="big">{t.appStore.big}</span>
+            </span>
+          </a>
+          <button class="btn final-qr-btn" type="button" data-qr-open>{t.qrModal.trigger}</button>
+          <a class="btn final-secondary-btn" href={localePath(locale, "/pricing")}>{h.bottomSecondary}</a>
+        </div>
+      </div>
+    </div>
+  </section>
 </BaseLayout>

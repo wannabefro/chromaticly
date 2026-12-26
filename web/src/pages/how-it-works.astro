@@ -1,47 +1,99 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { UI, APP_STORE_URL, localePath } from "../i18n/ui";
+
+const locale = "en";
+const t = UI[locale];
+const h = t.howItWorks;
+const home = t.home;
 ---
 <BaseLayout
-  title="How It Works — Accurate Music Theory & Smart Revision | Chromaticly"
-  description="Learn how Chromaticly combines exact, rule-verified music theory answers with smart revision scheduling and child-safe on-device hints."
+  title={h.title}
+  description={h.description}
   canonicalPath="/how-it-works"
-  appArgument="https://chromaticly.com/drill"
+  appArgument="https://chromaticly.com/how-it-works"
   activeNav="how-it-works"
+  locale={locale}
 >
-<section class="hero">
-      <div class="container">
-        <span class="eyebrow">Pedagogy &amp; Architecture</span>
-        <h1>Musical answers are never hallucinated.</h1>
-        <p class="lead">
-          Chromaticly never leaves musical accuracy to guesswork. Every key signature, compound interval, chord inversion, and transposition is verified by exact music-theory rules, then paired with smart memory scheduling and gentle, step-by-step hints.
-        </p>
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow">{h.eyebrow}</span>
+      <h1>{h.h1}</h1>
+      <p class="lead">{h.lead}</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href={APP_STORE_URL} rel="noopener">{h.ctaPrimary}</a>
+        <a class="btn btn-secondary" href={localePath(locale, "/tools")}>{h.ctaSecondary}</a>
       </div>
-    </section>
+      <div class="stats-banner">
+        {h.statsRow.map((s) => (
+          <div class="stats-banner-item">
+            <strong class="tabular">{s.value}</strong>
+            <span>{s.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
 
-    <section class="section section-stone">
-      <div class="container grid-3">
-        <div class="card">
-          <h3>1. Exact Music Theory Rules</h3>
-          <p>All 75-mark Grade 5 questions, distractors, and stave positions are calculated using strict music-theory logic rather than guesswork.</p>
-        </div>
-        <div class="card">
-          <h3>2. Smart Memory Scheduling</h3>
-          <p>As your exam date approaches, Chromaticly adjusts your daily review plan, pairs commonly confused topics (like alto vs tenor clef), and revisits earlier Grade 1–4 foundations automatically.</p>
-        </div>
-        <div class="card">
-          <h3>3. Gentle On-Device Hints</h3>
-          <p>Instead of just marking an answer wrong, Chromaticly highlights the exact note or key signature on the stave and nudges learners toward the right rule with zero cloud tracking.</p>
-        </div>
+  <section class="section section-stone">
+    <div class="container">
+      <div class="grid-3">
+        {h.steps.map((s, idx) => (
+          <div class="card">
+            <span class={`eyebrow${idx === 1 ? " amber" : idx === 2 ? " forest" : ""}`}>{s.badge}</span>
+            <h3>{s.title}</h3>
+            <p>{s.body}</p>
+          </div>
+        ))}
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="section">
-      <div class="container card">
-        <span class="eyebrow forest">Hardware &amp; Child Account Reassurance</span>
-        <h2>Full curriculum on entry-level iPad &amp; under-13 Child Accounts</h2>
-        <p>
-          On every compatible iPhone and iPad, including entry-level iPad (A16) models and under-13 Child Accounts, Chromaticly provides the exact same 25 lessons, 132 concepts, audio playback, smart revision scheduling, and step-by-step stave explanations with zero missing features.
-        </p>
+  <section class="section">
+    <div class="container">
+      <span class="eyebrow">{h.pathEyebrow}</span>
+      <h2>{h.pathH2}</h2>
+      <p class="lead">{h.pathLead}</p>
+      <div class="grid-3" style="margin-top:1.5rem;">
+        {h.pathSteps.map((ps) => (
+          <div class="card">
+            <div class="syllabus-top" style="margin-bottom:0.5rem;">
+              <span class="grade-badge">{ps.grade}</span>
+              <span class="mark-pill" style="color:var(--ink-muted);">{ps.count}</span>
+            </div>
+            <h3>{ps.title}</h3>
+          </div>
+        ))}
       </div>
-    </section>
+
+      <div class="card" style="margin-top:1.75rem;">
+        <span class="eyebrow forest">{h.reassureEyebrow}</span>
+        <h2>{h.reassureH2}</h2>
+        <p>{h.reassureBody}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-stone">
+    <div class="container">
+      <h2>{h.syllabusH2}</h2>
+      <p class="lead">{h.syllabusLead}</p>
+      <div class="grid-2 diag-compare-grid">
+        <div class="card diag-card is-before">
+          <span class="diag-pill is-coral">{home.diagBeforeTag}</span>
+          <h3>{home.diagBeforeTitle}</h3>
+          <p>{home.diagBeforeBody}</p>
+        </div>
+        <div class="card diag-card is-after">
+          <span class="diag-pill is-amber">{home.diagAfterTag}</span>
+          <h3>{home.diagAfterTitle}</h3>
+          <p>{home.diagAfterBody}</p>
+        </div>
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href={localePath(locale, "/pricing")}>{t.nav.pricing}</a>
+        <a class="btn btn-secondary" href={localePath(locale, "/grade-5-guide")}>{t.nav.grade5Guide}</a>
+      </div>
+    </div>
+  </section>
 </BaseLayout>

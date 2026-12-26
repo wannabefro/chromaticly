@@ -26,288 +26,427 @@
     });
   }
 
-  // Interactive Demo on Homepage (powered by abcjs real engraving + localized rotating question bank)
-  const abcDemo = document.querySelector("[data-abc-demo]");
-  const demoStaveEl = document.getElementById("demo-stave");
-  if (abcDemo && demoStaveEl) {
-    const hintPrefixByLang = {
-      en: "<strong>Guided Hint:</strong> ",
-      fr: "<strong>Indice guidé :</strong> ",
-      de: "<strong>Geführter Hinweis:</strong> ",
-      es: "<strong>Pista guiada:</strong> ",
-      ja: "<strong>ガイドヒント：</strong> ",
-    };
+  // Zero-dependency Web Audio piano synthesizer
+  let audioCtx = null;
+  function getAudioCtx() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
 
-    const questionsByLang = {
-      en: [
-        {
-          meta: "Section 2 • Transposition",
-          question: "In a part written for Clarinet in B♭, what pitch sounds when the player reads written C5?",
-          staveLabel: "Clarinet in B♭ (written)",
-          abc: "X:1\nM:4/4\nL:1/2\nK:C\nc2 |]",
-          choices: [
-            { label: "B♭4 (a major 2nd lower)", correct: true, success: "<strong>Correct: B♭4 (a major 2nd lower).</strong> Clarinet in B♭ sounds a major 2nd lower than written—so written C5 sounds B♭4." },
-            { label: "D5 (a major 2nd higher)", correct: false, hint: "Clarinet in B♭ sounds LOWER than written—when it reads written C, it sounds concert B♭." },
-            { label: "C5 (concert pitch)", correct: false, hint: "Only non-transposing instruments like flute or oboe sound at concert pitch." },
-          ],
-        },
-        {
-          meta: "Section 3 • Key Signatures",
-          question: "Which major key—and its relative minor—uses this key signature of four flats?",
-          staveLabel: "4 Flats (B♭, E♭, A♭, D♭)",
-          abc: "X:1\nM:4/4\nL:1/2\nK:Ab\nA2 c2 |]",
-          choices: [
-            { label: "A♭ major / F minor", correct: true, success: "<strong>Correct: A♭ major / F minor.</strong> Look at the penultimate flat (A♭) to find the major key, then count down 3 semitones to F minor." },
-            { label: "E♭ major / C minor", correct: false, hint: "E♭ major only has 3 flats (B♭, E♭, A♭). Here there are 4 flats." },
-            { label: "D♭ major / B♭ minor", correct: false, hint: "D♭ major has 5 flats. The second-to-last flat here is A♭." },
-          ],
-        },
-        {
-          meta: "Section 2 • Alto Clef",
-          question: "In alto clef (used by the viola), what note is shown on the third line?",
-          staveLabel: "Alto Clef (C Clef)",
-          abc: "X:1\nM:4/4\nL:1/2\nK:C clef=alto\nC2 |]",
-          choices: [
-            { label: "Middle C (C4)", correct: true, success: "<strong>Correct: Middle C (C4).</strong> The centre of the alto clef points directly to the middle line, which is Middle C." },
-            { label: "B4 (as in treble clef)", correct: false, hint: "In alto clef, the middle line is NOT B4—the clef's centre marks Middle C." },
-            { label: "D3 (as in bass clef)", correct: false, hint: "The alto C clef centres on Middle C (C4), not bass clef D3." },
-          ],
-        },
-        {
-          meta: "Section 4 • Intervals",
-          question: "What is the exact interval from C4 up to A♭4?",
-          staveLabel: "Harmonic Interval",
-          abc: "X:1\nM:4/4\nL:1/1\nK:C\n[C_A] |]",
-          choices: [
-            { label: "Minor 6th", correct: true, success: "<strong>Correct: Minor 6th.</strong> C to A♮ is a major 6th; lowering the upper note by a semitone to A♭ makes it a minor 6th." },
-            { label: "Major 6th", correct: false, hint: "In C major, the 6th degree is A♮. Because this note is A♭, it is one semitone smaller." },
-            { label: "Augmented 5th", correct: false, hint: "Count the letter names C-D-E-F-G-A: that's 6 letters, so it must be a type of 6th." },
-          ],
-        },
-        {
-          meta: "Section 1 • Irregular Time",
-          question: "What is the time-signature category of this 5/4 bar?",
-          staveLabel: "Irregular Time Signature",
-          abc: "X:1\nM:5/4\nL:1/4\nK:C\nC D E F G |]",
-          choices: [
-            { label: "Simple quintuple time", correct: true, success: "<strong>Correct: Simple quintuple time.</strong> 5/4 has five undotted crotchet (quarter-note) beats per bar—making it quintuple simple time." },
-            { label: "Compound duple time", correct: false, hint: "Compound duple time (like 6/8) has two dotted beats per bar, not five." },
-            { label: "Simple quadruple time", correct: false, hint: "Quadruple time (like 4/4) has four beats per bar—count the five crotchets here." },
-          ],
-        },
-      ],
-      fr: [
-        {
-          meta: "Section 2 • Transposition",
-          question: "Pour une clarinette en Si♭, quelle note réelle sonne lorsque l'instrumentiste lit un Do5 écrit ?",
-          staveLabel: "Clarinette en Si♭ (écrit)",
-          abc: "X:1\nM:4/4\nL:1/2\nK:C\nc2 |]",
-          choices: [
-            { label: "Si♭4 (une seconde majeure plus bas)", correct: true, success: "<strong>Exact : Si♭4 (une seconde majeure plus bas).</strong> La clarinette en Si♭ sonne une seconde majeure plus bas que l'écrit." },
-            { label: "Ré5 (une seconde majeure plus haut)", correct: false, hint: "La clarinette en Si♭ sonne PLUS BAS que l'écrit : un Do écrit sonne Si♭." },
-            { label: "Do5 (hauteur réelle)", correct: false, hint: "Seuls les instruments non transpositeurs (flûte, hautbois) sonnent en Do." },
-          ],
-        },
-        {
-          meta: "Section 3 • Armures",
-          question: "Quelle tonalité majeure — et sa relative mineure — possède quatre bémols à l'armure ?",
-          staveLabel: "4 bémols (Si♭, Mi♭, La♭, Ré♭)",
-          abc: "X:1\nM:4/4\nL:1/2\nK:Ab\nA2 c2 |]",
-          choices: [
-            { label: "La♭ majeur / Fa mineur", correct: true, success: "<strong>Exact : La♭ majeur / Fa mineur.</strong> L'avant-dernier bémol (La♭) donne le majeur, et on descend d'une tierce mineure vers Fa mineur." },
-            { label: "Mi♭ majeur / Do mineur", correct: false, hint: "Mi♭ majeur n'a que 3 bémols. Ici, il y en a 4." },
-            { label: "Ré♭ majeur / Si♭ mineur", correct: false, hint: "Ré♭ majeur a 5 bémols. L'avant-dernier bémol ici est La♭." },
-          ],
-        },
-        {
-          meta: "Section 2 • Clé d'Ut 3",
-          question: "En clé d'Ut 3 (utilisée par l'alto), quelle note se trouve sur la 3e ligne ?",
-          staveLabel: "Clé d'Ut 3 (Alto)",
-          abc: "X:1\nM:4/4\nL:1/2\nK:C clef=alto\nC2 |]",
-          choices: [
-            { label: "Do central (Do3 / C4)", correct: true, success: "<strong>Exact : Do central (C4).</strong> Le centre de la clé d'Ut 3 désigne directement la 3e ligne." },
-            { label: "Si (comme en clé de Sol)", correct: false, hint: "En clé d'Ut 3, la 3e ligne n'est pas Si : le centre de la clé indique Do4." },
-            { label: "Ré (comme en clé de Fa)", correct: false, hint: "La clé d'Ut 3 est centrée sur le Do4, pas sur le Ré3." },
-          ],
-        },
-      ],
-      de: [
-        {
-          meta: "Bereich 2 • Transposition",
-          question: "Welcher Ton klingt bei einer B-Klarinette, wenn ein notiertes c'' (C5) gelesen wird?",
-          staveLabel: "Klarinette in B (notiert)",
-          abc: "X:1\nM:4/4\nL:1/2\nK:C\nc2 |]",
-          choices: [
-            { label: "B4 (eine große Sekunde tiefer)", correct: true, success: "<strong>Richtig: B4 (eine große Sekunde tiefer).</strong> Die B-Klarinette klingt eine große Sekunde tiefer als notiert." },
-            { label: "D5 (eine große Sekunde höher)", correct: false, hint: "Die B-Klarinette klingt TIEFER als notiert — ein geschriebenes C klingt als B." },
-            { label: "C5 (Klingend)", correct: false, hint: "Nur nicht-transponierende Instrumente wie Flöte oder Oboe klingen wie notiert." },
-          ],
-        },
-        {
-          meta: "Bereich 3 • Tonarten",
-          question: "Welche Dur-Tonart — und ihre Parallel-Molltonart — hat vier b-Vorzeichen?",
-          staveLabel: "4 b (B, Es, As, Des)",
-          abc: "X:1\nM:4/4\nL:1/2\nK:Ab\nA2 c2 |]",
-          choices: [
-            { label: "As-Dur / f-Moll", correct: true, success: "<strong>Richtig: As-Dur / f-Moll.</strong> Das vorletzte b (As) nennt die Dur-Tonart, eine kleine Terz tiefer liegt f-Moll." },
-            { label: "Es-Dur / c-Moll", correct: false, hint: "Es-Dur hat nur 3 b-Vorzeichen. Hier stehen 4 b." },
-            { label: "Des-Dur / b-Moll", correct: false, hint: "Des-Dur hat 5 b-Vorzeichen. Das vorletzte b ist hier As." },
-          ],
-        },
-        {
-          meta: "Bereich 2 • Altschlüssel",
-          question: "Welcher Ton liegt im Altschlüssel (Bratsche) auf der dritten Linie?",
-          staveLabel: "Altschlüssel (C-Schlüssel)",
-          abc: "X:1\nM:4/4\nL:1/2\nK:C clef=alto\nC2 |]",
-          choices: [
-            { label: "Eingestrichenes C (C4)", correct: true, success: "<strong>Richtig: Eingestrichenes C (C4).</strong> Die Mitte des Altschlüssels zeigt direkt auf C4." },
-            { label: "H4 (wie im Violinschlüssel)", correct: false, hint: "Im Altschlüssel liegt auf der Mittellinie das C4, nicht H4." },
-            { label: "D3 (wie im Bassschlüssel)", correct: false, hint: "Der Altschlüssel markiert C4 auf der mittleren Linie." },
-          ],
-        },
-      ],
-      es: [
-        {
-          meta: "Sección 2 • Transposición",
-          question: "En una parte para Clarinete en Si♭, ¿qué nota suena realmente cuando el músico lee Do5?",
-          staveLabel: "Clarinete en Si♭ (escrito)",
-          abc: "X:1\nM:4/4\nL:1/2\nK:C\nc2 |]",
-          choices: [
-            { label: "Si♭4 (una 2.ª mayor más grave)", correct: true, success: "<strong>Correcto: Si♭4 (una 2.ª mayor más grave).</strong> El clarinete en Si♭ suena una segunda mayor por debajo de lo escrito." },
-            { label: "Re5 (una 2.ª mayor más aguda)", correct: false, hint: "El clarinete en Si♭ suena MÁS GRAVE que lo escrito: Do escrito suena Si♭." },
-            { label: "Do5 (sonido real)", correct: false, hint: "Solo los instrumentos no transpositores como flauta u oboe suenan en Do." },
-          ],
-        },
-        {
-          meta: "Sección 3 • Armaduras",
-          question: "¿Qué tonalidad mayor —y su relativa menor— utiliza esta armadura de cuatro bemoles?",
-          staveLabel: "4 bemoles (Si♭, Mi♭, La♭, Re♭)",
-          abc: "X:1\nM:4/4\nL:1/2\nK:Ab\nA2 c2 |]",
-          choices: [
-            { label: "La♭ mayor / Fa menor", correct: true, success: "<strong>Correcto: La♭ mayor / Fa menor.</strong> El penúltimo bemol (La♭) indica la tonalidad mayor; baja 3 semitonos para Fa menor." },
-            { label: "Mi♭ mayor / Do menor", correct: false, hint: "Mi♭ mayor solo tiene 3 bemoles. Aquí hay 4." },
-            { label: "Re♭ mayor / Si♭ menor", correct: false, hint: "Re♭ mayor tiene 5 bemoles. El penúltimo bemol aquí es La♭." },
-          ],
-        },
-        {
-          meta: "Sección 2 • Clave de Do en 3.ª",
-          question: "En clave de Do en 3.ª (usada por la viola), ¿qué nota está en la tercera línea?",
-          staveLabel: "Clave de Do en 3.ª",
-          abc: "X:1\nM:4/4\nL:1/2\nK:C clef=alto\nC2 |]",
-          choices: [
-            { label: "Do central (C4)", correct: true, success: "<strong>Correcto: Do central (C4).</strong> El centro de la clave señala directamente la tercera línea." },
-            { label: "Si4 (como en clave de Sol)", correct: false, hint: "En clave de Do en 3.ª la línea central es Do4, no Si4." },
-            { label: "Re3 (como en clave de Fa)", correct: false, hint: "La clave de Do en 3.ª fija el Do central en la tercera línea." },
-          ],
-        },
-      ],
-      ja: [
-        {
-          meta: "セクション2 • 移調楽器",
-          question: "B♭クラリネットの楽譜で記譜上のC5（ド）を吹くと、実際にはどの音（実音）が鳴りますか？",
-          staveLabel: "B♭クラリネット（記譜音）",
-          abc: "X:1\nM:4/4\nL:1/2\nK:C\nc2 |]",
-          choices: [
-            { label: "B♭4（長2度下）", correct: true, success: "<strong>正解：B♭4（長2度下）。</strong> B♭クラリネットは記譜より長2度低く鳴るため、記譜のC5は実音B♭4になります。" },
-            { label: "D5（長2度上）", correct: false, hint: "B♭クラリネットは記譜より「低く」鳴ります。記譜のCは実音B♭です。" },
-            { label: "C5（実音と同じ）", correct: false, hint: "フルートやオーボエなどの非移調楽器のみ記譜通りに鳴ります。" },
-          ],
-        },
-        {
-          meta: "セクション3 • 調号",
-          question: "フラット4つの調号を使う長調（および平行調の短調）はどれですか？",
-          staveLabel: "フラット4つ（B♭, E♭, A♭, D♭）",
-          abc: "X:1\nM:4/4\nL:1/2\nK:Ab\nA2 c2 |]",
-          choices: [
-            { label: "変イ長調（A♭ major）／ヘ短調（F minor）", correct: true, success: "<strong>正解：変イ長調 / ヘ短調。</strong> 最後から2番目のフラット（A♭）が長調の主音です。" },
-            { label: "変ホ長調（E♭ major）／ハ短調（C minor）", correct: false, hint: "変ホ長調のフラットは3つです。ここでは4つ付いています。" },
-            { label: "変ニ長調（D♭ major）／変ロ短調（B♭ minor）", correct: false, hint: "変ニ長調はフラット5つです。" },
-          ],
-        },
-        {
-          meta: "セクション2 • アルト記号",
-          question: "アルト記号（ヴィオラなどで使用）の真ん中（第3線）の音は何ですか？",
-          staveLabel: "アルト記号（ハ音記号）",
-          abc: "X:1\nM:4/4\nL:1/2\nK:C clef=alto\nC2 |]",
-          choices: [
-            { label: "中央ハ（C4）", correct: true, success: "<strong>正解：中央ハ（C4）。</strong> アルト記号の中心が指す第3線が中央のド（C4）です。" },
-            { label: "B4（ト音記号と同じ）", correct: false, hint: "アルト記号の第3線はB4ではなく中央ハ（C4）です。" },
-            { label: "D3（ヘ音記号と同じ）", correct: false, hint: "アルト記号の中心はC4を示します。" },
-          ],
-        },
-      ],
-    };
+  function midiToFreq(midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
 
-    const questions = questionsByLang[lang] || questionsByLang.en;
-    let currentIdx = Math.floor(Math.random() * questions.length);
-    const metaEl = abcDemo.querySelector("[data-demo-meta]");
-    const qEl = abcDemo.querySelector("[data-demo-question]");
-    const staveLabelEl = abcDemo.querySelector("[data-demo-stave-label]");
-    const choicesWrap = abcDemo.querySelector("[data-demo-choices]");
-    const feedbackEl = abcDemo.querySelector("[data-demo-feedback]");
-    const nextBtn = abcDemo.querySelector("[data-demo-next]");
+  function playPianoNote(midi, startOffset, duration, peakGain) {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const t0 = ctx.currentTime + (startOffset || 0);
+    const freq = midiToFreq(midi);
+    const master = ctx.createGain();
+    const peak = peakGain || 0.16;
 
-    const renderQuestion = (idx) => {
-      const q = questions[idx];
-      if (metaEl) metaEl.textContent = q.meta;
-      if (qEl) qEl.textContent = q.question;
-      if (staveLabelEl) staveLabelEl.textContent = q.staveLabel;
-      if (feedbackEl) {
-        feedbackEl.hidden = true;
-        feedbackEl.innerHTML = "";
-      }
+    master.gain.setValueAtTime(0.0001, t0);
+    master.gain.linearRampToValueAtTime(peak, t0 + 0.014);
+    master.gain.exponentialRampToValueAtTime(peak * 0.42, t0 + 0.14);
+    master.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
 
-      if (choicesWrap) {
-        choicesWrap.innerHTML = "";
-        q.choices.forEach((choice) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "choice-btn";
-          btn.textContent = choice.label;
-          btn.addEventListener("click", () => {
-            choicesWrap.querySelectorAll("button").forEach((b) => b.classList.remove("correct", "wrong"));
-            if (choice.correct) {
-              btn.classList.add("correct");
-              feedbackEl.className = "hint-box success";
-              feedbackEl.innerHTML = choice.success;
-            } else {
-              btn.classList.add("wrong");
-              feedbackEl.className = "hint-box";
-              feedbackEl.innerHTML = (hintPrefixByLang[lang] || hintPrefixByLang.en) + choice.hint;
-            }
-            feedbackEl.hidden = false;
+    const osc1 = ctx.createOscillator();
+    osc1.type = "triangle";
+    osc1.frequency.setValueAtTime(freq, t0);
+
+    const osc2 = ctx.createOscillator();
+    osc2.type = "sine";
+    osc2.frequency.setValueAtTime(freq * 2, t0);
+    const g2 = ctx.createGain();
+    g2.gain.setValueAtTime(0.24, t0);
+
+    const osc3 = ctx.createOscillator();
+    osc3.type = "sine";
+    osc3.frequency.setValueAtTime(freq * 3, t0);
+    const g3 = ctx.createGain();
+    g3.gain.setValueAtTime(0.07, t0);
+
+    osc1.connect(master);
+    osc2.connect(g2);
+    g2.connect(master);
+    osc3.connect(g3);
+    g3.connect(master);
+    master.connect(ctx.destination);
+
+    osc1.start(t0);
+    osc2.start(t0);
+    osc3.start(t0);
+    osc1.stop(t0 + duration + 0.05);
+    osc2.stop(t0 + duration + 0.05);
+    osc3.stop(t0 + duration + 0.05);
+  }
+
+  function playMetreClick(accent, offset) {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const t0 = ctx.currentTime + (offset || 0);
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    const startFreq = accent === 2 ? 960 : accent === 1 ? 740 : 540;
+    const peak = accent === 2 ? 0.22 : accent === 1 ? 0.15 : 0.08;
+    osc.frequency.setValueAtTime(startFreq, t0);
+    osc.frequency.exponentialRampToValueAtTime(startFreq * 0.42, t0 + 0.055);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.075);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + 0.09);
+  }
+
+  function pulsePlayingBtn(btn, ms) {
+    if (!btn) return;
+    btn.classList.add("is-playing");
+    clearTimeout(btn._playTimer);
+    btn._playTimer = setTimeout(() => btn.classList.remove("is-playing"), ms);
+  }
+
+  function playHeroAudio(id, btn) {
+    if (id === "chord-ic") {
+      // C4 - F4 - A4 arpeggio then gentle block chord
+      playPianoNote(60, 0.0, 0.9, 0.11);
+      playPianoNote(65, 0.16, 0.85, 0.11);
+      playPianoNote(69, 0.32, 0.85, 0.11);
+      playPianoNote(60, 0.68, 1.15, 0.10);
+      playPianoNote(65, 0.68, 1.15, 0.10);
+      playPianoNote(69, 0.68, 1.15, 0.10);
+      pulsePlayingBtn(btn, 1650);
+    } else if (id === "clarinet-bb") {
+      // Written C5 (72) -> Sounding Bb4 (70)
+      playPianoNote(72, 0.0, 0.55, 0.16);
+      playPianoNote(70, 0.58, 0.95, 0.17);
+      pulsePlayingBtn(btn, 1450);
+    } else if (id === "alto-clef") {
+      // Middle C (C4 = 60) with gentle harmonic bell
+      playPianoNote(60, 0.0, 1.25, 0.18);
+      pulsePlayingBtn(btn, 1200);
+    } else if (id === "meter-54") {
+      // 3 + 2 irregular quintuple pulse at ~120 bpm
+      const beats = [2, 0, 0, 1, 0];
+      const pitches = [60, 64, 67, 62, 65];
+      beats.forEach((acc, i) => {
+        playMetreClick(acc, i * 0.42);
+        playPianoNote(pitches[i], i * 0.42, 0.34, acc === 2 ? 0.11 : acc === 1 ? 0.085 : 0.055);
+      });
+      pulsePlayingBtn(btn, 2150);
+    }
+  }
+
+  // Zero-dependency inline SVG engraved stave renderer
+  const TREBLE_CLEF_SVG = `
+    <g transform="translate(26, 20) scale(0.92)" fill="none" stroke="#18181B" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 52 C4 50 1 42 5 35 C9 29 19 30 20 39 C21 46 15 51 10 49 C12 45 14 39 14 32 C14 14 11 2 7 0 C4 2 4 12 7 21 C11 32 13 48 13 60 C13 66 8 69 4 66 C2 64 2 60 5 59 C8 58 10 61 9 64" stroke-width="2.55"/>
+    </g>`;
+
+  const ALTO_CLEF_SVG = `
+    <g transform="translate(24, 26)" fill="#18181B" stroke="#18181B" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="0" y="0" width="4.4" height="48" rx="0.8"/>
+      <rect x="8.5" y="0" width="2" height="48"/>
+      <path d="M11 24 C16 24 22 20 23 12 C24 5 19 1 14 3 C12 4 11 6 12 8 C14 9 16 7 15 6 C17 5 20 7 19 13 C18 19 14 22 10 24 C14 26 18 29 19 35 C20 41 17 43 15 42 C16 41 14 39 12 40 C11 42 12 44 14 45 C19 47 24 43 23 36 C22 28 16 24 11 24 Z" stroke-width="1"/>
+    </g>`;
+
+  const FLAT_GLYPH = (x, y) =>
+    `<g transform="translate(${x}, ${y})" fill="none" stroke="#18181B" stroke-width="1.9" stroke-linecap="round">
+      <path d="M0 -18 V6"/>
+      <path d="M0 0 C5 -5 9 -2 8 3 C7 7 3 8 0 6" fill="none"/>
+    </g>`;
+
+  const NOTE_OVAL = (cx, cy, hollow) =>
+    hollow
+      ? `<ellipse cx="${cx}" cy="${cy}" rx="7.6" ry="5.2" transform="rotate(-17 ${cx} ${cy})" fill="#FAF9F6" stroke="#18181B" stroke-width="2.5"/>`
+      : `<ellipse cx="${cx}" cy="${cy}" rx="6.8" ry="4.9" transform="rotate(-17 ${cx} ${cy})" fill="#18181B"/>`;
+
+  function buildStaveLines(startX, endX) {
+    let s = "";
+    for (let i = 0; i < 5; i++) {
+      const y = 26 + i * 12;
+      s += `<line x1="${startX}" y1="${y}" x2="${endX}" y2="${y}" stroke="#52525B" stroke-width="1.2"/>`;
+    }
+    return s;
+  }
+
+  function renderHeroStave(container, id, state) {
+    // state: "neutral" | "amber" | "sage"
+    const ringColor = state === "sage" ? "#2E6F4E" : state === "amber" ? "#D97706" : "transparent";
+    const ringFill = state === "sage" ? "rgba(46, 111, 78, 0.12)" : state === "amber" ? "rgba(245, 158, 11, 0.15)" : "none";
+    const ringStrokeW = state === "neutral" ? 0 : 2.6;
+    const ringCls = state === "neutral" ? "" : ` hero-diag-ring is-${state}`;
+
+    let body = "";
+    if (id === "chord-ic") {
+      // F major key sig (Bb on line 3 y=50), stacked chord C4 (86 ledger), F4 (68), A4 (56)
+      const cx = 192;
+      body = `
+        ${buildStaveLines(18, 342)}
+        ${TREBLE_CLEF_SVG}
+        ${FLAT_GLYPH(70, 48)}
+        <rect x="${cx - 22}" y="44" width="44" height="54" rx="22" fill="${ringFill}" stroke="${ringColor}" stroke-width="${ringStrokeW}" class="${ringCls}"/>
+        <line x1="${cx - 15}" y1="86" x2="${cx + 15}" y2="86" stroke="#18181B" stroke-width="1.7"/>
+        ${NOTE_OVAL(cx, 56, true)}
+        ${NOTE_OVAL(cx, 68, true)}
+        ${NOTE_OVAL(cx, 86, true)}
+        <line x1="342" y1="26" x2="342" y2="74" stroke="#18181B" stroke-width="1.6"/>
+        <line x1="336" y1="26" x2="336" y2="74" stroke="#18181B" stroke-width="1"/>`;
+    } else if (id === "clarinet-bb") {
+      // Treble clef + written C5 (space 3, y=44)
+      const cx = 190;
+      body = `
+        ${buildStaveLines(18, 342)}
+        ${TREBLE_CLEF_SVG}
+        <circle cx="${cx}" cy="44" r="21" fill="${ringFill}" stroke="${ringColor}" stroke-width="${ringStrokeW}" class="${ringCls}"/>
+        ${NOTE_OVAL(cx, 44, true)}
+        <line x1="342" y1="26" x2="342" y2="74" stroke="#18181B" stroke-width="1.6"/>
+        <line x1="336" y1="26" x2="336" y2="74" stroke="#18181B" stroke-width="1"/>`;
+    } else if (id === "alto-clef") {
+      // Alto clef + note on middle line 3 (y=50 = Middle C)
+      const cx = 190;
+      body = `
+        ${buildStaveLines(18, 342)}
+        ${ALTO_CLEF_SVG}
+        <circle cx="${cx}" cy="50" r="21" fill="${ringFill}" stroke="${ringColor}" stroke-width="${ringStrokeW}" class="${ringCls}"/>
+        ${NOTE_OVAL(cx, 50, true)}
+        <line x1="342" y1="26" x2="342" y2="74" stroke="#18181B" stroke-width="1.6"/>
+        <line x1="336" y1="26" x2="336" y2="74" stroke="#18181B" stroke-width="1"/>`;
+    } else if (id === "meter-54") {
+      // Treble clef + stacked 5/4 + 5 crotchets grouped 3 + 2
+      const xs = [132, 174, 216, 266, 308];
+      const ys = [68, 62, 56, 62, 50];
+      const notes = xs
+        .map(
+          (nx, i) => `
+          ${NOTE_OVAL(nx, ys[i], false)}
+          <line x1="${nx + 6.2}" y1="${ys[i]}" x2="${nx + 6.2}" y2="${ys[i] - 32}" stroke="#18181B" stroke-width="1.8"/>`
+        )
+        .join("");
+      body = `
+        ${buildStaveLines(18, 342)}
+        ${TREBLE_CLEF_SVG}
+        <rect x="66" y="21" width="32" height="58" rx="9" fill="${ringFill}" stroke="${ringColor}" stroke-width="${ringStrokeW}" class="${ringCls}"/>
+        <text x="82" y="47" text-anchor="middle" font-family="Source Serif 4, Georgia, serif" font-size="27" font-weight="700" fill="#18181B">5</text>
+        <text x="82" y="72" text-anchor="middle" font-family="Source Serif 4, Georgia, serif" font-size="27" font-weight="700" fill="#18181B">4</text>
+        <line x1="242" y1="22" x2="242" y2="78" stroke="#A65F07" stroke-width="1" stroke-dasharray="3 3" opacity="0.55"/>
+        ${notes}
+        <line x1="342" y1="26" x2="342" y2="74" stroke="#18181B" stroke-width="2.4"/>
+        <line x1="336" y1="26" x2="336" y2="74" stroke="#18181B" stroke-width="1.1"/>`;
+    }
+
+    container.innerHTML = `<svg viewBox="0 0 360 108" class="hero-stave-svg" role="img" aria-label="Musical stave notation">${body}</svg>`;
+  }
+
+  // Hero Interactive Demo Controller (Zero External Dependencies)
+  const heroDemo = document.querySelector("[data-hero-demo]");
+  if (heroDemo) {
+    const payloadEl = heroDemo.querySelector("[data-hero-questions]");
+    const staveEl = heroDemo.querySelector("[data-hero-stave]");
+    const metaEl = heroDemo.querySelector("[data-hero-meta]");
+    const qEl = heroDemo.querySelector("[data-hero-question]");
+    const staveLabelEl = heroDemo.querySelector("[data-hero-stave-label]");
+    const hearBtn = heroDemo.querySelector("[data-hero-hear]");
+    const hearLabelEl = heroDemo.querySelector("[data-hero-hear-label]");
+    const nextBtn = heroDemo.querySelector("[data-hero-next]");
+    const choicesWrap = heroDemo.querySelector("[data-hero-choices]");
+    const feedbackEl = heroDemo.querySelector("[data-hero-feedback]");
+    const unlockEl = heroDemo.querySelector("[data-hero-unlock]");
+
+    if (payloadEl && staveEl) {
+      const cfg = JSON.parse(payloadEl.textContent || "{}");
+      const questions = cfg.questions || [];
+      let currentIdx = 0;
+
+      const render = (idx) => {
+        const q = questions[idx];
+        if (!q) return;
+        if (metaEl) metaEl.textContent = q.meta;
+        if (qEl) qEl.textContent = q.question;
+        if (staveLabelEl) staveLabelEl.textContent = q.staveLabel;
+        if (hearLabelEl) hearLabelEl.textContent = q.hearLabel;
+        if (feedbackEl) {
+          feedbackEl.hidden = true;
+          feedbackEl.textContent = "";
+        }
+        if (unlockEl) unlockEl.hidden = true;
+
+        renderHeroStave(staveEl, q.id, "neutral");
+
+        if (choicesWrap) {
+          choicesWrap.innerHTML = "";
+          q.choices.forEach((choice) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "choice-btn hero-choice-btn";
+            const strong = document.createElement("strong");
+            strong.className = "hero-choice-main";
+            strong.textContent = choice.label;
+            const sub = document.createElement("span");
+            sub.className = "hero-choice-sub";
+            sub.textContent = choice.sub;
+            btn.appendChild(strong);
+            btn.appendChild(sub);
+
+            btn.addEventListener("click", () => {
+              choicesWrap.querySelectorAll("button").forEach((b) => b.classList.remove("correct", "wrong"));
+              if (choice.correct) {
+                btn.classList.add("correct");
+                renderHeroStave(staveEl, q.id, "sage");
+                if (feedbackEl) {
+                  feedbackEl.className = "hint-box hero-feedback success";
+                  feedbackEl.innerHTML = "";
+                  const pfx = document.createElement("strong");
+                  pfx.textContent = `${cfg.successPrefix} `;
+                  feedbackEl.appendChild(pfx);
+                  feedbackEl.appendChild(document.createTextNode(choice.feedback));
+                  feedbackEl.hidden = false;
+                }
+                if (unlockEl) unlockEl.hidden = false;
+                playHeroAudio(q.id, hearBtn);
+              } else {
+                btn.classList.add("wrong");
+                renderHeroStave(staveEl, q.id, "amber");
+                if (feedbackEl) {
+                  feedbackEl.className = "hint-box hero-feedback";
+                  feedbackEl.innerHTML = "";
+                  const pfx = document.createElement("strong");
+                  pfx.textContent = `${cfg.hintPrefix} `;
+                  feedbackEl.appendChild(pfx);
+                  feedbackEl.appendChild(document.createTextNode(choice.feedback));
+                  feedbackEl.hidden = false;
+                }
+              }
+            });
+            choicesWrap.appendChild(btn);
           });
-          choicesWrap.appendChild(btn);
+        }
+      };
+
+      if (hearBtn) {
+        hearBtn.addEventListener("click", () => {
+          const q = questions[currentIdx];
+          if (q) playHeroAudio(q.id, hearBtn);
         });
       }
-
-      if (window.ABCJS) {
-        demoStaveEl.innerHTML = "";
-        window.ABCJS.renderAbc("demo-stave", q.abc, {
-          responsive: "resize",
-          staffwidth: 320,
-          paddingtop: 6,
-          paddingbottom: 6,
-          paddingleft: 4,
-          paddingright: 4,
-          foregroundColor: "#18181B",
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          currentIdx = (currentIdx + 1) % questions.length;
+          render(currentIdx);
         });
       }
+      render(0);
+    }
+  }
+
+  // Desktop QR Download Modal Controller
+  const qrModal = document.querySelector("[data-qr-modal]");
+  if (qrModal) {
+    let lastFocus = null;
+    const openModal = () => {
+      lastFocus = document.activeElement;
+      qrModal.hidden = false;
+      document.body.classList.add("modal-open");
+      const closeBtn = qrModal.querySelector("[data-qr-close]");
+      if (closeBtn) closeBtn.focus();
+    };
+    const closeModal = () => {
+      qrModal.hidden = true;
+      document.body.classList.remove("modal-open");
+      if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
     };
 
-    const bootAbc = () => {
-      if (window.ABCJS) {
-        renderQuestion(currentIdx);
-      } else {
-        setTimeout(bootAbc, 50);
+    document.querySelectorAll("[data-qr-open]").forEach((btn) => {
+      btn.addEventListener("click", openModal);
+    });
+    const closeBtn = qrModal.querySelector("[data-qr-close]");
+    if (closeBtn) closeBtn.addEventListener("click", closeModal);
+    qrModal.addEventListener("click", (ev) => {
+      if (ev.target === qrModal) closeModal();
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && !qrModal.hidden) closeModal();
+    });
+
+    const copyBtn = qrModal.querySelector("[data-qr-copy]");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async () => {
+        const url = copyBtn.getAttribute("data-qr-copy");
+        const copiedText = copyBtn.getAttribute("data-qr-copied") || "Copied!";
+        const origText = copyBtn.getAttribute("data-qr-copy-label") || copyBtn.textContent;
+        try {
+          await navigator.clipboard.writeText(url);
+        } catch {
+          const inp = document.createElement("input");
+          inp.value = url;
+          document.body.appendChild(inp);
+          inp.select();
+          document.execCommand("copy");
+          document.body.removeChild(inp);
+        }
+        copyBtn.textContent = copiedText;
+        setTimeout(() => {
+          copyBtn.textContent = origText;
+        }, 2000);
+      });
+    }
+  }
+
+  // Sticky Mobile Bottom CTA Pill (shows after hero exits viewport on mobile)
+  const stickyCta = document.querySelector("[data-sticky-cta]");
+  const heroEl = document.querySelector(".hero");
+  const footerEl = document.querySelector(".site-footer");
+  if (stickyCta && heroEl) {
+    let dismissed = false;
+    try {
+      dismissed = sessionStorage.getItem("chromaticly-cta-dismissed") === "1";
+    } catch {}
+    let heroVisible = true;
+    let footerVisible = false;
+
+    const updateSticky = () => {
+      const show = !dismissed && !heroVisible && !footerVisible;
+      stickyCta.hidden = !show;
+    };
+
+    if ("IntersectionObserver" in window) {
+      const heroObs = new IntersectionObserver(
+        (entries) => {
+          heroVisible = entries[0].isIntersecting;
+          updateSticky();
+        },
+        { threshold: 0.08 }
+      );
+      heroObs.observe(heroEl);
+
+      if (footerEl) {
+        const footObs = new IntersectionObserver(
+          (entries) => {
+            footerVisible = entries[0].isIntersecting;
+            updateSticky();
+          },
+          { threshold: 0.05 }
+        );
+        footObs.observe(footerEl);
       }
-    };
-    bootAbc();
+    }
 
-    if (nextBtn) {
-      nextBtn.addEventListener("click", () => {
-        currentIdx = (currentIdx + 1) % questions.length;
-        renderQuestion(currentIdx);
+    const dismissBtn = stickyCta.querySelector("[data-sticky-dismiss]");
+    if (dismissBtn) {
+      dismissBtn.addEventListener("click", () => {
+        dismissed = true;
+        try {
+          sessionStorage.setItem("chromaticly-cta-dismissed", "1");
+        } catch {}
+        updateSticky();
       });
     }
   }
@@ -327,48 +466,41 @@
       "7": { Pass: 6, Merit: 7, Distinction: 8 },
       "8": { Pass: 8, Merit: 9, Distinction: 10 },
     };
-
     const updateUCAS = () => {
       const pGrade = document.getElementById("ucas-practical-grade").value;
       const pResult = document.getElementById("ucas-practical-result").value;
       const tGrade = document.getElementById("ucas-theory-grade").value;
       const tResult = document.getElementById("ucas-theory-result").value;
-
       const pPts = tariff[pGrade][pResult] || 0;
       const tPts = theoryTariff[tGrade][tResult] || 0;
-      const total = pPts + tPts;
-
       document.getElementById("ucas-practical-pts").textContent = pPts;
       document.getElementById("ucas-theory-pts").textContent = tPts;
-      document.getElementById("ucas-total-pts").textContent = total;
+      document.getElementById("ucas-total-pts").textContent = pPts + tPts;
     };
-
     ucasForm.addEventListener("change", updateUCAS);
     updateUCAS();
   }
 
-  // Key Signature & Relative Minor Finder
+  // Key Signature & Relative Minor Finder (+ Hear Tonic Triad)
   const keysigSelect = document.getElementById("keysig-select");
   if (keysigSelect) {
     const keyData = {
-      "0":  { major: "C Major",  minor: "A Minor",   acc: "0 ♯ / 0 ♭", leading: "G → G♯", abc: "K:C\nC4 |]" },
-      "1s": { major: "G Major",  minor: "E Minor",   acc: "F♯ (1♯)", leading: "D → D♯", abc: "K:G\nG4 |]" },
-      "2s": { major: "D Major",  minor: "B Minor",   acc: "F♯, C♯ (2♯)", leading: "A → A♯", abc: "K:D\nD4 |]" },
-      "3s": { major: "A Major",  minor: "F♯ Minor",  acc: "F♯, C♯, G♯ (3♯)", leading: "E → E♯", abc: "K:A\nA4 |]" },
-      "4s": { major: "E Major",  minor: "C♯ Minor",  acc: "F♯, C♯, G♯, D♯ (4♯)", leading: "B → B♯", abc: "K:E\nE4 |]" },
-      "5s": { major: "B Major",  minor: "G♯ Minor",  acc: "F♯, C♯, G♯, D♯, A♯ (5♯)", leading: "F♯ → F𝄪", abc: "K:B\nB4 |]" },
-      "6s": { major: "F♯ Major", minor: "D♯ Minor",  acc: "F♯, C♯, G♯, D♯, A♯, E♯ (6♯)", leading: "C♯ → C𝄪", abc: "K:F#\nF4 |]" },
-      "1f": { major: "F Major",  minor: "D Minor",   acc: "B♭ (1♭)", leading: "C → C♯", abc: "K:F\nF4 |]" },
-      "2f": { major: "B♭ Major", minor: "G Minor",   acc: "B♭, E♭ (2♭)", leading: "F → F♯", abc: "K:Bb\nB4 |]" },
-      "3f": { major: "E♭ Major", minor: "C Minor",   acc: "B♭, E♭, A♭ (3♭)", leading: "B♭ → B♮", abc: "K:Eb\nE4 |]" },
-      "4f": { major: "A♭ Major", minor: "F Minor",   acc: "B♭, E♭, A♭, D♭ (4♭)", leading: "E♭ → E♮", abc: "K:Ab\nA4 |]" },
-      "5f": { major: "D♭ Major", minor: "B♭ Minor",  acc: "B♭, E♭, A♭, D♭, G♭ (5♭)", leading: "A♭ → A♮", abc: "K:Db\nD4 |]" },
-      "6f": { major: "G♭ Major", minor: "E♭ Minor",  acc: "B♭, E♭, A♭, D♭, G♭, C♭ (6♭)", leading: "D♭ → D♮", abc: "K:Gb\nG4 |]" },
+      "0":  { major: "C Major",  minor: "A Minor",   acc: "0 ♯ / 0 ♭", leading: "G → G♯", abc: "K:C\nC4 |]", midi: 60 },
+      "1s": { major: "G Major",  minor: "E Minor",   acc: "F♯ (1♯)", leading: "D → D♯", abc: "K:G\nG4 |]", midi: 67 },
+      "2s": { major: "D Major",  minor: "B Minor",   acc: "F♯, C♯ (2♯)", leading: "A → A♯", abc: "K:D\nD4 |]", midi: 62 },
+      "3s": { major: "A Major",  minor: "F♯ Minor",  acc: "F♯, C♯, G♯ (3♯)", leading: "E → E♯", abc: "K:A\nA4 |]", midi: 69 },
+      "4s": { major: "E Major",  minor: "C♯ Minor",  acc: "F♯, C♯, G♯, D♯ (4♯)", leading: "B → B♯", abc: "K:E\nE4 |]", midi: 64 },
+      "5s": { major: "B Major",  minor: "G♯ Minor",  acc: "F♯, C♯, G♯, D♯, A♯ (5♯)", leading: "F♯ → F𝄪", abc: "K:B\nB4 |]", midi: 59 },
+      "6s": { major: "F♯ Major", minor: "D♯ Minor",  acc: "F♯, C♯, G♯, D♯, A♯, E♯ (6♯)", leading: "C♯ → C𝄪", abc: "K:F#\nF4 |]", midi: 66 },
+      "1f": { major: "F Major",  minor: "D Minor",   acc: "B♭ (1♭)", leading: "C → C♯", abc: "K:F\nF4 |]", midi: 65 },
+      "2f": { major: "B♭ Major", minor: "G Minor",   acc: "B♭, E♭ (2♭)", leading: "F → F♯", abc: "K:Bb\nB4 |]", midi: 58 },
+      "3f": { major: "E♭ Major", minor: "C Minor",   acc: "B♭, E♭, A♭ (3♭)", leading: "B♭ → B♮", abc: "K:Eb\nE4 |]", midi: 63 },
+      "4f": { major: "A♭ Major", minor: "F Minor",   acc: "B♭, E♭, A♭, D♭ (4♭)", leading: "E♭ → E♮", abc: "K:Ab\nA4 |]", midi: 68 },
+      "5f": { major: "D♭ Major", minor: "B♭ Minor",  acc: "B♭, E♭, A♭, D♭, G♭ (5♭)", leading: "A♭ → A♮", abc: "K:Db\nD4 |]", midi: 61 },
+      "6f": { major: "G♭ Major", minor: "E♭ Minor",  acc: "B♭, E♭, A♭, D♭, G♭, C♭ (6♭)", leading: "D♭ → D♮", abc: "K:Gb\nG4 |]", midi: 66 },
     };
-
     const formatAccHtml = (text) => text.replace(/([♭♯𝄪𝄫♮])/g, '<span class="acc">$1</span>');
     const ksStaveEl = document.getElementById("ks-stave");
-
     const tipTemplates = {
       en: (m, l) => `In ${m} harmonic minor, raise the 7th degree (${l}) with an accidental.`,
       fr: (m, l) => `En ${m} harmonique, haussez le 7e degré (${l}) avec une altération accidentelle.`,
@@ -376,7 +508,6 @@
       es: (m, l) => `En ${m} armónica, altera ascendentemente el 7.º grado (${l}).`,
       ja: (m, l) => `${m} の和声的短音階では、第7音（${l}）を臨時記号で半音上げます。`,
     };
-
     const renderKeySigStave = (abcKey) => {
       if (!ksStaveEl || !window.ABCJS) return;
       ksStaveEl.innerHTML = "";
@@ -390,7 +521,6 @@
         foregroundColor: "#18181B",
       });
     };
-
     const updateKeySig = () => {
       const d = keyData[keysigSelect.value];
       if (!d) return;
@@ -400,19 +530,27 @@
       document.getElementById("ks-tip").textContent = (tipTemplates[lang] || tipTemplates.en)(d.minor, d.leading);
       renderKeySigStave(d.abc);
     };
+    const ksHearBtn = document.querySelector("[data-ks-hear]");
+    if (ksHearBtn) {
+      ksHearBtn.addEventListener("click", () => {
+        const d = keyData[keysigSelect.value];
+        if (!d) return;
+        playPianoNote(d.midi, 0.0, 0.9, 0.11);
+        playPianoNote(d.midi + 4, 0.1, 0.85, 0.10);
+        playPianoNote(d.midi + 7, 0.2, 0.85, 0.10);
+        pulsePlayingBtn(ksHearBtn, 1000);
+      });
+    }
     const bootKeySigAbc = () => {
-      if (window.ABCJS) {
-        updateKeySig();
-      } else {
-        setTimeout(bootKeySigAbc, 50);
-      }
+      if (window.ABCJS) updateKeySig();
+      else setTimeout(bootKeySigAbc, 50);
     };
     keysigSelect.addEventListener("change", updateKeySig);
     updateKeySig();
     bootKeySigAbc();
   }
 
-  // Transposing Instruments Calculator
+  // Transposing Instruments Calculator (+ Hear Both Pitches)
   const trTool = document.querySelector("[data-transpose-tool]");
   if (trTool) {
     const pitchMap = { "C": 0, "C#": 1, "Db": 1, "D": 2, "Eb": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "Ab": 8, "A": 9, "Bb": 10, "B": 11 };
@@ -440,7 +578,6 @@
         interval: { en: "major 6th", fr: "sixte majeure", de: "große Sexte", es: "6.ª mayor", ja: "長6度" },
       },
     };
-
     const expTemplates = {
       en: {
         sounding: (n, iv, w, o) => `${n} sounds a <strong>${iv} lower</strong> than written. Written <strong>${w}</strong> sounds concert <strong>${o}</strong>.`,
@@ -463,28 +600,34 @@
         written: (n, iv, w, o) => `${n} で実音 <strong>${w}</strong> を鳴らすには、<strong>${iv}高く</strong> 記譜します：<strong>${o}</strong>。`,
       },
     };
-
+    let lastMidiPair = [72, 70];
     const updateTranspose = () => {
       const instKey = document.getElementById("tr-instrument").value;
       const dir = document.getElementById("tr-direction").value;
       const note = document.getElementById("tr-note").value;
       const rule = instRules[instKey];
       const base = pitchMap[note];
-      const shifted = dir === "to-sounding"
-        ? (base - rule.semitones + 12) % 12
-        : (base + rule.semitones) % 12;
-      const outNote = sharpNames[shifted];
+      const shifted = dir === "to-sounding" ? (base - rule.semitones + 12) % 12 : (base + rule.semitones) % 12;
+      const startMidi = 60 + base + (base < 5 ? 12 : 0);
+      const endMidi = dir === "to-sounding" ? startMidi - rule.semitones : startMidi + rule.semitones;
+      lastMidiPair = [startMidi, endMidi];
 
+      const outNote = sharpNames[shifted];
       document.getElementById("tr-result").innerHTML = outNote.replace(/([♭♯])/g, '<span class="acc">$1</span>');
       const exp = document.getElementById("tr-explanation");
       const tpl = expTemplates[lang] || expTemplates.en;
       const name = rule.name[lang] || rule.name.en;
       const iv = rule.interval[lang] || rule.interval.en;
-      exp.innerHTML = dir === "to-sounding"
-        ? tpl.sounding(name, iv, displayNote(note), outNote)
-        : tpl.written(name, iv, displayNote(note), outNote);
+      exp.innerHTML = dir === "to-sounding" ? tpl.sounding(name, iv, displayNote(note), outNote) : tpl.written(name, iv, displayNote(note), outNote);
     };
-
+    const trHearBtn = document.querySelector("[data-tr-hear]");
+    if (trHearBtn) {
+      trHearBtn.addEventListener("click", () => {
+        playPianoNote(lastMidiPair[0], 0.0, 0.55, 0.15);
+        playPianoNote(lastMidiPair[1], 0.55, 0.9, 0.16);
+        pulsePlayingBtn(trHearBtn, 1400);
+      });
+    }
     trTool.addEventListener("change", updateTranspose);
     updateTranspose();
   }
@@ -530,7 +673,6 @@
       });
     });
   }
-
   if (glossaryGradeWrap) {
     glossaryGradeWrap.querySelectorAll("button[data-grade]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -545,7 +687,6 @@
       });
     });
   }
-
   if (glossarySearch && glossaryRows.length) {
     glossarySearch.addEventListener("input", applyGlossaryFilter);
   }
@@ -579,13 +720,12 @@
     renderGenericStaves();
   }
 
-  // 5-Question Grade 5 Readiness Check (grade-5-guide.html)
+  // 5-Question Grade 5 Readiness Check (grade-5-guide)
   const quizContainer = document.querySelector("[data-readiness-quiz]");
   if (quizContainer) {
     const scoreEl = document.getElementById("quiz-score");
     const answered = new Set();
     let correctCount = 0;
-
     const quizLabels = {
       en: { ok: "Correct — ", no: "Check this: ", suffix: "answered" },
       fr: { ok: "Exact — ", no: "À vérifier : ", suffix: "réponses" },
