@@ -552,4 +552,80 @@ public final class AppState {
             }
         }
     }
+
+    #if DEBUG
+    /// Populates realistic in-memory progress for `#if DEBUG` App Store screenshot captures only.
+    /// Never persists to iCloud KVS or runs in Release builds.
+    func applyStoreScreenshotFixture(terminology: TerminologyStandard = .uk) {
+        self.targetGrade = .grade5
+        self.hasCompletedOnboarding = true
+        self.isGrade5Unlocked = true
+        self.terminology = terminology
+        self.audiationLockEnabled = false
+        self.remindersEnabled = false
+        self.examDate = Calendar.current.date(byAdding: .day, value: 21, to: Date())
+        self.weeklySessionsCompleted = 3
+        self.activeMockDraft = nil
+
+        let sectionSpecs: [(Grade5Section, Int, Int, Int)] = [
+            (.rhythm, 8, 5, 5),
+            (.pitchAndTransposition, 8, 5, 4),
+            (.keysAndScales, 8, 5, 5),
+            (.intervals, 8, 5, 4),
+            (.chordsAndCadences, 8, 5, 3),
+            (.termsAndSigns, 8, 5, 4),
+            (.musicInContext, 8, 5, 4),
+        ]
+
+        let now = Date()
+        var seededCards: [StudyCardState] = []
+        for (section, count, attempts, correct) in sectionSpecs {
+            for i in 0..<count {
+                let atomID = "\(section.rawValue):fixture:\(i)"
+                var state = StudyCardState(
+                    id: atomID,
+                    section: section,
+                    atomID: atomID,
+                    attempts: attempts,
+                    correctCount: i == 0 && section == .chordsAndCadences ? max(1, correct - 1) : correct
+                )
+                state.card.reps = 3
+                state.card.due = i == 0
+                    ? now.addingTimeInterval(-3600)
+                    : now.addingTimeInterval(Double(i + 1) * 86_400)
+                seededCards.append(state)
+            }
+        }
+        self.cardStates = seededCards
+        self.mockResults = [
+            MockExamResult(
+                paperID: "fixture-mock-1",
+                totalScore: 51,
+                totalMarks: 75,
+                band: .pass,
+                sectionScores: [.rhythm: 8, .pitchAndTransposition: 7, .keysAndScales: 11, .intervals: 6, .chordsAndCadences: 5, .termsAndSigns: 7, .musicInContext: 7],
+                missedQuestions: [],
+                completedAt: now.addingTimeInterval(-14 * 86_400)
+            ),
+            MockExamResult(
+                paperID: "fixture-mock-2",
+                totalScore: 58,
+                totalMarks: 75,
+                band: .pass,
+                sectionScores: [.rhythm: 9, .pitchAndTransposition: 8, .keysAndScales: 12, .intervals: 7, .chordsAndCadences: 6, .termsAndSigns: 8, .musicInContext: 8],
+                missedQuestions: [],
+                completedAt: now.addingTimeInterval(-7 * 86_400)
+            ),
+            MockExamResult(
+                paperID: "fixture-mock-3",
+                totalScore: 64,
+                totalMarks: 75,
+                band: .merit,
+                sectionScores: [.rhythm: 10, .pitchAndTransposition: 9, .keysAndScales: 13, .intervals: 8, .chordsAndCadences: 7, .termsAndSigns: 9, .musicInContext: 8],
+                missedQuestions: [],
+                completedAt: now.addingTimeInterval(-2 * 86_400)
+            ),
+        ]
+    }
+    #endif
 }

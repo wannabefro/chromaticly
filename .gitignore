@@ -37,3 +37,7 @@ fastlane/test_output/
 web/node_modules/
 web/dist/
 web/.astro/
+
+# App Store marketing generated captures & final composites
+marketing/appstore/raw/
+marketing/appstore/rendered/

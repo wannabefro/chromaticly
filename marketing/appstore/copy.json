@@ -1,0 +1,436 @@
+{
+  "locales": {
+    "en-GB": {
+      "ascLocale": "en-GB",
+      "rawVariant": "uk",
+      "appName": "Chromaticly: Music Theory",
+      "appSubtitle": "Grades 1–5 Exam Practice",
+      "shots": [
+        {
+          "index": 1,
+          "slug": "today",
+          "theme": "light",
+          "eyebrow": "EXAM READINESS",
+          "headline": "Know when you’re ready.",
+          "subheadline": "See your projected score out of 75 across every section."
+        },
+        {
+          "index": 2,
+          "slug": "chords",
+          "theme": "dark",
+          "eyebrow": "GUIDED PRACTICE",
+          "headline": "Understand every mistake.",
+          "subheadline": "Real chord engraving with calm hints that teach, never guess."
+        },
+        {
+          "index": 3,
+          "slug": "scores",
+          "theme": "light",
+          "eyebrow": "MUSIC IN CONTEXT",
+          "headline": "Read real 8-bar scores.",
+          "subheadline": "Multi-system classical excerpts engraved like the real exam."
+        },
+        {
+          "index": 4,
+          "slug": "mocks",
+          "theme": "light",
+          "eyebrow": "TIMED MOCK PAPERS",
+          "headline": "Practise under real timing.",
+          "subheadline": "Mini 20-minute sprints or full 75-mark papers with trend charts."
+        },
+        {
+          "index": 5,
+          "slug": "grades",
+          "theme": "light",
+          "eyebrow": "GRADES 1 TO 5",
+          "headline": "Zero ads. Calm progress.",
+          "subheadline": "Built for focused study across clefs, rhythm, keys and harmony."
+        }
+      ],
+      "header": {
+        "eyebrow": "MUSIC THEORY · GRADES 1–5",
+        "headline": "Calm, focused\nmusic theory.",
+        "subheadline": "Real engraving, guided hints, and timed 75-mark mocks.",
+        "disclaimer": "Aligned to ABRSM Grades 1–5 Music Theory. Independent app, not affiliated with ABRSM."
+      }
+    },
+    "en-US": {
+      "ascLocale": "en-US",
+      "rawVariant": "us",
+      "appName": "Chromaticly: Music Theory",
+      "appSubtitle": "Grades 1–5 Exam Prep",
+      "shots": [
+        {
+          "index": 1,
+          "slug": "today",
+          "theme": "light",
+          "eyebrow": "EXAM READINESS",
+          "headline": "Know when you’re ready.",
+          "subheadline": "Track your projected score out of 75 across every section."
+        },
+        {
+          "index": 2,
+          "slug": "chords",
+          "theme": "dark",
+          "eyebrow": "GUIDED PRACTICE",
+          "headline": "Understand every mistake.",
+          "subheadline": "Real chord engraving with calm hints that teach every step."
+        },
+        {
+          "index": 3,
+          "slug": "scores",
+          "theme": "light",
+          "eyebrow": "MUSIC IN CONTEXT",
+          "headline": "Read real 8-measure scores.",
+          "subheadline": "Multi-system classical excerpts engraved cleanly for study."
+        },
+        {
+          "index": 4,
+          "slug": "mocks",
+          "theme": "light",
+          "eyebrow": "TIMED MOCK EXAMS",
+          "headline": "Practice under real timing.",
+          "subheadline": "Quick 20-minute sprints or full 75-mark exams with score trends."
+        },
+        {
+          "index": 5,
+          "slug": "grades",
+          "theme": "light",
+          "eyebrow": "GRADES 1 TO 5",
+          "headline": "Zero ads. Calm progress.",
+          "subheadline": "Supports US & UK notation terms across all 5 grades."
+        }
+      ],
+      "header": {
+        "eyebrow": "MUSIC THEORY · GRADES 1–5",
+        "headline": "Calm, focused\nmusic theory.",
+        "subheadline": "Real notation, guided hints, and timed 75-mark mock exams.",
+        "disclaimer": "Aligned to ABRSM Grades 1–5 Music Theory. Independent app, not affiliated with ABRSM."
+      }
+    },
+    "fr": {
+      "ascLocale": "fr-FR",
+      "rawVariant": "uk",
+      "appName": "Chromaticly : Théorie",
+      "appSubtitle": "Examens Grades 1 à 5",
+      "shots": [
+        {
+          "index": 1,
+          "slug": "today",
+          "theme": "light",
+          "eyebrow": "PRÉPARATION",
+          "headline": "Sachez quand vous êtes prêt.",
+          "subheadline": "Score estimé sur 75 pour chaque section du programme."
+        },
+        {
+          "index": 2,
+          "slug": "chords",
+          "theme": "dark",
+          "eyebrow": "APPRENTISSAGE GUIDÉ",
+          "headline": "Comprenez chaque erreur.",
+          "subheadline": "Gravure d’accords authentique et indices clairs étape par étape."
+        },
+        {
+          "index": 3,
+          "slug": "scores",
+          "theme": "light",
+          "eyebrow": "MUSIQUE EN CONTEXTE",
+          "headline": "Lisez de vraies partitions.",
+          "subheadline": "Extraits classiques de 8 mesures gravés comme à l’examen."
+        },
+        {
+          "index": 4,
+          "slug": "mocks",
+          "theme": "light",
+          "eyebrow": "EXAMENS BLANCS",
+          "headline": "Révisez en temps réel.",
+          "subheadline": "Sessions de 20 min ou épreuves complètes sur 75 points."
+        },
+        {
+          "index": 5,
+          "slug": "grades",
+          "theme": "light",
+          "eyebrow": "GRADES 1 À 5",
+          "headline": "Sans pub. Progrès sereins.",
+          "subheadline": "Clés, rythmes, tonalités et harmonie à votre propre rythme."
+        }
+      ],
+      "header": {
+        "eyebrow": "THÉORIE MUSICALE · GRADES 1–5",
+        "headline": "La théorie musicale,\napaisée.",
+        "subheadline": "Partitions gravées, indices guidés et examens blancs sur 75.",
+        "disclaimer": "Aligné sur le programme ABRSM Grades 1–5. Application indépendante."
+      }
+    },
+    "de": {
+      "ascLocale": "de-DE",
+      "rawVariant": "uk",
+      "appName": "Chromaticly: Musiktheorie",
+      "appSubtitle": "Prüfung Grades 1 bis 5",
+      "shots": [
+        {
+          "index": 1,
+          "slug": "today",
+          "theme": "light",
+          "eyebrow": "PRÜFUNGSBEREITSCHAFT",
+          "headline": "Wissen, wann du bereit bist.",
+          "subheadline": "Geschätzte Punktzahl aus 75 in jedem Prüfungsbereich."
+        },
+        {
+          "index": 2,
+          "slug": "chords",
+          "theme": "dark",
+          "eyebrow": "GEFÜHRTES ÜBEN",
+          "headline": "Jeden Fehler verstehen.",
+          "subheadline": "Echter Notensatz mit ruhigen Hinweisen Schritt für Schritt."
+        },
+        {
+          "index": 3,
+          "slug": "scores",
+          "theme": "light",
+          "eyebrow": "MUSIK IM KONTEXT",
+          "headline": "Echte 8-Takt-Partituren.",
+          "subheadline": "Klassische Auszüge in mehrzeiliger Konzertqualität lesen."
+        },
+        {
+          "index": 4,
+          "slug": "mocks",
+          "theme": "light",
+          "eyebrow": "PROBEPRÜFUNGEN",
+          "headline": "Unter echten Bedingungen.",
+          "subheadline": "20-Minuten-Sprints oder volle 75-Punkte-Tests mit Trendverlauf."
+        },
+        {
+          "index": 5,
+          "slug": "grades",
+          "theme": "light",
+          "eyebrow": "GRADES 1 BIS 5",
+          "headline": "Werbefrei. Ruhig lernen.",
+          "subheadline": "Schlüssel, Rhythmus, Tonarten und Harmonielehre im Überblick."
+        }
+      ],
+      "header": {
+        "eyebrow": "MUSIKTHEORIE · GRADES 1–5",
+        "headline": "Musiktheorie in\naller Ruhe.",
+        "subheadline": "Präziser Notensatz, gezielte Hinweise und 75-Punkte-Tests.",
+        "disclaimer": "Ausgerichtet an ABRSM Grades 1–5. Unabhängige App."
+      }
+    },
+    "es": {
+      "ascLocale": "es-ES",
+      "rawVariant": "uk",
+      "appName": "Chromaticly: Teoría",
+      "appSubtitle": "Exámenes Grados 1 a 5",
+      "shots": [
+        {
+          "index": 1,
+          "slug": "today",
+          "theme": "light",
+          "eyebrow": "PREPARACIÓN",
+          "headline": "Sabe cuándo estás listo.",
+          "subheadline": "Tu puntuación estimada sobre 75 en cada apartado."
+        },
+        {
+          "index": 2,
+          "slug": "chords",
+          "theme": "dark",
+          "eyebrow": "PRÁCTICA GUIADA",
+          "headline": "Comprende cada error.",
+          "subheadline": "Grabado real de acordes con pistas claras paso a paso."
+        },
+        {
+          "index": 3,
+          "slug": "scores",
+          "theme": "light",
+          "eyebrow": "MÚSICA EN CONTEXTO",
+          "headline": "Lee partituras de 8 compases.",
+          "subheadline": "Extractos clásicos en varios sistemas como en el examen."
+        },
+        {
+          "index": 4,
+          "slug": "mocks",
+          "theme": "light",
+          "eyebrow": "SIMULACROS",
+          "headline": "Practica con tiempo real.",
+          "subheadline": "Retos de 20 minutos o exámenes completos de 75 puntos."
+        },
+        {
+          "index": 5,
+          "slug": "grades",
+          "theme": "light",
+          "eyebrow": "GRADOS 1 A 5",
+          "headline": "Sin anuncios. Sin estrés.",
+          "subheadline": "Claves, ritmo, tonalidades y armonía a tu propio ritmo."
+        }
+      ],
+      "header": {
+        "eyebrow": "TEORÍA MUSICAL · GRADOS 1–5",
+        "headline": "Teoría musical\nclara y serena.",
+        "subheadline": "Partituras reales, pistas guiadas y simulacros de 75 puntos.",
+        "disclaimer": "Alineada con ABRSM Grados 1–5. App independiente."
+      }
+    },
+    "ja": {
+      "ascLocale": "ja",
+      "rawVariant": "uk",
+      "appName": "Chromaticly 音楽理論",
+      "appSubtitle": "グレード1〜5 試験対策",
+      "shots": [
+        {
+          "index": 1,
+          "slug": "today",
+          "theme": "light",
+          "eyebrow": "合格への準備度",
+          "headline": "準備OKがひと目で分かる",
+          "subheadline": "全7分野の予測スコアを75点満点でリアルタイム表示"
+        },
+        {
+          "index": 2,
+          "slug": "chords",
+          "theme": "dark",
+          "eyebrow": "ステップ式ガイド",
+          "headline": "間違いの理由まで理解",
+          "subheadline": "美しい和声譜とやさしいヒントで本質から身につく"
+        },
+        {
+          "index": 3,
+          "slug": "scores",
+          "theme": "light",
+          "eyebrow": "楽曲分析",
+          "headline": "本物の8小節スコアで練習",
+          "subheadline": "複数段のクラシック譜面を本番さながらに読み解く"
+        },
+        {
+          "index": 4,
+          "slug": "mocks",
+          "theme": "light",
+          "eyebrow": "模擬試験",
+          "headline": "本番の時間配分で実戦",
+          "subheadline": "20分ミニ模試と75点満点フル模試で成長を記録"
+        },
+        {
+          "index": 5,
+          "slug": "grades",
+          "theme": "light",
+          "eyebrow": "グレード1〜5対応",
+          "headline": "広告なし。穏やかに継続",
+          "subheadline": "音部記号・リズム・調号・和声を自分のペースで学習"
+        }
+      ],
+      "header": {
+        "eyebrow": "音楽理論 ・ グレード1〜5",
+        "headline": "静かに、確かな\n音楽理論学習。",
+        "subheadline": "美しい楽譜表示、丁寧なヒント、75点満点の模擬試験。",
+        "disclaimer": "ABRSM グレード1〜5に準拠した独立アプリです。"
+      }
+    },
+    "zh-Hant": {
+      "ascLocale": "zh-Hant",
+      "rawVariant": "uk",
+      "appName": "Chromaticly 樂理",
+      "appSubtitle": "1至5級樂理考試練習",
+      "shots": [
+        {
+          "index": 1,
+          "slug": "today",
+          "theme": "light",
+          "eyebrow": "應試準備度",
+          "headline": "清楚掌握應試進度",
+          "subheadline": "即時預測全部 7 大部分分數（滿分 75 分）"
+        },
+        {
+          "index": 2,
+          "slug": "chords",
+          "theme": "dark",
+          "eyebrow": "引導式練習",
+          "headline": "真正理解每個錯題",
+          "subheadline": "專業級和弦譜面搭配循序提示，不再靠猜測"
+        },
+        {
+          "index": 3,
+          "slug": "scores",
+          "theme": "light",
+          "eyebrow": "樂曲分析",
+          "headline": "精讀真實 8 小節樂譜",
+          "subheadline": "多行古典樂譜排版，貼近正式考試閱讀體驗"
+        },
+        {
+          "index": 4,
+          "slug": "mocks",
+          "theme": "light",
+          "eyebrow": "計時模擬考",
+          "headline": "模擬真實考試節奏",
+          "subheadline": "20 分鐘迷你測驗或完整 75 分模擬試卷"
+        },
+        {
+          "index": 5,
+          "slug": "grades",
+          "theme": "light",
+          "eyebrow": "涵蓋 1 至 5 級",
+          "headline": "零廣告，安心穩步學",
+          "subheadline": "譜號、節奏、調號與和聲，依你的步調練習"
+        }
+      ],
+      "header": {
+        "eyebrow": "樂理考試 ・ 第 1–5 級",
+        "headline": "專注平靜的\n樂理學習體驗。",
+        "subheadline": "真實樂譜排版、引導提示與 75 分計時模擬考。",
+        "disclaimer": "對齊 ABRSM 1–5 級樂理課程，獨立開發應用程式。"
+      }
+    },
+    "zh-Hans": {
+      "ascLocale": "zh-Hans",
+      "rawVariant": "uk",
+      "appName": "Chromaticly 乐理",
+      "appSubtitle": "1至5级乐理考级练习",
+      "shots": [
+        {
+          "index": 1,
+          "slug": "today",
+          "theme": "light",
+          "eyebrow": "备考准备度",
+          "headline": "清晰掌握备考进度",
+          "subheadline": "实时预估全部 7 大板块成绩（满分 75 分）"
+        },
+        {
+          "index": 2,
+          "slug": "chords",
+          "theme": "dark",
+          "eyebrow": "引导式练习",
+          "headline": "真正弄懂每道错题",
+          "subheadline": "专业和弦制谱配合循序提示，不再盲猜答案"
+        },
+        {
+          "index": 3,
+          "slug": "scores",
+          "theme": "light",
+          "eyebrow": "乐曲分析",
+          "headline": "精读真实 8 小节乐谱",
+          "subheadline": "多行古典乐谱排版，贴近真实考试阅读体验"
+        },
+        {
+          "index": 4,
+          "slug": "mocks",
+          "theme": "light",
+          "eyebrow": "计时模考",
+          "headline": "还原真实考试节奏",
+          "subheadline": "20 分钟迷你练习或完整 75 分模拟试卷"
+        },
+        {
+          "index": 5,
+          "slug": "grades",
+          "theme": "light",
+          "eyebrow": "覆盖 1 至 5 级",
+          "headline": "零广告，安静稳步学",
+          "subheadline": "谱号、节奏、调号与和声，按自己的节奏进阶"
+        }
+      ],
+      "header": {
+        "eyebrow": "乐理考级 ・ 1–5 级",
+        "headline": "专注从容的\n乐理学习体验。",
+        "subheadline": "真实乐谱排版、引导提示与 75 分计时模考。",
+        "disclaimer": "对齐 ABRSM 1–5 级乐理大纲，独立开发应用。"
+      }
+    }
+  }
+}

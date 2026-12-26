@@ -1,0 +1,1 @@
+Gravure de partitions multi-mesures améliorée, sélecteur de mesures empilées, chiffres romains avec empattements et retours plus fluides.

@@ -43,7 +43,9 @@ struct ChromaticlyApp: App {
         WindowGroup {
             Group {
                 #if DEBUG
-                if ProcessInfo.processInfo.arguments.contains("--qa-engraving-showcase") {
+                if ProcessInfo.processInfo.arguments.contains("--qa-store-shot") {
+                    StoreScreenshotHarnessView()
+                } else if ProcessInfo.processInfo.arguments.contains("--qa-engraving-showcase") {
                     EngravingQAShowcaseView()
                 } else if appState.hasCompletedOnboarding {
                     MainTabShell()

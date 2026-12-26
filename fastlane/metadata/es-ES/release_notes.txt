@@ -1,0 +1,1 @@
+Grabado mejorado de varios compases, selector de compases apilados, inversión de acordes en tipografía serif y respuestas más claras.
