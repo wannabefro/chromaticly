@@ -156,6 +156,7 @@ public struct ActiveDrillView: View {
             }
         }
         .onDisappear {
+            AudioTheoryPlayer.shared.stop()
             coachingTask?.cancel()
             coachingTask = nil
         }
@@ -221,6 +222,15 @@ public struct ActiveDrillView: View {
                                 }
                             } else if BeatGroupingPad.matches(question.options) {
                                 BeatGroupingPad(
+                                    options: question.options,
+                                    eliminatedIndices: eliminatedIndices,
+                                    solvedIndex: solvedIndex ?? (hasRevealed ? question.correctIndex : nil),
+                                    revealDisabled: isResolved
+                                ) { idx in
+                                    submitAnswer(idx, for: question)
+                                }
+                            } else if TimeSignaturePad.matches(question.options) {
+                                TimeSignaturePad(
                                     options: question.options,
                                     eliminatedIndices: eliminatedIndices,
                                     solvedIndex: solvedIndex ?? (hasRevealed ? question.correctIndex : nil),
@@ -299,6 +309,7 @@ public struct ActiveDrillView: View {
                         countsTowardDailyLimit: countsTowardDailyLimit && stepOutcomes.count >= baseCount
                     )
                 }
+                AudioTheoryPlayer.shared.stop()
                 dismiss()
             } label: {
                 Image(systemName: ChromaticlyIcon.dismiss)
@@ -614,6 +625,7 @@ public struct ActiveDrillView: View {
     }
 
     private func advance() {
+        AudioTheoryPlayer.shared.stop()
         coachingTask?.cancel()
         coachingTask = nil
         performWithoutAnimation {
@@ -647,6 +659,7 @@ public struct ActiveDrillView: View {
     }
 
     private func startMissedReview() {
+        AudioTheoryPlayer.shared.stop()
         coachingTask?.cancel()
         coachingTask = nil
         performWithoutAnimation {

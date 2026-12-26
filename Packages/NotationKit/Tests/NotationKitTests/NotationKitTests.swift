@@ -118,7 +118,32 @@ struct NotationKitTests {
         #expect(StaveLayout.beamGroups(for: score) == [0..<2, 2..<4])
         #expect(StaveLayout.beamCount(forDuration: 0.5) == 1)
         #expect(StaveLayout.beamCount(forDuration: 0.25) == 2)
+        #expect(StaveLayout.beamCount(forDuration: 0.375) == 2)
+        #expect(StaveLayout.beamCount(forDuration: 0.75) == 1)
         #expect(StaveLayout.beamCount(forDuration: 0.125) == 3)
         #expect(StaveLayout.beamCount(forDuration: 1.0) == 0)
+    }
+
+    @Test("beamGroups follows irregular 5/8, 7/8, compound /16, 3/8, and dotted-quaver + semiquaver grids")
+    func irregularCompoundAndPartialBeamGroups() {
+        let g4 = Pitch(letter: .g, octave: 4)
+        let q = StaveNote(pitches: [g4], duration: 0.5)
+        let s16 = StaveNote(pitches: [g4], duration: 0.25)
+        let dq = StaveNote(pitches: [g4], duration: 0.75)
+
+        let fiveEight = StaveScore(clef: .treble, timeSignature: TimeSignature(5, 8), notes: Array(repeating: q, count: 5))
+        #expect(StaveLayout.beamGroups(for: fiveEight) == [0..<3, 3..<5])
+
+        let sevenEight = StaveScore(clef: .treble, timeSignature: TimeSignature(7, 8), notes: Array(repeating: q, count: 7))
+        #expect(StaveLayout.beamGroups(for: sevenEight) == [0..<3, 3..<5, 5..<7])
+
+        let sixSixteen = StaveScore(clef: .treble, timeSignature: TimeSignature(6, 16), notes: Array(repeating: s16, count: 6))
+        #expect(StaveLayout.beamGroups(for: sixSixteen) == [0..<3, 3..<6])
+
+        let threeEight = StaveScore(clef: .treble, timeSignature: TimeSignature(3, 8), notes: Array(repeating: q, count: 3))
+        #expect(StaveLayout.beamGroups(for: threeEight) == [0..<3])
+
+        let dottedFourFour = StaveScore(clef: .treble, timeSignature: TimeSignature(4, 4), notes: [dq, s16, q, q])
+        #expect(StaveLayout.beamGroups(for: dottedFourFour) == [0..<2, 2..<4])
     }
 }

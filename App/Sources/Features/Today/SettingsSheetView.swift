@@ -25,18 +25,33 @@ public struct SettingsSheetView: View {
                             Text(grade.title).tag(grade)
                         }
                     }
-                    DatePicker(
-                        "Exam date",
-                        selection: Binding(
-                            get: { appState.examDate ?? Calendar.current.date(byAdding: .day, value: 28, to: Date())! },
-                            set: { appState.examDate = $0 }
-                        ),
-                        displayedComponents: .date
+                    Toggle(
+                        "Set an exam date",
+                        isOn: Binding(
+                            get: { appState.examDate != nil },
+                            set: { enabled in
+                                if enabled {
+                                    appState.examDate = Calendar.current.date(byAdding: .day, value: 42, to: Date())
+                                } else {
+                                    appState.examDate = nil
+                                }
+                            }
+                        )
                     )
                     if appState.examDate != nil {
-                        Button("Clear exam date", role: .destructive) {
-                            appState.examDate = nil
-                        }
+                        DatePicker(
+                            "Exam date",
+                            selection: Binding(
+                                get: { appState.examDate ?? Calendar.current.date(byAdding: .day, value: 42, to: Date())! },
+                                set: { appState.examDate = $0 }
+                            ),
+                            in: Date()...,
+                            displayedComponents: .date
+                        )
+                    } else {
+                        Text("Self-paced — no exam countdown active.")
+                            .font(.caption)
+                            .foregroundStyle(ChromaticlyColor.inkSecondary)
                     }
                 }
 

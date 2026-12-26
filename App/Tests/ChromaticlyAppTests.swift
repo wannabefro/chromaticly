@@ -374,4 +374,40 @@ struct ChromaticlyAppTests {
         #expect(decoded == original)
         #expect(decoded.hashValue == original.hashValue)
     }
+
+    @Test("TimeSignatureToken parses numeric ratios and rejects non-time-signature strings")
+    @MainActor
+    func timeSignatureTokenParsing() {
+        #expect(TimeSignatureToken.parse("6/8") == TimeSignatureToken(numerator: 6, denominator: 8))
+        #expect(TimeSignatureToken.parse("12/16") == TimeSignatureToken(numerator: 12, denominator: 16))
+        #expect(TimeSignatureToken.parse(" 5/8 ") == TimeSignatureToken(numerator: 5, denominator: 8))
+        #expect(TimeSignatureToken.parse("3 + 2") == nil)
+        #expect(TimeSignatureToken.parse("Simple duple") == nil)
+        #expect(TimeSignatureToken.parse("6/8 (Compound)") == nil)
+        #expect(TimeSignatureToken.parse("0/4") == nil)
+        #expect(TimeSignaturePad.matches(["6/8", "5/8", "9/16", "3/4"]) == true)
+        #expect(TimeSignaturePad.matches(["6/8", "Simple duple"]) == false)
+    }
+
+    @Test("FormattedChordText tokenizes chords and preserves the English pronoun 'I'")
+    @MainActor
+    func formattedChordTextTokenization() {
+        #expect(FormattedChordText.tokenize("Ic") == [.chord(roman: "I", position: "c")])
+        #expect(FormattedChordText.tokenize("IIb") == [.chord(roman: "II", position: "b")])
+        #expect(FormattedChordText.tokenize("chord I in F major") == [
+            .plain("chord "),
+            .chord(roman: "I", position: nil),
+            .plain(" in F major"),
+        ])
+        #expect(FormattedChordText.tokenize("V – I (Perfect)") == [
+            .chord(roman: "V", position: nil),
+            .plain(" – "),
+            .chord(roman: "I", position: nil),
+            .plain(" (Perfect)"),
+        ])
+        #expect(FormattedChordText.tokenize("When I listen to music") == [
+            .plain("When I listen to music"),
+        ])
+        #expect(FormattedChordText.tokenize("I") == [.chord(roman: "I", position: nil)])
+    }
 }

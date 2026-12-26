@@ -591,7 +591,7 @@ enum StaveRenderer {
             primary.addLine(to: CGPoint(x: last.x + 0.6, y: beamY + dir * beamThickness / 2.0))
             context.stroke(primary, with: .color(style.inkColor), lineWidth: beamThickness)
 
-            // Secondary (16th) & tertiary (32nd) beam segments
+            // Secondary (16th) & tertiary (32nd) beam segments + partial beamlet hooks
             for level in 2...3 {
                 let y = beamY + dir * (beamThickness / 2.0 + CGFloat(level - 1) * beamGap)
                 for k in 0..<(tips.count - 1) {
@@ -603,6 +603,29 @@ enum StaveRenderer {
                         seg.addLine(to: CGPoint(x: tips[k + 1].x + 0.5, y: y))
                         context.stroke(seg, with: .color(style.inkColor), lineWidth: beamThickness * 0.85)
                     }
+                }
+                for k in 0..<tips.count {
+                    let bk = StaveLayout.beamCount(forDuration: notes[tips[k].noteIdx].duration)
+                    guard bk >= level else { continue }
+                    let connectedLeft = k > 0 && StaveLayout.beamCount(forDuration: notes[tips[k - 1].noteIdx].duration) >= level
+                    let connectedRight = k + 1 < tips.count && StaveLayout.beamCount(forDuration: notes[tips[k + 1].noteIdx].duration) >= level
+                    guard !connectedLeft && !connectedRight else { continue }
+                    let hookDir: CGFloat
+                    if k == 0 {
+                        hookDir = 1
+                    } else if k == tips.count - 1 {
+                        hookDir = -1
+                    } else {
+                        let leftDist = abs(tips[k].x - tips[k - 1].x)
+                        let rightDist = abs(tips[k + 1].x - tips[k].x)
+                        hookDir = rightDist < leftDist ? 1 : -1
+                    }
+                    let gap = hookDir > 0 ? abs(tips[k + 1].x - tips[k].x) : abs(tips[k].x - tips[k - 1].x)
+                    let stubLen = min(staffSpacing * 1.15, max(staffSpacing * 0.55, gap * 0.42))
+                    var stub = Path()
+                    stub.move(to: CGPoint(x: tips[k].x, y: y))
+                    stub.addLine(to: CGPoint(x: tips[k].x + hookDir * stubLen, y: y))
+                    context.stroke(stub, with: .color(style.inkColor), lineWidth: beamThickness * 0.85)
                 }
             }
         }

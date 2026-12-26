@@ -144,12 +144,18 @@ public enum StaveLayout {
     }
 
     public static func beamGroups(notes: [StaveNote], timeSignature: TimeSignature?) -> [Range<Int>] {
-        let isCompound = timeSignature.map {
-            ($0.numerator == 6 || $0.numerator == 9 || $0.numerator == 12) && $0.denominator == 8
-        } ?? false
-        let maxGroupSize = isCompound ? 3 : 2
         let isBeamable: (StaveNote) -> Bool = { note in
             !note.isRest && note.pitches.count == 1 && note.duration > 0.05 && note.duration < 0.9
+        }
+        let boundaries = beamGroupBoundaries(for: timeSignature)
+        var groupIndexByNote = Array(repeating: 0, count: notes.count)
+        var barElapsed = 0.0
+        for idx in notes.indices {
+            if idx > 0 && notes[idx].barlineBefore {
+                barElapsed = 0.0
+            }
+            groupIndexByNote[idx] = beamGroupIndex(at: barElapsed, boundaries: boundaries)
+            barElapsed += notes[idx].duration
         }
 
         var groups: [Range<Int>] = []
@@ -160,14 +166,14 @@ public enum StaveLayout {
                 continue
             }
             let tuplet = notes[i].tupletNumber
-            let limit = tuplet ?? (notes[i].duration <= 0.35 ? 4 : maxGroupSize)
+            let startGroup = groupIndexByNote[i]
             var end = i + 1
             while end < notes.count
                 && !notes[end].barlineBefore
                 && !notes[end].beamBreakBefore
                 && isBeamable(notes[end])
                 && notes[end].tupletNumber == tuplet
-                && (end - i) < limit {
+                && (tuplet != nil ? (end - i) < tuplet! : groupIndexByNote[end] == startGroup) {
                 end += 1
             }
             if end - i >= 2 {
@@ -176,6 +182,33 @@ public enum StaveLayout {
             i = end
         }
         return groups
+    }
+
+    private static func beamGroupBoundaries(for timeSignature: TimeSignature?) -> [Double]? {
+        guard let ts = timeSignature else { return nil }
+        switch (ts.numerator, ts.denominator) {
+        case (6, 8): return [1.5, 3.0]
+        case (9, 8): return [1.5, 3.0, 4.5]
+        case (12, 8): return [1.5, 3.0, 4.5, 6.0]
+        case (6, 16): return [0.75, 1.5]
+        case (9, 16): return [0.75, 1.5, 2.25]
+        case (12, 16): return [0.75, 1.5, 2.25, 3.0]
+        case (5, 8): return [1.5, 2.5]
+        case (7, 8): return [1.5, 2.5, 3.5]
+        case (3, 8): return [1.5]
+        default: return nil
+        }
+    }
+
+    private static func beamGroupIndex(at barElapsed: Double, boundaries: [Double]?) -> Int {
+        let eps = 1e-4
+        guard let boundaries else {
+            return Int(floor((barElapsed + eps) / 1.0))
+        }
+        for (idx, boundary) in boundaries.enumerated() where barElapsed < boundary - eps {
+            return idx
+        }
+        return boundaries.count
     }
 
     /// Groups consecutive notes sharing the same non-nil `tupletNumber` without crossing barlines.
@@ -335,7 +368,7 @@ public enum StaveLayout {
     /// Beam count (1 = 8th, 2 = 16th, 3 = 32nd) for a note duration.
     public static func beamCount(forDuration duration: Double) -> Int {
         if duration <= 0.175 { return 3 }
-        if duration <= 0.35 { return 2 }
+        if duration <= 0.4 { return 2 }
         if duration < 0.9 { return 1 }
         return 0
     }

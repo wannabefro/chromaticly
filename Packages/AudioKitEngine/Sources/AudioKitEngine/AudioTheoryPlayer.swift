@@ -79,6 +79,7 @@ public final class AudioTheoryPlayer {
             item.cancel()
         }
         scheduledWorkItems.removeAll()
+        guard isEngineConfigured else { return }
         fallbackPlayerNode.stop()
         if isSamplerLoaded {
             for midi: UInt8 in 21...108 {

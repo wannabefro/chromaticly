@@ -31,7 +31,7 @@ struct ChordInversionToken: Equatable {
     }
 }
 
-/// Renders Roman-numeral chord tokens (`I`, `II`, `IV`, `V` with optional `a`/`b`/`c`)
+/// Renders Roman-numeral chord tokens (`I`, `II`, `IV`, `V`, `VI` with optional `a`/`b`/`c`)
 /// in a distinct bold serif typeface with italic position letters so `Ic` never reads like `1c`.
 struct FormattedChordText: View {
     let text: String
@@ -40,8 +40,15 @@ struct FormattedChordText: View {
     var accentPositionColor: Color = ChromaticlyColor.cobaltAccent
 
     enum ChordScale {
+        case caption
+        case subheadline
         case inline
         case prominent
+    }
+
+    enum Segment: Equatable {
+        case plain(String)
+        case chord(roman: String, position: String?)
     }
 
     var body: some View {
@@ -50,44 +57,78 @@ struct FormattedChordText: View {
 
     private var builtText: Text {
         let romanFont: Font = switch chordScale {
+        case .caption: .system(.caption, design: .serif, weight: .bold)
+        case .subheadline: .system(.subheadline, design: .serif, weight: .bold)
         case .inline: .system(.headline, design: .serif, weight: .bold)
         case .prominent: .system(.title2, design: .serif, weight: .bold)
         }
         let posFont: Font = switch chordScale {
+        case .caption: .system(.caption, design: .serif, weight: .semibold).italic()
+        case .subheadline: .system(.caption, design: .serif, weight: .semibold).italic()
         case .inline: .system(.subheadline, design: .serif, weight: .semibold).italic()
         case .prominent: .system(.title3, design: .serif, weight: .semibold).italic()
         }
 
-        let ns = text as NSString
-        guard let regex = Self.tokenRegex else { return Text(text).font(baseFont) }
-        let matches = regex.matches(in: text, range: NSRange(location: 0, length: ns.length))
-        guard !matches.isEmpty else { return Text(text).font(baseFont) }
-
         var result = Text("")
-        var cursor = 0
-        for match in matches {
-            if match.range.location > cursor {
-                let prefix = ns.substring(with: NSRange(location: cursor, length: match.range.location - cursor))
-                result = result + Text(prefix).font(baseFont)
+        for segment in Self.tokenize(text) {
+            switch segment {
+            case .plain(let str):
+                result = result + Text(str).font(baseFont)
+            case .chord(let roman, let position):
+                result = result + Text(roman).font(romanFont)
+                if let position {
+                    result = result + Text(position).font(posFont).foregroundColor(accentPositionColor)
+                }
             }
-            let roman = ns.substring(with: match.range(at: 1))
-            result = result + Text(roman).font(romanFont)
-            let posRange = match.range(at: 2)
-            if posRange.location != NSNotFound && posRange.length > 0 {
-                let pos = ns.substring(with: posRange)
-                result = result + Text(pos).font(posFont).foregroundColor(accentPositionColor)
-            }
-            cursor = match.range.location + match.range.length
-        }
-        if cursor < ns.length {
-            let tail = ns.substring(from: cursor)
-            result = result + Text(tail).font(baseFont)
         }
         return result
     }
 
+    static func tokenize(_ text: String) -> [Segment] {
+        guard !text.isEmpty, let regex = tokenRegex else {
+            return text.isEmpty ? [] : [.plain(text)]
+        }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let ns = text as NSString
+        let matches = regex.matches(in: text, range: NSRange(location: 0, length: ns.length))
+        guard !matches.isEmpty else { return [.plain(text)] }
+
+        var segments: [Segment] = []
+        var cursor = 0
+        for match in matches {
+            let roman = ns.substring(with: match.range(at: 1))
+            let posRange = match.range(at: 2)
+            let position: String? = (posRange.location != NSNotFound && posRange.length > 0)
+                ? ns.substring(with: posRange)
+                : nil
+
+            if roman == "I" && position == nil {
+                let prefix = ns.substring(to: match.range.location)
+                let suffix = ns.substring(from: match.range.location + match.range.length)
+                let isChordContext = trimmed == "I"
+                    || bareIPrefixes.contains { prefix.hasSuffix($0) }
+                    || bareISuffixes.contains { suffix.hasPrefix($0) }
+                guard isChordContext else { continue }
+            }
+
+            if match.range.location > cursor {
+                let plain = ns.substring(with: NSRange(location: cursor, length: match.range.location - cursor))
+                segments.append(.plain(plain))
+            }
+            segments.append(.chord(roman: roman, position: position))
+            cursor = match.range.location + match.range.length
+        }
+        if cursor < ns.length {
+            segments.append(.plain(ns.substring(from: cursor)))
+        }
+        return segments
+    }
+
+    private static let bareIPrefixes = ["chord ", "Chord ", "triad ", "Triad ", "– ", "- ", "→ ", "("]
+    private static let bareISuffixes = [" –", " -", " →", ")", " in ", " ("]
+
     private static let tokenRegex: NSRegularExpression? = try? NSRegularExpression(
-        pattern: #"\b(II|IV|I|V)([abc])?\b"#,
+        pattern: #"\b(II|IV|VI|I|V)([abc])?\b"#,
         options: []
     )
 }

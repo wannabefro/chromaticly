@@ -9,14 +9,150 @@ public struct EngravingQAShowcaseView: View {
     public init() {}
 
     public var body: some View {
-        let bottomMode = ProcessInfo.processInfo.arguments.contains("--qa-engraving-bottom")
-        let contextMode = ProcessInfo.processInfo.arguments.contains("--qa-music-in-context")
-        let inversionsMode = ProcessInfo.processInfo.arguments.contains("--qa-inversions-preview")
-        if inversionsMode {
+        let args = ProcessInfo.processInfo.arguments
+        let bottomMode = args.contains("--qa-engraving-bottom")
+        let contextMode = args.contains("--qa-music-in-context")
+        if args.contains("--qa-polish-timesig-beaming") {
+            polishTimeSigAndBeamingPreview
+        } else if args.contains("--qa-polish-review-stavepad") {
+            polishReviewAndStavePadPreview
+        } else if args.contains("--qa-polish-settings") {
+            polishSettingsPreview
+        } else if args.contains("--qa-inversions-preview") {
             inversionsPreview
         } else {
             galleryBody(bottomMode: bottomMode, contextMode: contextMode)
         }
+    }
+
+    private var polishTimeSigAndBeamingPreview: some View {
+        let g4 = Pitch(letter: .g, octave: 4)
+        let a4 = Pitch(letter: .a, octave: 4)
+        let b4 = Pitch(letter: .b, octave: 4)
+        let c5 = Pitch(letter: .c, octave: 5)
+        let d5 = Pitch(letter: .d, octave: 5)
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Time Signature & Beaming Proof")
+                    .font(.system(.title3, design: .serif, weight: .bold))
+                    .foregroundStyle(ChromaticlyColor.inkPrimary)
+
+                section("TimeSignaturePad (stacked Bravura, no fraction bar)") {
+                    TimeSignaturePad(
+                        options: ["6/8", "5/8", "9/16", "3/4"],
+                        eliminatedIndices: [1],
+                        solvedIndex: 0,
+                        revealDisabled: true
+                    ) { _ in }
+                }
+
+                section("4/4 dotted-8th + 16th partial beamlet hook") {
+                    let notes = [
+                        StaveNote(pitches: [g4], duration: 0.75),
+                        StaveNote(pitches: [a4], duration: 0.25),
+                        StaveNote(pitches: [b4], duration: 0.5),
+                        StaveNote(pitches: [c5], duration: 0.5),
+                        StaveNote(pitches: [d5], duration: 0.25),
+                        StaveNote(pitches: [c5], duration: 0.75),
+                        StaveNote(pitches: [b4], duration: 1.0),
+                    ]
+                    StaveView(score: StaveScore(clef: .treble, timeSignature: TimeSignature(4, 4), notes: notes), minHeight: 82)
+                        .frame(height: 84)
+                }
+
+                section("5/8 irregular beaming (3 + 2)") {
+                    let notes = [a4, b4, c5, b4, a4].map { StaveNote(pitches: [$0], duration: 0.5) }
+                    StaveView(score: StaveScore(clef: .treble, timeSignature: TimeSignature(5, 8), notes: notes), minHeight: 80)
+                        .frame(height: 82)
+                }
+
+                section("7/8 irregular beaming (3 + 2 + 2)") {
+                    let notes = [g4, a4, b4, c5, b4, a4, g4].map { StaveNote(pitches: [$0], duration: 0.5) }
+                    StaveView(score: StaveScore(clef: .treble, timeSignature: TimeSignature(7, 8), notes: notes), minHeight: 80)
+                        .frame(height: 82)
+                }
+
+                section("6/16 compound beaming (3 + 3)") {
+                    let notes = [g4, a4, b4, c5, b4, a4].map { StaveNote(pitches: [$0], duration: 0.25) }
+                    StaveView(score: StaveScore(clef: .treble, timeSignature: TimeSignature(6, 16), notes: notes), minHeight: 80)
+                        .frame(height: 82)
+                }
+            }
+            .padding(.horizontal, ChromaticlySpacing.screenPadding)
+            .padding(.vertical, 8)
+        }
+        .background(ChromaticlyColor.alabasterCanvas)
+    }
+
+    private var polishReviewAndStavePadPreview: some View {
+        let q = Grade5QuestionGenerator.generate(forAtomID: "chord:I:c", grade: .grade5, seed: 4)
+        let target = StaveNoteTarget(
+            targetClef: .treble,
+            expectedStaffPosition: 4,
+            expectedPitch: Pitch(letter: .b, octave: 4),
+            initialStaffPosition: 2
+        )
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Review Prose & Stave Pad Proof")
+                    .font(.system(.title2, design: .serif, weight: .bold))
+                    .foregroundStyle(ChromaticlyColor.inkPrimary)
+
+                section("Mock review card (serif Roman numerals + safe 'I')") {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Chords and cadences")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(ChromaticlyColor.inkSecondary)
+                        Text(q.prompt)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(ChromaticlyColor.inkPrimary)
+                        FormattedChordText(
+                            text: "Your answer: Ib",
+                            baseFont: .caption,
+                            chordScale: .caption,
+                            accentPositionColor: ChromaticlyColor.coralError
+                        )
+                        .foregroundStyle(ChromaticlyColor.coralError)
+                        FormattedChordText(
+                            text: "Correct: Ic",
+                            baseFont: .caption.weight(.semibold),
+                            chordScale: .caption,
+                            accentPositionColor: ChromaticlyColor.sageMastery
+                        )
+                        .foregroundStyle(ChromaticlyColor.sageMastery)
+                        FormattedChordText(
+                            text: "When I listen to a V – I cadence, chord I ends on the tonic. \(q.baseExplanation)",
+                            baseFont: .caption,
+                            chordScale: .caption,
+                            accentPositionColor: ChromaticlyColor.cobaltAccent
+                        )
+                        .foregroundStyle(ChromaticlyColor.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+
+                Text("InteractiveStaveNotePad")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(ChromaticlyColor.inkSecondary)
+                InteractiveStaveNotePad(
+                    target: target,
+                    isResolved: false,
+                    isSuccess: false,
+                    triedPositions: [1],
+                    audiationLocked: true
+                ) { _ in }
+            }
+            .padding(.horizontal, ChromaticlySpacing.screenPadding)
+            .padding(.vertical, 14)
+        }
+        .background(ChromaticlyColor.alabasterCanvas)
+    }
+
+    private var polishSettingsPreview: some View {
+        let previewState = AppState()
+        previewState.examDate = nil
+        return SettingsSheetView()
+            .environment(previewState)
     }
 
     private var inversionsPreview: some View {
@@ -61,7 +197,7 @@ public struct EngravingQAShowcaseView: View {
             DockedPayoffDrawer(
                 isSuccess: true,
                 answerText: "Ic",
-                explanation: q.baseExplanation,
+                explanation: "When I check chord I in the bass, the 5th sits lowest so it's Ic. " + q.baseExplanation,
                 stave: q.stave,
                 buttonTitle: "Continue",
                 onContinue: {}

@@ -109,10 +109,14 @@ struct DockedPayoffDrawer: View {
             }
 
             if let explanation, !explanation.isEmpty {
-                Text(explanation)
-                    .font(.subheadline)
-                    .foregroundStyle(ChromaticlyColor.inkSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                FormattedChordText(
+                    text: explanation,
+                    baseFont: .subheadline,
+                    chordScale: .subheadline,
+                    accentPositionColor: tint
+                )
+                .foregroundStyle(ChromaticlyColor.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
             }
 
             Button(buttonTitle, action: onContinue)

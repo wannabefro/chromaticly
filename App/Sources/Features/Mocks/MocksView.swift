@@ -1,4 +1,5 @@
 import ActivityKit
+import AudioKitEngine
 import Charts
 import MusicTheoryCore
 import NotationKit
@@ -338,12 +339,16 @@ public struct MockExamRunnerView: View {
                 submitPaper()
             }
         }
-        .onDisappear { endLiveActivity() }
+        .onDisappear {
+            AudioTheoryPlayer.shared.stop()
+            endLiveActivity()
+        }
         .onChange(of: answers) { _, _ in
             persistDraftIfActive()
             updateLiveActivity()
         }
         .onChange(of: index) { _, _ in
+            AudioTheoryPlayer.shared.stop()
             persistDraftIfActive()
             updateLiveActivity()
         }
@@ -374,9 +379,11 @@ public struct MockExamRunnerView: View {
         let q = paper.questions[index]
         let isFlagged = flaggedIDs.contains(q.id)
         let unansweredCount = paper.questions.filter { answers[$0.id] == nil }.count
-        return ScrollView {
-            VStack(spacing: ChromaticlySpacing.sectionGap) {
-                HStack {
+        return ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: ChromaticlySpacing.sectionGap) {
+                    Color.clear.frame(height: 0).id("mock_top")
+                    HStack {
                     Button("Exit") { showExitConfirm = true }
                         .foregroundStyle(ChromaticlyColor.inkSecondary)
                         .frame(minWidth: 44, minHeight: 44, alignment: .leading)
@@ -488,6 +495,17 @@ public struct MockExamRunnerView: View {
                         ) { optIdx in
                             answers[q.id] = optIdx
                         }
+                    } else if TimeSignaturePad.matches(q.options) {
+                        TimeSignaturePad(
+                            options: q.options,
+                            eliminatedIndices: [],
+                            solvedIndex: nil,
+                            revealDisabled: false,
+                            selectedIndex: answers[q.id],
+                            isMockMode: true
+                        ) { optIdx in
+                            answers[q.id] = optIdx
+                        }
                     } else if ChordInversionPad.matches(q.options) {
                         ChordInversionPad(
                             options: q.options,
@@ -552,8 +570,16 @@ public struct MockExamRunnerView: View {
                     }
                 }
             }
-            .padding(.horizontal, ChromaticlySpacing.screenPadding)
-            .padding(.vertical, 12)
+                .padding(.horizontal, ChromaticlySpacing.screenPadding)
+                .padding(.vertical, 12)
+            }
+            .onChange(of: index) { _, _ in
+                var t = Transaction()
+                t.disablesAnimations = true
+                withTransaction(t) {
+                    proxy.scrollTo("mock_top", anchor: .top)
+                }
+            }
         }
         .alert("Leave paper?", isPresented: $showExitConfirm) {
             Button("Save & pause") {
@@ -697,17 +723,29 @@ public struct MockExamRunnerView: View {
                                 StaveView(score: stave, minHeight: h - 6)
                                     .frame(height: h)
                             }
-                            Text("Your answer: \(chosenText)")
-                                .font(.caption)
-                                .foregroundStyle(ChromaticlyColor.coralError)
-                            Text("Correct: \(q.correctAnswer)")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(ChromaticlyColor.sageMastery)
+                            FormattedChordText(
+                                text: "Your answer: \(chosenText)",
+                                baseFont: .caption,
+                                chordScale: .caption,
+                                accentPositionColor: ChromaticlyColor.coralError
+                            )
+                            .foregroundStyle(ChromaticlyColor.coralError)
+                            FormattedChordText(
+                                text: "Correct: \(q.correctAnswer)",
+                                baseFont: .caption.weight(.semibold),
+                                chordScale: .caption,
+                                accentPositionColor: ChromaticlyColor.sageMastery
+                            )
+                            .foregroundStyle(ChromaticlyColor.sageMastery)
                             if !q.baseExplanation.isEmpty {
-                                Text(q.baseExplanation)
-                                    .font(.caption)
-                                    .foregroundStyle(ChromaticlyColor.inkSecondary)
-                                    .fixedSize(horizontal: false, vertical: true)
+                                FormattedChordText(
+                                    text: q.baseExplanation,
+                                    baseFont: .caption,
+                                    chordScale: .caption,
+                                    accentPositionColor: ChromaticlyColor.cobaltAccent
+                                )
+                                .foregroundStyle(ChromaticlyColor.inkSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
                             }
                             ChromaticlyFlowLayout(spacing: 8) {
                                 ForEach(MistakeReflectionTag.allCases) { tag in

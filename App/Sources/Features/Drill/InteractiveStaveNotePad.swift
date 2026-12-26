@@ -56,7 +56,7 @@ public struct InteractiveStaveNotePad: View {
         VStack(spacing: 12) {
             AlabasterCard {
                 VStack(spacing: 10) {
-                    Text(isResolved ? Clef.describe(position: displayedPosition) : "Tap stave or adjust step")
+                    Text(isResolved ? Clef.describe(position: displayedPosition) : "Tap the stave or use the arrows")
                         .font(.caption.weight(.medium))
                         .foregroundStyle(isResolved ? ChromaticlyColor.sageMastery : ChromaticlyColor.inkSecondary)
 
@@ -94,6 +94,7 @@ public struct InteractiveStaveNotePad: View {
                 .buttonStyle(ChromaticlyPrimaryButtonStyle())
             }
         }
+        .transaction { $0.animation = nil }
     }
 
     private var staveCanvas: some View {
