@@ -27,8 +27,10 @@ enum StaveRenderer {
             return
         }
 
-        let hasTopText = score.tempoText != nil || score.notes.contains(where: \.barlineBefore) || score.notes.contains { $0.annotation != nil }
-        let staffSpacing: CGFloat = min(13.5, max(8.5, min(size.height / (hasTopText ? 12.6 : 11.5), size.width / 26.0)))
+        let isMultiBar = score.notes.contains(where: \.barlineBefore)
+        let hasTopText = score.tempoText != nil || isMultiBar || score.notes.contains { $0.annotation != nil }
+        let densityCap: CGFloat = (isMultiBar && score.notes.count >= 10) ? 10.6 : 13.5
+        let staffSpacing: CGFloat = min(densityCap, max(7.8, min(size.height / (hasTopText ? 12.6 : 11.5), size.width / (isMultiBar ? 33.0 : 26.0))))
         let staffHeight = staffSpacing * 4.0
         let topLineY = (size.height - staffHeight) / 2.0 + (hasTopText ? staffSpacing * 0.65 : 0)
         let leftMargin: CGFloat = 16
@@ -298,7 +300,11 @@ enum StaveRenderer {
         }
 
         let hasClosingBarline = timeSignature != nil || notes.contains(where: \.barlineBefore)
-        let availableWidth = max(40, rightMargin - noteAreaStart - staffSpacing * ((hasClosingBarline || style.showFinalBarline) ? 1.8 : 1.2))
+        let internalBarCount = notes.dropFirst().filter(\.barlineBefore).count
+        let brevePadCount = notes.dropLast().filter { $0.duration >= 7.5 }.count
+        let barExtraGap = staffSpacing * 0.65
+        let totalBarExtra = CGFloat(internalBarCount) * barExtraGap + CGFloat(brevePadCount) * staffSpacing * 0.8
+        let availableWidth = max(40, rightMargin - noteAreaStart - staffSpacing * ((hasClosingBarline || style.showFinalBarline) ? 1.8 : 1.2) - totalBarExtra)
         let stepX = availableWidth / CGFloat(max(1, notes.count))
         let resolvedAccidentals = StaveLayout.resolvedAccidentals(notes: notes, keySignature: keySignature)
         let noteheadWidth = staffSpacing * 1.18
@@ -309,7 +315,7 @@ enum StaveRenderer {
             for noteIdx in group { noteToBeamGroup[noteIdx] = group }
         }
         var stemTipsByGroup: [Range<Int>: [(x: CGFloat, y: CGFloat, stemDown: Bool, noteIdx: Int)]] = [:]
-        let stemLength = staffSpacing * 3.15
+        let stemLength = staffSpacing * (internalBarCount >= 2 ? 2.85 : 3.15)
         let stemOffsetX = noteheadWidth * 0.46
 
         var groupStemDown: [Range<Int>: Bool] = [:]
@@ -319,11 +325,17 @@ enum StaveRenderer {
             groupStemDown[group] = farthest >= 4
         }
 
+        var cumulativeExtra: CGFloat = 0
         let noteXs: [CGFloat] = notes.indices.map { idx in
-            let baseX = noteAreaStart + stepX * (CGFloat(idx) + 0.45)
+            if idx > 0 && notes[idx].barlineBefore {
+                cumulativeExtra += barExtraGap
+            }
+            if idx > 0 && notes[idx - 1].duration >= 7.5 {
+                cumulativeExtra += staffSpacing * 0.8
+            }
+            let baseX = noteAreaStart + stepX * (CGFloat(idx) + 0.45) + cumulativeExtra
             let hasAcc = idx < resolvedAccidentals.count && resolvedAccidentals[idx].contains { $0 != nil }
-            let extraBar = notes[idx].barlineBefore ? staffSpacing * 0.25 : 0
-            return baseX + (hasAcc && idx > 0 ? staffSpacing * 0.2 : 0) + extraBar
+            return baseX + (hasAcc && idx > 0 ? staffSpacing * 0.16 : 0)
         }
 
         if let dynamic = dynamicMark, !dynamic.isEmpty, let firstX = noteXs.first {
@@ -345,15 +357,15 @@ enum StaveRenderer {
                 context.stroke(bar, with: .color(style.inkColor.opacity(0.85)), lineWidth: 1.25)
                 if let barNo = barNumMap[idx] {
                     context.draw(
-                        Text("\(barNo)").font(.system(size: max(8.5, staffSpacing * 0.78), weight: .medium, design: .serif)).italic().foregroundStyle(style.inkColor.opacity(0.6)),
-                        at: CGPoint(x: barX + 3, y: topLineY - staffSpacing * 0.85),
+                        Text("\(barNo)").font(.system(size: max(8.5, staffSpacing * 0.78), weight: .medium, design: .serif)).italic().foregroundStyle(style.inkColor.opacity(0.62)),
+                        at: CGPoint(x: barX + 3, y: topLineY - staffSpacing * 1.25),
                         anchor: .leading
                     )
                 }
             } else if let barNo = barNumMap[idx], idx == 0 {
                 context.draw(
-                    Text("\(barNo)").font(.system(size: max(8.5, staffSpacing * 0.78), weight: .medium, design: .serif)).italic().foregroundStyle(style.inkColor.opacity(0.6)),
-                    at: CGPoint(x: noteAreaStart - staffSpacing * 0.2, y: topLineY - staffSpacing * 0.85),
+                    Text("\(barNo)").font(.system(size: max(8.5, staffSpacing * 0.78), weight: .medium, design: .serif)).italic().foregroundStyle(style.inkColor.opacity(0.62)),
+                    at: CGPoint(x: noteAreaStart - staffSpacing * 0.2, y: topLineY - staffSpacing * 1.25),
                     anchor: .leading
                 )
             }
@@ -431,7 +443,7 @@ enum StaveRenderer {
             // Grace-note ornaments (acciaccatura / appoggiatura)
             if let orn = note.ornament, orn == .acciaccatura || orn == .appoggiatura {
                 let gracePos = minPos + 1
-                let graceX = noteX - noteheadWidth * 1.35
+                let graceX = noteX - noteheadWidth * 1.15
                 let graceY = bottomLineY - CGFloat(gracePos) * halfStep
                 let graceSize = smuflSize * 0.62
                 context.draw(Text(SMuFLGlyph.noteheadBlack).font(BravuraFontLoader.font(size: graceSize)).foregroundStyle(style.inkColor), at: CGPoint(x: graceX, y: graceY), anchor: .center)

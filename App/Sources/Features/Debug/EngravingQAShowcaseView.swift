@@ -9,78 +9,81 @@ public struct EngravingQAShowcaseView: View {
     public init() {}
 
     public var body: some View {
+        let bottomMode = ProcessInfo.processInfo.arguments.contains("--qa-engraving-bottom")
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Text("Engraving QA")
+                Text(bottomMode ? "Engraving QA (2/2)" : "Engraving QA (1/2)")
                     .font(.system(.title, design: .serif, weight: .bold))
                     .foregroundStyle(ChromaticlyColor.inkPrimary)
 
-                section("1. Bach — Minuet in G (4-bar excerpt)") {
-                    let ex = ClassicalRepertoire.excerpts[0]
-                    StaveView(
-                        score: StaveScore(
-                            clef: ex.clef,
-                            keySignature: ex.key,
-                            timeSignature: ex.timeSignature,
-                            notes: ex.notes,
-                            tempoText: "\(ex.tempoText) — \(ex.composer)",
-                            dynamicMark: ex.dynamicMark
-                        ),
-                        minHeight: 170
-                    )
-                    .frame(height: 176)
-                }
-
-                section("2. Grand-staff 4-part chord (chord_4part:I:b)") {
-                    let q = Grade5QuestionGenerator.generate(forAtomID: "chord_4part:I:b", seed: 11)
-                    if let stave = q.stave {
-                        StaveView(score: stave, showDiagnosticHighlight: true, minHeight: 220, highlightNoteIndex: 1)
-                            .frame(height: 225)
+                if !bottomMode {
+                    section("1. Bach — Minuet in G (4-bar excerpt)") {
+                        let ex = ClassicalRepertoire.excerpts[0]
+                        StaveView(
+                            score: StaveScore(
+                                clef: ex.clef,
+                                keySignature: ex.key,
+                                timeSignature: ex.timeSignature,
+                                notes: ex.notes,
+                                tempoText: "\(ex.tempoText) — \(ex.composer)",
+                                dynamicMark: ex.dynamicMark
+                            ),
+                            minHeight: 170
+                        )
+                        .frame(height: 176)
                     }
-                }
 
-                section("3. Dual-stave A/B comparison (tenor vs bass)") {
-                    let q = Grade5QuestionGenerator.generate(forAtomID: "pitch_compare:tenor_bass", seed: 11)
-                    if let stave = q.stave {
-                        StaveView(score: stave, minHeight: 215)
-                            .frame(height: 220)
+                    section("2. Grand-staff 4-part chord (chord_4part:I:b)") {
+                        let q = Grade5QuestionGenerator.generate(forAtomID: "chord_4part:I:b", seed: 11)
+                        if let stave = q.stave {
+                            StaveView(score: stave, showDiagnosticHighlight: true, minHeight: 220, highlightNoteIndex: 1)
+                                .frame(height: 225)
+                        }
                     }
-                }
 
-                section("4. All 6 SMuFL ornaments") {
-                    let g4 = Pitch(letter: .g, octave: 4)
-                    let ornaments: [StaveOrnament] = [.trill, .turn, .upperMordent, .lowerMordent, .acciaccatura, .appoggiatura]
-                    let notes = ornaments.map { StaveNote(pitches: [g4], duration: 1.0, ornament: $0) }
-                    StaveView(score: StaveScore(clef: .treble, notes: notes), minHeight: 150)
-                        .frame(height: 156)
-                }
+                    section("3. Dual-stave A/B comparison (tenor vs bass)") {
+                        let q = Grade5QuestionGenerator.generate(forAtomID: "pitch_compare:tenor_bass", seed: 11)
+                        if let stave = q.stave {
+                            StaveView(score: stave, minHeight: 215)
+                                .frame(height: 220)
+                        }
+                    }
+                } else {
+                    section("4. All 6 SMuFL ornaments") {
+                        let g4 = Pitch(letter: .g, octave: 4)
+                        let ornaments: [StaveOrnament] = [.trill, .turn, .upperMordent, .lowerMordent, .acciaccatura, .appoggiatura]
+                        let notes = ornaments.map { StaveNote(pitches: [g4], duration: 1.0, ornament: $0) }
+                        StaveView(score: StaveScore(clef: .treble, notes: notes), minHeight: 150)
+                            .frame(height: 156)
+                    }
 
-                section("5. Breve, double-dot, 16th beam, 32nd, tuplet") {
-                    let g4 = Pitch(letter: .g, octave: 4)
-                    let a4 = Pitch(letter: .a, octave: 4)
-                    let b4 = Pitch(letter: .b, octave: 4)
-                    let notes: [StaveNote] = [
-                        StaveNote(pitches: [g4], duration: 8.0),
-                        StaveNote(pitches: [a4], duration: 3.5),
-                        StaveNote(pitches: [b4], duration: 0.25),
-                        StaveNote(pitches: [a4], duration: 0.25),
-                        StaveNote(pitches: [g4], duration: 0.125, beamBreakBefore: true),
-                        StaveNote(pitches: [a4], duration: 0.5, tupletNumber: 3),
-                        StaveNote(pitches: [b4], duration: 0.5, tupletNumber: 3),
-                        StaveNote(pitches: [g4], duration: 0.5, tupletNumber: 3),
-                    ]
-                    StaveView(score: StaveScore(clef: .treble, notes: notes), minHeight: 155)
-                        .frame(height: 162)
-                }
+                    section("5. Breve, double-dot, 16th beam, 32nd, tuplet") {
+                        let g4 = Pitch(letter: .g, octave: 4)
+                        let a4 = Pitch(letter: .a, octave: 4)
+                        let b4 = Pitch(letter: .b, octave: 4)
+                        let notes: [StaveNote] = [
+                            StaveNote(pitches: [g4], duration: 8.0),
+                            StaveNote(pitches: [a4], duration: 3.5),
+                            StaveNote(pitches: [b4], duration: 0.25),
+                            StaveNote(pitches: [a4], duration: 0.25),
+                            StaveNote(pitches: [g4], duration: 0.125, beamBreakBefore: true),
+                            StaveNote(pitches: [a4], duration: 0.5, tupletNumber: 3),
+                            StaveNote(pitches: [b4], duration: 0.5, tupletNumber: 3),
+                            StaveNote(pitches: [g4], duration: 0.5, tupletNumber: 3),
+                        ]
+                        StaveView(score: StaveScore(clef: .treble, notes: notes), minHeight: 155)
+                            .frame(height: 162)
+                    }
 
-                section("6. VisualStaveChoicePad (Tenor clef key layout)") {
-                    let q = Grade5QuestionGenerator.generate(forAtomID: "key_sig_layout:tenor", seed: 11)
-                    if let optionStaves = q.optionStaves {
-                        VisualStaveChoicePad(
-                            optionStaves: optionStaves,
-                            optionLabels: q.options,
-                            selectedIndex: q.correctIndex
-                        ) { _ in }
+                    section("6. VisualStaveChoicePad (Tenor clef key layout)") {
+                        let q = Grade5QuestionGenerator.generate(forAtomID: "key_sig_layout:tenor", seed: 11)
+                        if let optionStaves = q.optionStaves {
+                            VisualStaveChoicePad(
+                                optionStaves: optionStaves,
+                                optionLabels: q.options,
+                                selectedIndex: q.correctIndex
+                            ) { _ in }
+                        }
                     }
                 }
             }

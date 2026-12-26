@@ -22,15 +22,16 @@ extension Grade5QuestionGenerator {
         var lowerNotes: [StaveNote] = []
 
         for (idx, (deg, inv)) in progression.enumerated() {
-            let bass = key.triad(degree: deg, inversion: inv, bassNear: 23)[0]
-            let rootTriad = key.triad(degree: deg, inversion: 0, bassNear: 28)
-            let tenor = rootTriad[2]
-            let alto = rootTriad[0]
-            let soprano = rootTriad[1]
+            let bass = key.triad(degree: deg, inversion: inv, bassNear: 20)[0]
+            let lowerRoot = key.triad(degree: deg, inversion: 0, bassNear: 23)
+            let tenor = lowerRoot[2]
+            let upperRoot = key.triad(degree: deg, inversion: 0, bassNear: 30)
+            let alto = upperRoot[0]
+            let soprano = upperRoot[1]
             let lowerSorted = [bass, tenor].sorted()
             let upperSorted = [alto, soprano].sorted()
-            lowerNotes.append(StaveNote(pitches: lowerSorted, duration: 2.0, isHighlighted: idx == 1))
-            upperNotes.append(StaveNote(pitches: upperSorted, duration: 2.0, isHighlighted: idx == 1, annotation: labels[idx]))
+            lowerNotes.append(StaveNote(pitches: lowerSorted, duration: 4.0, isHighlighted: idx == 1))
+            upperNotes.append(StaveNote(pitches: upperSorted, duration: 4.0, isHighlighted: idx == 1, annotation: labels[idx]))
         }
 
         let (deg, inv) = progression[1]
